@@ -3,7 +3,9 @@
 All notable changes to this project are documented in this file. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [0.3.0] - Unreleased
+## [Unreleased]
+
+## [0.3.0] - 2026-11-28
 
 ### Added
 
@@ -159,5 +161,6 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   [#7](https://github.com/GVourvachakis/exponax-spde/issues/7),
   [PR #23](https://github.com/GVourvachakis/exponax-spde/pull/23).
 
-[0.3.0]: https://github.com/GVourvachakis/exponax-spde/compare/v0.2.0...v0.3.0rc1
+[Unreleased]: https://github.com/GVourvachakis/exponax-spde/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/GVourvachakis/exponax-spde/releases/tag/v0.3.0
 [0.2.0]: https://github.com/GVourvachakis/exponax-spde/releases/tag/v0.2.0

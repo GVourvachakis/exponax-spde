@@ -3,6 +3,7 @@
 import argparse
 import os
 import platform
+import re
 import subprocess
 from html import escape
 from importlib.metadata import version
@@ -36,12 +37,14 @@ class Evidence:
         if report.passed and name.split("[", 1)[0] in DIAGNOSTICS:
             status = "DIAGNOSTIC"
         lines = [line for line in report.capstdout.splitlines() if line.strip()]
-        if not lines or not report.passed:
-            outcome = f"{node} {report.outcome.upper()}"
-            print(outcome)
-            lines.append(outcome)
-        printed = "<br>".join(
-            escape(line, quote=False).replace("|", "&#124;") for line in lines
+        printed = (
+            "<br>".join(
+                escape(line, quote=False).replace("|", "&#124;") for line in lines
+            )
+            or "—"
+        )
+        name = re.sub(
+            r"\\u([0-9a-fA-F]{4})", lambda match: chr(int(match[1], 16)), name
         )
         self.rows[node] = f"| `{name}` | {status} | {printed} | `{node}` |"
 
@@ -82,7 +85,7 @@ def main():
             f"Python {platform.python_version()}, {versions} · CPU float64.",
             "",
             "The table records the frozen test outcomes and their captured output. "
-            "Tests without printed measurements show their pytest outcome. "
+            "An em dash marks a test with no captured output. "
             "A diagnostic row passed its test and retains its diagnostic label.",
             "",
             "| Check | Verdict | Printed evidence | Pytest node id |",
