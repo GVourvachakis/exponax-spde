@@ -43,6 +43,31 @@ limit $1/(2|L_k|)$. The step applies the selected deterministic
 drift and adds $\widehat O$. The nonlinear dealiasing mask applies to
 the drift and the additive draw covers the full resolved grid.
 
+## Noise spectra
+
+`noise_spectrum` is a keyword-only parameter on stochastic steppers.
+The default is `exponax_spde.noise.Matern(noise_alpha)`, which preserves the
+unit-scale Q-Wiener spectrum and keyed paths.
+
+- `Matern(alpha, length_scale=1.0)` gives
+  $q_k=(1+(\ell|k|)^2)^{-\alpha}$ with physical length scale $\ell$.
+  The decay exponent is $2\alpha$. This normalised spectral form follows
+  the Whittle–Matérn construction.
+  [Lindgren, Rue & Lindström (2011)](https://doi.org/10.1111/j.1467-9868.2011.00777.x)
+- `Band(k_min, k_max)` only forces modes with
+  $k_{\min}\leq|k|\leq k_{\max}$. Both edges are included. Finite support
+  gives an infinite decay exponent.
+
+A non-default `noise_alpha` and an explicit spectrum are mutually exclusive.
+The mean policy can remove the DC weight selected by the spectrum.
+For example, a band with a strictly positive lower edge excludes DC even
+with `mean_noise=True`. Complex-symbol Hermitian masks still apply.
+
+The roughness screens compare the spectral decay exponent with the
+equation-specific threshold. For the heat, Allen–Cahn and KS height screens
+the threshold is $d-2$ under the conditions below. Milstein requires a
+decay exponent strictly greater than $d$, which is the trace-class condition.
+
 ## Complex Fourier symbols
 
 **Derived.** Advection–diffusion has $L_k=-\nu|k|^2-i\,v\cdot k$.

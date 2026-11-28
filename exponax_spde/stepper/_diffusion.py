@@ -4,6 +4,7 @@ import jax
 import jax.numpy as jnp
 from exponax.stepper import Diffusion
 
+from ..noise import _resolve_spectrum, _Spectrum
 from ._base import (
     _BaseStochasticStepper,
     _validate_noise_parameters,
@@ -57,6 +58,7 @@ class StochasticDiffusion(_BaseStochasticStepper, Diffusion):
         diffusivity: float = 0.01,
         sigma: float = 0.1,
         noise_alpha: float = 1.0,
+        noise_spectrum: _Spectrum | None = None,
         mean_noise: bool = True,
     ):
         isotropic = _isotropic_diffusivity(diffusivity, num_spatial_dims)
@@ -67,12 +69,13 @@ class StochasticDiffusion(_BaseStochasticStepper, Diffusion):
                 ("diffusivity", diffusivity),
             )
         )
+        spectrum = _resolve_spectrum(noise_alpha, noise_spectrum)
         if concrete:
             _warn_for_rough_noise(
                 num_spatial_dims,
                 sigma,
                 diffusivity,
-                noise_alpha,
+                spectrum.decay_exponent,
                 "Additive diffusion noise with noise_alpha <= d/2 - 1 has divergent "
                 "continuum point variance. The finite-grid solution is available.",
             )
@@ -80,4 +83,4 @@ class StochasticDiffusion(_BaseStochasticStepper, Diffusion):
         super().__init__(
             num_spatial_dims, domain_extent, num_points, dt, diffusivity=isotropic
         )
-        self._prepare_additive_noise(sigma, noise_alpha, mean_noise=mean_noise)
+        self._prepare_additive_noise(sigma, spectrum, mean_noise=mean_noise)

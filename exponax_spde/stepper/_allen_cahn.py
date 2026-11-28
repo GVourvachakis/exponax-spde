@@ -58,6 +58,7 @@ from exponax import fft, ifft, spectral
 from exponax.nonlin_fun import ZeroNonlinearFun
 from jaxtyping import Array, Complex
 
+from ..noise import _resolve_spectrum, _Spectrum
 from ..nonlin_fun import TamedPolynomialNonlinearFun
 from ._base import (
     _BaseStochasticStepper,
@@ -154,6 +155,8 @@ class StochasticAllenCahn(_BaseStochasticStepper):
         then identical regardless of the PRNG key. Defaults to ``0.1``.
         Negative values of ``sigma``, ``diffusivity`` or ``noise_alpha`` raise
         ``ValueError``.
+    - `noise_spectrum`: Optional Matérn or band spectrum. With a spectrum,
+        leave `noise_alpha` at its default.
     - `noise_alpha`: Spectral colour index ``α ≥ 0`` for the Q-Wiener
         covariance ``Q_k ∝ (1 + |k|²_phys)^{-α}``.  ``α = 0`` gives
         space-time white noise; ``α > d/2`` gives a trace-class
@@ -307,6 +310,7 @@ class StochasticAllenCahn(_BaseStochasticStepper):
         noise_type: Literal["additive", "multiplicative"] = "additive",
         sigma: float = 0.1,
         noise_alpha: float = 1.0,
+        noise_spectrum: _Spectrum | None = None,
         use_taming: bool | None = None,
         use_milstein: bool = False,
         order: int = 1,
@@ -334,10 +338,15 @@ class StochasticAllenCahn(_BaseStochasticStepper):
             ("diffusivity", diffusivity),
         )
         concrete_noise_parameters = _validate_noise_parameters(parameters)
-        if use_milstein and noise_alpha <= num_spatial_dims / 2:
+        spectrum = _resolve_spectrum(noise_alpha, noise_spectrum)
+        decay = spectrum.decay_exponent
+        if use_milstein and isinstance(decay, jax.core.Tracer):
+            raise ValueError("Milstein requires a concrete spectral decay exponent.")
+        if use_milstein and decay <= num_spatial_dims:
             raise ValueError(
-                "Milstein requires trace-class noise (noise_alpha > "
-                "num_spatial_dims / 2). See #8 for other noise regularity conditions."
+                "Milstein requires trace-class noise (decay exponent > "
+                "num_spatial_dims). "
+                "See #8 for other noise regularity conditions."
             )
 
         if concrete_noise_parameters:
@@ -354,9 +363,7 @@ class StochasticAllenCahn(_BaseStochasticStepper):
                     "is too rough for the classical continuum pointwise product. "
                     "This stepper simulates the finite-grid collocation model (#8)."
                 )
-            _warn_for_rough_noise(
-                num_spatial_dims, sigma, diffusivity, noise_alpha, message
-            )
+            _warn_for_rough_noise(num_spatial_dims, sigma, diffusivity, decay, message)
             _warn_for_taming(order, use_taming)
 
         # BaseStepper.__init__ immediately calls _build_linear_operator
@@ -365,7 +372,7 @@ class StochasticAllenCahn(_BaseStochasticStepper):
         self.lambda_ = lambda_
         self.noise_type = noise_type
         self.sigma = sigma
-        self.noise_alpha = noise_alpha
+        self._set_noise_spectrum(spectrum)
         self.use_taming = use_taming
         self.scheme = scheme
         self.use_milstein = use_milstein

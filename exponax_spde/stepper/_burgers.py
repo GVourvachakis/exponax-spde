@@ -2,6 +2,7 @@
 
 from exponax.stepper import Burgers
 
+from ..noise import _resolve_spectrum, _Spectrum
 from ._base import _BaseStochasticStepper, _validate_noise_parameters
 
 
@@ -36,11 +37,13 @@ class StochasticBurgers(_BaseStochasticStepper, Burgers):
         circle_radius: float = 1.0,
         sigma: float = 0.1,
         noise_alpha: float = 1.0,
+        noise_spectrum: _Spectrum | None = None,
         mean_noise: bool = True,
     ):
         if num_spatial_dims != 1:
             raise ValueError("StochasticBurgers is 1-D only in 0.3.")
         _validate_noise_parameters((("sigma", sigma), ("noise_alpha", noise_alpha)))
+        spectrum = _resolve_spectrum(noise_alpha, noise_spectrum)
         super().__init__(
             num_spatial_dims,
             domain_extent,
@@ -55,4 +58,4 @@ class StochasticBurgers(_BaseStochasticStepper, Burgers):
             num_circle_points=num_circle_points,
             circle_radius=circle_radius,
         )
-        self._prepare_additive_noise(sigma, noise_alpha, mean_noise=mean_noise)
+        self._prepare_additive_noise(sigma, spectrum, mean_noise=mean_noise)

@@ -170,6 +170,14 @@ def _validate_richardson_pair(coarse, fine):
         if a != b:
             raise ValueError(f"Coupled Richardson requires matching {name}.")
 
+    a, b = (getattr(stepper, "noise_spectrum", None) for stepper in (coarse, fine))
+    if a is not None and b is not None:
+        traced = any(
+            isinstance(leaf, jax.core.Tracer) for leaf in jax.tree.leaves((a, b))
+        )
+        if not traced and not eqx.tree_equal(a, b):
+            raise ValueError("Coupled Richardson requires matching noise_spectrum.")
+
 
 def richardson_weak_extrapolation(
     stepper_coarse: eqx.Module,
