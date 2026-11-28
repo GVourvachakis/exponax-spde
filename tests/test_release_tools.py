@@ -1,5 +1,6 @@
 """Check the link rewrite used for the published package description."""
 
+import re
 import runpy
 from pathlib import Path
 
@@ -38,3 +39,14 @@ def test_release_preserves_absolute_urls_anchors_and_code():
 def test_release_rewrite_is_idempotent():
     once = rewrite("[Guide](docs/noise_model.md)", REF)
     assert rewrite(once, REF) == once
+
+
+def test_readme_citation_versions_match_project():
+    project = (ROOT / "pyproject.toml").read_text()
+    current = re.search(r'^version = "([^"]+)"$', project, re.MULTILINE)[1]
+    readme = (ROOT / "README.md").read_text()
+    for citation in re.findall(r"```bibtex\n(.*?)```", readme, re.DOTALL):
+        versions = re.findall(
+            r'^\s*version\s*=\s*[{"]([^}"]+)[}"]', citation, re.M | re.I
+        )
+        assert all(version == current for version in versions)
