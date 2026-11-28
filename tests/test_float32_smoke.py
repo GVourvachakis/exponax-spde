@@ -79,3 +79,12 @@ def test_float32_white_noise_variance():
     print(f"white noise variance/expected={ratio:.8f}, deviation={z:.4f} SE")
     assert powers.dtype == jnp.float32
     assert z <= 5
+
+
+@pytest.mark.parametrize("scheme", ["lie", "strang"])
+def test_float32_exact_split(scheme):
+    stepper = StochasticAllenCahn(1, 1.0, 8, 0.01, scheme=scheme)
+    u0 = jnp.linspace(-0.3, 0.5, 8, dtype=jnp.float32)[None, :]
+    out = jax.jit(lambda u, k: stepper(u, key=k))(u0, jax.random.key(491))
+    assert out.dtype == jnp.float32
+    assert np.isfinite(np.asarray(out)).all()

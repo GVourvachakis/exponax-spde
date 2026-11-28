@@ -21,6 +21,12 @@ PATHS = {
     22: 3520,
     23: 3456,
     24: 3264,
+    30: 3200,
+    31: 3200,
+    32: 3200,
+    33: 3200,
+    34: 1280,
+    35: 1152,
 }
 
 
@@ -219,8 +225,10 @@ def test_coupled_strong_orders(index):
     The delta method gives RSE(RMS) ≃ CV(square)/(2√M). Paired bootstrap
     resamples whole paths at once to preserve correlations across levels.
     """
-    equation, scheme, band = ORDER_CASES[index]
-    id_ = 10 + index
+    check_coupled_order(*ORDER_CASES[index], 10 + index)
+
+
+def check_coupled_order(equation, scheme, band, id_):
     paths = PATHS[id_]
     squares = chunks(strong_errors(equation, scheme), paths, 245000 + id_)
     mean = squares.mean(axis=0)

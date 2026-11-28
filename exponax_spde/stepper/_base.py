@@ -64,13 +64,16 @@ class _BaseStochasticStepper(BaseStepper):
     # Choose the noise scheme before tracing.
     noise_type: str = eqx.field(static=True)
     use_milstein: bool = eqx.field(static=True)
+    mean_noise: bool = eqx.field(static=True)
 
     _linear_symbol: Array
     _propagator: Array
     _increment_amplitude: Array
     _wiener_variance: Array | None
 
-    def _prepare_additive_noise(self, sigma: float, noise_alpha: float) -> None:
+    def _prepare_additive_noise(
+        self, sigma: float, noise_alpha: float, *, mean_noise: bool = True
+    ) -> None:
         self.sigma = sigma
         self.noise_alpha = noise_alpha
         self.noise_type = "additive"
@@ -78,7 +81,9 @@ class _BaseStochasticStepper(BaseStepper):
         d, extent, n = self.num_spatial_dims, self.domain_extent, self.num_points
         derivative = spectral.build_derivative_operator(d, extent, n)
         linear = self._build_linear_operator(derivative)
-        self._prepare_noise(linear.real, derivative, d, extent, n, self.dt)
+        self._prepare_noise(
+            linear.real, derivative, d, extent, n, self.dt, mean_noise=mean_noise
+        )
 
     def _prepare_noise(
         self,
@@ -88,7 +93,10 @@ class _BaseStochasticStepper(BaseStepper):
         domain_extent: float,
         num_points: int,
         dt: float,
+        *,
+        mean_noise: bool,
     ) -> None:
+        self.mean_noise = mean_noise
         self._linear_symbol = linear_symbol
         sigma, noise_alpha, noise_type = self.sigma, self.noise_alpha, self.noise_type
         self._propagator = jnp.exp(dt * self._linear_symbol)
@@ -97,6 +105,8 @@ class _BaseStochasticStepper(BaseStepper):
         dx_d = (domain_extent / num_points) ** num_spatial_dims
 
         q = (1.0 + k_sq) ** (-noise_alpha)
+        if not mean_noise:
+            q = q.at[(0,) * q.ndim].set(0)
         if noise_type == "additive":
             variance_factor = dt * phi1(2 * dt * self._linear_symbol)
             self._increment_amplitude = sigma * jnp.sqrt(q * variance_factor / dx_d)
