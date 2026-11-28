@@ -55,6 +55,21 @@ $$
 It is independent of $h$. The spatial mean is Brownian with variance
 $\sigma^2t/\ell^d$ from zero, so the stationary comparison excludes DC.
 
+With white noise and a confining gradient drift, the invariant law is
+Gibbs. The preprint by Bréhier, Busnot Laurent, Debussche and Vilmart treats
+the one-dimensional setting with a Lipschitz nonlinear gradient drift.
+The linear Gaussian case is covered by Da Prato and Zabczyk (2014),
+Chapter 11, §11.3. [Bréhier et al. (preprint)](https://arxiv.org/abs/2512.17714) ·
+[Da Prato & Zabczyk](https://doi.org/10.1017/CBO9781107295513)
+
+**Derived coloured-noise screen.** For drift $-\nabla V$ and diffusion
+covariance $\sigma^2 Q$, a reversible density $\rho$ would require
+$\nabla\log\rho=-2Q^{-1}\nabla V/\sigma^2$ on a finite-dimensional
+subspace with invertible $Q$. This vector field is generally not a gradient
+when $Q^{-1}$ and the nonlinear Hessian fail to commute. With coloured $Q$
+and unmodified drift, the usual Gibbs law is therefore not generally
+invariant. Stationary `structure_factor` results depend on the model.
+
 ## Experimental increment API
 
 - `sample_increment(key)` returns the additive convolution in raw rFFT
@@ -261,6 +276,15 @@ Da Prato, Debussche & Temam prove mild existence and uniqueness for additive
 white noise on an interval with Dirichlet data in Theorem 3.1. The periodic
 model here includes its own DC mode.
 [Da Prato, Debussche & Temam (1994)](https://doi.org/10.1007/BF01194987)
+
+### Truncated schemes for convective SPDEs
+
+The cited strong-convergence proofs for Kuramoto–Sivashinsky and Burgers
+cover nonlinearity-truncated exponential Euler variants. Here the
+untruncated ETDRK drift is checked empirically on coupled paths.
+Allen–Cahn's Hutzenthaler–Jentzen taming is specific to its polynomial drift.
+[Hutzenthaler, Jentzen & Salimova (2018)](https://doi.org/10.4310/CMS.2018.v16.n6.a2) ·
+[Jentzen, Salimova & Welti (2019)](https://doi.org/10.1016/j.jmaa.2018.09.032)
 
 ## Drift order
 
