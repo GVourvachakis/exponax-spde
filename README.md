@@ -51,7 +51,7 @@ poetry install -E dev -E test
 
 Requires Python 3.10+, JAX 0.6.2+, and exponax >=0.2.1,<0.3.
 
-👉 [JAX install guide](https://jax.readthedocs.io/en/latest/installation.html)
+👉 [JAX install guide](https://docs.jax.dev/en/latest/installation.html)
 
 For 3-D volume rendering in the validation notebook (optional):
 
@@ -152,6 +152,12 @@ Each class is available at the `exponax_spde` root and in
 | `StochasticKuramotoSivashinsky` | Periodic KS height equation in 1-D, 2-D and 3-D with upstream's anisotropic unmixed fourth-order operator | Additive, with DC unforced by default |
 | `StochasticKuramotoSivashinskyConservative` | Periodic 1-D conservative-form KS | Additive, with DC unforced by default |
 
+| Supporting class | Purpose |
+| --- | --- |
+| `TamedPolynomialNonlinearFun` | Polynomial drift with optional taming |
+| `NoiseRegularityWarning` | Grid-level use of noise outside a continuum regularity screen |
+| `TamingOrderWarning` | Taming with drift order above one |
+
 Advection–diffusion, diffusion, Burgers and KS accept the upstream drift parameters and the
 noise keywords `sigma`, `noise_alpha` and `mean_noise`. Supply a JAX key to take a
 step or use the stochastic rollout and increment APIs. For the assumptions
@@ -245,10 +251,10 @@ propagation and requires trace-class noise ($\alpha>d/2$).
 
 ## Validation
 
-The [validation notebook](validation/validate_stochastic_allen_cahn.ipynb)
-compares the solvers with analytical predictions. Its text-only
-[validation summary](docs/validation_summary.md) reports the measured
-verdicts and uncertainty.
+The [Allen–Cahn notebook](validation/validate_stochastic_allen_cahn.ipynb)
+compares Allen–Cahn simulations with analytical predictions. The text-only summary
+records both the [notebook results](docs/validation_summary.md#stochastic-allencahn-validation)
+and the [frozen-test evidence for the 0.3 steppers and split schemes](docs/validation_summary.md#03-steppers).
 
 | Section | Experiment |
 | --- | --- |
@@ -318,6 +324,14 @@ See `docs/extending.md` for a step-by-step template.
    [#8](https://github.com/GVourvachakis/exponax-spde/issues/8),
    [PR #25](https://github.com/GVourvachakis/exponax-spde/pull/25).
 2. **Hybrid SSA**: the Python SSA callback limits JIT compilation across steps.
+3. **Dimensions**: Burgers and conservative Kuramoto–Sivashinsky support 1-D only.
+4. **Noise support**: multiplicative noise is available only for Allen–Cahn with
+   `scheme="etdrk"`. Allen–Cahn Lie and Strang splitting and steppers with complex
+   Fourier symbols support additive noise only.
+5. **Complex Fourier symbols**: on an even grid, stored modes on the DC and Nyquist
+   rFFT boundary planes are unforced wherever the linear symbol fails Hermitian
+   consistency. The [noise model](docs/noise_model.md#complex-fourier-symbols)
+   gives the condition and recommends odd grids.
 
 ---
 

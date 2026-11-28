@@ -87,9 +87,35 @@ def test_stochastic_classes_use_upstream_bases():
 @pytest.mark.parametrize(
     ("module", "name", "replacement"),
     [
-        (spde, "fft", "exponax.fft"),
-        (spde, "ic", "exponax.ic"),
-        (spde.stepper, "Burgers", "exponax.stepper.Burgers"),
+        (spde, name, f"exponax.{name}")
+        for name in (
+            "BaseStepper",
+            "ForcedStepper",
+            "RepeatedStepper",
+            "derivative",
+            "fft",
+            "ifft",
+            "get_spectrum",
+            "make_grid",
+            "rollout",
+            "repeat",
+            "stack_sub_trajectories",
+            "build_ic_set",
+            "wrap_bc",
+            "metrics",
+            "etdrk",
+            "ic",
+            "viz",
+            "spectral",
+            "FourierInterpolator",
+            "map_between_resolutions",
+        )
+    ]
+    + [
+        (spde.stepper, name, f"exponax.stepper.{name}")
+        for name in ("Burgers", "generic", "reaction")
+    ]
+    + [
         (spde.stepper, "HeatEquation", "exponax.stepper.Diffusion"),
     ],
 )
@@ -134,6 +160,13 @@ def test_removed_stochastic_namespace():
 
     assert str(attribute.value) == str(imported.value) == guidance
     assert "stochastic" not in dir(spde.stepper)
+
+
+def test_removed_private_spectral_module():
+    with pytest.raises(ModuleNotFoundError) as error:
+        import exponax_spde._spectral  # noqa: F401
+
+    assert str(error.value) == "No module named 'exponax_spde._spectral'"
 
 
 def test_allen_cahn_scheme_keyword_defaults():
