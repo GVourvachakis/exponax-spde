@@ -85,9 +85,9 @@ def test_stochastic_classes_use_upstream_bases():
 
 
 @pytest.mark.parametrize(
-    ("module", "name", "replacement"),
+    ("module", "name"),
     [
-        (spde, name, f"exponax.{name}")
+        (spde, name)
         for name in (
             "BaseStepper",
             "ForcedStepper",
@@ -112,18 +112,15 @@ def test_stochastic_classes_use_upstream_bases():
         )
     ]
     + [
-        (spde.stepper, name, f"exponax.stepper.{name}")
-        for name in ("Burgers", "generic", "reaction")
-    ]
-    + [
-        (spde.stepper, "HeatEquation", "exponax.stepper.Diffusion"),
+        (spde.stepper, name)
+        for name in ("Burgers", "generic", "reaction", "HeatEquation", "stochastic")
     ],
 )
-def test_migration_errors(module, name, replacement):
+def test_removed_names_have_plain_attribute_errors(module, name):
     with pytest.raises(AttributeError) as exc:
         getattr(module, name)
 
-    assert str(exc.value) == f"{module.__name__}.{name} has moved. Use {replacement}."
+    assert str(exc.value) == f"module {module.__name__!r} has no attribute {name!r}"
 
 
 @pytest.mark.parametrize(
@@ -142,23 +139,20 @@ def test_migration_errors(module, name, replacement):
         "ZeroNonlinearFun",
     ],
 )
-def test_nonlinear_migration_errors(name):
+def test_removed_nonlinear_names_have_plain_attribute_errors(name):
     with pytest.raises(AttributeError) as exc:
         getattr(spde.nonlin_fun, name)
 
     assert str(exc.value) == (
-        f"exponax_spde.nonlin_fun.{name} has moved. Use exponax.nonlin_fun.{name}."
+        f"module 'exponax_spde.nonlin_fun' has no attribute {name!r}"
     )
 
 
 def test_removed_stochastic_namespace():
-    guidance = "moved; use exponax_spde.stepper or exponax_spde.StochasticAllenCahn"
-    with pytest.raises(AttributeError) as attribute:
-        _ = spde.stepper.stochastic
-    with pytest.raises(ImportError) as imported:
+    with pytest.raises(ModuleNotFoundError) as imported:
         import exponax_spde.stepper.stochastic  # noqa: F401
 
-    assert str(attribute.value) == str(imported.value) == guidance
+    assert imported.value.name == "exponax_spde.stepper.stochastic"
     assert "stochastic" not in dir(spde.stepper)
 
 

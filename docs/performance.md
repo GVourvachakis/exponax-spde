@@ -113,3 +113,10 @@ set `JAX_COMPILATION_CACHE_DIR` to a user-owned directory. The
 `jax_persistent_cache_min_entry_size_bytes` control which executables
 are written. Fix shapes, dtypes and rollout parameters where practical.
 [JAX persistent compilation cache](https://docs.jax.dev/en/latest/persistent_compilation_cache.html)
+
+## Buffer donation
+
+If a compiled rollout consumes its input state, an outer `jax.jit` can
+donate that argument through `donate_argnums`. Donation lets the compiler
+reuse the input storage. Supply a fresh state when the caller needs the
+original buffer for another rollout.
