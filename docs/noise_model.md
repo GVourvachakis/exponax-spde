@@ -316,9 +316,19 @@ white noise on an interval with Dirichlet data in Theorem 3.1. The periodic
 model here includes its own DC mode.
 [Da Prato, Debussche & Temam (1994)](https://doi.org/10.1007/BF01194987)
 
+`StochasticAdvectionDiffusion` has the same regularity screen as
+`StochasticDiffusion`. The advection term changes the propagator phase, and the
+real part still controls convolution variance. See [complex Fourier symbols](#complex-fourier-symbols).
+
+`StochasticAllenCahn` uses the [continuum noise regularity](#continuum-noise-regularity)
+checks above. Constructors use `NoiseRegularityWarning` for their continuum
+screens. `TamedPolynomialNonlinearFun` acts on the drift. When `StochasticAllenCahn`
+uses taming with drift order above one it emits `TamingOrderWarning`. See [drift order](#drift-order).
+
 ### Kuramoto–Sivashinsky
 
-The two forms use upstream's $L_k=\beta_2|k|^2-\beta_4\sum_j k_j^4$.
+`StochasticKuramotoSivashinsky` and `StochasticKuramotoSivashinskyConservative`
+use upstream's $L_k=\beta_2|k|^2-\beta_4\sum_j k_j^4$.
 In $d\geq2$ this is the anisotropic, unmixed fourth-order operator
 $\sum_j\partial_j^4$. Keeping it preserves upstream deterministic parity.
 The same regularity screens apply because $\sum_j k_j^4\geq |k|^4/d$.
@@ -354,7 +364,7 @@ The height DC correction and the conservative periodic drift leave the
 mean constant with unforced DC. In Diffusion and Burgers, use the same
 switch to preserve the initial mean. With `mean_noise=True`, their mean
 and the KS mean have Brownian increments of variance
-$\sigma^2 t/\ell^d$. Allen–Cahn, Diffusion and Burgers default to
+$\sigma^2 t/\ell^d$. Allen–Cahn, advection–diffusion, Diffusion and Burgers default to
 `mean_noise=True`. Allen–Cahn's reaction can change the mean, and
 multiplicative kicks can generate DC through products. If DC is excluded
 from the Wiener field, Milstein's centring variance excludes that mode.
@@ -471,6 +481,5 @@ compatible stochastic steppers, which share Brownian paths through the
 experimental increment protocol. Coupling is especially useful for
 estimating the fine-minus-coarse correction. An observed correction
 below its sampling uncertainty gives an inconclusive order estimate.
-The validation notebook's weak-extrapolation comparison is tracked in
-[#17](https://github.com/GVourvachakis/exponax-spde/issues/17). It will
-display both samplers together, with the coupled estimate first.
+The [validation notebook](../validation/validate_stochastic_allen_cahn.ipynb)
+displays both samplers together, with the coupled estimate first.

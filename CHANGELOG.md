@@ -3,19 +3,19 @@
 All notable changes to this project are documented in this file. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [0.3.0] - Unreleased
 
 ### Added
 
-- Added stochastic advection–diffusion with phase-aware additive
+- Added `StochasticAdvectionDiffusion` with phase-aware additive
   convolutions. On even grids, boundary modes with inconsistent
   Hermitian symbols are unforced. [#53](https://github.com/GVourvachakis/exponax-spde/issues/53)
 
-- Added additive stochastic Kuramoto–Sivashinsky in height and 1-D
-  conservative forms. Both default to unforced DC. Diffusion and Burgers
+- Added additive `StochasticKuramotoSivashinsky` and the 1-D
+  `StochasticKuramotoSivashinskyConservative`. Both default to unforced DC. Diffusion and Burgers
   now also expose `mean_noise`. [#32](https://github.com/GVourvachakis/exponax-spde/issues/32)
 
-- Allen–Cahn supports Lie and Strang splitting with the exact collocated reaction
+- `StochasticAllenCahn` supports Lie and Strang splitting with the exact collocated reaction
   flow and additive heat convolution. `mean_noise=False` suppresses direct DC
   forcing. [#12](https://github.com/GVourvachakis/exponax-spde/issues/12)
 
@@ -24,28 +24,34 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   Diffusion uses exact linear drift and Burgers supports 1-D.
   [#32](https://github.com/GVourvachakis/exponax-spde/issues/32)
 
-### Fixed
-
-- Completed the temporary 0.3 migration messages for the old stochastic
-  namespace and deterministic nonlinear functions.
-
-### Removed (breaking)
-
-- Removed the deterministic exponax copies and re-exports, including
-  `HeatEquation`. Use `exponax.stepper.Diffusion`. The stochastic stepper
-  subpackage moved to `exponax_spde.stepper`. Removed the `docs` and `vape4d`
-  extras and upstream-only tests and notebooks.
-  [#3](https://github.com/GVourvachakis/exponax-spde/issues/3)
+- Added a CPU evidence collector for the frozen tests of the new steppers and
+  split schemes. Its output accompanies the Allen–Cahn notebook results.
+  [#59](https://github.com/GVourvachakis/exponax-spde/issues/59)
 
 ### Changed
 
 - exponax-spde is a stochastic add-on built on `exponax>=0.2.1,<0.3`.
   Upstream 0.2.1 returns one channel for multidimensional discontinuities and
-  accepts traced sine offsets. Temporary import errors guide migration until
-  0.4.0. See the [migration guide](docs/migration-0.3.md).
+  accepts traced sine offsets. `TamedPolynomialNonlinearFun`,
+  `NoiseRegularityWarning` and `TamingOrderWarning` remain available at the root.
+  See the [migration guide](docs/migration-0.3.md).
   [#3](https://github.com/GVourvachakis/exponax-spde/issues/3),
   [exponax PR #110](https://github.com/Ceyron/exponax/pull/110),
   [exponax PR #109](https://github.com/Ceyron/exponax/pull/109)
+
+### Removed
+
+- **Breaking:** Removed the deterministic exponax copies and re-exports, including
+  `HeatEquation`. Use `exponax.stepper.Diffusion`. The stochastic stepper
+  subpackage moved to `exponax_spde.stepper`. Removed the `docs` and `vape4d`
+  extras and upstream-only tests and notebooks.
+  [#3](https://github.com/GVourvachakis/exponax-spde/issues/3)
+
+### Fixed
+
+- Completed the temporary 0.3 migration errors for the old stochastic
+  namespace and deterministic nonlinear functions. The errors point to the
+  replacement paths and are scheduled for removal in 0.4.0.
 
 ## [0.2.0] - 2026-11-28
 
@@ -153,5 +159,5 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   [#7](https://github.com/GVourvachakis/exponax-spde/issues/7),
   [PR #23](https://github.com/GVourvachakis/exponax-spde/pull/23).
 
-[Unreleased]: https://github.com/GVourvachakis/exponax-spde/compare/v0.2.0...HEAD
+[0.3.0]: https://github.com/GVourvachakis/exponax-spde/compare/v0.2.0...v0.3.0rc1
 [0.2.0]: https://github.com/GVourvachakis/exponax-spde/releases/tag/v0.2.0
