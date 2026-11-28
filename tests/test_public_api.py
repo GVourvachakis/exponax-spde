@@ -7,6 +7,7 @@ import pytest
 import exponax_spde as spde
 
 ROOT_API = [
+    "StochasticAdvectionDiffusion",
     "StochasticAllenCahn",
     "StochasticBurgers",
     "StochasticDiffusion",
@@ -34,6 +35,7 @@ ROOT_API = [
         (
             spde.stepper,
             [
+                "StochasticAdvectionDiffusion",
                 "StochasticAllenCahn",
                 "StochasticBurgers",
                 "StochasticDiffusion",
@@ -63,6 +65,9 @@ def test_public_namespace(module, exports):
 
 def test_stochastic_classes_use_upstream_bases():
     assert issubclass(spde.StochasticAllenCahn, exponax.BaseStepper)
+    assert issubclass(
+        spde.StochasticAdvectionDiffusion, exponax.stepper.AdvectionDiffusion
+    )
     assert issubclass(spde.StochasticBurgers, exponax.stepper.Burgers)
     assert issubclass(spde.StochasticDiffusion, exponax.stepper.Diffusion)
     assert issubclass(
@@ -72,7 +77,7 @@ def test_stochastic_classes_use_upstream_bases():
         spde.StochasticKuramotoSivashinskyConservative,
         exponax.stepper.KuramotoSivashinskyConservative,
     )
-    for name in ROOT_API[:5]:
+    for name in ROOT_API[:6]:
         assert getattr(spde, name) is getattr(spde.stepper, name)
     assert issubclass(
         spde.TamedPolynomialNonlinearFun, exponax.nonlin_fun.BaseNonlinearFun

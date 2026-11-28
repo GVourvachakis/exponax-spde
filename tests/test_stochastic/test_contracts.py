@@ -12,6 +12,7 @@ from _registry import (
     DIFFUSION,
     KS_CONSERVATIVE,
     KS_HEIGHT,
+    POWER_CASES,
     REGISTRY,
     SPLIT_TRANSFORMS,
     chunks,
@@ -49,6 +50,15 @@ PATHS = {
     50: 384,
     51: 256,
     52: 3200,
+    60: 3200,
+    61: 3200,
+    62: 3200,
+    63: 3200,
+    64: 3200,
+    65: 3200,
+    66: 3200,
+    67: 3200,
+    68: 3200,
 }
 
 
@@ -128,7 +138,9 @@ def check_powers(id_, batch, target):
     return mean, se
 
 
-@pytest.mark.parametrize("id_", range(len(REGISTRY)), ids=[eq.name for eq in REGISTRY])
+@pytest.mark.parametrize(
+    "id_", range(len(POWER_CASES)), ids=[eq.name for eq in POWER_CASES]
+)
 def test_zero_state_exact_convolution_power(id_):
     """Raw rFFT white noise has N power per mode, including DC and Nyquist.
 
@@ -136,7 +148,7 @@ def test_zero_state_exact_convolution_power(id_):
     come from pilots. The KS sizes use the exact maximal CV of √2.
     Measured SE gives the five-SE band and the 4% resolution gate.
     """
-    check_powers(id_, *one_step_power(REGISTRY[id_]))
+    check_powers(id_, *one_step_power(POWER_CASES[id_]))
 
 
 @pytest.mark.parametrize(

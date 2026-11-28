@@ -14,6 +14,7 @@ from ._splitting import strang_split_step
 from ._warnings import NoiseRegularityWarning, TamingOrderWarning
 from .nonlin_fun import TamedPolynomialNonlinearFun
 from .stepper import (
+    StochasticAdvectionDiffusion,
     StochasticAllenCahn,
     StochasticBurgers,
     StochasticDiffusion,
@@ -24,6 +25,7 @@ from .stepper import (
 __version__ = _distribution_version("exponax-spde")
 
 __all__ = [
+    "StochasticAdvectionDiffusion",
     "StochasticAllenCahn",
     "StochasticBurgers",
     "StochasticDiffusion",

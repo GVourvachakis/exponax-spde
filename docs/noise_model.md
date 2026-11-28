@@ -43,6 +43,32 @@ limit $1/(2|L_k|)$. The step applies the selected deterministic
 drift and adds $\widehat O$. The nonlinear dealiasing mask applies to
 the drift and the additive draw covers the full resolved grid.
 
+## Complex Fourier symbols
+
+**Derived.** Advection–diffusion has $L_k=-\nu|k|^2-i\,v\cdot k$.
+Itô isometry gives the additive convolution power as
+$N^d\sigma^2q_k h\phi_1(2h\operatorname{Re}L_k)/dx^d$.
+The imaginary part cancels in $|e^{sL_k}|^2$. It contributes the full
+phase to propagation and to the weights $e^{(r-1-j)hL_k}$ used to coarsen
+increments.
+
+For a real field, a stored rFFT plane at $k_d=0$ or at even-grid
+Nyquist contains both members of each conjugate pair. If the upstream
+symbol fails $L_{-k\bmod N}=\overline{L_k}$ on either plane, that mode is
+unforced. The comparison is exact. All other modes retain the specified
+covariance, subject to `mean_noise`. **Use odd N** for complete
+non-DC forcing. The deterministic update preserves exponax's symbol
+convention, including the treatment of even-grid odd derivatives.
+Complex-symbol stochastic forcing is additive in 0.3.
+
+**Published context.** Da Prato and Zabczyk treat the linear covariance
+for a skew-symmetric generator in §5.5.2. Majda and Harlim discuss damped
+forced advection–diffusion signals in §5.2, *Turbulent signals for the
+damped forced advection–diffusion equation*. The discrete boundary
+mask above follows from the stored rFFT reality constraint.
+[Da Prato & Zabczyk (2014)](https://doi.org/10.1017/CBO9781107295513) ·
+[Majda & Harlim (2012)](https://doi.org/10.1017/CBO9781139061308)
+
 ## Stationary spectrum
 
 For $\lambda=0$ and $k\ne0$, divide the one-step raw power by

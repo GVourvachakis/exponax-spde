@@ -11,6 +11,29 @@ from ._base import (
 )
 
 
+def _isotropic_diffusivity(diffusivity, num_spatial_dims):
+    coefficient = jnp.asarray(diffusivity)
+    if (
+        coefficient.ndim != 0
+        or jnp.iscomplexobj(coefficient)
+        or (
+            not isinstance(diffusivity, jax.core.Tracer)
+            and not (0 < diffusivity < float("inf"))
+        )
+    ):
+        raise ValueError("diffusivity must be a positive scalar.")
+
+    # Upstream accepts a Python float or an array of per-axis diffusivities.
+    return (
+        diffusivity
+        if isinstance(diffusivity, float)
+        else jnp.broadcast_to(
+            coefficient.astype(jnp.result_type(1.0, coefficient)),
+            (num_spatial_dims,),
+        )
+    )
+
+
 class StochasticDiffusion(_BaseStochasticStepper, Diffusion):
     """Periodic Itô diffusion: ``du = ν Δu dt + σ dW_Q``.
 
@@ -36,12 +59,7 @@ class StochasticDiffusion(_BaseStochasticStepper, Diffusion):
         noise_alpha: float = 1.0,
         mean_noise: bool = True,
     ):
-        coefficient = jnp.asarray(diffusivity)
-        if coefficient.ndim != 0 or (
-            not isinstance(diffusivity, jax.core.Tracer)
-            and not (0 < diffusivity < float("inf"))
-        ):
-            raise ValueError("diffusivity must be a positive scalar.")
+        isotropic = _isotropic_diffusivity(diffusivity, num_spatial_dims)
         concrete = _validate_noise_parameters(
             (
                 ("sigma", sigma),
@@ -59,15 +77,6 @@ class StochasticDiffusion(_BaseStochasticStepper, Diffusion):
                 "continuum point variance. The finite-grid solution is available.",
             )
 
-        # Upstream accepts a Python float or an array of per-axis diffusivities.
-        isotropic = (
-            diffusivity
-            if isinstance(diffusivity, float)
-            else jnp.broadcast_to(
-                coefficient.astype(jnp.result_type(1.0, coefficient)),
-                (num_spatial_dims,),
-            )
-        )
         super().__init__(
             num_spatial_dims, domain_extent, num_points, dt, diffusivity=isotropic
         )

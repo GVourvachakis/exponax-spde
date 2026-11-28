@@ -2,6 +2,7 @@
 
 from typing import NoReturn as _NoReturn
 
+from ._advection_diffusion import StochasticAdvectionDiffusion
 from ._allen_cahn import StochasticAllenCahn
 from ._base import phi1
 from ._burgers import StochasticBurgers
@@ -12,6 +13,7 @@ from ._kuramoto_sivashinsky import (
 )
 
 __all__ = [
+    "StochasticAdvectionDiffusion",
     "StochasticAllenCahn",
     "StochasticBurgers",
     "StochasticDiffusion",

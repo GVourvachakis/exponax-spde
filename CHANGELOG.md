@@ -7,6 +7,10 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Added stochastic advection–diffusion with phase-aware additive
+  convolutions. On even grids, boundary modes with inconsistent
+  Hermitian symbols are unforced. [#53](https://github.com/GVourvachakis/exponax-spde/issues/53)
+
 - Added additive stochastic Kuramoto–Sivashinsky in height and 1-D
   conservative forms. Both default to unforced DC. Diffusion and Burgers
   now also expose `mean_noise`. [#32](https://github.com/GVourvachakis/exponax-spde/issues/32)
