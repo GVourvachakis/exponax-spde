@@ -1,0 +1,239 @@
+"""Shared scalar stochastic forcing for Fourier steppers."""
+
+from __future__ import annotations
+
+import equinox as eqx
+import jax
+import jax.numpy as jnp
+from exponax import BaseStepper, fft, ifft
+from jaxtyping import Array, Complex, Float, PRNGKeyArray
+
+from .._warnings import NoiseRegularityWarning, TamingOrderWarning, _warn_at_caller
+
+
+def _validate_noise_parameters(parameters: tuple[tuple[str, float], ...]) -> bool:
+    concrete = True
+    for name, value in parameters:
+        if isinstance(value, jax.core.Tracer):
+            concrete = False
+        elif value < 0:
+            raise ValueError(f"{name} must be non-negative, got {value}.")
+    return concrete
+
+
+def _warn_for_rough_noise(num_spatial_dims, sigma, diffusivity, noise_alpha, message):
+    if (
+        num_spatial_dims >= 2
+        and sigma != 0
+        and diffusivity > 0
+        and noise_alpha <= num_spatial_dims / 2 - 1
+    ):
+        _warn_at_caller(message, NoiseRegularityWarning)
+
+
+def _warn_for_taming(order, use_taming):
+    if order > 1 and not isinstance(use_taming, jax.core.Tracer) and use_taming:
+        _warn_at_caller(
+            "Taming changes the drift by O(h), so accuracy stays first order "
+            "relative to the untamed model.",
+            TamingOrderWarning,
+        )
+
+
+def phi1(z: Array) -> Array:
+    """Evaluate (exp(z) - 1) / z with the analytic limit and gradient at zero."""
+    z = jnp.asarray(z, dtype=jnp.result_type(z, 1.0))
+    # The degree-four series is within round-off on this interval.
+    small = jnp.abs(z) < jnp.finfo(z.dtype).eps ** 0.25
+    safe = jnp.where(small, 1, z)
+    t = jnp.where(small, z, 0)
+    series = 1 + t * (1 / 2 + t * (1 / 6 + t * (1 / 24 + t / 120)))
+    return jnp.where(small, series, jnp.expm1(safe) / safe)
+
+
+def _spatial_shape(num_spatial_dims: int, num_points: int) -> tuple[int, ...]:
+    return (num_points,) * num_spatial_dims
+
+
+class _BaseStochasticStepper(BaseStepper):
+    """Scalar noise on a periodic grid with a real diagonal linear symbol."""
+
+    sigma: float
+    noise_alpha: float
+
+    # Choose the noise scheme before tracing.
+    noise_type: str = eqx.field(static=True)
+    use_milstein: bool = eqx.field(static=True)
+
+    _linear_symbol: Array
+    _propagator: Array
+    _increment_amplitude: Array
+    _wiener_variance: Array | None
+
+    def _prepare_noise(
+        self,
+        linear_symbol: Array,
+        deriv_op: Array,
+        num_spatial_dims: int,
+        domain_extent: float,
+        num_points: int,
+        dt: float,
+    ) -> None:
+        self._linear_symbol = linear_symbol
+        sigma, noise_alpha, noise_type = self.sigma, self.noise_alpha, self.noise_type
+        self._propagator = jnp.exp(dt * self._linear_symbol)
+        # Physical wavenumber squared: |k|²_phys = -∑ᵢ (∂/∂xᵢ)²_k (real part)
+        k_sq = -jnp.sum(deriv_op**2, axis=0, keepdims=True).real  # (1, *wn)
+        dx_d = (domain_extent / num_points) ** num_spatial_dims
+
+        q = (1.0 + k_sq) ** (-noise_alpha)
+        if noise_type == "additive":
+            variance_factor = dt * phi1(2 * dt * self._linear_symbol)
+            self._increment_amplitude = sigma * jnp.sqrt(q * variance_factor / dx_d)
+            self._wiener_variance = None
+        else:
+            self._increment_amplitude = jnp.sqrt(q * dt / dx_d)
+            # Only the last rFFT axis omits negative frequencies. DC and the
+            # even-grid Nyquist plane occur once in the full spectrum.
+            weights = jnp.full(q.shape[-1], 2, dtype=q.dtype).at[0].set(1)
+            if num_points % 2 == 0:
+                weights = weights.at[-1].set(1)
+            self._wiener_variance = (
+                dt / dx_d * jnp.sum(weights * q) / num_points**num_spatial_dims
+            )
+
+    def step(self, u: Float[Array, "1 * N"]) -> Float[Array, "1 * N"]:
+        """Disabled: stochastic steppers require a PRNG key.
+
+        Raises
+        ------
+        NotImplementedError
+            Always.  Use ``stepper(u, key=key)`` or
+            ``stepper.step_fourier(u_hat, key=key)`` instead.
+        """
+        raise NotImplementedError(
+            f"{type(self).__name__}.step() is not available because a PRNG key "
+            "is required for the noise increment.\n"
+            "Use stepper(u, key=key) or stepper.step_fourier(u_hat, key=key)."
+        )
+
+    def __call__(
+        self,
+        u: Float[Array, "1 * N"],
+        *,
+        key: PRNGKeyArray,
+    ) -> Float[Array, "1 * N"]:
+        """Perform one stochastic step in physical space.
+
+        **Arguments:**
+
+        - `u`: The current physical-space field, shape ``(1, N)`` for
+            1-D, ``(1, N, N)`` for 2-D, etc.
+        - `key`: A JAX PRNGKey consumed to draw the noise increment.
+            Two calls with the same ``u`` but different keys produce
+            independent outcomes.
+
+        **Returns:**
+
+        - `u_next`: Updated field, same shape as ``u``.
+
+        !!! note
+            For batched operation use ``jax.vmap``::
+
+                u_batch = jax.vmap(lambda k: stepper(u0, key=k))(keys)
+        """
+        expected = (self.num_channels,) + _spatial_shape(
+            self.num_spatial_dims, self.num_points
+        )
+        if u.shape != expected:
+            raise ValueError(
+                f"Expected shape {expected}, got {u.shape}. "
+                "Use jax.vmap for batched operation."
+            )
+        u_hat = fft(u, num_spatial_dims=self.num_spatial_dims)
+        u_hat_next = self.step_fourier(u_hat, key=key)
+        return ifft(
+            u_hat_next,
+            num_spatial_dims=self.num_spatial_dims,
+            num_points=self.num_points,
+        ).real
+
+    def sample_increment(self, key: PRNGKeyArray) -> Complex[Array, "1 ... (N//2)+1"]:
+        """Draw an additive convolution or a σ-free Wiener increment as raw rFFT."""
+        amplitude = self._increment_amplitude
+        shape = (self.num_channels,) + _spatial_shape(
+            self.num_spatial_dims, self.num_points
+        )
+        white = jax.random.normal(key, shape, dtype=amplitude.dtype)
+        return amplitude * fft(white, num_spatial_dims=self.num_spatial_dims)
+
+    def step_with_increment(
+        self,
+        u_hat: Complex[Array, "1 ... (N//2)+1"],
+        increment: Complex[Array, "1 ... (N//2)+1"],
+    ) -> Complex[Array, "1 ... (N//2)+1"]:
+        """Apply the selected ETDRK drift and the supplied increment."""
+        expected = self._increment_amplitude.shape
+        if increment.shape != expected:
+            raise ValueError(
+                f"Expected increment shape {expected}, got {increment.shape}."
+            )
+        drift = super().step_fourier(u_hat)
+        if self.noise_type == "additive":
+            return drift + increment
+
+        d, n = self.num_spatial_dims, self.num_points
+        u = ifft(u_hat, num_spatial_dims=d, num_points=n)
+        dw = ifft(increment, num_spatial_dims=d, num_points=n)
+        kick = self.sigma * u * dw
+        if self.use_milstein:
+            kick = kick + 0.5 * self.sigma**2 * u * (dw**2 - self._wiener_variance)
+        return drift + self._propagator * fft(kick, num_spatial_dims=d)
+
+    def coarsen_increments(
+        self, increments: Complex[Array, "r 1 ... (N//2)+1"]
+    ) -> Complex[Array, "1 ... (N//2)+1"]:
+        """Combine r consecutive fine increments into one increment of length r·dt.
+
+        Weight additive convolutions by the propagator for the remaining fine
+        steps. Sum plain multiplicative Wiener increments before applying the
+        collocation product and optional Milstein correction at the coarse step.
+        """
+        expected = self._increment_amplitude.shape
+        if increments.shape[1:] != expected or increments.shape[0] < 2:
+            raise ValueError(
+                f"Expected r >= 2 increments each of shape {expected}, "
+                f"got {increments.shape}."
+            )
+        if self.noise_type != "additive":
+            return jnp.sum(increments, axis=0)
+
+        def propagate(total, increment):
+            return self._propagator * total + increment, None
+
+        total, _ = jax.lax.scan(propagate, increments[0], increments[1:])
+        return total
+
+    def step_fourier(
+        self,
+        u_hat: Complex[Array, "1 ... (N//2)+1"],
+        *,
+        key: PRNGKeyArray,
+    ) -> Complex[Array, "1 ... (N//2)+1"]:
+        """Perform a stochastic step with Fourier-space input and output.
+
+        The multiplicative kick is evaluated on the physical grid. Use this
+        method when the caller already holds the Fourier representation.
+
+        **Arguments:**
+
+        - `u_hat`: The real-valued Fourier transform of the current field,
+            shape ``(1, ..., (N//2)+1)``.
+        - `key`: A JAX PRNGKey.
+
+        **Returns:**
+
+        - `u_next_hat`: Fourier transform of the updated field, same
+            shape as ``u_hat``.
+        """
+        return self.step_with_increment(u_hat, self.sample_increment(key))
