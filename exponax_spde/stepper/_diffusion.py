@@ -17,7 +17,8 @@ class StochasticDiffusion(_BaseStochasticStepper, Diffusion):
     The constructor follows exponax's Diffusion for positive scalar diffusivity.
     `sigma` sets the physical noise amplitude. `noise_alpha` controls the
     covariance spectrum `(1 + |k|²)^(-noise_alpha)`. The stochastic
-    convolution is exact on the chosen spatial grid.
+    convolution is exact on the chosen spatial grid. `mean_noise=False`
+    leaves the spatial mean unforced.
     """
 
     def __init__(
@@ -30,6 +31,7 @@ class StochasticDiffusion(_BaseStochasticStepper, Diffusion):
         diffusivity: float = 0.01,
         sigma: float = 0.1,
         noise_alpha: float = 1.0,
+        mean_noise: bool = True,
     ):
         coefficient = jnp.asarray(diffusivity)
         if coefficient.ndim != 0 or (
@@ -66,4 +68,4 @@ class StochasticDiffusion(_BaseStochasticStepper, Diffusion):
         super().__init__(
             num_spatial_dims, domain_extent, num_points, dt, diffusivity=isotropic
         )
-        self._prepare_additive_noise(sigma, noise_alpha)
+        self._prepare_additive_noise(sigma, noise_alpha, mean_noise=mean_noise)

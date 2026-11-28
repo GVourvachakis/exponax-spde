@@ -10,6 +10,8 @@ ROOT_API = [
     "StochasticAllenCahn",
     "StochasticBurgers",
     "StochasticDiffusion",
+    "StochasticKuramotoSivashinsky",
+    "StochasticKuramotoSivashinskyConservative",
     "TamedPolynomialNonlinearFun",
     "NoiseRegularityWarning",
     "TamingOrderWarning",
@@ -31,7 +33,14 @@ ROOT_API = [
         (spde, ROOT_API),
         (
             spde.stepper,
-            ["StochasticAllenCahn", "StochasticBurgers", "StochasticDiffusion", "phi1"],
+            [
+                "StochasticAllenCahn",
+                "StochasticBurgers",
+                "StochasticDiffusion",
+                "StochasticKuramotoSivashinsky",
+                "StochasticKuramotoSivashinskyConservative",
+                "phi1",
+            ],
         ),
         (spde.nonlin_fun, ["TamedPolynomialNonlinearFun"]),
     ],
@@ -56,7 +65,14 @@ def test_stochastic_classes_use_upstream_bases():
     assert issubclass(spde.StochasticAllenCahn, exponax.BaseStepper)
     assert issubclass(spde.StochasticBurgers, exponax.stepper.Burgers)
     assert issubclass(spde.StochasticDiffusion, exponax.stepper.Diffusion)
-    for name in ("StochasticAllenCahn", "StochasticBurgers", "StochasticDiffusion"):
+    assert issubclass(
+        spde.StochasticKuramotoSivashinsky, exponax.stepper.KuramotoSivashinsky
+    )
+    assert issubclass(
+        spde.StochasticKuramotoSivashinskyConservative,
+        exponax.stepper.KuramotoSivashinskyConservative,
+    )
+    for name in ROOT_API[:5]:
         assert getattr(spde, name) is getattr(spde.stepper, name)
     assert issubclass(
         spde.TamedPolynomialNonlinearFun, exponax.nonlin_fun.BaseNonlinearFun

@@ -62,13 +62,12 @@ The linear Gaussian case is covered by Da Prato and Zabczyk (2014),
 Chapter 11, §11.3. [Bréhier et al. (preprint)](https://arxiv.org/abs/2512.17714) ·
 [Da Prato & Zabczyk](https://doi.org/10.1017/CBO9781107295513)
 
-**Derived coloured-noise screen.** For drift $-\nabla V$ and diffusion
-covariance $\sigma^2 Q$, a reversible density $\rho$ would require
-$\nabla\log\rho=-2Q^{-1}\nabla V/\sigma^2$ on a finite-dimensional
-subspace with invertible $Q$. This vector field is generally not a gradient
-when $Q^{-1}$ and the nonlinear Hessian fail to commute. With coloured $Q$
-and unmodified drift, the usual Gibbs law is therefore not generally
-invariant. Stationary `structure_factor` results depend on the model.
+**Derived coloured-noise screen.** For drift $-\nabla V$ and
+covariance $\sigma^2 Q$, substituting the white-noise Gibbs density
+$\rho\propto\exp(-2 V/\sigma^2)$ gives probability current
+$(Q-I)\nabla V\,\rho$. Its divergence is generally nonzero, so the
+unmodified nonlinear drift with coloured $Q$ generally has a different
+stationary law. Stationary `structure_factor` results depend on the model.
 
 ## Experimental increment API
 
@@ -276,6 +275,46 @@ Da Prato, Debussche & Temam prove mild existence and uniqueness for additive
 white noise on an interval with Dirichlet data in Theorem 3.1. The periodic
 model here includes its own DC mode.
 [Da Prato, Debussche & Temam (1994)](https://doi.org/10.1007/BF01194987)
+
+### Kuramoto–Sivashinsky
+
+The two forms use upstream's $L_k=\beta_2|k|^2-\beta_4\sum_j k_j^4$.
+With $L_k>0$ the
+exact convolution factor remains positive and grows with the interval
+length. Such a forced unstable mode has no stationary linear variance.
+The height form uses a squared gradient with upstream's nonlinear DC
+correction. The conservative 1-D form uses the derivative of a quadratic
+flux by default.
+
+| Form | Continuum statement | Basis |
+| --- | --- | --- |
+| Height | For positive fourth-order dissipation, $\alpha>d/2-1$ gives positive spatial Hölder regularity for the Gaussian gradient, sufficient for a local classical squared-gradient product. | Derived from stochastic-convolution regularity and semigroup smoothing. |
+| Conservative | For positive fourth-order dissipation, $\alpha>d/2-2$ suffices for the local flux product. The semigroup absorbs one derivative with an integrable $t^{-1/4}$ factor. All allowed $\alpha\geq0$ satisfy it in 1-D. | Derived from the same smoothing argument. |
+| 1-D stochastic KS | Duan and Ervin analyse well-posedness for their boundary and forcing assumptions. | Published, for the problem specified in their paper. |
+| Truncated explicit 1-D scheme | Hutzenthaler, Jentzen and Salimova prove strong convergence for a nonlinearity-truncated accelerated exponential Euler method. | Published, for the analysed conservative nonlinearity and truncated discretisation. |
+
+The height constructor warns at or below $\alpha=d/2-1$ when forcing is
+enabled. The conservative constructor supports 1-D and accepts white
+noise. These screens describe the local products. Global behaviour and
+singular continuum limits have additional hypotheses. The
+renormalisation-group analysis of Cuerno and Lauritsen concerns KPZ-type
+large-scale behaviour.
+[Da Prato & Zabczyk (2014), §§5.4.1 and 5.5.3](https://doi.org/10.1017/CBO9781107295513) ·
+[Duan & Ervin (2001)](https://doi.org/10.1016/S0362-546X(99)00259-X) ·
+[Hutzenthaler, Jentzen & Salimova (2018)](https://doi.org/10.4310/CMS.2018.v16.n6.a2) ·
+[Cuerno & Lauritsen (1995)](https://doi.org/10.1103/PhysRevE.52.4853)
+
+### Mean-mode policy
+
+`mean_noise=False` sets $q_0=0$. It is the default for both KS forms.
+The height DC correction and the conservative periodic drift leave the
+mean constant with unforced DC. In Diffusion and Burgers, use the same
+switch to preserve the initial mean. With `mean_noise=True`, their mean
+and the KS mean have Brownian increments of variance
+$\sigma^2 t/\ell^d$. Allen–Cahn, Diffusion and Burgers default to
+`mean_noise=True`. Allen–Cahn's reaction can change the mean, and
+multiplicative kicks can generate DC through products. If DC is excluded
+from the Wiener field, Milstein's centring variance excludes that mode.
 
 ### Truncated schemes for convective SPDEs
 

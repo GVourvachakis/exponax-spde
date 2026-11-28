@@ -11,7 +11,8 @@ class StochasticBurgers(_BaseStochasticStepper, Burgers):
     Drift parameters follow exponax's Burgers, with ETDRK1 as the default.
     `sigma` sets the physical noise amplitude. `noise_alpha` controls the
     covariance spectrum `(1 + |k|²)^(-noise_alpha)`. White noise is supported
-    for viscous Burgers on a periodic interval.
+    for viscous Burgers on a periodic interval. `mean_noise=False` leaves
+    the spatial mean unforced.
     """
 
     def __init__(
@@ -31,6 +32,7 @@ class StochasticBurgers(_BaseStochasticStepper, Burgers):
         circle_radius: float = 1.0,
         sigma: float = 0.1,
         noise_alpha: float = 1.0,
+        mean_noise: bool = True,
     ):
         if num_spatial_dims != 1:
             raise ValueError("StochasticBurgers is 1-D only in 0.3.")
@@ -49,4 +51,4 @@ class StochasticBurgers(_BaseStochasticStepper, Burgers):
             num_circle_points=num_circle_points,
             circle_radius=circle_radius,
         )
-        self._prepare_additive_noise(sigma, noise_alpha)
+        self._prepare_additive_noise(sigma, noise_alpha, mean_noise=mean_noise)

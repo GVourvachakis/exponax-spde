@@ -23,10 +23,17 @@ class Equation:
     drift: Callable
     orders: tuple[int, ...]
     linear_growth: float = 0.0
+    extent: float = 1.0
+    second_order_scale: float = -DIFFUSIVITY
+    fourth_order_scale: float = 0.0
 
     def linear_symbol(self, n, extent):
         k = 2 * np.pi * np.fft.rfftfreq(n, d=extent / n)
-        return self.linear_growth - DIFFUSIVITY * k**2
+        return (
+            self.linear_growth
+            + self.second_order_scale * k**2
+            - self.fourth_order_scale * k**4
+        )
 
 
 def _allen_cahn(n, h, *, extent=1.0, **params):
@@ -93,7 +100,52 @@ def _burgers_drift(n, h, order, extent=1.0):
 ALLEN_CAHN = Equation("Allen–Cahn", _allen_cahn, _allen_cahn_drift, (1, 2, 3, 4), 1.0)
 DIFFUSION = Equation("Diffusion", _diffusion, _diffusion_drift, (0,))
 BURGERS = Equation("Burgers", _burgers, _burgers_drift, (1, 2, 3, 4))
-REGISTRY = (ALLEN_CAHN, DIFFUSION, BURGERS)
+
+KS_EXTENT = 2 * np.pi
+KS_SECOND, KS_FOURTH = 0.08, 0.05
+
+
+def _ks_pair(stochastic, drift, scale_name):
+    options = {
+        scale_name: 0.6,
+        "second_order_scale": KS_SECOND,
+        "fourth_order_scale": KS_FOURTH,
+    }
+
+    def model(n, h, *, extent=KS_EXTENT, **params):
+        return stochastic(1, extent, n, h, **options, **params)
+
+    def reference(n, h, order, extent=KS_EXTENT):
+        return drift(1, extent, n, h, **options, order=order)
+
+    return model, reference
+
+
+KS_HEIGHT = Equation(
+    "KS-height",
+    *_ks_pair(
+        spde.StochasticKuramotoSivashinsky,
+        ex.stepper.KuramotoSivashinsky,
+        "gradient_norm_scale",
+    ),
+    (1, 2, 3, 4),
+    extent=KS_EXTENT,
+    second_order_scale=KS_SECOND,
+    fourth_order_scale=KS_FOURTH,
+)
+KS_CONSERVATIVE = Equation(
+    "KS-conservative",
+    *_ks_pair(
+        spde.StochasticKuramotoSivashinskyConservative,
+        ex.stepper.KuramotoSivashinskyConservative,
+        "convection_scale",
+    ),
+    (1, 2, 3, 4),
+    extent=KS_EXTENT,
+    second_order_scale=KS_SECOND,
+    fourth_order_scale=KS_FOURTH,
+)
+REGISTRY = (ALLEN_CAHN, DIFFUSION, BURGERS, KS_HEIGHT, KS_CONSERVATIVE)
 
 
 def initial(n):
