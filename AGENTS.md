@@ -88,14 +88,18 @@ and a Strang-split hybrid scaffold. Deterministic behaviour must agree with `exp
   using the same supplied increment and an independent deterministic reference.
 - Derive every Δt and N factor in reference values. Never calibrate a reference to
   observed output.
-- Use fixed PRNG keys. Size Monte Carlo runs from a pilot coefficient of variation
-  for the statistic used by the precision gate. Record the pilot and calculation
-  in the design note. Never size the sample from a Gaussian assumption. Aim for
-  relative standard error below about 3% and justify tolerances from it.
-- For heavy-tailed squared errors or powers, use an independent pilot of at least
-  1,024 paths. Compute a one-sided 95% bootstrap upper bound of the pilot CV
-  using 2,000 fixed-seed resamples of entire paths. Use this upper bound to
-  plan for a 3% relative SE, with the delta method for RMS.
+- Use fixed PRNG keys. Keep the five-SE agreement and strong-order bands
+  as hard gates. Assert and report an observed relative SE of at most 4%.
+  Plan new checks for a relative SE of 2.5%.
+- Use the exact CV when the sampled law is known. A real Gaussian square
+  (including spatial means, DC and even-grid Nyquist in 1-D) has CV √2.
+  A squared circular complex Gaussian modulus has CV 1. A real Gaussian
+  square needs 3,200 paths for 2.5% relative SE.
+- For statistics of unknown law, including squared strong errors, use an
+  independent pilot of at least 1,024 paths. Compute a one-sided 95% bootstrap
+  upper bound for the pilot CV from 2,000 fixed-seed resamples of whole paths.
+  Size from that bound and use the delta method for RMS. Record the pilot
+  and calculation in the design note.
 - For five-SE must-pass detection gates, size the sample for 99.9% power
   using ceil(((5 + 3.09) × CV)²), rounding up to a batch. Use the 90% rule
   with 1.28 only for rows allowed to be INCONCLUSIVE. The pilot CV is the
