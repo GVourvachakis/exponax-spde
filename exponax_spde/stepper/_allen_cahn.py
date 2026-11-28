@@ -139,7 +139,10 @@ class StochasticAllenCahn(_BaseStochasticStepper):
     - `diffusivity`: The diffusion coefficient ``ν ≥ 0``. Smaller positive values
         produce thinner interfaces. With ``ν = 0`` the model is a grid-level
         SDE system with no continuum claim. Defaults to ``0.01``.
-    - `lambda_`: The reaction rate ``λ ≥ 0``.  Setting ``lambda_=0``
+    - `lambda_`: Any real reaction rate. The Allen–Cahn regime has ``λ ≥ 0``.
+        With splitting and ``λ < 0``, states with ``|u| > 1`` may reach a
+        finite-time reaction pole within a step and return non-finite values.
+        Setting ``lambda_=0``
         reduces the equation to the stochastic heat equation, whose
         nonzero modes have Gaussian invariant covariance ``C_k = Q_k/(2ν|k|²)``
         and can be validated analytically.  Defaults to ``1.0``.
@@ -189,6 +192,7 @@ class StochasticAllenCahn(_BaseStochasticStepper):
         They require additive noise, ``order=1``, and no taming or Milstein.
         The nonlinear reaction is collocated without dealiasing. The
         convolution and coarsening use only the diffusion symbol.
+        The ``strang_split_step`` utility is a separate SSA–SPDE scaffold.
     - `mean_noise`: Include DC in the forcing (default ``True``).
         Setting it to ``False`` also removes DC from the Milstein centring
         variance. Reaction can still change the spatial mean.

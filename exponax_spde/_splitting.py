@@ -34,6 +34,9 @@ def strang_split_step(
     to the host for SSA and sends the resulting increments to the device.
     The spectral step can be compiled separately.
 
+    This SSA–SPDE scaffold differs from the reaction splitting selected by
+    ``StochasticAllenCahn(scheme="strang")``.
+
     **Arguments:**
 
     - `spectral_stepper`: A ``StochasticAllenCahn`` instance.

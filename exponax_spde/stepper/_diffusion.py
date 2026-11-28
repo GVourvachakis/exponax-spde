@@ -12,13 +12,16 @@ from ._base import (
 
 
 class StochasticDiffusion(_BaseStochasticStepper, Diffusion):
-    """Exact Fourier step for diffusion with additive Q-Wiener noise.
+    """Periodic Itô diffusion: ``du = ν Δu dt + σ dW_Q``.
 
-    The constructor follows exponax's Diffusion for positive scalar diffusivity.
-    `sigma` sets the physical noise amplitude. `noise_alpha` controls the
-    covariance spectrum `(1 + |k|²)^(-noise_alpha)`. The stochastic
-    convolution is exact on the chosen spatial grid. `mean_noise=False`
-    leaves the spatial mean unforced.
+    Use positive scalar diffusivity. ``sigma`` is the noise amplitude and
+    ``noise_alpha`` gives ``q_k = (1+|k|²)^(-alpha)``. Nonzero forcing
+    with alpha ≤ d/2−1 warns in d ≥ 2 because the continuum point variance
+    diverges. ``mean_noise=True`` forces DC. Disable it to preserve the mean.
+
+    See exponax's drift API at
+    https://fkoehler.site/exponax/api/stepper/linear/diffusion/ and
+    Da Prato & Zabczyk (2014), https://doi.org/10.1017/CBO9781107295513.
     """
 
     def __init__(

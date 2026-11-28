@@ -7,10 +7,18 @@ from ._base import _BaseStochasticStepper, _validate_noise_parameters
 
 
 class StochasticKuramotoSivashinsky(_BaseStochasticStepper, KuramotoSivashinsky):
-    """Periodic height-form KS with scalar additive Q-Wiener noise.
+    """Periodic height-form Itô KS with additive Q-Wiener noise.
 
-    Upstream removes the nonlinear DC drift. `mean_noise=False` also
-    removes the stochastic DC increment. Drift order defaults to one.
+    ``du = (−β₂ Δu − β₄ Σⱼ∂ⱼ⁴u − b|∇u|²/2 with zero DC) dt + σ dW_Q``.
+    The unmixed fourth-order term is anisotropic for d ≥ 2.
+    Since Σⱼkⱼ⁴ ≥ |k|⁴/d, its regularity screen is unchanged.
+    Nonzero forcing warns at alpha ≤ d/2−1. ``sigma`` is the amplitude
+    and ``noise_alpha`` gives ``q_k = (1+|k|²)^(-alpha)``.
+    ``mean_noise=False`` keeps the spatial mean fixed.
+
+    See https://fkoehler.site/exponax/api/stepper/nonlinear/ks/ for drift
+    arguments and Da Prato & Zabczyk (2014), §5.5.3,
+    https://doi.org/10.1017/CBO9781107295513 for the Gaussian screen.
     """
 
     def __init__(
@@ -62,9 +70,16 @@ class StochasticKuramotoSivashinsky(_BaseStochasticStepper, KuramotoSivashinsky)
 class StochasticKuramotoSivashinskyConservative(
     _BaseStochasticStepper, KuramotoSivashinskyConservative
 ):
-    """Periodic scalar 1-D conservative-form KS with additive Q-Wiener noise.
+    """Periodic 1-D Itô KS: ``du = (−β₂ u_xx − β₄ u_xxxx − b u u_x) dt + σ dW_Q``.
 
-    `mean_noise=False` keeps DC unforced. Drift order defaults to one.
+    ``sigma`` is the amplitude and ``noise_alpha`` gives
+    ``q_k = (1+|k|²)^(-alpha)``. The local viscous flux screen admits
+    alpha ≥ 0 in 1-D. ``mean_noise=False`` preserves the mean.
+
+    See https://fkoehler.site/exponax/api/stepper/nonlinear/ks_cons/ for
+    drift arguments and Duan & Ervin (2001),
+    https://doi.org/10.1016/S0362-546X(99)00259-X for a related boundary
+    value problem.
     """
 
     def __init__(

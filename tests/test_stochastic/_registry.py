@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from functools import partial
 
 import exponax as ex
 import jax
@@ -146,6 +147,15 @@ KS_CONSERVATIVE = Equation(
     fourth_order_scale=KS_FOURTH,
 )
 REGISTRY = (ALLEN_CAHN, DIFFUSION, BURGERS, KS_HEIGHT, KS_CONSERVATIVE)
+SPLIT_TRANSFORMS = tuple(
+    replace(
+        ALLEN_CAHN,
+        name=scheme,
+        linear_growth=0.0,
+        stepper=partial(ALLEN_CAHN.stepper, scheme=scheme),
+    )
+    for scheme in ("lie", "strang")
+)
 
 
 def initial(n):

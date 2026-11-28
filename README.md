@@ -148,7 +148,7 @@ Each class is available at the `exponax_spde` root and in
 | `StochasticAllenCahn` | Periodic Allen–Cahn in 1-D, 2-D and 3-D | Additive or multiplicative, with optional Milstein. Lie and Strang are additive only. |
 | `StochasticDiffusion` | Periodic diffusion with positive scalar diffusivity | Additive, with exact drift and convolution on the chosen Fourier grid |
 | `StochasticBurgers` | Periodic 1-D Burgers with either upstream convection form | Additive, with ETDRK1 as the default drift order |
-| `StochasticKuramotoSivashinsky` | Periodic KS height equation in 1-D, 2-D and 3-D | Additive, with DC unforced by default |
+| `StochasticKuramotoSivashinsky` | Periodic KS height equation in 1-D, 2-D and 3-D with upstream's anisotropic unmixed fourth-order operator | Additive, with DC unforced by default |
 | `StochasticKuramotoSivashinskyConservative` | Periodic 1-D conservative-form KS | Additive, with DC unforced by default |
 
 Diffusion, Burgers and KS accept the upstream drift parameters and the
@@ -158,7 +158,8 @@ behind the warnings, see the [equation-specific regularity screens](docs/noise_m
 
 For Allen–Cahn, choose `scheme="lie"` or `scheme="strang"` for
 [taming-free exact reaction splitting](docs/noise_model.md#exact-flow-allencahn-splitting).
-ETDRK remains the default.
+ETDRK remains the default. The `strang_split_step` utility couples
+an SSA system to an SPDE stepper.
 
 ### Stochastic Allen-Cahn (`StochasticAllenCahn`)
 
@@ -173,7 +174,7 @@ $Q_k \propto (1 + |k|^2_{\rm phys})^{-\alpha}$.
 | Parameter | Description | Default |
 |-----------|-------------|---------|
 | `diffusivity` | Interface width $\nu > 0$ | `0.01` |
-| `lambda_` | Reaction rate $\lambda \geq 0$ | `1.0` |
+| `lambda_` | Real reaction rate $\lambda$ ($\lambda \geq 0$ in the Allen–Cahn regime) | `1.0` |
 | `sigma` | Physical Q-Wiener amplitude $\sigma \geq 0$ | `0.1` |
 | `noise_alpha` | Spectral colour index $\alpha$ | `1.0` |
 | `noise_type` | `"additive"` or `"multiplicative"` | `"additive"` |
