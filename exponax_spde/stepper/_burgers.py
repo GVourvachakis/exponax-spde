@@ -6,13 +6,17 @@ from ._base import _BaseStochasticStepper, _validate_noise_parameters
 
 
 class StochasticBurgers(_BaseStochasticStepper, Burgers):
-    """One-dimensional Burgers stepper with additive Q-Wiener noise.
+    """Periodic 1-D Itô Burgers: ``du = (ν u_xx − b u u_x) dt + σ dW_Q``.
 
-    Drift parameters follow exponax's Burgers, with ETDRK1 as the default.
-    `sigma` sets the physical noise amplitude. `noise_alpha` controls the
-    covariance spectrum `(1 + |k|²)^(-noise_alpha)`. White noise is supported
-    for viscous Burgers on a periodic interval. `mean_noise=False` leaves
-    the spatial mean unforced.
+    ``sigma`` is the noise amplitude and ``noise_alpha`` gives
+    ``q_k = (1+|k|²)^(-alpha)``. The periodic viscous local flux screen
+    admits all alpha ≥ 0. ``mean_noise=True`` forces DC. Disable it to
+    preserve the mean. The default drift order is one.
+
+    See https://fkoehler.site/exponax/api/stepper/nonlinear/burgers/ for
+    drift arguments. For the related 1-D additive white-noise problem
+    with Dirichlet boundaries, see Da Prato, Debussche & Temam (1994),
+    https://doi.org/10.1007/BF01194987.
     """
 
     def __init__(

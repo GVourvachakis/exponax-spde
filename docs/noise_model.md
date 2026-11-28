@@ -62,12 +62,26 @@ The linear Gaussian case is covered by Da Prato and Zabczyk (2014),
 Chapter 11, §11.3. [Bréhier et al. (preprint)](https://arxiv.org/abs/2512.17714) ·
 [Da Prato & Zabczyk](https://doi.org/10.1017/CBO9781107295513)
 
-**Derived coloured-noise screen.** For drift $-\nabla V$ and
-covariance $\sigma^2 Q$, substituting the white-noise Gibbs density
-$\rho\propto\exp(-2 V/\sigma^2)$ gives probability current
-$(Q-I)\nabla V\,\rho$. Its divergence is generally nonzero, so the
-unmodified nonlinear drift with coloured $Q$ generally has a different
-stationary law. Stationary `structure_factor` results depend on the model.
+**Derived reversibility screen.** On the grid, write the drift as $-\nabla V$,
+where $V(u)=\tfrac12\langle u,(-A)u\rangle+\sum_j F(u_j)\,dx^d$.
+Let the noise covariance be $\sigma^2 Q$, with $Q$ Fourier-diagonal and
+every $q_k>0$. In the stationary setting a diffusion with constant
+non-degenerate covariance is reversible, with density proportional to
+$\exp(-2\widetilde V/\sigma^2)$, if and only if
+$Q^{-1}\nabla V=\nabla\widetilde V$ for a potential $\widetilde V$.
+[Pavliotis (2014), §4.6](https://doi.org/10.1007/978-1-4939-1323-7)
+
+The quadratic part satisfies the condition because $A$ and $Q$ share a
+Fourier basis. For non-quadratic $F$, the Jacobian of $Q^{-1}\nabla F$
+is $Q^{-1}\operatorname{diag}(F''(u_j))\,dx^d$. For this to be symmetric
+for every $u$, $Q^{-1}$ must commute with every diagonal matrix.
+Translation invariance then forces a flat spectrum (white noise).
+Coloured noise with the unmodified nonlinear gradient drift is therefore
+non-reversible and its stationary law has no explicit Gibbs formula in
+terms of $V$. With white noise, $\exp(-2V/\sigma^2)$ is stationary up
+to normalisation. The preconditioned drift $-Q\nabla V$ restores
+reversibility with respect to the same density. Stationary
+`structure_factor` results are model-specific. [#57](https://github.com/GVourvachakis/exponax-spde/issues/57)
 
 ## Experimental increment API
 
@@ -279,6 +293,9 @@ model here includes its own DC mode.
 ### Kuramoto–Sivashinsky
 
 The two forms use upstream's $L_k=\beta_2|k|^2-\beta_4\sum_j k_j^4$.
+In $d\geq2$ this is the anisotropic, unmixed fourth-order operator
+$\sum_j\partial_j^4$. Keeping it preserves upstream deterministic parity.
+The same regularity screens apply because $\sum_j k_j^4\geq |k|^4/d$.
 With $L_k>0$ the
 exact convolution factor remains positive and grows with the interval
 length. Such a forced unstable mode has no stationary linear variance.
@@ -374,6 +391,10 @@ genuinely higher stochastic order are tracked in
 [#14](https://github.com/GVourvachakis/exponax-spde/issues/14).
 
 ## Exact-flow Allen–Cahn splitting
+
+`StochasticAllenCahn(scheme="strang")` splits the Allen–Cahn reaction and
+linear stochastic flow. `strang_split_step` instead couples an SSA system
+to an SPDE stepper.
 
 `scheme="lie"` and `scheme="strang"` use the exact pointwise reaction
 $\Phi_t(u)=u/\sqrt{u^2+(1-u^2)e^{-2\lambda t}}$. The linear operator in

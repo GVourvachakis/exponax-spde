@@ -13,6 +13,7 @@ from _registry import (
     KS_CONSERVATIVE,
     KS_HEIGHT,
     REGISTRY,
+    SPLIT_TRANSFORMS,
     chunks,
     initial,
 )
@@ -45,6 +46,9 @@ PATHS = {
     41: 3200,
     42: 3200,
     43: 3200,
+    50: 384,
+    51: 256,
+    52: 3200,
 }
 
 
@@ -135,7 +139,9 @@ def test_zero_state_exact_convolution_power(id_):
     check_powers(id_, *one_step_power(REGISTRY[id_]))
 
 
-@pytest.mark.parametrize("equation", REGISTRY, ids=lambda eq: eq.name)
+@pytest.mark.parametrize(
+    "equation", (*REGISTRY, *SPLIT_TRANSFORMS), ids=lambda eq: eq.name
+)
 def test_replay_coarsening_and_transforms(equation):
     n, h = 16, 0.01
     model = equation.stepper(n, h, noise_alpha=2)
@@ -167,7 +173,9 @@ def test_replay_coarsening_and_transforms(equation):
 @pytest.mark.skipif(
     jax.config.jax_enable_x64, reason="Float32 requires JAX_ENABLE_X64 unset."
 )
-@pytest.mark.parametrize("equation", REGISTRY, ids=lambda eq: eq.name)
+@pytest.mark.parametrize(
+    "equation", (*REGISTRY, *SPLIT_TRANSFORMS), ids=lambda eq: eq.name
+)
 def test_float32_contract(equation):
     model = equation.stepper(12, 0.01, noise_alpha=2)
     u = initial(12).astype(jnp.float32)
@@ -192,10 +200,9 @@ ORDER_CASES = (
 FACTORS = (16, 8, 4, 2, 1)
 
 
-def strong_errors(equation, scheme):
-    n, finest, end = 16, 256, 0.25
+def strong_errors(equation, scheme, *, n=16, finest=256, end=0.25, sigma=0.45, alpha=2):
     dt = end / finest
-    options = dict(sigma=0.45, noise_alpha=2)
+    options = dict(sigma=sigma, noise_alpha=alpha)
     additive = scheme == "additive"
     if not additive:
         options.update(noise_type="multiplicative", use_milstein=scheme == "Milstein")
@@ -258,9 +265,9 @@ def test_coupled_strong_orders(index):
     check_coupled_order(*ORDER_CASES[index], 10 + index)
 
 
-def check_coupled_order(equation, scheme, band, id_):
+def check_coupled_order(equation, scheme, band, id_, **options):
     paths = PATHS[id_]
-    squares = chunks(strong_errors(equation, scheme), paths, 245000 + id_)
+    squares = chunks(strong_errors(equation, scheme, **options), paths, 245000 + id_)
     mean = squares.mean(axis=0)
     rms_se = squares.std(axis=0, ddof=1) / (2 * np.sqrt(mean * paths))
     rse = np.max(rms_se / np.sqrt(mean))
