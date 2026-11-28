@@ -7,6 +7,10 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Added additive stochastic Kuramoto–Sivashinsky in height and 1-D
+  conservative forms. Both default to unforced DC. Diffusion and Burgers
+  now also expose `mean_noise`. [#32](https://github.com/GVourvachakis/exponax-spde/issues/32)
+
 - Allen–Cahn supports Lie and Strang splitting with the exact collocated reaction
   flow and additive heat convolution. `mean_noise=False` suppresses direct DC
   forcing. [#12](https://github.com/GVourvachakis/exponax-spde/issues/12)

@@ -13,7 +13,13 @@ from ._rollout import stochastic_ensemble_rollout, stochastic_rollout
 from ._splitting import strang_split_step
 from ._warnings import NoiseRegularityWarning, TamingOrderWarning
 from .nonlin_fun import TamedPolynomialNonlinearFun
-from .stepper import StochasticAllenCahn, StochasticBurgers, StochasticDiffusion
+from .stepper import (
+    StochasticAllenCahn,
+    StochasticBurgers,
+    StochasticDiffusion,
+    StochasticKuramotoSivashinsky,
+    StochasticKuramotoSivashinskyConservative,
+)
 
 __version__ = _distribution_version("exponax-spde")
 
@@ -21,6 +27,8 @@ __all__ = [
     "StochasticAllenCahn",
     "StochasticBurgers",
     "StochasticDiffusion",
+    "StochasticKuramotoSivashinsky",
+    "StochasticKuramotoSivashinskyConservative",
     "TamedPolynomialNonlinearFun",
     "NoiseRegularityWarning",
     "TamingOrderWarning",

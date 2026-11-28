@@ -148,9 +148,11 @@ Each class is available at the `exponax_spde` root and in
 | `StochasticAllenCahn` | Periodic Allen–Cahn in 1-D, 2-D and 3-D | Additive or multiplicative, with optional Milstein. Lie and Strang are additive only. |
 | `StochasticDiffusion` | Periodic diffusion with positive scalar diffusivity | Additive, with exact drift and convolution on the chosen Fourier grid |
 | `StochasticBurgers` | Periodic 1-D Burgers with either upstream convection form | Additive, with ETDRK1 as the default drift order |
+| `StochasticKuramotoSivashinsky` | Periodic KS height equation in 1-D, 2-D and 3-D | Additive, with DC unforced by default |
+| `StochasticKuramotoSivashinskyConservative` | Periodic 1-D conservative-form KS | Additive, with DC unforced by default |
 
-Diffusion and Burgers accept the upstream drift parameters and two additional
-keyword-only arguments, `sigma` and `noise_alpha`. Supply a JAX key to take a
+Diffusion, Burgers and KS accept the upstream drift parameters and the
+noise keywords `sigma`, `noise_alpha` and `mean_noise`. Supply a JAX key to take a
 step or use the stochastic rollout and increment APIs. For the assumptions
 behind the warnings, see the [equation-specific regularity screens](docs/noise_model.md#equation-specific-regularity-screens).
 
