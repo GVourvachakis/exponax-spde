@@ -5,7 +5,7 @@ from __future__ import annotations
 import equinox as eqx
 import jax
 import jax.numpy as jnp
-from exponax import BaseStepper, fft, ifft
+from exponax import BaseStepper, fft, ifft, spectral
 from jaxtyping import Array, Complex, Float, PRNGKeyArray
 
 from .._warnings import NoiseRegularityWarning, TamingOrderWarning, _warn_at_caller
@@ -69,6 +69,16 @@ class _BaseStochasticStepper(BaseStepper):
     _propagator: Array
     _increment_amplitude: Array
     _wiener_variance: Array | None
+
+    def _prepare_additive_noise(self, sigma: float, noise_alpha: float) -> None:
+        self.sigma = sigma
+        self.noise_alpha = noise_alpha
+        self.noise_type = "additive"
+        self.use_milstein = False
+        d, extent, n = self.num_spatial_dims, self.domain_extent, self.num_points
+        derivative = spectral.build_derivative_operator(d, extent, n)
+        linear = self._build_linear_operator(derivative)
+        self._prepare_noise(linear.real, derivative, d, extent, n, self.dt)
 
     def _prepare_noise(
         self,

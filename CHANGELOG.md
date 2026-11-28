@@ -5,6 +5,13 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- Added `StochasticDiffusion` and `StochasticBurgers` with additive
+  Q-Wiener noise, available at the package root and in `exponax_spde.stepper`.
+  Diffusion uses exact linear drift and Burgers supports 1-D.
+  [#32](https://github.com/GVourvachakis/exponax-spde/issues/32)
+
 ### Fixed
 
 - Completed the temporary 0.3 migration messages for the old stochastic
@@ -25,7 +32,8 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   accepts traced sine offsets. Temporary import errors guide migration until
   0.4.0. See the [migration guide](docs/migration-0.3.md).
   [#3](https://github.com/GVourvachakis/exponax-spde/issues/3),
-  [exponax PR #101](https://github.com/Ceyron/exponax/pull/101)
+  [exponax PR #110](https://github.com/Ceyron/exponax/pull/110),
+  [exponax PR #109](https://github.com/Ceyron/exponax/pull/109)
 
 ## [0.2.0] - 2026-11-28
 

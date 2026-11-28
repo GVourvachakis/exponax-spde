@@ -241,6 +241,27 @@ JAX transformation.
 [Regularity #8](https://github.com/GVourvachakis/exponax-spde/issues/8) ·
 [Figure regeneration #17](https://github.com/GVourvachakis/exponax-spde/issues/17)
 
+### Equation-specific regularity screens
+
+For scalar periodic diffusion with positive diffusivity, the Fourier symbol
+is $L_k=-\nu|k|^2$. At any fixed $t>0$, high-mode stochastic convolution
+powers decay as $|k|^{-2(\alpha+1)}$. Counting modes in shells gives finite
+point variance when $\alpha > d/2-1$. At or below that threshold,
+`StochasticDiffusion` emits `NoiseRegularityWarning` for nonzero concrete
+`sigma`. This derived screen follows from Gaussian convolution regularity
+and semigroup smoothing. The finite-grid solution remains available.
+[Da Prato & Zabczyk (2014), §§5.1.2, 5.4.1 and 5.5.3](https://doi.org/10.1017/CBO9781107295513)
+
+For viscous Burgers in one dimension the same bound includes every
+$\alpha\geq 0$. Writing the quadratic drift in flux form leaves a
+first spatial derivative on the smoothing semigroup, with an integrable
+$t^{-1/2}$ singularity. This gives a derived local periodic screen, so
+`StochasticBurgers` accepts white noise without a roughness warning.
+Da Prato, Debussche & Temam prove mild existence and uniqueness for additive
+white noise on an interval with Dirichlet data in Theorem 3.1. The periodic
+model here includes its own DC mode.
+[Da Prato, Debussche & Temam (1994)](https://doi.org/10.1007/BF01194987)
+
 ## Drift order
 
 `StochasticAllenCahn(order=k)` selects the deterministic exponential

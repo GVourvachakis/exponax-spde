@@ -7,6 +7,8 @@ import exponax_spde as spde
 
 ROOT_API = [
     "StochasticAllenCahn",
+    "StochasticBurgers",
+    "StochasticDiffusion",
     "TamedPolynomialNonlinearFun",
     "NoiseRegularityWarning",
     "TamingOrderWarning",
@@ -26,7 +28,10 @@ ROOT_API = [
     ("module", "exports"),
     [
         (spde, ROOT_API),
-        (spde.stepper, ["StochasticAllenCahn", "phi1"]),
+        (
+            spde.stepper,
+            ["StochasticAllenCahn", "StochasticBurgers", "StochasticDiffusion", "phi1"],
+        ),
         (spde.nonlin_fun, ["TamedPolynomialNonlinearFun"]),
     ],
 )
@@ -48,6 +53,10 @@ def test_public_namespace(module, exports):
 
 def test_stochastic_classes_use_upstream_bases():
     assert issubclass(spde.StochasticAllenCahn, exponax.BaseStepper)
+    assert issubclass(spde.StochasticBurgers, exponax.stepper.Burgers)
+    assert issubclass(spde.StochasticDiffusion, exponax.stepper.Diffusion)
+    for name in ("StochasticAllenCahn", "StochasticBurgers", "StochasticDiffusion"):
+        assert getattr(spde, name) is getattr(spde.stepper, name)
     assert issubclass(
         spde.TamedPolynomialNonlinearFun, exponax.nonlin_fun.BaseNonlinearFun
     )

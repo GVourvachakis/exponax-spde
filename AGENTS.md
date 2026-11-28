@@ -10,7 +10,7 @@ and a Strang-split hybrid scaffold. Deterministic behaviour must agree with `exp
 
 ## Layout
 
-- `exponax_spde/stepper/_allen_cahn.py` contains the SPDE stepper.
+- `exponax_spde/stepper/` contains the SPDE steppers and their private shared base.
 - `exponax_spde/_rollout.py`, `_diagnostics.py` and `_splitting.py` contain the
   stochastic utilities. `exponax_spde/_warnings.py` defines the warning classes.
 - `exponax_spde/nonlin_fun/_tamed_polynomial.py` contains the tamed polynomial nonlinearity.
@@ -92,6 +92,10 @@ and a Strang-split hybrid scaffold. Deterministic behaviour must agree with `exp
   for the statistic used by the precision gate. Record the pilot and calculation
   in the design note. Never size the sample from a Gaussian assumption. Aim for
   relative standard error below about 3% and justify tolerances from it.
+- For heavy-tailed squared errors or powers, use an independent pilot of at least
+  1,024 paths. Compute a one-sided 95% bootstrap upper bound of the pilot CV
+  using 2,000 fixed-seed resamples of entire paths. Use this upper bound to
+  plan for a 3% relative SE, with the delta method for RMS.
 - For five-SE must-pass detection gates, size the sample for 99.9% power
   using ceil(((5 + 3.09) × CV)²), rounding up to a batch. Use the 90% rule
   with 1.28 only for rows allowed to be INCONCLUSIVE. The pilot CV is the

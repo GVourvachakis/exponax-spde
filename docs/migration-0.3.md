@@ -48,7 +48,9 @@ The required exponax 0.2.1 produces a single output channel for
 `Discontinuities` even on a multidimensional grid. Update shape expectations
 from `(d, *N)` to `(1, *N)` where older code observed repeated masks.
 `SineWaves1d` accepts traced offsets. Concrete offsets still follow its
-normalisation constraints.
+normalisation constraints. See [exponax PR #110](https://github.com/Ceyron/exponax/pull/110)
+for discontinuities and [exponax PR #109](https://github.com/Ceyron/exponax/pull/109)
+for traced sine offsets.
 
 ## Extras
 
