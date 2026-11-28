@@ -1,0 +1,69 @@
+"""Stochastic diffusion on a periodic grid."""
+
+import jax
+import jax.numpy as jnp
+from exponax.stepper import Diffusion
+
+from ._base import (
+    _BaseStochasticStepper,
+    _validate_noise_parameters,
+    _warn_for_rough_noise,
+)
+
+
+class StochasticDiffusion(_BaseStochasticStepper, Diffusion):
+    """Exact Fourier step for diffusion with additive Q-Wiener noise.
+
+    The constructor follows exponax's Diffusion for positive scalar diffusivity.
+    `sigma` sets the physical noise amplitude. `noise_alpha` controls the
+    covariance spectrum `(1 + |k|²)^(-noise_alpha)`. The stochastic
+    convolution is exact on the chosen spatial grid.
+    """
+
+    def __init__(
+        self,
+        num_spatial_dims: int,
+        domain_extent: float,
+        num_points: int,
+        dt: float,
+        *,
+        diffusivity: float = 0.01,
+        sigma: float = 0.1,
+        noise_alpha: float = 1.0,
+    ):
+        coefficient = jnp.asarray(diffusivity)
+        if coefficient.ndim != 0 or (
+            not isinstance(diffusivity, jax.core.Tracer)
+            and not (0 < diffusivity < float("inf"))
+        ):
+            raise ValueError("diffusivity must be a positive scalar.")
+        concrete = _validate_noise_parameters(
+            (
+                ("sigma", sigma),
+                ("noise_alpha", noise_alpha),
+                ("diffusivity", diffusivity),
+            )
+        )
+        if concrete:
+            _warn_for_rough_noise(
+                num_spatial_dims,
+                sigma,
+                diffusivity,
+                noise_alpha,
+                "Additive diffusion noise with noise_alpha <= d/2 - 1 has divergent "
+                "continuum point variance. The finite-grid solution is available.",
+            )
+
+        # Upstream accepts a Python float or an array of per-axis diffusivities.
+        isotropic = (
+            diffusivity
+            if isinstance(diffusivity, float)
+            else jnp.broadcast_to(
+                coefficient.astype(jnp.result_type(1.0, coefficient)),
+                (num_spatial_dims,),
+            )
+        )
+        super().__init__(
+            num_spatial_dims, domain_extent, num_points, dt, diffusivity=isotropic
+        )
+        self._prepare_additive_noise(sigma, noise_alpha)

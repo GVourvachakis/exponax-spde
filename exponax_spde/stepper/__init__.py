@@ -4,8 +4,10 @@ from typing import NoReturn as _NoReturn
 
 from ._allen_cahn import StochasticAllenCahn
 from ._base import phi1
+from ._burgers import StochasticBurgers
+from ._diffusion import StochasticDiffusion
 
-__all__ = ["StochasticAllenCahn", "phi1"]
+__all__ = ["StochasticAllenCahn", "StochasticBurgers", "StochasticDiffusion", "phi1"]
 
 
 _STOCHASTIC_MOVED = (
