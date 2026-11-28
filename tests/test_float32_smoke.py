@@ -101,3 +101,18 @@ def test_float32_band_noise():
     assert increment.dtype == jnp.complex64 and out.dtype == jnp.float32
     assert np.asarray(increment)[0, 0] == 0
     assert np.isfinite(np.asarray(out)).all()
+
+
+@pytest.mark.parametrize(
+    "cls",
+    [spde.StochasticNavierStokesVorticity, spde.StochasticKolmogorovFlowVorticity],
+)
+def test_float32_vorticity_step(cls):
+    model = cls(2, 2 * np.pi, 8, 0.001, noise_spectrum=spde.noise.Band(1, 3))
+    key = jax.random.key(290329)
+    state = jnp.zeros((1, 8, 8), dtype=jnp.float32)
+    increment = jax.jit(lambda k: model.sample_increment(k))(key)
+    out = jax.jit(lambda u, k: model(u, key=k))(state, key)
+    assert out.dtype == jnp.float32 and increment.dtype == jnp.complex64
+    assert np.asarray(increment)[0, 0, 0] == 0
+    assert np.isfinite(np.asarray(out)).all()

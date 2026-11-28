@@ -151,6 +151,8 @@ Each class is available at the `exponax_spde` root and in
 | `StochasticBurgers` | Periodic 1-D Burgers with either upstream convection form | Additive, with ETDRK1 as the default drift order |
 | `StochasticKuramotoSivashinsky` | Periodic KS height equation in 1-D, 2-D and 3-D with upstream's anisotropic unmixed fourth-order operator | Additive, with DC unforced by default |
 | `StochasticKuramotoSivashinskyConservative` | Periodic 1-D conservative-form KS | Additive, with DC unforced by default |
+| `StochasticNavierStokesVorticity` | Periodic 2-D Navier–Stokes vorticity | Additive, with unforced DC |
+| `StochasticKolmogorovFlowVorticity` | Periodic 2-D vorticity with a deterministic sinusoidal drive | Additive, with unforced DC |
 
 | Supporting class | Purpose |
 | --- | --- |

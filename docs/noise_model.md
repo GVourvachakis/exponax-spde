@@ -307,8 +307,8 @@ Warnings occur at construction only. With $\sigma=0$ there is no
 stochastic forcing. With $\nu=0$ the model is a grid-level SDE system with
 no continuum claim and no regularity warning. Negative `noise_alpha`,
 `sigma` and `diffusivity` raise `ValueError`. Enabling Milstein always
-requires trace-class noise ($\alpha>d/2$) and raises `ValueError`
-otherwise.
+requires a decay exponent greater than $d$ ($\alpha>d/2$ for Matérn)
+and raises `ValueError` otherwise.
 
 The sign checks accept Python scalars and concrete JAX scalar arrays.
 During transformations that construct the stepper, a traced argument
@@ -381,6 +381,51 @@ large-scale behaviour.
 [Duan & Ervin (2001)](https://doi.org/10.1016/S0362-546X(99)00259-X) ·
 [Hutzenthaler, Jentzen & Salimova (2018)](https://doi.org/10.4310/CMS.2018.v16.n6.a2) ·
 [Cuerno & Lauritsen (1995)](https://doi.org/10.1103/PhysRevE.52.4853)
+
+### Navier–Stokes and Kolmogorov vorticity
+
+Both 2-D solvers add a Fourier OU increment to exponax's deterministic
+step. The linear symbol is $L_k=-\nu |k|^2+\lambda$, where
+`drag` is $\lambda$. Kolmogorov flow also includes the deterministic
+sinusoidal drive. The random increment always has zero DC. The mean is
+constant at zero drag. For nonzero drag it follows the upstream
+deterministic law $\bar\omega(t)=e^{\lambda t}\bar\omega(0)$.
+
+**Derived screen.** If $q_k$ decays as $|k|^{-p}$, the high-mode OU power
+scales as $|k|^{-p-2}$ for positive viscosity. The sum for 2-D point
+variance converges for $p>0$. A nonzero forcing with decay exponent at
+most zero emits a warning. This is a sufficient screen for finite
+point variance of the convolution. It gives no general well-posedness
+claim for a singular nonlinear equation.
+
+**Published context.** The velocity space–time white noise studied by
+Da Prato & Debussche corresponds to vorticity power growing as $|k|^2$
+(roughly Matérn $\alpha=-1$). It lies outside this screen and the supported
+Matérn range. The finitely forced setting studied by Hairer & Mattingly
+lies inside the screen and can be represented by finite-support spectra
+such as `Band`. An annular Band can include more modes than a specific
+finite forcing set. The regularity screen gives no ergodicity guarantee.
+[Da Prato & Debussche (2002)](https://doi.org/10.1006/jfan.2002.3919) ·
+[Hairer & Mattingly (2006)](https://doi.org/10.4007/annals.2006.164.993) ·
+[E, Mattingly & Sinai (2001)](https://doi.org/10.1007/s002201224083)
+
+For the budget diagnostic, use squared norms (twice enstrophy and energy).
+Parseval weights give the vorticity norm from squared
+vorticity and the velocity norm from the same sum with the nonzero-mode
+weight $1/|k|^2$. The nonlinear terms cancel in both. With $\mu=-\lambda$,
+the undriven enstrophy budget subtracts
+$2(\nu\,\mathbb{E}\|\nabla\omega\|^2+\mu\,\mathbb{E}\|\omega\|^2)$
+and adds the Itô noise injection. Energy uses the same mode weights
+throughout. The test checks a fixed-grid time-discrete residual with
+left-step dissipation quadrature.
+[Kuksin & Shirikyan (2012), §5.1](https://doi.org/10.1017/CBO9781139137119) ·
+[Boffetta & Ecke (2012)](https://doi.org/10.1146/annurev-fluid-120710-101240)
+
+The coupled-path strong convergence checks are also fixed-grid checks.
+The more general time-discretisation results in the literature address
+different schemes and assumptions.
+[Carelli & Prohl (2012)](https://doi.org/10.1137/110845008) ·
+[Bessaih & Millet (2019)](https://doi.org/10.1093/imanum/dry058)
 
 ### Mean-mode policy
 
