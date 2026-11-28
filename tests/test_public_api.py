@@ -67,3 +67,39 @@ def test_migration_errors(module, name, replacement):
         getattr(module, name)
 
     assert str(exc.value) == f"{module.__name__}.{name} has moved. Use {replacement}."
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "BaseNonlinearFun",
+        "ConvectionNonlinearFun",
+        "GeneralNonlinearFun",
+        "GradientNormNonlinearFun",
+        "Leray",
+        "PolynomialNonlinearFun",
+        "ProjectedConvection3d",
+        "ProjectedConvection3dKolmogorov",
+        "VorticityConvection2d",
+        "VorticityConvection2dKolmogorov",
+        "ZeroNonlinearFun",
+    ],
+)
+def test_nonlinear_migration_errors(name):
+    with pytest.raises(AttributeError) as exc:
+        getattr(spde.nonlin_fun, name)
+
+    assert str(exc.value) == (
+        f"exponax_spde.nonlin_fun.{name} has moved. Use exponax.nonlin_fun.{name}."
+    )
+
+
+def test_removed_stochastic_namespace():
+    guidance = "moved; use exponax_spde.stepper or exponax_spde.StochasticAllenCahn"
+    with pytest.raises(AttributeError) as attribute:
+        _ = spde.stepper.stochastic
+    with pytest.raises(ImportError) as imported:
+        import exponax_spde.stepper.stochastic  # noqa: F401
+
+    assert str(attribute.value) == str(imported.value) == guidance
+    assert "stochastic" not in dir(spde.stepper)
