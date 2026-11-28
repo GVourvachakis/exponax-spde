@@ -52,9 +52,11 @@ from __future__ import annotations
 from typing import Literal
 
 import equinox as eqx
+import jax
 import jax.numpy as jnp
-from exponax import spectral
-from jaxtyping import Complex
+from exponax import fft, ifft, spectral
+from exponax.nonlin_fun import ZeroNonlinearFun
+from jaxtyping import Array, Complex
 
 from ..nonlin_fun import TamedPolynomialNonlinearFun
 from ._base import (
@@ -63,6 +65,35 @@ from ._base import (
     _warn_for_rough_noise,
     _warn_for_taming,
 )
+
+
+def _reaction_flow(u: Array, scaled_time: float) -> Array:
+    def forward():
+        decay = jnp.exp(-scaled_time)
+        weight = jnp.sqrt(-jnp.expm1(-2 * scaled_time))
+        denominator = jnp.hypot(decay, weight * u)
+        return u / jnp.where(denominator == 0, 1, denominator)
+
+    def backward():
+        magnitude = jnp.abs(u)
+        numerator = u * jnp.exp(scaled_time)
+        inside = jnp.hypot(
+            jnp.sqrt(jnp.maximum(0, (1 - magnitude) * (1 + magnitude))), numerator
+        )
+        # Backward trajectories outside [-1, 1] have a finite-time pole.
+        scaled = jnp.sqrt(-jnp.expm1(2 * scaled_time)) * magnitude
+        outside = jnp.sqrt((1 - scaled) * (1 + scaled))
+        denominator = jnp.where(magnitude <= 1, inside, outside)
+        equilibrium = (magnitude == 1) & (denominator == 0)
+        return jnp.where(
+            equilibrium, u, numerator / jnp.where(equilibrium, 1, denominator)
+        )
+
+    return jax.lax.cond(
+        scaled_time == 0,
+        lambda: u,
+        lambda: jax.lax.cond(scaled_time > 0, forward, backward),
+    )
 
 
 class StochasticAllenCahn(_BaseStochasticStepper):
@@ -140,8 +171,8 @@ class StochasticAllenCahn(_BaseStochasticStepper):
 
         Recommended for large ``lambda_`` or large ``sigma``.  Set to
         ``False`` only when comparing against an untamed deterministic
-        reference (``exponax.stepper.reaction.AllenCahn``).  Defaults
-        to ``True``.
+        reference (``exponax.stepper.reaction.AllenCahn``). The default
+        ``None`` resolves to ``True`` for ETDRK and ``False`` for splitting.
     - `use_milstein`: Whether to add the first-order Milstein correction
         for multiplicative noise. Enabling it requires trace-class noise
         (``noise_alpha > num_spatial_dims / 2``); the term is applied only
@@ -153,7 +184,15 @@ class StochasticAllenCahn(_BaseStochasticStepper):
         because taming changes the drift by O(h), limiting accuracy to
         first order relative to the untamed model. A traced noise
         parameter suppresses this construction-time warning.
-    - `dealiasing_fraction`: The fraction of the highest wavenumbers to
+    - `scheme`: ``"etdrk"`` (default), ``"lie"`` or ``"strang"``. The split
+        schemes use exact pointwise reaction and a heat-convolution step.
+        They require additive noise, ``order=1``, and no taming or Milstein.
+        The nonlinear reaction is collocated without dealiasing. The
+        convolution and coarsening use only the diffusion symbol.
+    - `mean_noise`: Include DC in the forcing (default ``True``).
+        Setting it to ``False`` also removes DC from the Milstein centring
+        variance. Reaction can still change the spatial mean.
+    - `dealiasing_fraction`: For ETDRK, the fraction of the highest wavenumbers to
         dealias in the nonlinear evaluation.  Default ``2/3`` (Orszag's
         rule); ``1/2`` is tighter for the cubic nonlinearity.
 
@@ -249,6 +288,7 @@ class StochasticAllenCahn(_BaseStochasticStepper):
     diffusivity: float
     lambda_: float
     use_taming: bool
+    scheme: str = eqx.field(static=True)
     _dealiasing_fraction_stoch: float
 
     def __init__(
@@ -263,11 +303,24 @@ class StochasticAllenCahn(_BaseStochasticStepper):
         noise_type: Literal["additive", "multiplicative"] = "additive",
         sigma: float = 0.1,
         noise_alpha: float = 1.0,
-        use_taming: bool = True,
+        use_taming: bool | None = None,
         use_milstein: bool = False,
         order: int = 1,
         dealiasing_fraction: float = 2.0 / 3.0,
+        scheme: Literal["etdrk", "lie", "strang"] = "etdrk",
+        mean_noise: bool = True,
     ) -> None:
+        if scheme not in ("etdrk", "lie", "strang"):
+            raise ValueError("scheme must be 'etdrk', 'lie' or 'strang'.")
+        if use_taming is None:
+            use_taming = scheme == "etdrk"
+        if scheme != "etdrk":
+            if noise_type != "additive" or use_milstein:
+                raise ValueError("Splitting requires additive noise without Milstein.")
+            if order != 1:
+                raise ValueError("Splitting requires order=1.")
+            if use_taming:
+                raise ValueError("Splitting requires use_taming=False or None.")
         if order not in (1, 2, 3, 4):
             raise ValueError("order must be one of 1, 2, 3 or 4.")
 
@@ -310,6 +363,7 @@ class StochasticAllenCahn(_BaseStochasticStepper):
         self.sigma = sigma
         self.noise_alpha = noise_alpha
         self.use_taming = use_taming
+        self.scheme = scheme
         self.use_milstein = use_milstein
         self._dealiasing_fraction_stoch = dealiasing_fraction
 
@@ -326,7 +380,13 @@ class StochasticAllenCahn(_BaseStochasticStepper):
             "The Allen–Cahn linear symbol must be real.",
         )
         self._prepare_noise(
-            linear_symbol, deriv_op, num_spatial_dims, domain_extent, num_points, dt
+            linear_symbol,
+            deriv_op,
+            num_spatial_dims,
+            domain_extent,
+            num_points,
+            dt,
+            mean_noise=mean_noise,
         )
 
         # ── BaseStepper.__init__ (confirmed signature) ─────────────────
@@ -339,7 +399,7 @@ class StochasticAllenCahn(_BaseStochasticStepper):
             num_points=num_points,
             dt=dt,
             num_channels=1,
-            order=order,
+            order=order if scheme == "etdrk" else 0,
         )
 
     # ── Abstract methods required by BaseStepper ──────────────────────
@@ -358,12 +418,14 @@ class StochasticAllenCahn(_BaseStochasticStepper):
         Their sum recovers ``ν Δu + λu - λu³ = ν Δu + λ(u - u³)``. ✓
         """
         laplacian = jnp.sum(derivative_operator**2, axis=0, keepdims=True)
+        if self.scheme != "etdrk":
+            return self.diffusivity * laplacian
         return self.diffusivity * laplacian + self.lambda_
 
     def _build_nonlinear_fun(
         self,
         derivative_operator: Complex[Array, "D ... (N//2)+1"],
-    ) -> TamedPolynomialNonlinearFun:
+    ) -> TamedPolynomialNonlinearFun | ZeroNonlinearFun:
         """Nonlinear function 𝒩(u) = -λu³  (cubic part only).
 
         The complementary linear part ``+λu`` is handled by the ETD operator.
@@ -371,6 +433,8 @@ class StochasticAllenCahn(_BaseStochasticStepper):
         forward them to the tamed polynomial helper which handles dealiasing
         and optional Hutzenthaler-Jentzen taming.
         """
+        if self.scheme != "etdrk":
+            return ZeroNonlinearFun(self.num_spatial_dims, self.num_points)
         # Polynomial coefficients for -λ u³
         coeffs = [0.0, 0.0, 0.0, -float(self.lambda_)]
         return TamedPolynomialNonlinearFun(
@@ -381,3 +445,24 @@ class StochasticAllenCahn(_BaseStochasticStepper):
             dealiasing_fraction=self._dealiasing_fraction_stoch,
             use_taming=self.use_taming,
         )
+
+    def step_with_increment(
+        self,
+        u_hat: Complex[Array, "1 ... (N//2)+1"],
+        increment: Complex[Array, "1 ... (N//2)+1"],
+    ) -> Complex[Array, "1 ... (N//2)+1"]:
+        """Apply the ETDRK or exact-reaction split step with a supplied increment."""
+        if self.scheme == "etdrk":
+            return super().step_with_increment(u_hat, increment)
+
+        d, n = self.num_spatial_dims, self.num_points
+        t = self.lambda_ * self.dt
+        if self.scheme == "strang":
+            t = t / 2
+        u = ifft(u_hat, num_spatial_dims=d, num_points=n)
+        pre = fft(_reaction_flow(u, t), num_spatial_dims=d)
+        advanced = super().step_with_increment(pre, increment)
+        if self.scheme == "lie":
+            return advanced
+        u = ifft(advanced, num_spatial_dims=d, num_points=n)
+        return fft(_reaction_flow(u, t), num_spatial_dims=d)

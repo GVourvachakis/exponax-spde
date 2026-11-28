@@ -156,6 +156,8 @@ def _validate_richardson_pair(coarse, fine):
         "noise_type",
         "sigma",
         "noise_alpha",
+        "mean_noise",
+        "scheme",
     ):
         a = getattr(coarse, name, None)
         b = getattr(fine, name, None)

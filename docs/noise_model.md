@@ -334,6 +334,30 @@ entry points take two fewer transforms. Stochastic stage integrals for
 genuinely higher stochastic order are tracked in
 [#14](https://github.com/GVourvachakis/exponax-spde/issues/14).
 
+## Exact-flow Allen–Cahn splitting
+
+`scheme="lie"` and `scheme="strang"` use the exact pointwise reaction
+$\Phi_t(u)=u/\sqrt{u^2+(1-u^2)e^{-2\lambda t}}$. The linear operator in
+both cases is $L=\nu\Delta$. With exact heat convolution $O_h$, one
+Lie step is $e^{hL}\Phi_h(u)+O_h$. Strang applies a half reaction,
+then $e^{hL}\cdot+O_h$, then the second half reaction. The nonlinear
+substep is collocated without dealiasing. The Strang post-flow changes
+the law of the final state even when the initial field is zero.
+`sample_increment` and `coarsen_increments` refer to the linear
+heat-convolution substep in both schemes.
+
+The default scheme is ETDRK. `use_taming=None` enables taming for ETDRK
+and disables it for splitting. Splitting requires additive noise and
+`order=1`, with neither taming nor Milstein. Deterministic splitting
+has first order for Lie and second order for Strang on smooth fixed
+grids. For 1-D additive space-time white noise, analyses of the
+reaction-then-diffusion splitting give strong rates near $1/4$ and
+weak rate $1/2$ under the papers' hypotheses. These results concern
+the analysed schemes and boundary conditions. Our periodic coloured
+noise order test records a diagnostic. [Bréhier & Goudenège (2019)](https://doi.org/10.3934/dcdsb.2019077) ·
+[Bréhier & Goudenège (2020)](https://doi.org/10.1007/s10543-019-00788-x) ·
+[Bréhier, Cui & Hong (2019)](https://doi.org/10.1093/imanum/dry052)
+
 ## Weak extrapolation
 
 Richardson extrapolation estimates an expected terminal observable.

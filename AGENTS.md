@@ -115,7 +115,7 @@ and a Strang-split hybrid scaffold. Deterministic behaviour must agree with `exp
   Treat review comments as change requests.
 - Couple Brownian paths for strong-convergence tests by combining fine increments into
   coarse increments with the scheme's propagation weights.
-- With `sigma=0` and taming off, the stepper must match
+- With `scheme="etdrk"`, `sigma=0` and taming off, Allen–Cahn must match
   `exponax.stepper.reaction.AllenCahn` at the same `order`. Pass `order` explicitly.
   The exponax default is 2.
 - Document each feature's noise regularity requirements. Milstein needs trace-class

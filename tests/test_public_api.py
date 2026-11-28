@@ -1,3 +1,4 @@
+from inspect import Parameter, signature
 from types import ModuleType
 
 import exponax
@@ -112,3 +113,14 @@ def test_removed_stochastic_namespace():
 
     assert str(attribute.value) == str(imported.value) == guidance
     assert "stochastic" not in dir(spde.stepper)
+
+
+def test_allen_cahn_scheme_keyword_defaults():
+    params = signature(spde.StochasticAllenCahn).parameters
+    for name, default in (
+        ("scheme", "etdrk"),
+        ("mean_noise", True),
+        ("use_taming", None),
+    ):
+        assert params[name].kind == Parameter.KEYWORD_ONLY
+        assert params[name].default is default or params[name].default == default

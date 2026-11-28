@@ -145,7 +145,7 @@ Each class is available at the `exponax_spde` root and in
 
 | Stepper | Equation | Noise |
 | --- | --- | --- |
-| `StochasticAllenCahn` | Periodic Allen–Cahn in 1-D, 2-D and 3-D | Additive or multiplicative, with optional Milstein |
+| `StochasticAllenCahn` | Periodic Allen–Cahn in 1-D, 2-D and 3-D | Additive or multiplicative, with optional Milstein. Lie and Strang are additive only. |
 | `StochasticDiffusion` | Periodic diffusion with positive scalar diffusivity | Additive, with exact drift and convolution on the chosen Fourier grid |
 | `StochasticBurgers` | Periodic 1-D Burgers with either upstream convection form | Additive, with ETDRK1 as the default drift order |
 
@@ -153,6 +153,10 @@ Diffusion and Burgers accept the upstream drift parameters and two additional
 keyword-only arguments, `sigma` and `noise_alpha`. Supply a JAX key to take a
 step or use the stochastic rollout and increment APIs. For the assumptions
 behind the warnings, see the [equation-specific regularity screens](docs/noise_model.md#equation-specific-regularity-screens).
+
+For Allen–Cahn, choose `scheme="lie"` or `scheme="strang"` for
+[taming-free exact reaction splitting](docs/noise_model.md#exact-flow-allencahn-splitting).
+ETDRK remains the default.
 
 ### Stochastic Allen-Cahn (`StochasticAllenCahn`)
 

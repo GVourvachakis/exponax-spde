@@ -7,6 +7,10 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Allen–Cahn supports Lie and Strang splitting with the exact collocated reaction
+  flow and additive heat convolution. `mean_noise=False` suppresses direct DC
+  forcing. [#12](https://github.com/GVourvachakis/exponax-spde/issues/12)
+
 - Added `StochasticDiffusion` and `StochasticBurgers` with additive
   Q-Wiener noise, available at the package root and in `exponax_spde.stepper`.
   Diffusion uses exact linear drift and Burgers supports 1-D.
