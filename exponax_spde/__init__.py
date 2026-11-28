@@ -1,6 +1,7 @@
 """Stochastic PDE solvers and utilities for exponax."""
 
 from importlib.metadata import version as _distribution_version
+from typing import NoReturn as _NoReturn
 
 from . import nonlin_fun, stepper
 from ._diagnostics import (
@@ -57,7 +58,7 @@ _REMOVED = {
 }
 
 
-def __getattr__(name: str) -> None:
+def __getattr__(name: str) -> _NoReturn:
     if name in _REMOVED:
         raise AttributeError(f"{__name__}.{name} has moved. Use exponax.{name}.")
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

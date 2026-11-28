@@ -1,12 +1,21 @@
 """Stochastic PDE steppers."""
 
+from typing import NoReturn as _NoReturn
+
 from ._allen_cahn import StochasticAllenCahn, phi1
 
 __all__ = ["StochasticAllenCahn", "phi1"]
 
 
-def __getattr__(name: str) -> None:
+_STOCHASTIC_MOVED = (
+    "moved; use exponax_spde.stepper or exponax_spde.StochasticAllenCahn"
+)
+
+
+def __getattr__(name: str) -> _NoReturn:
     # Migration messages for v0.3.0. Remove in v0.4.0.
+    if name == "stochastic":
+        raise AttributeError(_STOCHASTIC_MOVED)
     if name in {"Burgers", "generic", "reaction", "HeatEquation"}:
         replacement = "Diffusion" if name == "HeatEquation" else name
         raise AttributeError(

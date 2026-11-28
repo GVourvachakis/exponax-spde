@@ -5,6 +5,11 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- Completed the temporary 0.3 migration messages for the old stochastic
+  namespace and deterministic nonlinear functions.
+
 ### Removed (breaking)
 
 - Removed the deterministic exponax copies and re-exports, including
