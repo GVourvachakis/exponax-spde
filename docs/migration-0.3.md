@@ -35,11 +35,9 @@ stochastic add-on. Installing the add-on installs exponax.
 | Warnings under `exponax_spde.stepper.stochastic` | Same warning classes at the `exponax_spde` root |
 
 `TamedPolynomialNonlinearFun` is available at the root and under
-`exponax_spde.nonlin_fun`. In 0.3, removed deterministic attributes on the
-root, `stepper` and `nonlin_fun` raise errors naming their upstream
-replacements. Attribute access or a direct import of
-`exponax_spde.stepper.stochastic` raises an error pointing to the new
-stepper paths. These migration messages are scheduled for removal in 0.4.
+`exponax_spde.nonlin_fun`. Version 0.4 removes the temporary migration messages
+and the `exponax_spde.stepper.stochastic` import stub. Use the replacement
+paths above.
 Private vendored modules were removed.
 
 ## Initial conditions

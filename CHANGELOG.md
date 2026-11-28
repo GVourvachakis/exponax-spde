@@ -5,6 +5,13 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Removed (breaking)
+
+- Removed the temporary 0.3 deterministic-name migration errors and the
+  `exponax_spde.stepper.stochastic` import stub. Use the replacement paths in
+  the [0.3 migration guide](docs/migration-0.3.md).
+  [#63](https://github.com/GVourvachakis/exponax-spde/issues/63)
+
 ## [0.3.0] - 2026-11-28
 
 ### Added
