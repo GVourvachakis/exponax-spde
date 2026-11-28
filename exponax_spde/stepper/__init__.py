@@ -2,7 +2,8 @@
 
 from typing import NoReturn as _NoReturn
 
-from ._allen_cahn import StochasticAllenCahn, phi1
+from ._allen_cahn import StochasticAllenCahn
+from ._base import phi1
 
 __all__ = ["StochasticAllenCahn", "phi1"]
 
