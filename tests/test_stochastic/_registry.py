@@ -27,14 +27,18 @@ class Equation:
     extent: float = 1.0
     second_order_scale: float = -DIFFUSIVITY
     fourth_order_scale: float = 0.0
+    advection_speed: float = 0.0
 
     def linear_symbol(self, n, extent):
         k = 2 * np.pi * np.fft.rfftfreq(n, d=extent / n)
-        return (
+        symbol = (
             self.linear_growth
             + self.second_order_scale * k**2
             - self.fourth_order_scale * k**4
         )
+        if self.advection_speed:
+            return symbol - 1j * self.advection_speed * k
+        return symbol
 
 
 def _allen_cahn(n, h, *, extent=1.0, **params):
@@ -146,7 +150,40 @@ KS_CONSERVATIVE = Equation(
     second_order_scale=KS_SECOND,
     fourth_order_scale=KS_FOURTH,
 )
-REGISTRY = (ALLEN_CAHN, DIFFUSION, BURGERS, KS_HEIGHT, KS_CONSERVATIVE)
+
+
+def _advection_diffusion(n, h, *, extent=1.0, **params):
+    return spde.StochasticAdvectionDiffusion(
+        1,
+        extent,
+        n,
+        h,
+        velocity=0.7,
+        diffusivity=DIFFUSIVITY,
+        **params,
+    )
+
+
+def _advection_diffusion_drift(n, h, order, extent=1.0):
+    return ex.stepper.AdvectionDiffusion(
+        1,
+        extent,
+        n,
+        h,
+        velocity=0.7,
+        diffusivity=DIFFUSIVITY,
+    )
+
+
+ADVECTION_DIFFUSION = Equation(
+    "AdvectionDiffusion",
+    _advection_diffusion,
+    _advection_diffusion_drift,
+    (0,),
+    advection_speed=0.7,
+)
+POWER_CASES = (ALLEN_CAHN, DIFFUSION, BURGERS, KS_HEIGHT, KS_CONSERVATIVE)
+REGISTRY = (*POWER_CASES, ADVECTION_DIFFUSION)
 SPLIT_TRANSFORMS = tuple(
     replace(
         ALLEN_CAHN,

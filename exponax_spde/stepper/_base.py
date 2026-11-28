@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import ClassVar
+
 import equinox as eqx
 import jax
 import jax.numpy as jnp
@@ -56,7 +58,9 @@ def _spatial_shape(num_spatial_dims: int, num_points: int) -> tuple[int, ...]:
 
 
 class _BaseStochasticStepper(BaseStepper):
-    """Scalar noise on a periodic grid with a real diagonal linear symbol."""
+    """Scalar noise on a periodic grid with a diagonal linear symbol."""
+
+    _complex_symbol: ClassVar[bool] = False
 
     sigma: float
     noise_alpha: float
@@ -82,7 +86,13 @@ class _BaseStochasticStepper(BaseStepper):
         derivative = spectral.build_derivative_operator(d, extent, n)
         linear = self._build_linear_operator(derivative)
         self._prepare_noise(
-            linear.real, derivative, d, extent, n, self.dt, mean_noise=mean_noise
+            linear if self._complex_symbol else linear.real,
+            derivative,
+            d,
+            extent,
+            n,
+            self.dt,
+            mean_noise=mean_noise,
         )
 
     def _prepare_noise(
@@ -99,6 +109,8 @@ class _BaseStochasticStepper(BaseStepper):
         self.mean_noise = mean_noise
         self._linear_symbol = linear_symbol
         sigma, noise_alpha, noise_type = self.sigma, self.noise_alpha, self.noise_type
+        if self._complex_symbol and noise_type != "additive":
+            raise ValueError("Complex symbols support additive noise only.")
         self._propagator = jnp.exp(dt * self._linear_symbol)
         # Physical wavenumber squared: |k|²_phys = -∑ᵢ (∂/∂xᵢ)²_k (real part)
         k_sq = -jnp.sum(deriv_op**2, axis=0, keepdims=True).real  # (1, *wn)
@@ -107,8 +119,20 @@ class _BaseStochasticStepper(BaseStepper):
         q = (1.0 + k_sq) ** (-noise_alpha)
         if not mean_noise:
             q = q.at[(0,) * q.ndim].set(0)
+        if self._complex_symbol:
+            mirror = linear_symbol
+            reverse = (-jnp.arange(num_points)) % num_points
+            for axis in range(1, num_spatial_dims):
+                mirror = jnp.take(mirror, reverse, axis=axis)
+            last = jnp.arange(linear_symbol.shape[-1])
+            boundary = last == 0
+            if num_points % 2 == 0:
+                boundary = boundary | (last == num_points // 2)
+            # The other half of a non-boundary mode is implicit in the rFFT.
+            q = jnp.where(boundary & (linear_symbol != jnp.conj(mirror)), 0, q)
         if noise_type == "additive":
-            variance_factor = dt * phi1(2 * dt * self._linear_symbol)
+            decay = linear_symbol.real if self._complex_symbol else linear_symbol
+            variance_factor = dt * phi1(2 * dt * decay)
             self._increment_amplitude = sigma * jnp.sqrt(q * variance_factor / dx_d)
             self._wiener_variance = None
         else:
