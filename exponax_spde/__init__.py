@@ -17,8 +17,10 @@ from .stepper import (
     StochasticAllenCahn,
     StochasticBurgers,
     StochasticDiffusion,
+    StochasticKolmogorovFlowVorticity,
     StochasticKuramotoSivashinsky,
     StochasticKuramotoSivashinskyConservative,
+    StochasticNavierStokesVorticity,
 )
 
 __version__ = _distribution_version("exponax-spde")
@@ -28,8 +30,10 @@ __all__ = [
     "StochasticAllenCahn",
     "StochasticBurgers",
     "StochasticDiffusion",
+    "StochasticKolmogorovFlowVorticity",
     "StochasticKuramotoSivashinsky",
     "StochasticKuramotoSivashinskyConservative",
+    "StochasticNavierStokesVorticity",
     "TamedPolynomialNonlinearFun",
     "NoiseRegularityWarning",
     "TamingOrderWarning",

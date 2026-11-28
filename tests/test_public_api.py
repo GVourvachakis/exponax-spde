@@ -11,8 +11,10 @@ ROOT_API = [
     "StochasticAllenCahn",
     "StochasticBurgers",
     "StochasticDiffusion",
+    "StochasticKolmogorovFlowVorticity",
     "StochasticKuramotoSivashinsky",
     "StochasticKuramotoSivashinskyConservative",
+    "StochasticNavierStokesVorticity",
     "TamedPolynomialNonlinearFun",
     "NoiseRegularityWarning",
     "TamingOrderWarning",
@@ -40,8 +42,10 @@ ROOT_API = [
                 "StochasticAllenCahn",
                 "StochasticBurgers",
                 "StochasticDiffusion",
+                "StochasticKolmogorovFlowVorticity",
                 "StochasticKuramotoSivashinsky",
                 "StochasticKuramotoSivashinskyConservative",
+                "StochasticNavierStokesVorticity",
                 "phi1",
             ],
         ),
@@ -78,7 +82,13 @@ def test_stochastic_classes_use_upstream_bases():
         spde.StochasticKuramotoSivashinskyConservative,
         exponax.stepper.KuramotoSivashinskyConservative,
     )
-    for name in ROOT_API[:6]:
+    assert issubclass(
+        spde.StochasticNavierStokesVorticity, exponax.stepper.NavierStokesVorticity
+    )
+    assert issubclass(
+        spde.StochasticKolmogorovFlowVorticity, exponax.stepper.KolmogorovFlowVorticity
+    )
+    for name in ROOT_API[:8]:
         assert getattr(spde, name) is getattr(spde.stepper, name)
     assert issubclass(
         spde.TamedPolynomialNonlinearFun, exponax.nonlin_fun.BaseNonlinearFun

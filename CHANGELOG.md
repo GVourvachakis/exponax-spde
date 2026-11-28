@@ -7,6 +7,10 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Added periodic 2-D Navier–Stokes vorticity and Kolmogorov-flow steppers
+  with unforced DC and configurable additive spectra.
+  [#55](https://github.com/GVourvachakis/exponax-spde/issues/55)
+
 - Select a Fourier noise spectrum with `noise_spectrum`. Matérn adds a
   physical length scale and Band selects an inclusive shell. The default
   preserves the v0.3.0 noise paths. [#65](https://github.com/GVourvachakis/exponax-spde/issues/65)

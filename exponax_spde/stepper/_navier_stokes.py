@@ -1,0 +1,127 @@
+"""Periodic stochastic vorticity solvers."""
+
+import jax
+from exponax.stepper import KolmogorovFlowVorticity, NavierStokesVorticity
+
+from .._warnings import NoiseRegularityWarning, _warn_at_caller
+from ..noise import _resolve_spectrum, _Spectrum
+from ._base import _BaseStochasticStepper, _validate_noise_parameters
+
+
+def _vorticity_spectrum(d, sigma, diffusivity, noise_alpha, noise_spectrum):
+    if d != 2:
+        raise ValueError(f"Stochastic vorticity steppers require 2-D, got {d}-D.")
+    concrete = _validate_noise_parameters(
+        (("sigma", sigma), ("diffusivity", diffusivity), ("noise_alpha", noise_alpha))
+    )
+    spectrum = _resolve_spectrum(noise_alpha, noise_spectrum)
+    exponent = spectrum.decay_exponent
+    if (
+        concrete
+        and sigma != 0
+        and not isinstance(exponent, jax.core.Tracer)
+        and exponent <= 0
+    ):
+        _warn_at_caller(
+            "Vorticity forcing with decay exponent <= 0 fails the 2-D continuum "
+            "point-variance screen. The finite-grid model is available.",
+            NoiseRegularityWarning,
+        )
+    return spectrum
+
+
+class StochasticNavierStokesVorticity(_BaseStochasticStepper, NavierStokesVorticity):
+    """Periodic 2-D Navier–Stokes vorticity with additive Q-Wiener forcing.
+
+    The deterministic drift follows exponax. The optional spectrum defaults
+    to Matern(noise_alpha). The stochastic increment has zero DC. With
+    nonzero drag, the mean follows the deterministic drag term.
+    """
+
+    def __init__(
+        self,
+        num_spatial_dims: int,
+        domain_extent: float,
+        num_points: int,
+        dt: float,
+        *,
+        diffusivity: float = 0.01,
+        vorticity_convection_scale: float = 1.0,
+        drag: float = 0.0,
+        order: int = 1,
+        dealiasing_fraction: float = 2 / 3,
+        num_circle_points: int = 16,
+        circle_radius: float = 1.0,
+        sigma: float = 0.1,
+        noise_alpha: float = 1.0,
+        noise_spectrum: _Spectrum | None = None,
+    ):
+        spectrum = _vorticity_spectrum(
+            num_spatial_dims, sigma, diffusivity, noise_alpha, noise_spectrum
+        )
+        super().__init__(
+            num_spatial_dims,
+            domain_extent,
+            num_points,
+            dt,
+            diffusivity=diffusivity,
+            vorticity_convection_scale=vorticity_convection_scale,
+            drag=drag,
+            order=order,
+            dealiasing_fraction=dealiasing_fraction,
+            num_circle_points=num_circle_points,
+            circle_radius=circle_radius,
+        )
+        self._prepare_additive_noise(sigma, spectrum, mean_noise=False)
+
+
+class StochasticKolmogorovFlowVorticity(
+    _BaseStochasticStepper, KolmogorovFlowVorticity
+):
+    """Periodic 2-D Kolmogorov flow with additive Q-Wiener vorticity forcing.
+
+    The deterministic sinusoidal drive and drift follow exponax. The
+    optional spectrum defaults to Matern(noise_alpha). The stochastic
+    increment has zero DC. With nonzero drag, the mean follows the
+    deterministic drag term.
+    """
+
+    def __init__(
+        self,
+        num_spatial_dims: int,
+        domain_extent: float,
+        num_points: int,
+        dt: float,
+        *,
+        diffusivity: float = 0.001,
+        convection_scale: float = 1.0,
+        drag: float = -0.1,
+        injection_mode: int = 4,
+        injection_scale: float = 1.0,
+        order: int = 1,
+        dealiasing_fraction: float = 2 / 3,
+        num_circle_points: int = 16,
+        circle_radius: float = 1.0,
+        sigma: float = 0.1,
+        noise_alpha: float = 1.0,
+        noise_spectrum: _Spectrum | None = None,
+    ):
+        spectrum = _vorticity_spectrum(
+            num_spatial_dims, sigma, diffusivity, noise_alpha, noise_spectrum
+        )
+        super().__init__(
+            num_spatial_dims,
+            domain_extent,
+            num_points,
+            dt,
+            diffusivity=diffusivity,
+            convection_scale=convection_scale,
+            drag=drag,
+            injection_mode=injection_mode,
+            injection_scale=injection_scale,
+            order=order,
+            dealiasing_fraction=dealiasing_fraction,
+            num_circle_points=num_circle_points,
+            circle_radius=circle_radius,
+        )
+        self._prepare_additive_noise(sigma, spectrum, mean_noise=False)

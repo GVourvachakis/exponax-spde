@@ -9,13 +9,19 @@ from ._kuramoto_sivashinsky import (
     StochasticKuramotoSivashinsky,
     StochasticKuramotoSivashinskyConservative,
 )
+from ._navier_stokes import (
+    StochasticKolmogorovFlowVorticity,
+    StochasticNavierStokesVorticity,
+)
 
 __all__ = [
     "StochasticAdvectionDiffusion",
     "StochasticAllenCahn",
     "StochasticBurgers",
     "StochasticDiffusion",
+    "StochasticKolmogorovFlowVorticity",
     "StochasticKuramotoSivashinsky",
     "StochasticKuramotoSivashinskyConservative",
+    "StochasticNavierStokesVorticity",
     "phi1",
 ]
