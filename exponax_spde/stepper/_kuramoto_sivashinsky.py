@@ -1,8 +1,10 @@
 """Additive stochastic Kuramoto–Sivashinsky steppers."""
 
+import jax
 from exponax.stepper import KuramotoSivashinsky, KuramotoSivashinskyConservative
 
 from .._warnings import NoiseRegularityWarning, _warn_at_caller
+from ..noise import _resolve_spectrum, _Spectrum
 from ._base import _BaseStochasticStepper, _validate_noise_parameters
 
 
@@ -37,6 +39,7 @@ class StochasticKuramotoSivashinsky(_BaseStochasticStepper, KuramotoSivashinsky)
         circle_radius: float = 1.0,
         sigma: float = 0.1,
         noise_alpha: float = 1.0,
+        noise_spectrum: _Spectrum | None = None,
         mean_noise: bool = False,
     ):
         if num_spatial_dims not in (1, 2, 3):
@@ -44,7 +47,14 @@ class StochasticKuramotoSivashinsky(_BaseStochasticStepper, KuramotoSivashinsky)
         concrete = _validate_noise_parameters(
             (("sigma", sigma), ("noise_alpha", noise_alpha))
         )
-        if concrete and sigma != 0 and noise_alpha <= num_spatial_dims / 2 - 1:
+        spectrum = _resolve_spectrum(noise_alpha, noise_spectrum)
+        decay = spectrum.decay_exponent
+        if (
+            concrete
+            and sigma != 0
+            and not isinstance(decay, jax.core.Tracer)
+            and decay <= num_spatial_dims - 2
+        ):
             _warn_at_caller(
                 "Height-form KS noise with noise_alpha <= d/2 - 1 can make the "
                 "continuum squared gradient singular. The finite-grid model "
@@ -64,7 +74,7 @@ class StochasticKuramotoSivashinsky(_BaseStochasticStepper, KuramotoSivashinsky)
             num_circle_points=num_circle_points,
             circle_radius=circle_radius,
         )
-        self._prepare_additive_noise(sigma, noise_alpha, mean_noise=mean_noise)
+        self._prepare_additive_noise(sigma, spectrum, mean_noise=mean_noise)
 
 
 class StochasticKuramotoSivashinskyConservative(
@@ -100,6 +110,7 @@ class StochasticKuramotoSivashinskyConservative(
         circle_radius: float = 1.0,
         sigma: float = 0.1,
         noise_alpha: float = 1.0,
+        noise_spectrum: _Spectrum | None = None,
         mean_noise: bool = False,
     ):
         if num_spatial_dims != 1:
@@ -107,6 +118,7 @@ class StochasticKuramotoSivashinskyConservative(
                 "StochasticKuramotoSivashinskyConservative is 1-D only in 0.3."
             )
         _validate_noise_parameters((("sigma", sigma), ("noise_alpha", noise_alpha)))
+        spectrum = _resolve_spectrum(noise_alpha, noise_spectrum)
         super().__init__(
             num_spatial_dims,
             domain_extent,
@@ -122,4 +134,4 @@ class StochasticKuramotoSivashinskyConservative(
             num_circle_points=num_circle_points,
             circle_radius=circle_radius,
         )
-        self._prepare_additive_noise(sigma, noise_alpha, mean_noise=mean_noise)
+        self._prepare_additive_noise(sigma, spectrum, mean_noise=mean_noise)

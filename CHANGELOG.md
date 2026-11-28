@@ -5,6 +5,12 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- Select a Fourier noise spectrum with `noise_spectrum`. Matérn adds a
+  physical length scale and Band selects an inclusive shell. The default
+  preserves the v0.3.0 noise paths. [#65](https://github.com/GVourvachakis/exponax-spde/issues/65)
+
 ### Removed (breaking)
 
 - Removed the temporary 0.3 deterministic-name migration errors and the

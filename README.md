@@ -163,6 +163,11 @@ noise keywords `sigma`, `noise_alpha` and `mean_noise`. Supply a JAX key to take
 step or use the stochastic rollout and increment APIs. For the assumptions
 behind the warnings, see the [equation-specific regularity screens](docs/noise_model.md#equation-specific-regularity-screens).
 
+Use the optional `noise_spectrum` keyword for a physical-length-scale
+`exponax_spde.noise.Matern` or an inclusive `exponax_spde.noise.Band`.
+The default keeps the existing `noise_alpha` paths. See the
+[noise spectra guide](docs/noise_model.md#noise-spectra).
+
 For Allen–Cahn, choose `scheme="lie"` or `scheme="strang"` for
 [taming-free exact reaction splitting](docs/noise_model.md#exact-flow-allencahn-splitting).
 ETDRK remains the default. The `strang_split_step` utility couples

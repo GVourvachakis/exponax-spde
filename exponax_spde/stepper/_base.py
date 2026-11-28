@@ -11,6 +11,7 @@ from exponax import BaseStepper, fft, ifft, spectral
 from jaxtyping import Array, Complex, Float, PRNGKeyArray
 
 from .._warnings import NoiseRegularityWarning, TamingOrderWarning, _warn_at_caller
+from ..noise import Matern, _Spectrum
 
 
 def _validate_noise_parameters(parameters: tuple[tuple[str, float], ...]) -> bool:
@@ -23,12 +24,15 @@ def _validate_noise_parameters(parameters: tuple[tuple[str, float], ...]) -> boo
     return concrete
 
 
-def _warn_for_rough_noise(num_spatial_dims, sigma, diffusivity, noise_alpha, message):
+def _warn_for_rough_noise(
+    num_spatial_dims, sigma, diffusivity, decay_exponent, message
+):
     if (
         num_spatial_dims >= 2
         and sigma != 0
         and diffusivity > 0
-        and noise_alpha <= num_spatial_dims / 2 - 1
+        and not isinstance(decay_exponent, jax.core.Tracer)
+        and decay_exponent <= num_spatial_dims - 2
     ):
         _warn_at_caller(message, NoiseRegularityWarning)
 
@@ -64,6 +68,7 @@ class _BaseStochasticStepper(BaseStepper):
 
     sigma: float
     noise_alpha: float
+    noise_spectrum: _Spectrum
 
     # Choose the noise scheme before tracing.
     noise_type: str = eqx.field(static=True)
@@ -75,11 +80,17 @@ class _BaseStochasticStepper(BaseStepper):
     _increment_amplitude: Array
     _wiener_variance: Array | None
 
+    def _set_noise_spectrum(self, noise_spectrum: _Spectrum) -> None:
+        self.noise_spectrum = noise_spectrum
+        self.noise_alpha = (
+            noise_spectrum.alpha if isinstance(noise_spectrum, Matern) else 1.0
+        )
+
     def _prepare_additive_noise(
-        self, sigma: float, noise_alpha: float, *, mean_noise: bool = True
+        self, sigma: float, noise_spectrum: _Spectrum, *, mean_noise: bool = True
     ) -> None:
         self.sigma = sigma
-        self.noise_alpha = noise_alpha
+        self._set_noise_spectrum(noise_spectrum)
         self.noise_type = "additive"
         self.use_milstein = False
         d, extent, n = self.num_spatial_dims, self.domain_extent, self.num_points
@@ -108,7 +119,7 @@ class _BaseStochasticStepper(BaseStepper):
     ) -> None:
         self.mean_noise = mean_noise
         self._linear_symbol = linear_symbol
-        sigma, noise_alpha, noise_type = self.sigma, self.noise_alpha, self.noise_type
+        sigma, noise_type = self.sigma, self.noise_type
         if self._complex_symbol and noise_type != "additive":
             raise ValueError("Complex symbols support additive noise only.")
         self._propagator = jnp.exp(dt * self._linear_symbol)
@@ -116,7 +127,7 @@ class _BaseStochasticStepper(BaseStepper):
         k_sq = -jnp.sum(deriv_op**2, axis=0, keepdims=True).real  # (1, *wn)
         dx_d = (domain_extent / num_points) ** num_spatial_dims
 
-        q = (1.0 + k_sq) ** (-noise_alpha)
+        q = self.noise_spectrum(k_sq)
         if not mean_noise:
             q = q.at[(0,) * q.ndim].set(0)
         if self._complex_symbol:

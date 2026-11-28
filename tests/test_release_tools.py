@@ -47,6 +47,6 @@ def test_readme_citation_versions_match_project():
     readme = (ROOT / "README.md").read_text()
     for citation in re.findall(r"```bibtex\n(.*?)```", readme, re.DOTALL):
         versions = re.findall(
-            r'^\s*version\s*=\s*[{"]([^}"]+)[}"]', citation, re.M | re.I
+            r'^\s*version\s*=\s*(\{[^}]+\}|"[^"]+"|[^,\s]+)', citation, re.M | re.I
         )
-        assert all(version == current for version in versions)
+        assert all(version.strip('{}"') == current for version in versions)

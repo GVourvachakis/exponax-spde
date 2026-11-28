@@ -24,6 +24,7 @@ ROOT_API = [
     "strang_split_step",
     "stepper",
     "nonlin_fun",
+    "noise",
     "__version__",
 ]
 
