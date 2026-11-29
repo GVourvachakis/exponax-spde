@@ -4,6 +4,7 @@ from math import prod as _prod
 
 import jax.numpy as _jnp
 from exponax import fft as _fft
+from exponax import ifft as _ifft
 from exponax import spectral as _spectral
 
 __all__ = ["ginzburg_landau", "van_der_waals", "swift_hohenberg", "quadratic_energy"]
@@ -39,10 +40,24 @@ def _grid(stepper, u):
     return -_jnp.sum(derivative**2, axis=0).real, length**d
 
 
+def _projected_field(stepper, u):
+    fraction = getattr(
+        stepper,
+        "_dealiasing_fraction_stoch",
+        getattr(stepper, "dealiasing_fraction", None),
+    )
+    if fraction is None or getattr(stepper, "scheme", "etdrk") != "etdrk":
+        return u
+    d, n = stepper.num_spatial_dims, stepper.num_points
+    mask = _spectral.low_pass_filter_mask(d, n, cutoff=fraction * (n // 2) - 1)
+    return _ifft(mask * _fft(u, num_spatial_dims=d), num_spatial_dims=d, num_points=n)
+
+
 def ginzburg_landau(stepper, u):
     """Integrate the Allen–Cahn gradient term and quartic double well."""
     k2, volume = _grid(stepper, u)
-    potential = 0.25 * stepper.lambda_ * _jnp.mean((u**2 - 1) ** 2)
+    projected = _projected_field(stepper, u)
+    potential = 0.25 * stepper.lambda_ * _jnp.mean(projected**4 - 2 * u**2 + 1)
     return volume * (stepper.diffusivity * quadratic_energy(u, k2) + potential)
 
 
@@ -55,7 +70,8 @@ def van_der_waals(stepper, u):
     """
     k2, volume = _grid(stepper, u)
     c1, c3 = stepper.first_order_coefficient, stepper.third_order_coefficient
-    potential = _jnp.mean(c1 * u**2 / 2 + c3 * u**4 / 4)
+    projected = _projected_field(stepper, u)
+    potential = _jnp.mean(c1 * u**2 / 2 + c3 * projected**4 / 4)
     return (
         stepper.diffusivity
         * volume
@@ -67,8 +83,9 @@ def swift_hohenberg(stepper, u):
     """Integrate the Swift–Hohenberg squared operator and polynomial potential."""
     k2, volume = _grid(stepper, u)
     linear = (stepper.critical_number - k2) ** 2 - stepper.reactivity
+    projected = _projected_field(stepper, u)
     potential = sum(
-        coefficient * _jnp.mean(u ** (i + 1)) / (i + 1)
+        coefficient * _jnp.mean(projected ** (i + 1)) / (i + 1)
         for i, coefficient in enumerate(stepper.polynomial_coefficients)
     )
     return volume * (quadratic_energy(u, linear) - potential)

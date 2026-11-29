@@ -5,7 +5,7 @@ from typing import Literal as _Literal
 import jax.numpy as _jnp
 from jaxtyping import Array as _Array
 
-__all__ = ["extend", "restrict"]
+__all__ = ["extend", "restrict", "project"]
 _Parity = _Literal["even", "odd"]
 
 
@@ -15,12 +15,15 @@ def _sign(parity: _Parity) -> int:
     return 1 if parity == "even" else -1
 
 
-def _project(field: _Array, parity: _Parity) -> _Array:
+def project(u: _Array, parity: _Parity) -> _Array:
+    """Project a channel-first periodic field onto the selected reflection parity."""
+    if u.ndim < 2 or any(n == 0 for n in u.shape[1:]):
+        raise ValueError("Expected a nonempty channel-first spatial field.")
     sign = _sign(parity)
-    for axis in range(1, field.ndim):
-        reverse = (-_jnp.arange(field.shape[axis])) % field.shape[axis]
-        field = (field + sign * _jnp.take(field, reverse, axis=axis)) * 0.5
-    return field
+    for axis in range(1, u.ndim):
+        reflected = _jnp.roll(_jnp.flip(u, axis=axis), 1, axis=axis)
+        u = (u + sign * reflected) * 0.5
+    return u
 
 
 def _endpoints(field: _Array, axis: int) -> _Array:

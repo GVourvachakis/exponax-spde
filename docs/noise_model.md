@@ -85,7 +85,10 @@ spatial axis before applying the OU filter. Reflection maps index $i$
 to $-i\bmod N$. Use `symmetry.extend(u_half, parity)` for symmetric initial
 data and `symmetry.restrict(u_full, parity)` to recover the half grid.
 For even periodic sizes, each half grid includes both endpoints
-$0,\ldots,N/2$. The odd helpers set both endpoints to zero. Even fields
+$0,\ldots,N/2$. The odd helpers set both endpoints to zero. For odd-reflected Cahn–Hilliard, both
+$u$ and $\Delta u$ vanish at the boundary. The periodic extension has
+zero total mass, and the restricted Dirichlet problem can exchange mass
+through the boundary. Even fields
 satisfy homogeneous Neumann conditions, with both normal derivatives
 zero for the reflected Cahn–Hilliard solution. Odd fields vanish at
 the boundary. Apply the same parity on every spatial axis.
@@ -102,6 +105,13 @@ Reflections are available for additive noise. Supply initial data with
 the selected symmetry to preserve it throughout a trajectory.
 `noise_symmetry=None` preserves existing keyed paths. Replay and
 coarsening use the same increment API.
+
+Use `symmetry.project(u, parity)` to re-project a periodic field. Float32
+round-off-scale asymmetry can grow with an unstable mode. In the
+linearised Cahn–Hilliard check, an injected antisymmetric coefficient
+of about $4\times10^{-7}$ grew to $1.27\times 10^{-3}$ in 200 steps.
+The fitted growth rate was 401.2 against the linear rate 400.
+Re-projection restored exact reflection parity on the physical grid.
 
 On a half grid, use trapezoid weights $dx/2$ at even endpoints and
 $dx$ on the interior, tensorised across axes. An extended mode has
@@ -130,6 +140,31 @@ instance, `Modes([(2, 3)])` with even reflection on the side-two periodic
 square forces only the product $\cos(2\pi x)\cos(3\pi y)$.
 The grid validates each integer index against its Nyquist bound.
 The family list must contain distinct absolute tuples.
+
+The inclusive `Band` test compares squared radii with a relative margin
+of four machine epsilons in the grid dtype. This retains lattice points
+on the circles in float32 and float64. The caption counts in Fig. 2 of
+Blömker, Sander & Wanner agree with closed annuli, while their §2.1
+states open intervals. Fig. 3 uses half-integer radii, where no lattice
+point lies on an edge.
+[Blömker, Sander & Wanner (2016)](https://doi.org/10.1137/15M1028844)
+
+Noise amplitudes use these conventions. For the periodic reflection row,
+$d$ is the dimension and the periodic box has twice the side length of
+the bounded domain. The paper row refers to its unnormalised cosine
+products.
+
+| Convention | Coefficient variance per unit time before OU propagation |
+| --- | --- |
+| Reflected periodic, half-domain orthonormal coefficients | $2^{-d}\sigma^2q$ |
+| Bounded, orthonormal physical basis | $\sigma^2q$ |
+| Bounded, unnormalised products | $\sigma^2q$ in the raw product coefficients |
+| Blömker, Sander & Wanner (2.1) | $\sigma^2 a_{jk}^2$ in the raw cosine coefficients |
+
+In two dimensions and on the unit square, the periodic row gives
+variance $\sigma^2q$ on raw interior cosine products and half this on
+axis modes. The bounded unnormalised row uses the raw coefficient
+variance directly, including axes.
 
 ## Complex Fourier symbols
 
@@ -688,6 +723,32 @@ The [validation notebook](../validation/validate_stochastic_allen_cahn.ipynb)
 displays both samplers together, with the coupled estimate first.
 
 
+## Frozen-coefficient Cahn–Hilliard stability
+
+**Derived ETD1 check.** Around a constant $u=\pm U$, a retained mode with
+Laplacian magnitude $\kappa$ has multiplier
+$g=e^{hL}+h\phi_1(hL)\lambda$, where
+$L=-\nu c_1\kappa-\nu\gamma\kappa^2$ and
+$\lambda=-3\nu c_3U^2\kappa$.
+Solve $g=-1$ for the first bound among the retained modes. When
+$L\ne0$ and a crossing exists, the crossing is
+$\log(1-2L/(L+\lambda))/L$. At $L=0$ use $-2/\lambda$.
+The controlling wavenumber is generally on the scale $1/\gamma$,
+so the highest grid mode need not control the step.
+
+| $\varepsilon$ | $U$ | Retained index cutoff | Binding $h$ | $\gamma\kappa$ |
+| --- | --- | --- | --- | --- |
+| 0.025 | 1 | 15 | $1.7260\times10^{-4}$ | 2.776 |
+| 0.005 | 1 | 255 | $6.6469\times10^{-6}$ | 3.193 |
+| 0.005 | 1.2 | 255 | $3.5412\times10^{-6}$ | 4.242 |
+
+On the side-two periodic grid with $N=64$, the deterministic stress
+run started at $1+10^{-9}\cos(15\pi x)\cos(15\pi y)$ with
+$\varepsilon=0.025$. Through time 0.03 it was finite at
+$h=2\times10^{-4}$ and non-finite at $3\times10^{-4}$.
+The first step exceeds the linear bound, so finite amplitude on this
+horizon does not establish stability above that bound.
+
 ## Energy functionals
 
 The `exponax_spde.functionals` module uses the channel-first periodic
@@ -706,6 +767,8 @@ $dx^d$ for local potential terms.
   $\nu(c_1 u^2/2 + c_3u^4/4)$. Exponax writes $+\Delta(c_1u+c_3u^3-\gamma\Delta u)$.
   The paper writes $-\Delta(f(u)+\varepsilon^2\Delta u)$, so its
   $F'=-f$ equals $c_1u+c_3u^3$, up to the mobility factor $\nu$.
+  For the paper's unit diffusivity and double-well coefficients, add
+  $|\Omega|/4$ to match its potential energy zero.
   [Cahn & Hilliard (1958)](https://doi.org/10.1063/1.1744102) ·
   [Blömker, Sander & Wanner (2016)](https://doi.org/10.1137/15M1028844)
 - `swift_hohenberg(stepper, u)` integrates the squared operator
@@ -713,6 +776,13 @@ $dx^d$ for local potential terms.
   polynomial antiderivative of the reaction.
   [Swift & Hohenberg (1977)](https://doi.org/10.1103/PhysRevA.15.319) ·
   [Cross & Hohenberg (1993)](https://doi.org/10.1103/RevModPhys.65.851)
+
+For a dealiased drift, the antiderivative of its nonlinear polynomial
+is evaluated at $Pu$, with $P$ the drift's mask. Variation gives
+$P F'(Pu)$ because $P$ is self-adjoint. Terms in the linear symbol
+remain unfiltered. This is the Galerkin energy for the untamed
+Allen–Cahn and Swift–Hohenberg $L^2$ flows and the Cahn–Hilliard
+$H^{-1}$ flow.
 
 **Derived fixed-grid checks.** The deterministic energy decay and mass
 checks use the declared stable timestep. The Itô diagnostic tests the

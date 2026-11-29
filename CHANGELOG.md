@@ -5,6 +5,11 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- Retain band-edge lattice modes and align dealiased drift energies with their Galerkin projection.
+  [#74](https://github.com/GVourvachakis/exponax-spde/issues/74)
+
 ### Added
 
 - Add a reflected Cahn–Hilliard nucleation example and a tested, generated capability matrix.

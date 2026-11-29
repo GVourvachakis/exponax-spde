@@ -12,7 +12,7 @@ from jaxtyping import Array, Complex, Float, PRNGKeyArray
 
 from .._warnings import NoiseRegularityWarning, TamingOrderWarning, _warn_at_caller
 from ..noise import Conservative, Matern, _Spectrum
-from ..symmetry import _Parity, _project
+from ..symmetry import _Parity, project
 
 
 def _validate_noise_parameters(parameters: tuple[tuple[str, float], ...]) -> bool:
@@ -243,7 +243,7 @@ class _BaseStochasticStepper(BaseStepper):
         )
         white = jax.random.normal(key, shape, dtype=amplitude.dtype)
         if self.noise_symmetry is not None:
-            white = _project(white, self.noise_symmetry)
+            white = project(white, self.noise_symmetry)
         return amplitude * fft(white, num_spatial_dims=self.num_spatial_dims)
 
     def step_with_increment(

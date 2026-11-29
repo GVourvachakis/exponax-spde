@@ -59,8 +59,11 @@ class Band(_eqx.Module):
 
     def __call__(self, k_squared: _Array) -> _Array:
         """Evaluate the power weight at squared physical wavenumbers."""
-        k = _jnp.sqrt(k_squared)
-        return ((k >= self.k_min) & (k <= self.k_max)).astype(k.dtype)
+        k_squared = _jnp.asarray(k_squared, dtype=_jnp.result_type(k_squared, 1.0))
+        tol = 4 * _jnp.finfo(k_squared.dtype).eps
+        lower = _jnp.asarray(self.k_min, dtype=k_squared.dtype) ** 2 * (1 - tol)
+        upper = _jnp.asarray(self.k_max, dtype=k_squared.dtype) ** 2 * (1 + tol)
+        return ((k_squared >= lower) & (k_squared <= upper)).astype(k_squared.dtype)
 
 
 class Conservative(_eqx.Module):
