@@ -75,7 +75,8 @@ def test_spectral_energies_against_trigonometric_integrals():
 
 
 @pytest.mark.parametrize("index", range(3), ids=LABELS[:3])
-def test_stable_deterministic_energy_decay(index):
+@pytest.mark.parametrize("filtered", [False, True], ids=["full", "galerkin-half"])
+def test_stable_deterministic_energy_decay(index, filtered):
     """At the frozen stable step the discrete gradient flow dissipates energy."""
     cls, energy, params = GRADIENT_CASES[index]
     n, h = 16, 0.002
@@ -85,7 +86,7 @@ def test_stable_deterministic_energy_decay(index):
         n,
         h,
         sigma=0,
-        dealiasing_fraction=2.0 if index == 1 else None,
+        dealiasing_fraction=0.5 if filtered else (2.0 if index == 1 else None),
         **params,
     )
     path = jax.jit(spde.stochastic_rollout(stepper, 80, include_init=True))(
@@ -95,7 +96,8 @@ def test_stable_deterministic_energy_decay(index):
     maximum_increase = max(0, float(np.max(np.diff(values))))
     relative = maximum_increase / np.max(np.abs(values))
     print(
-        f"monotone {LABELS[index]}: h={h:g} E_initial={values[0]:.8g} "
+        f"monotone {LABELS[index]} filtered={filtered}: h={h:g} "
+        f"E_initial={values[0]:.8g} "
         f"E_final={values[-1]:.8g} max_relative_increase={relative:.4g}"
     )
     assert relative <= 1e-12 and values[-1] < values[0]

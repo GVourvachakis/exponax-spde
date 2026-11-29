@@ -133,3 +133,41 @@ def test_float32_reflected_modes():
     assert result.dtype == np.float32
     reverse = (-np.arange(8)) % 8
     np.testing.assert_allclose(result[:, reverse], -result, atol=1e-7, rtol=1e-6)
+
+
+def test_float32_reflection_growth_and_reprojection():
+    """A seeded round-off-scale antisymmetric mode grows at its spinodal rate."""
+    n, h, mode = 64, 1e-4, 9
+    x = 2 * jnp.pi * jnp.arange(n, dtype=jnp.float32) / n
+    initial = spde.symmetry.project(0.1 * jnp.cos(x)[None], "even")
+    odd = spde.symmetry.project(jnp.sin(mode * x)[None], "odd")
+    initial = initial + 4e-7 * odd
+    stepper = spde.StochasticCahnHilliard(
+        1,
+        2.0,
+        n,
+        h,
+        diffusivity=1,
+        gamma=0.025**2,
+        sigma=0,
+        third_order_coefficient=0,
+        noise_symmetry="even",
+    )
+    path = jax.jit(spde.stochastic_rollout(stepper, 200, include_init=True))(
+        initial, jax.random.key(320050)
+    )
+    amplitude = np.asarray((path * odd).sum(axis=(-2, -1))) / float((odd**2).sum())
+    times = h * np.arange(len(amplitude))
+    slope = np.polyfit(times[20:], np.log(abs(amplitude[20:])), 1)[0]
+    kappa = (np.pi * mode) ** 2
+    expected = kappa * (1 - 0.025**2 * kappa)
+    residual = np.asarray(path[-1] - spde.symmetry.project(path[-1], "even"))
+    projected = np.asarray(spde.symmetry.project(path[-1], "even"))
+    reverse = (-np.arange(n)) % n
+    print(
+        f"float32 parity: initial modal={amplitude[0]:.6g} "
+        f"terminal modal={amplitude[-1]:.6g} rate={slope:.6g} "
+        f"oracle={expected:.6g} max_nodal_residual={np.max(np.abs(residual)):.6g}"
+    )
+    np.testing.assert_allclose(slope, expected, rtol=0.05)
+    np.testing.assert_array_equal(projected[:, reverse], projected)
