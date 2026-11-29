@@ -8,19 +8,19 @@ and the gradient-norm term is centred.
 
 <div class="stepper-table"></div>
 
-| Stepper | Equation | d | Domains | Noise |
+| Stepper | Equation | d {: .stepper-dimension } | Domains | Noise |
 | --- | --- | --- | --- | --- |
-| [Diffusion](linear.md#diffusion) | $du=\nu\Delta u\,dt+\sigma\,dW_Q$ | 1–3 | P, R, B | Additive |
-| [Advection–diffusion](linear.md#advectiondiffusion) | $du=(\nu\Delta u-v\cdot\nabla u)\,dt+\sigma\,dW_Q$ | 1–3 | P | Additive |
-| [Burgers](nonlinear.md#burgers) | $du=[\nu u_{xx}-b(u^2)_x/2]\,dt+\sigma\,dW_Q$ | 1 | P, R | Additive |
-| [Vector Burgers](nonlinear.md#vector-burgers) | $du=[\nu\Delta u-b(u\cdot\nabla)u]\,dt+\sigma\,\nabla dW_Q$ | 2–3 | P | Potential |
-| [KS height](nonlinear.md#ks-height) | $du=(L u - b\,\mathcal{G}(u)/2)\,dt+\sigma\,dW_Q$ | 1–3 | P, R | Additive |
-| [KS conservative](nonlinear.md#ks-conservative) | $du=[-\psi_1 u_{xx}-\psi_2 u_{xxxx}-b(u^2)_x/2]\,dt+\sigma\,dW_Q$ | 1 | P, R | Additive |
-| [Navier–Stokes vorticity](nonlinear.md#navierstokes-vorticity) | $d\omega=(\nu\Delta\omega-\mu\omega-bv\cdot\nabla\omega)\,dt+\sigma\,dW_Q$ | 2 | P | Additive |
-| [Kolmogorov flow vorticity](nonlinear.md#kolmogorov-flow-vorticity) | $d\omega=(\nu\Delta\omega-\mu\omega-bv\cdot\nabla\omega+f)\,dt+\sigma\,dW_Q$ | 2 | P | Additive |
-| [Allen–Cahn](reaction.md#allencahn) | $du=[\nu\Delta u+\lambda(u-u^3)]\,dt+\sigma G(u)\,dW_Q$ | 1–3 | P, R, B | Additive or multiplicative |
-| [Cahn–Hilliard](reaction.md#cahnhilliard) | $du=\nu\Delta(c_1 u+c_3 u^3-\gamma\Delta u)\,dt+\sigma\,dW_Q$ | 1–3 | P, R, B | Additive |
-| [Swift–Hohenberg](reaction.md#swifthohenberg) | $du=[r u-(k_c+\Delta)^2u+P(u)]\,dt+\sigma\,dW_Q$ | 1–3 | P, R, B | Additive |
+| [Diffusion](linear.md#diffusion) | $du=\nu\Delta u\,dt+\sigma\,dW_Q$ | 1–3 {: .stepper-dimension } | P, R, B | Additive |
+| [Advection–diffusion](linear.md#advectiondiffusion) | $du=(\nu\Delta u-v\cdot\nabla u)\,dt+\sigma\,dW_Q$ | 1–3 {: .stepper-dimension } | P | Additive |
+| [Burgers](nonlinear.md#burgers) | $du=[\nu u_{xx}-b(u^2)_x/2]\,dt+\sigma\,dW_Q$ | 1 {: .stepper-dimension } | P, R | Additive |
+| [Vector Burgers](nonlinear.md#vector-burgers) | $du=[\nu\Delta u-b(u\cdot\nabla)u]\,dt+\sigma\,\nabla dW_Q$ | 2–3 {: .stepper-dimension } | P | Potential |
+| [KS height](nonlinear.md#ks-height) | $du=(L u - b\,\mathcal{G}(u)/2)\,dt+\sigma\,dW_Q$ | 1–3 {: .stepper-dimension } | P, R | Additive |
+| [KS conservative](nonlinear.md#ks-conservative) | $du=[-\psi_1 u_{xx}-\psi_2 u_{xxxx}-b(u^2)_x/2]\,dt+\sigma\,dW_Q$ | 1 {: .stepper-dimension } | P, R | Additive |
+| [Navier–Stokes vorticity](nonlinear.md#navierstokes-vorticity) | $d\omega=(\nu\Delta\omega-\mu\omega-bv\cdot\nabla\omega)\,dt+\sigma\,dW_Q$ | 2 {: .stepper-dimension } | P | Additive |
+| [Kolmogorov flow vorticity](nonlinear.md#kolmogorov-flow-vorticity) | $d\omega=(\nu\Delta\omega-\mu\omega-bv\cdot\nabla\omega+f)\,dt+\sigma\,dW_Q$ | 2 {: .stepper-dimension } | P | Additive |
+| [Allen–Cahn](reaction.md#allencahn) | $du=[\nu\Delta u+\lambda(u-u^3)]\,dt+\sigma G(u)\,dW_Q$ | 1–3 {: .stepper-dimension } | P, R, B | Additive or multiplicative |
+| [Cahn–Hilliard](reaction.md#cahnhilliard) | $du=\nu\Delta(c_1 u+c_3 u^3-\gamma\Delta u)\,dt+\sigma\,dW_Q$ | 1–3 {: .stepper-dimension } | P, R, B | Additive |
+| [Swift–Hohenberg](reaction.md#swifthohenberg) | $du=[r u-(k_c+\Delta)^2u+P(u)]\,dt+\sigma\,dW_Q$ | 1–3 {: .stepper-dimension } | P, R, B | Additive |
 
 ## Supported everywhere
 

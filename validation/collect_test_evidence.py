@@ -128,6 +128,9 @@ def write_summary(
         "[Methods and reproducible code]"
         "(validation/validate_stochastic_allen_cahn.ipynb).",
         "",
+        "§ numbers follow the notebook sections; "
+        "sections without numerical checks are omitted.",
+        "",
         '??? info "Notebook provenance"',
         "",
         f"    {notebook_provenance}",

@@ -13,6 +13,8 @@
 
 [Methods and reproducible code](validation/validate_stochastic_allen_cahn.ipynb).
 
+§ numbers follow the notebook sections; sections without numerical checks are omitted.
+
 ??? info "Notebook provenance"
 
     Notebook commit `97f1fe2ede369b95af182f3822919d093d33bf6a` · library tree `db7b63bafb6fc7c9b52a4adf8427257d05ddaa6c` · 2026-11-29 · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.4.0.dev0 · CPU float64.

@@ -3,6 +3,14 @@
     white-space: nowrap;
 }
 
+.stepper-dimension {
+    white-space: nowrap;
+}
+
+.md-typeset .notebook-gallery > ul {
+    grid-template-columns: minmax(0, 1fr);
+}
+
 .notebook-gallery img {
     aspect-ratio: 16 / 9;
     object-fit: contain;
