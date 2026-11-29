@@ -208,7 +208,31 @@ CAHN_HILLIARD = Equation(
     fourth_order_scale=0.005000000000000001,
 )
 
-REGISTRY = (*POWER_CASES, ADVECTION_DIFFUSION, CAHN_HILLIARD)
+
+def _swift_hohenberg(n, h, *, extent=2 * np.pi, **params):
+    return spde.StochasticSwiftHohenberg(
+        1, extent, n, h, reactivity=0.7, critical_number=1.0, **params
+    )
+
+
+def _swift_hohenberg_drift(n, h, order, extent=2 * np.pi):
+    return ex.stepper.reaction.SwiftHohenberg(
+        1, extent, n, h, reactivity=0.7, critical_number=1.0, order=order
+    )
+
+
+SWIFT_HOHENBERG = Equation(
+    "Swift–Hohenberg",
+    _swift_hohenberg,
+    _swift_hohenberg_drift,
+    (1, 2, 3, 4),
+    linear_growth=-0.30000000000000004,
+    extent=2 * np.pi,
+    second_order_scale=2.0,
+    fourth_order_scale=1.0,
+)
+
+REGISTRY = (*POWER_CASES, ADVECTION_DIFFUSION, CAHN_HILLIARD, SWIFT_HOHENBERG)
 SPLIT_TRANSFORMS = tuple(
     replace(
         ALLEN_CAHN,

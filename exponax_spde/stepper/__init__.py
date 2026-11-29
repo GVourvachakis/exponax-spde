@@ -14,6 +14,7 @@ from ._navier_stokes import (
     StochasticKolmogorovFlowVorticity,
     StochasticNavierStokesVorticity,
 )
+from ._swift_hohenberg import StochasticSwiftHohenberg
 
 __all__ = [
     "StochasticAdvectionDiffusion",
@@ -25,5 +26,6 @@ __all__ = [
     "StochasticKuramotoSivashinsky",
     "StochasticKuramotoSivashinskyConservative",
     "StochasticNavierStokesVorticity",
+    "StochasticSwiftHohenberg",
     "phi1",
 ]

@@ -153,6 +153,7 @@ Each class is available at the `exponax_spde` root and in
 | `StochasticKuramotoSivashinskyConservative` | Periodic 1-D conservative-form KS | Additive, with DC unforced by default |
 | `StochasticNavierStokesVorticity` | Periodic 2-D Navier–Stokes vorticity | Additive, with unforced DC |
 | `StochasticKolmogorovFlowVorticity` | Periodic 2-D vorticity with a deterministic sinusoidal drive | Additive, with unforced DC |
+| `StochasticSwiftHohenberg` | Periodic Swift–Hohenberg in 1-D, 2-D and 3-D | Additive with configurable mean forcing |
 | `StochasticCahnHilliard` | Periodic Cahn–Hilliard in 1-D, 2-D and 3-D | Additive with conserved mass and Cook flux noise by default |
 
 | Supporting class | Purpose |
