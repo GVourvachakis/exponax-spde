@@ -142,8 +142,10 @@ grad_u0 = jax.grad(lambda field: step_once(field).sum())(u0)
 
 See the [full stepper capability matrix](docs/capabilities.md). The [Cahn–Hilliard nucleation notebook](examples/cahn_hilliard_cook_nucleation.ipynb) demonstrates reflected forcing on a Neumann square.
 
-Each class is available at the `exponax_spde` root and in
-`exponax_spde.stepper`.
+The periodic classes below are available at the `exponax_spde` root and in
+`exponax_spde.stepper`. Diffusion, Allen–Cahn, Cahn–Hilliard and
+Swift–Hohenberg also have [bounded-domain variants](docs/noise_model.md#bounded-domains)
+in `exponax_spde.bounded` for cell-centred Neumann or Dirichlet grids.
 
 | Stepper | Equation | Noise |
 | --- | --- | --- |
@@ -176,7 +178,7 @@ keyed paths. An explicit `noise_spectrum` sets the spectrum. In that case
 leave `noise_alpha` at its default. See the
 [noise spectra guide](docs/noise_model.md#noise-spectra). Use `Modes` to select specific Fourier index families.
 The compatible additive steppers also support [reflection boundary conditions](docs/noise_model.md#boundary-conditions-via-reflection).
-The [energy functionals](docs/noise_model.md#energy-functionals) use the periodic grid's spectral quadrature.
+The [energy functionals](docs/noise_model.md#energy-functionals) use the stepper grid's spectral quadrature.
 
 For Allen–Cahn, choose `scheme="lie"` or `scheme="strang"` for
 [taming-free exact reaction splitting](docs/noise_model.md#exact-flow-allencahn-splitting).

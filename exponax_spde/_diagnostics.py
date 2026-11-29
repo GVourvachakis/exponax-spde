@@ -93,6 +93,11 @@ def stochastic_structure_factor(
     if not 0.0 <= burn_in_fraction < 1.0:
         raise ValueError("burn_in_fraction must be in [0, 1).")
 
+    if getattr(stepper, "boundary", None) is not None:
+        raise ValueError(
+            "The periodic structure factor is unavailable for bounded steppers."
+        )
+
     burn_in = int(num_steps * burn_in_fraction)
 
     def modal_power(u):
@@ -168,6 +173,10 @@ def _validate_richardson_pair(coarse, fine):
         ):
             continue
         if a != b:
+            raise ValueError(f"Coupled Richardson requires matching {name}.")
+
+    for name in ("boundary", "noise_basis"):
+        if getattr(coarse, name, None) != getattr(fine, name, None):
             raise ValueError(f"Coupled Richardson requires matching {name}.")
 
     if getattr(coarse, "noise_symmetry", None) != getattr(fine, "noise_symmetry", None):
@@ -261,10 +270,15 @@ def richardson_weak_extrapolation(
         _validate_richardson_pair(stepper_coarse, stepper_fine)
         dims = u0.ndim - 1
         points = u0.shape[-1]
+        bounded = getattr(stepper_fine, "boundary", None) is not None
 
         @jax.jit
         def paired_ensemble(u_init, ensemble_key):
-            u_hat = spectral.fft(u_init, num_spatial_dims=dims)
+            u_hat = (
+                stepper_fine.to_coefficients(u_init)
+                if bounded
+                else spectral.fft(u_init, num_spatial_dims=dims)
+            )
 
             def one_pair(path_key):
                 def step(carry, _):
@@ -286,8 +300,14 @@ def richardson_weak_extrapolation(
                 (coarse, fine, _), _ = jax.lax.scan(
                     step, (u_hat, u_hat, path_key), None, length=num_steps_coarse
                 )
-                coarse = spectral.ifft(coarse, num_spatial_dims=dims, num_points=points)
-                fine = spectral.ifft(fine, num_spatial_dims=dims, num_points=points)
+                if bounded:
+                    coarse = stepper_coarse.to_physical(coarse)
+                    fine = stepper_fine.to_physical(fine)
+                else:
+                    coarse = spectral.ifft(
+                        coarse, num_spatial_dims=dims, num_points=points
+                    )
+                    fine = spectral.ifft(fine, num_spatial_dims=dims, num_points=points)
                 if observable is None:
                     return coarse, fine
                 return observable(coarse), observable(fine)
