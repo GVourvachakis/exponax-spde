@@ -151,12 +151,16 @@ _Spectrum = Matern | Band | Conservative | Modes
 
 
 def _resolve_spectrum(
-    noise_alpha: float, spectrum: _Spectrum | None, *, conservative: bool = False
+    noise_alpha: float,
+    spectrum: _Spectrum | None,
+    *,
+    conservative: bool = False,
+    default_alpha: float = 1.0,
 ) -> _Spectrum:
     if spectrum is None:
         matern = Matern(noise_alpha)
         return Conservative(matern) if conservative else matern
-    if isinstance(noise_alpha, _jax.core.Tracer) or noise_alpha != 1.0:
+    if isinstance(noise_alpha, _jax.core.Tracer) or noise_alpha != default_alpha:
         raise ValueError("noise_alpha must stay at its default with noise_spectrum.")
     if not isinstance(spectrum, (Matern, Band, Conservative, Modes)):
         raise TypeError("noise_spectrum must be a Matern, Band, Conservative or Modes.")

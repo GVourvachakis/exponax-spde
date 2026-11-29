@@ -12,6 +12,9 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Add periodic 2-D and 3-D vector Burgers with additive potential noise.
+  [#54](https://github.com/GVourvachakis/exponax-spde/issues/54)
+
 - Add DCT-II and DST-II bounded steppers for diffusion, Allen–Cahn,
   Cahn–Hilliard and Swift–Hohenberg, with additive convolution increments,
   bounded energy quadrature and coupled Richardson extrapolation.
