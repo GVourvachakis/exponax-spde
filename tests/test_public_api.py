@@ -31,6 +31,7 @@ ROOT_API = [
     "noise",
     "functionals",
     "symmetry",
+    "bounded",
     "__version__",
 ]
 

@@ -166,6 +166,52 @@ variance $\sigma^2q$ on raw interior cosine products and half this on
 axis modes. The bounded unnormalised row uses the raw coefficient
 variance directly, including axes.
 
+## Bounded domains
+
+Use `exponax_spde.bounded` for additive noise on a cell-centred box
+$(0,L)^d$ with $M$ cells on each axis. Diffusion, Allen–Cahn, Cahn–Hilliard
+and Swift–Hohenberg support Neumann and Dirichlet boundaries. Cahn–Hilliard
+uses $u=\Delta u=0$ in the Dirichlet case and the corresponding zero normal
+derivatives in the Neumann case. Dirichlet Swift–Hohenberg requires an odd
+polynomial.
+
+Neumann coefficients use the orthonormal DCT-II with indices $0,\ldots,M-1$.
+Dirichlet coefficients use an orthonormal DST-II with indices $1,\ldots,M$.
+Alternating the sample signs and reversing the cosine coefficients gives
+the sine transform. The wavenumbers are $\pi j/L$. The bounded coefficients
+use a real ETDRK operator with the same linear symbol as the half-sample
+periodic mirror construction. The retained nonlinear indices satisfy
+$j\leq fM-1$ along each axis for dealiasing fraction $f$. See
+[Makhoul (1980)](https://doi.org/10.1109/TASSP.1980.1163351) for the fast
+cosine transform and [Kutri and Scheichl (2024)](https://arxiv.org/abs/2412.07929)
+for boundary effects on Whittle–Matérn fields.
+
+If $V_h(L_k)=h\varphi_1(2hL_k)$, the Euclidean transform coefficients
+receive independent real increments of variance
+$\sigma^2 q_k V_h(L_k)/dx^d$, with $dx=L/M$. Here $\sigma$ sets the
+bounded-domain white-noise intensity. The default `noise_basis="orthonormal"`
+uses $q_k$ in a physical $L^2$-orthonormal basis. With
+`noise_basis="unnormalised"`, $q_k$ is the power in the raw sine or cosine
+product coefficients, as in equation (2.1) of [Blömker, Sander and
+Wanner (2016)](https://doi.org/10.1137/15M1028844). Multiply $q_k$ by the
+product of the discrete squared norms. Each axis contributes $L/2$,
+except Neumann index $0$ and the terminal Dirichlet grid mode $M$, which
+both contribute $L$. The latter has samples of magnitude one at every
+cell centre. See the [intensity table above](#boundary-conditions-via-reflection).
+
+Bounded steppers support the increment API, rollouts and coupled
+Richardson extrapolation. The increment API's `step_fourier` name
+consumes DCT or DST coefficients in this namespace. The periodic
+structure factor is unavailable. The named energy functionals select the
+bounded transform automatically and use the volume $L^d$ and the same
+Galerkin projection as the drift. For `quadratic_energy` directly, pass the
+`boundary` keyword and multiply by the volume to obtain the integral.
+
+Choose reflected forcing to retain a periodic representation with
+endpoint-inclusive half grids. Choose bounded steppers to work directly
+with cell centres and real coefficients, including raw product noise
+without an axis-dependent rescaling of the reflected periodic spectrum.
+
 ## Complex Fourier symbols
 
 **Derived.** Advection–diffusion has $L_k=-\nu|k|^2-i\,v\cdot k$.

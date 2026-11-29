@@ -15,6 +15,14 @@ from ..noise import Conservative, Matern, _Spectrum
 from ..symmetry import _Parity, project
 
 
+def _coarsen_additive(propagator, increments):
+    def propagate(total, increment):
+        return propagator * total + increment, None
+
+    total, _ = jax.lax.scan(propagate, increments[0], increments[1:])
+    return total
+
+
 def _validate_noise_parameters(parameters: tuple[tuple[str, float], ...]) -> bool:
     concrete = True
     for name, value in parameters:
@@ -287,11 +295,7 @@ class _BaseStochasticStepper(BaseStepper):
         if self.noise_type != "additive":
             return jnp.sum(increments, axis=0)
 
-        def propagate(total, increment):
-            return self._propagator * total + increment, None
-
-        total, _ = jax.lax.scan(propagate, increments[0], increments[1:])
-        return total
+        return _coarsen_additive(self._propagator, increments)
 
     def step_fourier(
         self,

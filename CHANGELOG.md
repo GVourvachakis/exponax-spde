@@ -12,6 +12,11 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Add DCT-II and DST-II bounded steppers for diffusion, Allen–Cahn,
+  Cahn–Hilliard and Swift–Hohenberg, with additive convolution increments,
+  bounded energy quadrature and coupled Richardson extrapolation.
+  [#83](https://github.com/GVourvachakis/exponax-spde/issues/83)
+
 - Add a reflected Cahn–Hilliard nucleation example and a tested, generated capability matrix.
 
 - Add spectral free-energy functionals and deterministic and Itô energy benchmarks.

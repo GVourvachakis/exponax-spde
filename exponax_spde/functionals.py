@@ -1,4 +1,4 @@
-"""Grid-consistent energies for channel-first periodic fields."""
+"""Grid-consistent energies for channel-first fields."""
 
 from math import prod as _prod
 
@@ -7,20 +7,28 @@ from exponax import fft as _fft
 from exponax import ifft as _ifft
 from exponax import spectral as _spectral
 
+from .bounded import to_coefficients as _bounded_transform
+
 __all__ = ["ginzburg_landau", "van_der_waals", "swift_hohenberg", "quadratic_energy"]
 
 
-def quadratic_energy(u, weights=None):
-    """Return half the squared L² norm on a unit-volume periodic grid.
+def quadratic_energy(u, weights=None, *, boundary=None):
+    """Return half the squared L² norm per unit volume.
 
     Optional weights are Fourier multipliers broadcastable to the rFFT grid.
-    A scalar domain volume converts the mean-square norm to a physical
+    When boundary is given, use DCT-II or DST-II coefficients and unit
+    Parseval weights. A scalar domain volume converts the mean-square norm to a physical
     integral. The rFFT Parseval weights count conjugate modes automatically.
     """
     if u.ndim < 2:
         raise ValueError(
             "Expected a channel-first field with at least one spatial axis."
         )
+    if boundary is not None:
+        power = _bounded_transform(u, boundary) ** 2
+        if weights is not None:
+            power = power * weights
+        return 0.5 * _jnp.sum(power) / _prod(u.shape[1:])
     d = u.ndim - 1
     power = _jnp.abs(_fft(u, num_spatial_dims=d)) ** 2
     n = u.shape[-1]
@@ -36,11 +44,17 @@ def _grid(stepper, u):
     d, n, length = stepper.num_spatial_dims, stepper.num_points, stepper.domain_extent
     if u.shape != (stepper.num_channels,) + (n,) * d:
         raise ValueError("The field shape must match the stepper's channel-first grid.")
+    if getattr(stepper, "boundary", None) is not None:
+        return stepper._k_squared, length**d
     derivative = _spectral.build_derivative_operator(d, length, n)
     return -_jnp.sum(derivative**2, axis=0).real, length**d
 
 
 def _projected_field(stepper, u):
+    if getattr(stepper, "boundary", None) is not None:
+        if stepper._mask is None:
+            return u
+        return stepper.to_physical(stepper._mask * stepper.to_coefficients(u))
     fraction = getattr(
         stepper,
         "_dealiasing_fraction_stoch",
@@ -58,7 +72,11 @@ def ginzburg_landau(stepper, u):
     k2, volume = _grid(stepper, u)
     projected = _projected_field(stepper, u)
     potential = 0.25 * stepper.lambda_ * _jnp.mean(projected**4 - 2 * u**2 + 1)
-    return volume * (stepper.diffusivity * quadratic_energy(u, k2) + potential)
+    return volume * (
+        stepper.diffusivity
+        * quadratic_energy(u, k2, boundary=getattr(stepper, "boundary", None))
+        + potential
+    )
 
 
 def van_der_waals(stepper, u):
@@ -75,7 +93,11 @@ def van_der_waals(stepper, u):
     return (
         stepper.diffusivity
         * volume
-        * (stepper.gamma * quadratic_energy(u, k2) + potential)
+        * (
+            stepper.gamma
+            * quadratic_energy(u, k2, boundary=getattr(stepper, "boundary", None))
+            + potential
+        )
     )
 
 
@@ -88,4 +110,7 @@ def swift_hohenberg(stepper, u):
         coefficient * _jnp.mean(projected ** (i + 1)) / (i + 1)
         for i, coefficient in enumerate(stepper.polynomial_coefficients)
     )
-    return volume * (quadratic_energy(u, linear) - potential)
+    return volume * (
+        quadratic_energy(u, linear, boundary=getattr(stepper, "boundary", None))
+        - potential
+    )
