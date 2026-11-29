@@ -7,6 +7,9 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Add a stochastic Swift–Hohenberg stepper with additive spectral forcing.
+  [#71](https://github.com/GVourvachakis/exponax-spde/issues/71)
+
 - Add conservative noise spectra and the mass-conserving stochastic
   Cahn–Hilliard stepper with Cook forcing by default.
   [#56](https://github.com/GVourvachakis/exponax-spde/issues/56)

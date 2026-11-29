@@ -8,7 +8,7 @@ import jax
 import jax.numpy as jnp
 import numpy as np
 import pytest
-from _registry import BATCH, CAHN_HILLIARD, chunks
+from _registry import BATCH, CAHN_HILLIARD, SWIFT_HOHENBERG, chunks
 from test_contracts import check_coupled_order, convolution_factor
 
 import exponax_spde as spde
@@ -294,3 +294,123 @@ def test_cahn_hilliard_coupled_strong_order():
     SE of the square root of the path mean.
     """
     check_coupled_order(CAHN_HILLIARD, "additive", (0.8, 1.2), 70, sigma=0.25, alpha=2)
+
+
+@pytest.mark.parametrize("order", range(1, 5))
+def test_swift_hohenberg_2d_bit_parity(order):
+    args = 2, EXTENT, 8, 0.01
+    model = spde.StochasticSwiftHohenberg(*args, order=order, sigma=0)
+    drift = ex.stepper.reaction.SwiftHohenberg(*args, order=order)
+    _assert_bit_parity(model, drift, 2, 8, jax.random.key(300200))
+
+
+@pytest.mark.parametrize("h", (0.1, 0.05))
+def test_swift_hohenberg_exact_linear_law(h):
+    """The independent symbol L=r−(k_c−|k|²)² grows on the |k|²=2 shell.
+    The exact real-space white-noise FFT has N² modal power. The modal
+    variance is σ²(N²/dx²)q∫₀ᵀexp(2sL)ds, across both signs of L.
+    """
+    n, end, r, kc, alpha, sigma = 8, 0.4, 0.7, 2.0, 0.75, 0.25
+    model = spde.StochasticSwiftHohenberg(
+        2,
+        EXTENT,
+        n,
+        h,
+        reactivity=r,
+        critical_number=kc,
+        polynomial_coefficients=(0.0, 0.0),
+        sigma=sigma,
+        noise_alpha=alpha,
+    )
+    k2 = _grid(2, n)
+    linear = r - (kc - k2) ** 2
+    np.testing.assert_array_equal(linear > 0, k2 == 2)
+    target = (
+        sigma**2
+        * n**2
+        / (EXTENT / n) ** 2
+        * (1 + k2) ** -alpha
+        * convolution_factor(linear, end)
+    )
+    zero = jnp.zeros((1, n, n // 2 + 1), dtype=jnp.complex128)
+    _check_law(
+        f"Swift–Hohenberg unstable shell T={end} h={h}",
+        model,
+        zero,
+        zero,
+        target,
+        round(end / h),
+        {0.1: 300210, 0.05: 300211}[h],
+        (1, 1),
+    )
+
+
+def test_swift_hohenberg_conditional_step_law():
+    """The nonlinear drift supplies the conditional mean; the innovation
+    retains independent OU power σ²(N²/dx²)q∫₀ʰexp(2sL)ds.
+    """
+    n, h, r, kc, alpha, sigma = 8, 0.05, 0.7, 2.0, 0.75, 0.25
+    args = 2, EXTENT, n, h
+    params = dict(reactivity=r, critical_number=kc, order=1)
+    model = spde.StochasticSwiftHohenberg(
+        *args, **params, sigma=sigma, noise_alpha=alpha
+    )
+    ref = ex.stepper.reaction.SwiftHohenberg(*args, **params)
+    u_hat = ex.fft(_initial(2, n))
+    k2 = _grid(2, n)
+    target = (
+        sigma**2
+        * n**2
+        / (EXTENT / n) ** 2
+        * (1 + k2) ** -alpha
+        * convolution_factor(r - (kc - k2) ** 2, h)
+    )
+    _check_law(
+        "Swift–Hohenberg nonlinear conditional",
+        model,
+        u_hat,
+        ref.step_fourier(u_hat),
+        target,
+        1,
+        300212,
+        (1, 1),
+    )
+
+
+def test_swift_hohenberg_mean_policy():
+    args = 2, EXTENT, 8, 0.1
+    params = dict(reactivity=0.7, critical_number=1, polynomial_coefficients=(0.0, 0.0))
+    key = jax.random.key(300201)
+    forced = spde.StochasticSwiftHohenberg(*args, **params)
+    unforced = spde.StochasticSwiftHohenberg(*args, **params, mean_noise=False)
+    assert np.asarray(forced.sample_increment(key))[0, 0, 0] != 0
+    assert np.asarray(unforced.sample_increment(key))[0, 0, 0] == 0
+    field = _initial(2, 8)
+    result = unforced(field, key=key)
+    target = np.exp(-0.3 * args[-1]) * field.mean()
+    error = abs(float(result.mean() - target))
+    print(f"Swift–Hohenberg mean policy: unforced DC residual={error:.4g}")
+    np.testing.assert_allclose(result.mean(), target, rtol=1e-13)
+
+
+def test_swift_hohenberg_signature_and_warnings():
+    cls = spde.StochasticSwiftHohenberg
+    _assert_signature(cls, ex.stepper.reaction.SwiftHohenberg, mean_noise=True)
+    with pytest.warns(spde.NoiseRegularityWarning, match="decay exponent <= d - 4"):
+        cls(2, EXTENT, 6, 0.01, noise_spectrum=Conservative(Matern(0)))
+    with pytest.warns(spde.NoiseRegularityWarning, match="decay exponent <= d - 4"):
+        cls(3, EXTENT, 6, 0.01, noise_spectrum=Conservative(Matern(0.5)))
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", spde.NoiseRegularityWarning)
+        cls(3, EXTENT, 6, 0.01, noise_alpha=0)
+        cls(3, EXTENT, 6, 0.01, noise_spectrum=Conservative(Matern(0.75)))
+    with pytest.raises(ValueError, match="1–3"):
+        cls(4, EXTENT, 6, 0.01)
+
+
+@pytest.mark.slow
+def test_swift_hohenberg_coupled_strong_order():
+    """Paired adjacent-level RMS and delta-method SE for additive noise."""
+    check_coupled_order(
+        SWIFT_HOHENBERG, "additive", (0.8, 1.2), 71, sigma=0.25, alpha=2
+    )

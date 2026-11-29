@@ -484,6 +484,28 @@ boundary assumptions.
 [Furihata et al. (2018)](https://doi.org/10.1137/17M1121627) ·
 [Cui, Hong & Sun (2021)](https://doi.org/10.1137/20M1382131)
 
+### Swift–Hohenberg
+
+The deterministic drift is $ru-(k_c+\Delta)^2u+g(u)$, with reactivity
+$r$, critical-number parameter $k_c$ and polynomial $g$. The default
+spectrum is Matérn. The linear shell is unstable wherever
+$L_k=r-(k_c-|k|^2)^2>0$. Those modes receive the exact growing
+finite-time OU convolution. The default includes stochastic forcing of
+DC when the spectrum includes it. Set `mean_noise=False` to suppress
+the stochastic mean increment. The deterministic drift can still move
+the mean.
+
+**Derived screen.** For spectral decay exponent $p$ the high-mode
+convolution varies as $|k|^{-p-4}$. With nonzero noise amplitude the
+constructor warns when $p\le d-4$. This point-variance screen concerns
+the linear convolution.
+
+**Published context.** Swift and Hohenberg describe fluctuation effects
+near convection onset. Hohenberg and Swift analyse additive noise near
+the onset of Rayleigh–Bénard convection.
+[Swift & Hohenberg (1977)](https://doi.org/10.1103/PhysRevA.15.319) ·
+[Hohenberg & Swift (1992)](https://doi.org/10.1103/PhysRevA.46.4773)
+
 ### Mean-mode policy
 
 `mean_noise=False` sets $q_0=0$. It is the default for both KS forms.
