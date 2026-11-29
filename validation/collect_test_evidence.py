@@ -1,4 +1,4 @@
-"""Regenerate the 0.3 stepper evidence with the locked CPU float64 environment."""
+"""Regenerate the frozen-test evidence with the locked CPU float64 environment."""
 
 import argparse
 import os
@@ -10,7 +10,7 @@ from importlib.metadata import version
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SECTION = "## 0.3 steppers"
+SECTION = "## Frozen test evidence"
 TEST_FILES = (
     "test_contracts.py",
     "test_equation_physics.py",
@@ -18,8 +18,23 @@ TEST_FILES = (
     "test_complex_advection_diffusion.py",
     "test_exact_splitting.py",
     "test_round25_followups.py",
+    "test_noise_spectra.py",
+    "test_stochastic_vorticity.py",
+    "test_fourth_order_equations.py",
+    "test_reflection_symmetry.py",
+    "test_reflection_followups.py",
+    "test_energy_functionals.py",
+    "test_bounded.py",
+    "test_bounded_convergence.py",
+    "test_vector_burgers.py",
 )
-DIAGNOSTICS = {"test_split_coupled_order_diagnostic", "test_chaotic_ks_coupled_order"}
+DIAGNOSTICS = {
+    "test_split_coupled_order_diagnostic",
+    "test_chaotic_ks_coupled_order",
+    "test_navier_stokes_enstrophy_and_energy_budget_diagnostic",
+    "test_conditional_ito_energy_budget",
+    "test_bounded_conditional_ito_budget",
+}
 
 
 class Evidence:
@@ -55,7 +70,11 @@ def main():
         "--summary", type=Path, default=ROOT / "docs" / "validation_summary.md"
     )
     summary = parser.parse_args().summary.resolve()
-    notebook_section = summary.read_text(encoding="utf-8").split(f"\n{SECTION}\n", 1)[0]
+    notebook_section = re.split(
+        r"\n## (?:0\.3 steppers|Frozen test evidence)\n",
+        summary.read_text(encoding="utf-8"),
+        maxsplit=1,
+    )[0]
 
     os.chdir(ROOT)
     os.environ["JAX_PLATFORMS"] = "cpu"
@@ -82,7 +101,7 @@ def main():
             SECTION,
             "",
             f"Test commit `{commit}` · library tree `{tree}` · "
-            f"Python {platform.python_version()}, {versions} · CPU float64.",
+            f"Python {platform.python_version()}, {versions} · CPU, x64 enabled.",
             "",
             "The table records the frozen test outcomes and their captured output. "
             "An em dash marks a test with no captured output. "
