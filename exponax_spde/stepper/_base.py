@@ -11,8 +11,8 @@ from exponax import BaseStepper, fft, ifft, spectral
 from jaxtyping import Array, Complex, Float, PRNGKeyArray
 
 from .._warnings import NoiseRegularityWarning, TamingOrderWarning, _warn_at_caller
-from ..noise import Conservative, Matern, _Spectrum
-from ..symmetry import _Parity, project
+from ..noise import Conservative, Matern, Spectrum
+from ..symmetry import Parity, project
 
 
 def _coarsen_additive(propagator, increments):
@@ -56,7 +56,14 @@ def _warn_for_taming(order, use_taming):
 
 
 def phi1(z: Array) -> Array:
-    """Evaluate (exp(z) - 1) / z with the analytic limit and gradient at zero."""
+    r"""Evaluate $\varphi_1(z)=(e^z-1)/z$ with its analytic zero limit.
+
+    Args:
+        z: Scalar or array of real or complex arguments.
+
+    Returns:
+        Values of $\varphi_1$, with $\varphi_1(0)=1$ and derivative $1/2$ at zero.
+    """
     z = jnp.asarray(z, dtype=jnp.result_type(z, 1.0))
     # The degree-four series is within round-off on this interval.
     small = jnp.abs(z) < jnp.finfo(z.dtype).eps ** 0.25
@@ -74,24 +81,24 @@ class _BaseStochasticStepper(BaseStepper):
     """Scalar noise on a periodic grid with a diagonal linear symbol."""
 
     _complex_symbol: ClassVar[bool] = False
-    _noise_parities: ClassVar[tuple[_Parity, ...]] = ()
+    _noise_parities: ClassVar[tuple[Parity, ...]] = ()
 
     sigma: float
     noise_alpha: float
-    noise_spectrum: _Spectrum
+    noise_spectrum: Spectrum
 
     # Choose the noise scheme before tracing.
     noise_type: str = eqx.field(static=True)
     use_milstein: bool = eqx.field(static=True)
     mean_noise: bool = eqx.field(static=True)
-    noise_symmetry: _Parity | None = eqx.field(static=True)
+    noise_symmetry: Parity | None = eqx.field(static=True)
 
     _linear_symbol: Array
     _propagator: Array
     _increment_amplitude: Array
     _wiener_variance: Array | None
 
-    def _set_noise_spectrum(self, noise_spectrum: _Spectrum) -> None:
+    def _set_noise_spectrum(self, noise_spectrum: Spectrum) -> None:
         self.noise_spectrum = noise_spectrum
         matern = (
             noise_spectrum.inner
@@ -103,10 +110,10 @@ class _BaseStochasticStepper(BaseStepper):
     def _prepare_additive_noise(
         self,
         sigma: float,
-        noise_spectrum: _Spectrum,
+        noise_spectrum: Spectrum,
         *,
         mean_noise: bool = True,
-        noise_symmetry: _Parity | None = None,
+        noise_symmetry: Parity | None = None,
     ) -> None:
         self.sigma = sigma
         self._set_noise_spectrum(noise_spectrum)
@@ -136,7 +143,7 @@ class _BaseStochasticStepper(BaseStepper):
         dt: float,
         *,
         mean_noise: bool,
-        noise_symmetry: _Parity | None,
+        noise_symmetry: Parity | None,
     ) -> None:
         if noise_symmetry is not None:
             if self.noise_type != "additive":

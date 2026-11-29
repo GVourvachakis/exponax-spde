@@ -1,4 +1,4 @@
-"""Fourier spectra for stochastic steppers on periodic grids."""
+"""Spectral noise weights for periodic and cell-centred bounded grids."""
 
 import math as _math
 from itertools import product as _product
@@ -7,13 +7,18 @@ from operator import index as _index
 import equinox as _eqx
 import jax as _jax
 import jax.numpy as _jnp
-from jaxtyping import Array as _Array
+from jaxtyping import Array
 
-__all__ = ["Matern", "Band", "Conservative", "Modes"]
+__all__ = ["Matern", "Band", "Conservative", "Modes", "Spectrum"]
 
 
 class Matern(_eqx.Module):
-    """Normalised Whittle–Matérn spectrum with physical length scale."""
+    r"""Normalised Whittle–Matérn spectrum $q_k=(1+\ell^2|k|^2)^{-\alpha}$.
+
+    Args:
+        alpha: Non-negative exponent. The power decays with exponent $2\alpha$.
+        length_scale: Positive physical correlation scale $\ell$.
+    """
 
     alpha: float
     length_scale: float
@@ -33,13 +38,20 @@ class Matern(_eqx.Module):
         """High-wavenumber exponent of the power spectrum."""
         return 2 * self.alpha
 
-    def __call__(self, k_squared: _Array) -> _Array:
+    def __call__(self, k_squared: Array) -> Array:
         """Evaluate the power weight at squared physical wavenumbers."""
         return (1.0 + self.length_scale**2 * k_squared) ** (-self.alpha)
 
 
 class Band(_eqx.Module):
-    """Unit power on a closed shell of physical wavenumbers."""
+    """Unit power on a closed shell of physical wavenumbers.
+
+    The interval endpoints are included up to floating-point rounding on $|k|^2$.
+
+    Args:
+        k_min: Lower physical wavenumber.
+        k_max: Upper physical wavenumber.
+    """
 
     k_min: float
     k_max: float
@@ -57,7 +69,7 @@ class Band(_eqx.Module):
         """Finite spectral support gives faster decay than any power."""
         return _math.inf
 
-    def __call__(self, k_squared: _Array) -> _Array:
+    def __call__(self, k_squared: Array) -> Array:
         """Evaluate the power weight at squared physical wavenumbers."""
         k_squared = _jnp.asarray(k_squared, dtype=_jnp.result_type(k_squared, 1.0))
         tol = 4 * _jnp.finfo(k_squared.dtype).eps
@@ -67,7 +79,14 @@ class Band(_eqx.Module):
 
 
 class Conservative(_eqx.Module):
-    """Divergence of an isotropic random flux with Matérn or band weights."""
+    r"""Spectrum $q_k=|k|^2q_k^{\rm inner}$ of a random flux divergence.
+
+    The constant mode has zero power. The decay exponent is the inner
+    exponent minus two.
+
+    Args:
+        inner: Matérn or band spectrum of the isotropic flux.
+    """
 
     inner: Matern | Band
 
@@ -81,16 +100,21 @@ class Conservative(_eqx.Module):
         """The two derivatives in the power weight reduce decay by two."""
         return self.inner.decay_exponent - 2
 
-    def __call__(self, k_squared: _Array) -> _Array:
+    def __call__(self, k_squared: Array) -> Array:
         """Evaluate |k|² times the inner spectrum, with zero DC."""
         return k_squared * self.inner(k_squared)
 
 
 class Modes(_eqx.Module):
-    """Power weights on explicit Fourier index tuples and their sign reflections.
+    """Power on explicit integer wave indices and their sign reflections.
 
-    Provide one weight per input tuple, in input order. Tuples differing only
-    by sign identify the same family; supply each family once.
+    In periodic coefficient space, every sign combination has the same weight.
+    On bounded grids, use non-negative indices for Neumann conditions and
+    positive indices for Dirichlet conditions.
+
+    Args:
+        indices (Iterable[tuple[int, ...]]): Integer tuples of equal dimension.
+        weights (Array | None): Non-negative power per tuple. Defaults to unit powers.
     """
 
     indices: tuple[tuple[int, ...], ...] = _eqx.field(static=True)
@@ -125,7 +149,7 @@ class Modes(_eqx.Module):
         """Finite spectral support gives infinitely fast decay."""
         return _math.inf
 
-    def __call__(self, k_squared: _Array) -> _Array:
+    def __call__(self, k_squared: Array) -> Array:
         """Evaluate on a channel-first rFFT grid of physical wavenumbers."""
         shape = k_squared.shape[1:]
         if not shape or len(self.indices[0]) != len(shape):
@@ -147,16 +171,16 @@ class Modes(_eqx.Module):
         return _jnp.zeros_like(k_squared).at[(slice(None), *coordinates)].set(values)
 
 
-_Spectrum = Matern | Band | Conservative | Modes
+Spectrum = Matern | Band | Conservative | Modes
 
 
 def _resolve_spectrum(
     noise_alpha: float,
-    spectrum: _Spectrum | None,
+    spectrum: Spectrum | None,
     *,
     conservative: bool = False,
     default_alpha: float = 1.0,
-) -> _Spectrum:
+) -> Spectrum:
     if spectrum is None:
         matern = Matern(noise_alpha)
         return Conservative(matern) if conservative else matern

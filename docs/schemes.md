@@ -11,4 +11,5 @@
 
 ::: exponax_spde.TamedPolynomialNonlinearFun
 ::: exponax_spde.TamingOrderWarning
-::: exponax_spde.strang_split_step
+
+::: exponax_spde.stepper.phi1

@@ -11,7 +11,7 @@ from jax.scipy.fft import dctn, idctn
 from jaxtyping import Array
 
 from ._warnings import NoiseRegularityWarning, _warn_at_caller
-from .noise import Modes, _resolve_spectrum, _Spectrum
+from .noise import Modes, Spectrum, _resolve_spectrum
 from .stepper._base import _coarsen_additive, _validate_noise_parameters, phi1
 
 __all__ = [
@@ -21,10 +21,12 @@ __all__ = [
     "StochasticSwiftHohenberg",
     "to_coefficients",
     "to_physical",
+    "Boundary",
+    "NoiseBasis",
 ]
 
-_Boundary = Literal["neumann", "dirichlet"]
-_NoiseBasis = Literal["orthonormal", "unnormalised"]
+Boundary = Literal["neumann", "dirichlet"]
+NoiseBasis = Literal["orthonormal", "unnormalised"]
 _ETDRK = (
     ex.etdrk.ETDRK0,
     ex.etdrk.ETDRK1,
@@ -50,16 +52,32 @@ def _alternate(field, axes):
     return field
 
 
-def to_coefficients(u: Array, boundary: _Boundary) -> Array:
-    """Transform a channel-first field with an orthonormal DCT-II or DST-II."""
+def to_coefficients(u: Array, boundary: Boundary) -> Array:
+    """Transform a field with an orthonormal DCT-II or DST-II.
+
+    Args:
+        u: Channel-first field on the cell-centred grid.
+        boundary: Neumann for cosine or Dirichlet for sine coefficients.
+
+    Returns:
+        Channel-first real coefficients of the same shape.
+    """
     axes = _axes(u, boundary)
     if boundary == "neumann":
         return dctn(u, axes=axes, norm="ortho")
     return jnp.flip(dctn(_alternate(u, axes), axes=axes, norm="ortho"), axis=axes)
 
 
-def to_physical(coefficients: Array, boundary: _Boundary) -> Array:
-    """Invert the corresponding orthonormal transform."""
+def to_physical(coefficients: Array, boundary: Boundary) -> Array:
+    """Invert the orthonormal bounded-domain transform.
+
+    Args:
+        coefficients: Channel-first real coefficients.
+        boundary: Neumann for cosine or Dirichlet for sine coefficients.
+
+    Returns:
+        Real field on the cell-centred grid.
+    """
     axes = _axes(coefficients, boundary)
     if boundary == "neumann":
         return idctn(coefficients, axes=axes, norm="ortho")
@@ -70,7 +88,7 @@ def to_physical(coefficients: Array, boundary: _Boundary) -> Array:
 
 class _NonlinearOnGrid(eqx.Module):
     parent: ex.nonlin_fun.BaseNonlinearFun
-    boundary: _Boundary = eqx.field(static=True)
+    boundary: Boundary = eqx.field(static=True)
     mask: Array | None
 
     def __call__(self, coefficients):
@@ -135,14 +153,14 @@ class _BoundedStepper(eqx.Module):
     num_spatial_dims: int = eqx.field(static=True)
     num_points: int = eqx.field(static=True)
     num_channels: int = eqx.field(static=True)
-    boundary: _Boundary = eqx.field(static=True)
-    noise_basis: _NoiseBasis = eqx.field(static=True)
+    boundary: Boundary = eqx.field(static=True)
+    noise_basis: NoiseBasis = eqx.field(static=True)
     mean_noise: bool = eqx.field(static=True)
     order: int = eqx.field(static=True)
     domain_extent: float
     dt: float
     sigma: float
-    noise_spectrum: _Spectrum
+    noise_spectrum: Spectrum
     dealiasing_fraction: float | None
     _k_squared: Array
     _mask: Array | None
@@ -301,7 +319,27 @@ class _BoundedStepper(eqx.Module):
 
 
 class StochasticDiffusion(_BoundedStepper):
-    """Isotropic bounded heat flow with additive OU forcing."""
+    """Isotropic bounded heat flow with additive OU forcing.
+
+    Args:
+        num_spatial_dims (int): Number of spatial dimensions.
+        domain_extent (float): Side length of the domain on every axis.
+        num_points (int): Number of grid points per spatial axis.
+        dt (float): Time between consecutive states.
+        boundary: Neumann or Dirichlet boundary conditions on the cell-centred grid.
+        diffusivity (float): Diffusion coefficient.
+        sigma (float): Physical noise intensity.
+        noise_alpha (float): Matérn exponent when no explicit spectrum is supplied.
+        noise_spectrum: Explicit spectrum. Leave the Matérn exponent at its default when
+            supplied.
+        noise_basis: Orthonormal forcing or forcing in the unnormalised sine/cosine
+            basis.
+        mean_noise (bool): Whether to force the constant mode when it exists.
+        order (int): Order of the exponential integrator for the drift.
+        num_circle_points (int): Number of quadrature points for the ETDRK contour
+            integral.
+        circle_radius (float): Radius of the ETDRK contour integral.
+    """
 
     _parent = ex.stepper.Diffusion
     diffusivity: float
@@ -313,12 +351,12 @@ class StochasticDiffusion(_BoundedStepper):
         num_points,
         dt,
         *,
-        boundary: _Boundary = "neumann",
+        boundary: Boundary = "neumann",
         diffusivity=0.01,
         sigma=0.1,
         noise_alpha=1.0,
-        noise_spectrum: _Spectrum | None = None,
-        noise_basis: _NoiseBasis = "orthonormal",
+        noise_spectrum: Spectrum | None = None,
+        noise_basis: NoiseBasis = "orthonormal",
         mean_noise=True,
         order=0,
         num_circle_points=16,
@@ -352,7 +390,31 @@ class StochasticDiffusion(_BoundedStepper):
 
 
 class StochasticAllenCahn(_BoundedStepper):
-    """Bounded Allen–Cahn with untamed ETDRK drift and additive OU forcing."""
+    """Bounded Allen–Cahn with untamed ETDRK drift and additive OU forcing.
+
+    Args:
+        num_spatial_dims (int): Number of spatial dimensions.
+        domain_extent (float): Side length of the domain on every axis.
+        num_points (int): Number of grid points per spatial axis.
+        dt (float): Time between consecutive states.
+        boundary: Neumann or Dirichlet boundary conditions on the cell-centred grid.
+        diffusivity (float): Diffusion coefficient.
+        lambda_ (float): Reaction coefficient of $u-u^3$.
+        sigma (float): Physical noise intensity.
+        noise_alpha (float): Matérn exponent when no explicit spectrum is supplied.
+        noise_spectrum: Explicit spectrum. Leave the Matérn exponent at its default when
+            supplied.
+        noise_basis: Orthonormal forcing or forcing in the unnormalised sine/cosine
+            basis.
+        mean_noise (bool): Whether to force the constant mode when it exists.
+        dealiasing_fraction (float): Fraction of spatial modes retained for the
+            nonlinear
+            evaluation.
+        order (int): Order of the exponential integrator for the drift.
+        num_circle_points (int): Number of quadrature points for the ETDRK contour
+            integral.
+        circle_radius (float): Radius of the ETDRK contour integral.
+    """
 
     _parent = ex.stepper.reaction.AllenCahn
     diffusivity: float
@@ -365,13 +427,13 @@ class StochasticAllenCahn(_BoundedStepper):
         num_points,
         dt,
         *,
-        boundary: _Boundary = "neumann",
+        boundary: Boundary = "neumann",
         diffusivity=0.01,
         lambda_=1.0,
         sigma=0.1,
         noise_alpha=1.0,
-        noise_spectrum: _Spectrum | None = None,
-        noise_basis: _NoiseBasis = "orthonormal",
+        noise_spectrum: Spectrum | None = None,
+        noise_basis: NoiseBasis = "orthonormal",
         mean_noise=True,
         dealiasing_fraction=0.5,
         order=1,
@@ -407,7 +469,32 @@ class StochasticAllenCahn(_BoundedStepper):
 
 
 class StochasticCahnHilliard(_BoundedStepper):
-    """Bounded Cahn–Hilliard, with unforced DC and Cook noise by default."""
+    """Bounded Cahn–Hilliard, with unforced DC and Cook noise by default.
+
+    Args:
+        num_spatial_dims (int): Number of spatial dimensions.
+        domain_extent (float): Side length of the domain on every axis.
+        num_points (int): Number of grid points per spatial axis.
+        dt (float): Time between consecutive states.
+        boundary: Neumann or Dirichlet boundary conditions on the cell-centred grid.
+        diffusivity (float): Diffusion coefficient.
+        gamma (float): Coefficient of the squared Laplacian relative to the diffusivity.
+        first_order_coefficient (float): Linear coefficient in the chemical potential.
+        third_order_coefficient (float): Cubic coefficient in the chemical potential.
+        sigma (float): Physical noise intensity.
+        noise_alpha (float): Matérn exponent when no explicit spectrum is supplied.
+        noise_spectrum: Explicit spectrum. Leave the Matérn exponent at its default when
+            supplied.
+        noise_basis: Orthonormal forcing or forcing in the unnormalised sine/cosine
+            basis.
+        dealiasing_fraction (float): Fraction of spatial modes retained for the
+            nonlinear
+            evaluation.
+        order (int): Order of the exponential integrator for the drift.
+        num_circle_points (int): Number of quadrature points for the ETDRK contour
+            integral.
+        circle_radius (float): Radius of the ETDRK contour integral.
+    """
 
     _parent = ex.stepper.reaction.CahnHilliard
     _linear_order = 4
@@ -423,15 +510,15 @@ class StochasticCahnHilliard(_BoundedStepper):
         num_points,
         dt,
         *,
-        boundary: _Boundary = "neumann",
+        boundary: Boundary = "neumann",
         diffusivity=0.01,
         gamma=0.001,
         first_order_coefficient=-1.0,
         third_order_coefficient=1.0,
         sigma=0.1,
         noise_alpha=1.0,
-        noise_spectrum: _Spectrum | None = None,
-        noise_basis: _NoiseBasis = "orthonormal",
+        noise_spectrum: Spectrum | None = None,
+        noise_basis: NoiseBasis = "orthonormal",
         dealiasing_fraction=0.5,
         order=1,
         num_circle_points=16,
@@ -461,7 +548,33 @@ class StochasticCahnHilliard(_BoundedStepper):
 
 
 class StochasticSwiftHohenberg(_BoundedStepper):
-    """Bounded Swift–Hohenberg with an odd reaction under Dirichlet data."""
+    """Bounded Swift–Hohenberg with an odd reaction under Dirichlet data.
+
+    Args:
+        num_spatial_dims (int): Number of spatial dimensions.
+        domain_extent (float): Side length of the domain on every axis.
+        num_points (int): Number of grid points per spatial axis.
+        dt (float): Time between consecutive states.
+        boundary: Neumann or Dirichlet boundary conditions on the cell-centred grid.
+        reactivity (float): Linear growth rate.
+        critical_number (float): The constant added to the Laplacian before squaring.
+        polynomial_coefficients (tuple[float, ...]): Coefficients in ascending order of
+            power.
+        sigma (float): Physical noise intensity.
+        noise_alpha (float): Matérn exponent when no explicit spectrum is supplied.
+        noise_spectrum: Explicit spectrum. Leave the Matérn exponent at its default when
+            supplied.
+        noise_basis: Orthonormal forcing or forcing in the unnormalised sine/cosine
+            basis.
+        mean_noise (bool): Whether to force the constant mode when it exists.
+        dealiasing_fraction (float): Fraction of spatial modes retained for the
+            nonlinear
+            evaluation.
+        order (int): Order of the exponential integrator for the drift.
+        num_circle_points (int): Number of quadrature points for the ETDRK contour
+            integral.
+        circle_radius (float): Radius of the ETDRK contour integral.
+    """
 
     _parent = ex.stepper.reaction.SwiftHohenberg
     _linear_order = 4
@@ -476,14 +589,14 @@ class StochasticSwiftHohenberg(_BoundedStepper):
         num_points,
         dt,
         *,
-        boundary: _Boundary = "neumann",
+        boundary: Boundary = "neumann",
         reactivity=0.7,
         critical_number=1.0,
         polynomial_coefficients=(0.0, 0.0, 1.0, -1.0),
         sigma=0.1,
         noise_alpha=1.0,
-        noise_spectrum: _Spectrum | None = None,
-        noise_basis: _NoiseBasis = "orthonormal",
+        noise_spectrum: Spectrum | None = None,
+        noise_basis: NoiseBasis = "orthonormal",
         mean_noise=True,
         dealiasing_fraction=0.5,
         order=1,

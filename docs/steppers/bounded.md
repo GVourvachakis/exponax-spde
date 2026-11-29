@@ -83,3 +83,9 @@ step = spde.bounded.StochasticSwiftHohenberg(
 ::: exponax_spde.bounded.to_coefficients
 
 ::: exponax_spde.bounded.to_physical
+
+## Types
+
+::: exponax_spde.bounded.Boundary
+
+::: exponax_spde.bounded.NoiseBasis

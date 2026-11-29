@@ -4,24 +4,45 @@ import jax
 from exponax.stepper import KuramotoSivashinsky, KuramotoSivashinskyConservative
 
 from .._warnings import NoiseRegularityWarning, _warn_at_caller
-from ..noise import _resolve_spectrum, _Spectrum
-from ..symmetry import _Parity
+from ..noise import Spectrum, _resolve_spectrum
+from ..symmetry import Parity
 from ._base import _BaseStochasticStepper, _validate_noise_parameters
 
 
 class StochasticKuramotoSivashinsky(_BaseStochasticStepper, KuramotoSivashinsky):
     """Periodic height-form Itô KS with additive Q-Wiener noise.
 
-    ``du = (−β₂ Δu − β₄ Σⱼ∂ⱼ⁴u − b|∇u|²/2 with zero DC) dt + σ dW_Q``.
+    `du = (−β₂ Δu − β₄ Σⱼ∂ⱼ⁴u − b|∇u|²/2 with zero DC) dt + σ dW_Q`.
     The unmixed fourth-order term is anisotropic for d ≥ 2.
     Since Σⱼkⱼ⁴ ≥ |k|⁴/d, its regularity screen is unchanged.
-    Nonzero forcing warns at alpha ≤ d/2−1. ``sigma`` is the amplitude
-    and ``noise_alpha`` gives ``q_k = (1+|k|²)^(-alpha)``.
-    ``mean_noise=False`` keeps the spatial mean fixed.
+    Nonzero forcing warns at alpha ≤ d/2−1. `sigma` is the amplitude
+    and `noise_alpha` gives `q_k = (1+|k|²)^(-alpha)`.
+    `mean_noise=False` keeps the spatial mean fixed.
 
-    See https://fkoehler.site/exponax/api/stepper/nonlinear/ks/ for drift
+    See [exponax API](https://fkoehler.site/exponax/api/stepper/nonlinear/ks/) for drift
     arguments and Da Prato & Zabczyk (2014), §5.5.3,
-    https://doi.org/10.1017/CBO9781107295513 for the Gaussian screen.
+    [DOI](https://doi.org/10.1017/CBO9781107295513) for the Gaussian screen.
+
+    Args:
+        num_spatial_dims: Number of spatial dimensions.
+        domain_extent: Side length of the domain on every axis.
+        num_points: Number of grid points per spatial axis.
+        dt: Time between consecutive states.
+        gradient_norm_scale: Coefficient of half the squared gradient in the height
+            drift.
+        second_order_scale: Coefficient of the second-order term on the left-hand side.
+        fourth_order_scale: Coefficient of the fourth-order term on the left-hand side.
+        dealiasing_fraction: Fraction of spatial modes retained for the nonlinear
+            evaluation.
+        order: Order of the exponential integrator for the drift.
+        num_circle_points: Number of quadrature points for the ETDRK contour integral.
+        circle_radius: Radius of the ETDRK contour integral.
+        sigma: Physical noise intensity.
+        noise_alpha: Matérn exponent when no explicit spectrum is supplied.
+        noise_spectrum: Explicit spectrum. Leave the Matérn exponent at its default when
+            supplied.
+        noise_symmetry: None or even reflection.
+        mean_noise: Whether to force the constant mode when it exists.
     """
 
     _noise_parities = ("even",)
@@ -42,8 +63,8 @@ class StochasticKuramotoSivashinsky(_BaseStochasticStepper, KuramotoSivashinsky)
         circle_radius: float = 1.0,
         sigma: float = 0.1,
         noise_alpha: float = 1.0,
-        noise_spectrum: _Spectrum | None = None,
-        noise_symmetry: _Parity | None = None,
+        noise_spectrum: Spectrum | None = None,
+        noise_symmetry: Parity | None = None,
         mean_noise: bool = False,
     ):
         if num_spatial_dims not in (1, 2, 3):
@@ -86,16 +107,40 @@ class StochasticKuramotoSivashinsky(_BaseStochasticStepper, KuramotoSivashinsky)
 class StochasticKuramotoSivashinskyConservative(
     _BaseStochasticStepper, KuramotoSivashinskyConservative
 ):
-    """Periodic 1-D Itô KS: ``du = (−β₂ u_xx − β₄ u_xxxx − b u u_x) dt + σ dW_Q``.
+    r"""Periodic conservative 1-D Itô KS.
 
-    ``sigma`` is the amplitude and ``noise_alpha`` gives
-    ``q_k = (1+|k|²)^(-alpha)``. The local viscous flux screen admits
-    alpha ≥ 0 in 1-D. ``mean_noise=False`` preserves the mean.
+    $du=(-\beta_2 u_{xx}-\beta_4 u_{xxxx}-b u u_x)\,dt+\sigma\,dW_Q$.
 
-    See https://fkoehler.site/exponax/api/stepper/nonlinear/ks_cons/ for
+    `sigma` is the amplitude and `noise_alpha` gives
+    `q_k = (1+|k|²)^(-alpha)`. The local viscous flux screen admits
+    alpha ≥ 0 in 1-D. `mean_noise=False` preserves the mean.
+
+    See [exponax API](https://fkoehler.site/exponax/api/stepper/nonlinear/ks_cons/) for
     drift arguments and Duan & Ervin (2001),
-    https://doi.org/10.1016/S0362-546X(99)00259-X for a related boundary
+    [DOI](https://doi.org/10.1016/S0362-546X(99))00259-X for a related boundary
     value problem.
+
+    Args:
+        num_spatial_dims: Number of spatial dimensions.
+        domain_extent: Side length of the domain on every axis.
+        num_points: Number of grid points per spatial axis.
+        dt: Time between consecutive states.
+        convection_scale: Coefficient of the convection term.
+        second_order_scale: Coefficient of the second-order term on the left-hand side.
+        fourth_order_scale: Coefficient of the fourth-order term on the left-hand side.
+        single_channel: Use the scalar-field form of convection.
+        conservative: Use the flux form of the nonlinear term.
+        dealiasing_fraction: Fraction of spatial modes retained for the nonlinear
+            evaluation.
+        order: Order of the exponential integrator for the drift.
+        num_circle_points: Number of quadrature points for the ETDRK contour integral.
+        circle_radius: Radius of the ETDRK contour integral.
+        sigma: Physical noise intensity.
+        noise_alpha: Matérn exponent when no explicit spectrum is supplied.
+        noise_spectrum: Explicit spectrum. Leave the Matérn exponent at its default when
+            supplied.
+        noise_symmetry: None or odd reflection.
+        mean_noise: Whether to force the constant mode when it exists.
     """
 
     _noise_parities = ("odd",)
@@ -118,8 +163,8 @@ class StochasticKuramotoSivashinskyConservative(
         circle_radius: float = 1.0,
         sigma: float = 0.1,
         noise_alpha: float = 1.0,
-        noise_spectrum: _Spectrum | None = None,
-        noise_symmetry: _Parity | None = None,
+        noise_spectrum: Spectrum | None = None,
+        noise_symmetry: Parity | None = None,
         mean_noise: bool = False,
     ):
         if num_spatial_dims != 1:

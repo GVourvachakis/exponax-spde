@@ -71,7 +71,7 @@ plugins:
             show_bases: false
             show_signature_annotations: true
             separate_signature: true
-            docstring_style: null
+            docstring_style: google
             members: false
 
 nav:
@@ -104,5 +104,6 @@ nav:
       - Performance: performance.md
       - Extending: extending.md
       - References: references.md
+      - Experimental: experimental.md
       - Contributing: contributing.md
       - Changelog: changelog.md

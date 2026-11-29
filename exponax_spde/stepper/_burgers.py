@@ -5,23 +5,44 @@ from exponax import fft, spectral
 from exponax.stepper import Burgers
 
 from .._warnings import NoiseRegularityWarning, _warn_at_caller
-from ..noise import _resolve_spectrum, _Spectrum
-from ..symmetry import _Parity
+from ..noise import Spectrum, _resolve_spectrum
+from ..symmetry import Parity
 from ._base import _BaseStochasticStepper, _validate_noise_parameters
 
 
 class StochasticBurgers(_BaseStochasticStepper, Burgers):
-    """Periodic 1-D Itô Burgers: ``du = (ν u_xx − b u u_x) dt + σ dW_Q``.
+    r"""Periodic 1-D Itô Burgers with $du=(\nu u_{xx}-b u u_x)\,dt+\sigma\,dW_Q$.
 
-    ``sigma`` is the noise amplitude and ``noise_alpha`` gives
-    ``q_k = (1+|k|²)^(-alpha)``. The periodic viscous local flux screen
-    admits all alpha ≥ 0. ``mean_noise=True`` forces DC. Disable it to
+    `sigma` is the noise amplitude and `noise_alpha` gives
+    `q_k = (1+|k|²)^(-alpha)`. The periodic viscous local flux screen
+    admits all alpha ≥ 0. `mean_noise=True` forces DC. Disable it to
     preserve the mean. The default drift order is one.
 
-    See https://fkoehler.site/exponax/api/stepper/nonlinear/burgers/ for
+    See [exponax API](https://fkoehler.site/exponax/api/stepper/nonlinear/burgers/) for
     drift arguments. For the related 1-D additive white-noise problem
     with Dirichlet boundaries, see Da Prato, Debussche & Temam (1994),
-    https://doi.org/10.1007/BF01194987.
+    [DOI](https://doi.org/10.1007/BF01194987)
+
+    Args:
+        num_spatial_dims: Number of spatial dimensions.
+        domain_extent: Side length of the domain on every axis.
+        num_points: Number of grid points per spatial axis.
+        dt: Time between consecutive states.
+        diffusivity: Diffusion coefficient.
+        convection_scale: Coefficient of the convection term.
+        single_channel: Use the scalar-field form of convection.
+        conservative: Use the flux form of the nonlinear term.
+        order (int): Order of the exponential integrator for the drift.
+        dealiasing_fraction: Fraction of spatial modes retained for the nonlinear
+            evaluation.
+        num_circle_points: Number of quadrature points for the ETDRK contour integral.
+        circle_radius: Radius of the ETDRK contour integral.
+        sigma: Physical noise intensity.
+        noise_alpha: Matérn exponent when no explicit spectrum is supplied.
+        noise_spectrum: Explicit spectrum. Leave the Matérn exponent at its default when
+            supplied.
+        noise_symmetry: None or odd reflection.
+        mean_noise: Whether to force the constant mode when it exists.
     """
 
     _noise_parities = ("odd",)
@@ -43,8 +64,8 @@ class StochasticBurgers(_BaseStochasticStepper, Burgers):
         circle_radius: float = 1.0,
         sigma: float = 0.1,
         noise_alpha: float = 1.0,
-        noise_spectrum: _Spectrum | None = None,
-        noise_symmetry: _Parity | None = None,
+        noise_spectrum: Spectrum | None = None,
+        noise_symmetry: Parity | None = None,
         mean_noise: bool = True,
     ):
         if num_spatial_dims != 1:
@@ -71,7 +92,7 @@ class StochasticBurgers(_BaseStochasticStepper, Burgers):
 
 
 class StochasticVectorBurgers(_BaseStochasticStepper, Burgers):
-    r"""Periodic 2-D or 3-D vector Burgers with additive potential noise.
+    """Periodic 2-D or 3-D vector Burgers with additive potential noise.
 
     The drift is νΔu − b(u·∇)u. For a potential with spectrum q, draw
     a shared scalar normalised Fourier coefficient z_k with E|z_k|²=1
@@ -89,7 +110,25 @@ class StochasticVectorBurgers(_BaseStochasticStepper, Burgers):
     must decay with exponent greater than d+8. Warn outside this
     sufficient screen. Default potential Matérn exponent: 7.
 
-    https://doi.org/10.1137/120866117
+    [DOI](https://doi.org/10.1137/120866117)
+
+    Args:
+        num_spatial_dims: Number of spatial dimensions.
+        domain_extent: Side length of the domain on every axis.
+        num_points: Number of grid points per spatial axis.
+        dt: Time between consecutive states.
+        diffusivity: Diffusion coefficient.
+        convection_scale: Coefficient of the convection term.
+        order: Order of the exponential integrator for the drift.
+        dealiasing_fraction: Fraction of spatial modes retained for the nonlinear
+            evaluation.
+        num_circle_points: Number of quadrature points for the ETDRK contour integral.
+        circle_radius: Radius of the ETDRK contour integral.
+        sigma: Physical noise intensity.
+        noise_alpha: Matérn exponent when no explicit spectrum is supplied.
+        noise_spectrum: Explicit spectrum. Leave the Matérn exponent at its default when
+            supplied.
+        noise_symmetry: Only None is supported.
     """
 
     def __init__(
@@ -107,8 +146,8 @@ class StochasticVectorBurgers(_BaseStochasticStepper, Burgers):
         circle_radius: float = 1.0,
         sigma: float = 0.1,
         noise_alpha: float = 7.0,
-        noise_spectrum: _Spectrum | None = None,
-        noise_symmetry: _Parity | None = None,
+        noise_spectrum: Spectrum | None = None,
+        noise_symmetry: Parity | None = None,
     ):
         d = num_spatial_dims
         if d not in (2, 3):

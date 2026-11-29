@@ -19,36 +19,18 @@ def structure_factor(
     *,
     burn_in_fraction: float = 0.5,
 ) -> Float[Array, "1 * K"]:
-    """Compute the empirical structure factor from a trajectory ensemble.
+    r"""Compute the empirical structure factor of a periodic trajectory ensemble.
 
-    Returns ``S(k) = ⟨|û_k|²⟩`` where the average is taken over all
-    Monte-Carlo samples and over the stationary portion of each
-    trajectory (the last ``1 - burn_in_fraction`` of time steps).
+    Average $|\hat u_k|^2$ over samples and post-burn-in times, using exponax
+    coefficient extraction units. The stationary heat-equation law follows
+    by dividing the additive increment power by $1-e^{2hL_k}$ for $L_k<0$.
 
-    Coefficients are extracted in *coefficient-space* convention (i.e.
-    with ``scaling_compensation_mode="coef_extraction"`` and
-    ``round=None``), matching the analytical formula
+    Args:
+        ensemble: Channel-first trajectories, with sample and time axes first.
+        burn_in_fraction: Fraction of saved time steps discarded before averaging.
 
-    ```
-        C_k = Q_k / (2 ν |k|²_phys)
-    ```
-
-    which is the invariant measure of the linear (λ=0) stochastic
-    Allen-Cahn equation.
-
-    **Arguments:**
-
-    - `ensemble`: Array of shape ``(M, T, 1, *N)`` where M is the
-        number of Monte-Carlo trajectories and T the number of time
-        steps (excluding the initial condition when ``include_init=False``
-        was used in ``stochastic_ensemble_rollout``).
-    - `burn_in_fraction`: Fraction of time steps to discard as burn-in
-        before accumulating statistics.  Defaults to ``0.5``.
-
-    **Returns:**
-
-    - ``S_k``: Array of shape ``(1, *K)`` where ``*K`` is the
-        wavenumber-space shape of the rfft of the spatial field.
+    Returns:
+        One array of spectral powers in channel-first rFFT layout.
     """
     M, T, *spatial_shape = ensemble.shape
     burn_in = int(T * burn_in_fraction)
@@ -76,16 +58,26 @@ def stochastic_structure_factor(
     """Return a rollout function that accumulates the empirical structure factor.
 
     With the same initial state and key, its spectrum agrees up to rounding
-    with that of ``structure_factor`` applied to ``stochastic_ensemble_rollout``
-    with ``include_init=False`` and the same burn-in fraction. The returned
-    function ``fn(u_init, key)`` has shape ``(1, *K)`` in real-FFT coefficient
+    with that of `structure_factor` applied to `stochastic_ensemble_rollout`
+    with `include_init=False` and the same burn-in fraction. The returned
+    function `fn(u_init, key)` has shape `(1, *K)` in real-FFT coefficient
     extraction units.
 
     The scan carries the current fields and spectral sums, so peak memory
     is O(num_samples × N^d), independent of the number of steps. The step and
-    sample counts must be positive, and ``0 <= burn_in_fraction < 1``.
-    Set ``batch_size`` to limit the number of paths advanced and transformed
+    sample counts must be positive, and `0 <= burn_in_fraction < 1`.
+    Set `batch_size` to limit the number of paths advanced and transformed
     together. The scan still carries one field per sample.
+
+    Args:
+        stepper: Stochastic stepper on a periodic grid.
+        num_steps: Number of time advances per path.
+        num_samples: Number of independent paths.
+        burn_in_fraction: Fraction of the steps omitted from the average.
+        batch_size: Number of paths to advance together, or None for all paths.
+
+    Returns:
+        Callable taking the initial field and key and returning spectral power.
     """
     _validate_batch_size(batch_size)
     if num_steps < 1 or num_samples < 1:
@@ -234,6 +226,21 @@ def richardson_weak_extrapolation(
     fine-minus-coarse mean). Standard errors use sample variances
     with ddof=1. In coupled mode, the last two use the paired samples
     to account for covariance. All results are componentwise.
+
+    Args:
+        stepper_coarse: Stepper for the coarse time grid.
+        stepper_fine: Stepper for the fine time grid.
+        u0: Initial physical field shared by all paths.
+        num_steps_coarse: Number of coarse advances.
+        key: JAX key for the coupled or independent ensemble.
+        num_samples: Number of samples or sample pairs.
+        batch_size: Maximum number of path advances evaluated together.
+        weak_order: Positive power of the leading time-step bias.
+        coupled: Whether to reuse fine increments on the coarse grid.
+        observable: Pure JAX function of the terminal field, or None to use the field.
+
+    Returns:
+        Dictionary of coarse, fine and extrapolated statistics and standard errors.
     """
     _validate_batch_size(batch_size)
     if num_samples < 2:
