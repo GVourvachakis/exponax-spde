@@ -7,6 +7,8 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Add spectral free-energy functionals and deterministic and Itô energy benchmarks.
+
 - Add even and odd reflected additive noise, half-grid helpers and weighted Fourier modes.
   [#74](https://github.com/GVourvachakis/exponax-spde/issues/74)
 
