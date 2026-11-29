@@ -1,13 +1,15 @@
 """Fourier spectra for stochastic steppers on periodic grids."""
 
 import math as _math
+from itertools import product as _product
+from operator import index as _index
 
 import equinox as _eqx
 import jax as _jax
 import jax.numpy as _jnp
 from jaxtyping import Array as _Array
 
-__all__ = ["Matern", "Band", "Conservative"]
+__all__ = ["Matern", "Band", "Conservative", "Modes"]
 
 
 class Matern(_eqx.Module):
@@ -81,7 +83,68 @@ class Conservative(_eqx.Module):
         return k_squared * self.inner(k_squared)
 
 
-_Spectrum = Matern | Band | Conservative
+class Modes(_eqx.Module):
+    """Power weights on explicit Fourier index tuples and their sign reflections.
+
+    Provide one weight per input tuple, in input order. Tuples differing only
+    by sign identify the same family; supply each family once.
+    """
+
+    indices: tuple[tuple[int, ...], ...] = _eqx.field(static=True)
+    weights: tuple[float, ...]
+
+    def __init__(self, indices, weights=None):
+        try:
+            indices = tuple(tuple(abs(_index(i)) for i in mode) for mode in indices)
+        except TypeError as error:
+            raise ValueError("Modes requires integer wave-index tuples.") from error
+        if (
+            not indices
+            or not indices[0]
+            or any(len(m) != len(indices[0]) for m in indices)
+        ):
+            raise ValueError("Modes requires nonempty tuples of the same dimension.")
+        if len(set(indices)) != len(indices):
+            raise ValueError("Supply each sign-reflected mode family only once.")
+        weights = (1.0,) * len(indices) if weights is None else tuple(weights)
+        if len(weights) != len(indices):
+            raise ValueError("Modes requires one weight per index tuple.")
+        for weight in weights:
+            if not isinstance(weight, _jax.core.Tracer) and (
+                not _math.isfinite(weight) or weight < 0
+            ):
+                raise ValueError("Modes weights must be finite and non-negative.")
+        self.indices = indices
+        self.weights = weights
+
+    @property
+    def decay_exponent(self) -> float:
+        """Finite spectral support gives infinitely fast decay."""
+        return _math.inf
+
+    def __call__(self, k_squared: _Array) -> _Array:
+        """Evaluate on a channel-first rFFT grid of physical wavenumbers."""
+        shape = k_squared.shape[1:]
+        if not shape or len(self.indices[0]) != len(shape):
+            raise ValueError("Modes index dimension must match the Fourier grid.")
+        bounds = tuple(n // 2 for n in shape[:-1]) + (shape[-1] - 1,)
+        positions, owners = [], []
+        for owner, mode in enumerate(self.indices):
+            if any(k > bound for k, bound in zip(mode, bounds, strict=True)):
+                raise ValueError(f"Modes index {mode} is out of bounds for the grid.")
+            axes = [
+                sorted({k, (-k) % n})
+                for k, n in zip(mode[:-1], shape[:-1], strict=True)
+            ]
+            for position in _product(*axes, (mode[-1],)):
+                positions.append(position)
+                owners.append(owner)
+        coordinates = tuple(_jnp.asarray(axis) for axis in zip(*positions, strict=True))
+        values = _jnp.asarray(self.weights, dtype=k_squared.dtype)[_jnp.asarray(owners)]
+        return _jnp.zeros_like(k_squared).at[(slice(None), *coordinates)].set(values)
+
+
+_Spectrum = Matern | Band | Conservative | Modes
 
 
 def _resolve_spectrum(
@@ -92,6 +155,6 @@ def _resolve_spectrum(
         return Conservative(matern) if conservative else matern
     if isinstance(noise_alpha, _jax.core.Tracer) or noise_alpha != 1.0:
         raise ValueError("noise_alpha must stay at its default with noise_spectrum.")
-    if not isinstance(spectrum, (Matern, Band, Conservative)):
-        raise TypeError("noise_spectrum must be a Matern, Band or Conservative.")
+    if not isinstance(spectrum, (Matern, Band, Conservative, Modes)):
+        raise TypeError("noise_spectrum must be a Matern, Band, Conservative or Modes.")
     return spectrum

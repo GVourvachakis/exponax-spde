@@ -12,6 +12,7 @@ from jaxtyping import Array, Complex, Float, PRNGKeyArray
 
 from .._warnings import NoiseRegularityWarning, TamingOrderWarning, _warn_at_caller
 from ..noise import Conservative, Matern, _Spectrum
+from ..symmetry import _Parity, _project
 
 
 def _validate_noise_parameters(parameters: tuple[tuple[str, float], ...]) -> bool:
@@ -65,6 +66,7 @@ class _BaseStochasticStepper(BaseStepper):
     """Scalar noise on a periodic grid with a diagonal linear symbol."""
 
     _complex_symbol: ClassVar[bool] = False
+    _noise_parities: ClassVar[tuple[_Parity, ...]] = ()
 
     sigma: float
     noise_alpha: float
@@ -74,6 +76,7 @@ class _BaseStochasticStepper(BaseStepper):
     noise_type: str = eqx.field(static=True)
     use_milstein: bool = eqx.field(static=True)
     mean_noise: bool = eqx.field(static=True)
+    noise_symmetry: _Parity | None = eqx.field(static=True)
 
     _linear_symbol: Array
     _propagator: Array
@@ -90,7 +93,12 @@ class _BaseStochasticStepper(BaseStepper):
         self.noise_alpha = matern.alpha if isinstance(matern, Matern) else 1.0
 
     def _prepare_additive_noise(
-        self, sigma: float, noise_spectrum: _Spectrum, *, mean_noise: bool = True
+        self,
+        sigma: float,
+        noise_spectrum: _Spectrum,
+        *,
+        mean_noise: bool = True,
+        noise_symmetry: _Parity | None = None,
     ) -> None:
         self.sigma = sigma
         self._set_noise_spectrum(noise_spectrum)
@@ -107,6 +115,7 @@ class _BaseStochasticStepper(BaseStepper):
             n,
             self.dt,
             mean_noise=mean_noise,
+            noise_symmetry=noise_symmetry,
         )
 
     def _prepare_noise(
@@ -119,7 +128,17 @@ class _BaseStochasticStepper(BaseStepper):
         dt: float,
         *,
         mean_noise: bool,
+        noise_symmetry: _Parity | None,
     ) -> None:
+        if noise_symmetry is not None:
+            if self.noise_type != "additive":
+                raise ValueError("noise_symmetry requires additive noise.")
+            if noise_symmetry not in self._noise_parities:
+                raise ValueError(
+                    f"{type(self).__name__} does not support "
+                    f"noise_symmetry={noise_symmetry!r}."
+                )
+        self.noise_symmetry = noise_symmetry
         self.mean_noise = mean_noise
         self._linear_symbol = linear_symbol
         sigma, noise_type = self.sigma, self.noise_type
@@ -223,6 +242,8 @@ class _BaseStochasticStepper(BaseStepper):
             self.num_spatial_dims, self.num_points
         )
         white = jax.random.normal(key, shape, dtype=amplitude.dtype)
+        if self.noise_symmetry is not None:
+            white = _project(white, self.noise_symmetry)
         return amplitude * fft(white, num_spatial_dims=self.num_spatial_dims)
 
     def step_with_increment(

@@ -174,13 +174,18 @@ def test_vorticity_conditional_one_step_law(cls, upstream, use_band):
 def test_vorticity_signatures_warnings_and_validation(cls, upstream):
     expected = dict(inspect.signature(upstream).parameters)
     actual = dict(inspect.signature(cls).parameters)
-    assert set(actual) - set(expected) == {"sigma", "noise_alpha", "noise_spectrum"}
+    assert set(actual) - set(expected) == {
+        "sigma",
+        "noise_alpha",
+        "noise_spectrum",
+        "noise_symmetry",
+    }
     assert actual["order"].default == 1
     for name, param in expected.items():
         assert actual[name].kind is param.kind
         if name != "order":
             assert actual[name].default == param.default
-    for name in ("sigma", "noise_alpha", "noise_spectrum"):
+    for name in ("sigma", "noise_alpha", "noise_spectrum", "noise_symmetry"):
         assert actual[name].kind is inspect.Parameter.KEYWORD_ONLY
     args = (2, DOMAIN, 8, 0.01)
     with pytest.warns(spde.NoiseRegularityWarning, match="decay exponent <= 0"):

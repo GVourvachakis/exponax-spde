@@ -5,6 +5,7 @@ from exponax.stepper import KolmogorovFlowVorticity, NavierStokesVorticity
 
 from .._warnings import NoiseRegularityWarning, _warn_at_caller
 from ..noise import _resolve_spectrum, _Spectrum
+from ..symmetry import _Parity
 from ._base import _BaseStochasticStepper, _validate_noise_parameters
 
 
@@ -53,6 +54,7 @@ class StochasticNavierStokesVorticity(_BaseStochasticStepper, NavierStokesVortic
         sigma: float = 0.1,
         noise_alpha: float = 1.0,
         noise_spectrum: _Spectrum | None = None,
+        noise_symmetry: _Parity | None = None,
     ):
         spectrum = _vorticity_spectrum(
             num_spatial_dims, sigma, diffusivity, noise_alpha, noise_spectrum
@@ -70,7 +72,9 @@ class StochasticNavierStokesVorticity(_BaseStochasticStepper, NavierStokesVortic
             num_circle_points=num_circle_points,
             circle_radius=circle_radius,
         )
-        self._prepare_additive_noise(sigma, spectrum, mean_noise=False)
+        self._prepare_additive_noise(
+            sigma, spectrum, mean_noise=False, noise_symmetry=noise_symmetry
+        )
 
 
 class StochasticKolmogorovFlowVorticity(
@@ -103,6 +107,7 @@ class StochasticKolmogorovFlowVorticity(
         sigma: float = 0.1,
         noise_alpha: float = 1.0,
         noise_spectrum: _Spectrum | None = None,
+        noise_symmetry: _Parity | None = None,
     ):
         spectrum = _vorticity_spectrum(
             num_spatial_dims, sigma, diffusivity, noise_alpha, noise_spectrum
@@ -122,4 +127,6 @@ class StochasticKolmogorovFlowVorticity(
             num_circle_points=num_circle_points,
             circle_radius=circle_radius,
         )
-        self._prepare_additive_noise(sigma, spectrum, mean_noise=False)
+        self._prepare_additive_noise(
+            sigma, spectrum, mean_noise=False, noise_symmetry=noise_symmetry
+        )

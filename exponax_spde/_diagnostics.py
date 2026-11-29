@@ -170,6 +170,9 @@ def _validate_richardson_pair(coarse, fine):
         if a != b:
             raise ValueError(f"Coupled Richardson requires matching {name}.")
 
+    if getattr(coarse, "noise_symmetry", None) != getattr(fine, "noise_symmetry", None):
+        raise ValueError("Coupled Richardson requires matching noise_symmetry.")
+
     a, b = (getattr(stepper, "noise_spectrum", None) for stepper in (coarse, fine))
     if a is not None and b is not None:
         traced = any(
