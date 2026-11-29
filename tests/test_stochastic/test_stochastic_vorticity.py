@@ -189,6 +189,12 @@ def test_vorticity_signatures_warnings_and_validation(cls, upstream):
         warnings.simplefilter("error", spde.NoiseRegularityWarning)
         cls(*args, noise_spectrum=Band(0, 2))
         cls(*args, sigma=0, noise_alpha=0)
+    with pytest.warns(spde.NoiseRegularityWarning, match="decay exponent <= 2"):
+        cls(*args, diffusivity=0, noise_spectrum=Matern(1))
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", spde.NoiseRegularityWarning)
+        cls(*args, diffusivity=0, noise_spectrum=Matern(1.25))
+        cls(*args, diffusivity=0.01, noise_spectrum=Matern(1))
     with pytest.raises(ValueError, match="2-D"):
         cls(1, DOMAIN, 8, 0.01)
     with pytest.raises(ValueError, match="sigma"):
@@ -361,9 +367,11 @@ def test_navier_stokes_enstrophy_and_energy_budget_diagnostic():
     each nonzero mode by |k|² for kinetic energy. Dissipation is
     2 Σ (ν|k|² − drag) E|ω|² in either norm. The noise injection rate is
     σ² Σ q̃, with q̃ carrying the same norm weights and Fourier units N⁴/ℓ².
-    In the corrected residual replace each random thermal budget increment
-    by its exact conditional expectation, with mode power q̃∫exp(2sL)ds.
-    This estimates the same mean residual and removes conditional shot noise.
+    The gate uses E[‖ω_next‖² | ω] = ‖D(ω)‖² + E‖O‖², with modal kick
+    power q̃∫exp(2sL)ds. This tests the deterministic part of the Itô
+    budget. The conditional law tests check the noise amplitude.
+    The coupled martingale term is nearly identical across time levels,
+    so the raw residual plateaus when that term dominates.
     """
     full = chunks(_batch_trial(2), PATHS[2], SEEDS[2])
     samples, raw = full[..., 0], full[..., 1]

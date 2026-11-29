@@ -46,6 +46,8 @@ and a Strang-split hybrid scaffold. Deterministic behaviour must agree with `exp
 - Use Conventional Commits. The commit-msg hook rejects other formats.
 - Do not push, open pull requests, comment on issues, merge, tag or release unless the
   current task explicitly allows it. Never force-push main or rewrite published history.
+- When closing a PR or issue that completes a checklist item, update the item in
+  the issue body and tracking comments in the same step.
 - Never commit `scratch/`, notebook outputs, credentials or large binaries.
 
 ## Code conventions

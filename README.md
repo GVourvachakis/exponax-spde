@@ -167,7 +167,9 @@ behind the warnings, see the [equation-specific regularity screens](docs/noise_m
 
 Use the optional `noise_spectrum` keyword for a physical-length-scale
 `exponax_spde.noise.Matern` or an inclusive `exponax_spde.noise.Band`.
-The default keeps the existing `noise_alpha` paths. See the
+The default uses the Matérn exponent `noise_alpha` and keeps the existing
+keyed paths. An explicit `noise_spectrum` sets the spectrum. In that case
+leave `noise_alpha` at its default. See the
 [noise spectra guide](docs/noise_model.md#noise-spectra).
 
 For Allen–Cahn, choose `scheme="lie"` or `scheme="strang"` for
@@ -190,7 +192,7 @@ $Q_k \propto (1 + |k|^2_{\rm phys})^{-\alpha}$.
 | `diffusivity` | Interface width $\nu > 0$ | `0.01` |
 | `lambda_` | Real reaction rate $\lambda$ ($\lambda \geq 0$ in the Allen–Cahn regime) | `1.0` |
 | `sigma` | Physical Q-Wiener amplitude $\sigma \geq 0$ | `0.1` |
-| `noise_alpha` | Spectral colour index $\alpha$ | `1.0` |
+| `noise_alpha` | Matérn exponent $\alpha$ for the default spectrum | `1.0` |
 | `noise_type` | `"additive"` or `"multiplicative"` | `"additive"` |
 | `use_taming` | Hutzenthaler-Jentzen taming of $-\lambda u^3$ | `True` |
 | `use_milstein` | First-order Milstein correction (multiplicative, $\alpha>d/2$) | `False` |

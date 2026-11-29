@@ -16,17 +16,15 @@ def _vorticity_spectrum(d, sigma, diffusivity, noise_alpha, noise_spectrum):
     )
     spectrum = _resolve_spectrum(noise_alpha, noise_spectrum)
     exponent = spectrum.decay_exponent
-    if (
-        concrete
-        and sigma != 0
-        and not isinstance(exponent, jax.core.Tracer)
-        and exponent <= 0
-    ):
-        _warn_at_caller(
-            "Vorticity forcing with decay exponent <= 0 fails the 2-D continuum "
-            "point-variance screen. The finite-grid model is available.",
-            NoiseRegularityWarning,
-        )
+    if concrete and sigma != 0 and not isinstance(exponent, jax.core.Tracer):
+        threshold = d if diffusivity == 0 else 0
+        if exponent <= threshold:
+            _warn_at_caller(
+                f"Vorticity forcing with decay exponent <= {threshold} fails the "
+                "2-D continuum point-variance screen. "
+                "The finite-grid model is available.",
+                NoiseRegularityWarning,
+            )
     return spectrum
 
 
