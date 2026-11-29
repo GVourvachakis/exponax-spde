@@ -1,0 +1,53 @@
+"""Execute every supported stepper/feature pair and check unsupported probes."""
+
+from pathlib import Path
+
+import exponax as ex
+import jax
+import jax.numpy as jnp
+import numpy as np
+import pytest
+
+import exponax_spde as spde
+from validation.collect_capabilities import FEATURES, STEPPERS, feature_case, render
+
+
+@pytest.mark.parametrize(
+    ("cls", "d"), STEPPERS, ids=[cls.__name__ for cls, _ in STEPPERS]
+)
+@pytest.mark.parametrize("feature", FEATURES)
+def test_stepper_feature(cls, d, feature):
+    supported, options = feature_case(cls, d, feature)
+    n = 8
+    if not supported:
+        match = (
+            "noise_symmetry"
+            if feature in ("Even", "Odd")
+            else "unexpected keyword argument"
+        )
+        with pytest.raises((TypeError, ValueError), match=match):
+            cls(d, 2 * np.pi, n, 0.002, **options)
+        return
+    points = 2 * jnp.pi * jnp.arange(n) / n
+    if feature in ("Even", "Odd"):
+        basis = (jnp.cos if feature == "Even" else jnp.sin)(points[: n // 2 + 1])
+        half = basis if d == 1 else jnp.outer(basis, basis)
+        initial = 0.1 * spde.symmetry.extend(half[None], feature.lower())
+    else:
+        initial = jnp.broadcast_to(0.1 * jnp.sin(points), (1,) + (n,) * d)
+    model = cls(d, 2 * np.pi, n, 0.002, **options)
+    result = jax.jit(lambda u, k: model(u, key=k))(initial, jax.random.key(313000))
+    assert result.shape == initial.shape and np.isfinite(np.asarray(result)).all()
+    if feature == "Complex symbol":
+        state = ex.fft(initial)
+        drift = model.step_with_increment(state, jnp.zeros_like(state))
+        assert abs(complex(drift[0, 1]).real) > 1e-8
+
+
+def test_capabilities_document_is_current():
+    assert {cls.__name__ for cls, _ in STEPPERS} == {
+        name for name in spde.stepper.__all__ if name.startswith("Stochastic")
+    }
+    assert (
+        Path(__file__).resolve().parents[1] / "docs/capabilities.md"
+    ).read_text() == render()
