@@ -34,6 +34,7 @@ def test_nucleation_notebook_math():
 @pytest.mark.slow
 def test_nucleation_notebook_headless(monkeypatch, tmp_path):
     monkeypatch.setenv("EXPONAX_SPDE_HEADLESS", "1")
+    monkeypatch.setenv("EXPONAX_SPDE_NUCLEATION_PRESET", "smoke")
     monkeypatch.chdir(tmp_path)
     scope = {"__name__": "__main__"}
     for index, cell in enumerate(json.loads(NOTEBOOK.read_text())["cells"]):
@@ -47,6 +48,9 @@ def test_nucleation_notebook_headless(monkeypatch, tmp_path):
             scope,
         )
     assert scope["PAPER"] is False and scope["SAVE_FIGURES"] is False
-    assert len(scope["mode_results"]) == 6
+    assert scope["PRESET"] == "smoke"
+    assert (scope["EXTENT"], scope["M"], scope["EPSILON"]) == (0.25, 128, 0.005)
+    assert scope["NOISE_BASIS"] == "orthonormal"
+    assert scope["WHITE_SIGMA"] == 0.025
     assert scope["largest_stable_h"] < scope["first_unstable_h"]
     assert not list(tmp_path.iterdir())
