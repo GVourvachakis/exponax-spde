@@ -32,6 +32,12 @@ jobs:
       - name: Execute default notebooks and build
         if: github.event_name == 'push'
         run: poetry run python .github/scripts/build_docs.py --execute
+      - name: Verify static HTML
+        if: github.event_name == 'pull_request'
+        run: poetry run python .github/scripts/check_site.py site
+      - name: Verify executed HTML
+        if: github.event_name == 'push'
+        run: poetry run python .github/scripts/check_site.py site --executed
       - uses: actions/upload-pages-artifact@v4
         if: github.event_name == 'push'
         with:
