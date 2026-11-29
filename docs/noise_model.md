@@ -58,7 +58,9 @@ unit-scale Q-Wiener spectrum and keyed paths.
   $k_{\min}\leq|k|\leq k_{\max}$. Both edges are included. Finite support
   gives an infinite decay exponent.
 
-A non-default `noise_alpha` and an explicit spectrum are mutually exclusive.
+`noise_alpha` is the Matérn exponent used to construct the default spectrum.
+With an explicit `noise_spectrum`, that spectrum determines the weights
+and decay exponent. Leave the unused `noise_alpha` argument at its default.
 The mean policy can remove the DC weight selected by the spectrum.
 For example, a band with a strictly positive lower edge excludes DC even
 with `mean_noise=True`. Complex-symbol Hermitian masks still apply.
@@ -393,10 +395,12 @@ deterministic law $\bar\omega(t)=e^{\lambda t}\bar\omega(0)$.
 
 **Derived screen.** If $q_k$ decays as $|k|^{-p}$, the high-mode OU power
 scales as $|k|^{-p-2}$ for positive viscosity. The sum for 2-D point
-variance converges for $p>0$. A nonzero forcing with decay exponent at
-most zero emits a warning. This is a sufficient screen for finite
-point variance of the convolution. It gives no general well-posedness
-claim for a singular nonlinear equation.
+variance converges for $p>0$. At zero viscosity the linear damping has
+no spatial smoothing, so finite point variance requires the spectrum
+itself to be summable, $p>2$ in 2-D. For nonzero forcing the constructor
+warns at $p\leq 0$ with viscosity and at $p\leq 2$ without viscosity.
+This screen concerns the convolution's point variance. The singular
+nonlinear equation requires its own well-posedness analysis.
 
 **Published context.** The velocity space–time white noise studied by
 Da Prato & Debussche corresponds to vorticity power growing as $|k|^2$
@@ -416,8 +420,15 @@ weight $1/|k|^2$. The nonlinear terms cancel in both. With $\mu=-\lambda$,
 the undriven enstrophy budget subtracts
 $2(\nu\,\mathbb{E}\|\nabla\omega\|^2+\mu\,\mathbb{E}\|\omega\|^2)$
 and adds the Itô noise injection. Energy uses the same mode weights
-throughout. The test checks a fixed-grid time-discrete residual with
-left-step dissipation quadrature.
+throughout. The test uses left-step dissipation quadrature. Its gate
+uses the conditional-expectation estimator
+$\mathbb{E}[\|\omega_{n+1}\|^2\mid\omega_n]=\|D(\omega_n)\|^2+\mathbb{E}\|O_n\|^2$,
+where $D$ is the deterministic update and $O_n$ is the OU increment.
+This checks the deterministic part of the Itô budget. The conditional
+law tests check the noise amplitude. The raw enstrophy and energy
+residual slopes were 0.455 and 0.202. At small steps the residual
+plateaus because the coupled martingale term is nearly identical across
+levels.
 [Kuksin & Shirikyan (2012), §5.1](https://doi.org/10.1017/CBO9781139137119) ·
 [Boffetta & Ecke (2012)](https://doi.org/10.1146/annurev-fluid-120710-101240)
 
