@@ -64,6 +64,11 @@ and a Strang-split hybrid scaffold. Deterministic behaviour must agree with `exp
 - Library code must avoid private exponax attributes such as `_integrator._exp_term`
   and `_coef_1`. Import only from exponax's public API. Never copy or re-export
   exponax code. Propose deterministic changes upstream.
+- Exception for `exponax_spde.bounded` only: it may call exponax's documented
+  `_build_linear_operator` and `_build_nonlinear_fun` subclass hooks and a parent
+  nonlinear function's `__call__` through a duck-typed context. The half-sample
+  mirror tests in `tests/test_stochastic/test_bounded.py::test_bounded_mirrored_deterministic_equivalence`
+  guard those calls against upstream changes. No other private access is covered.
 - Store the linear operator and use `expm1`-based phi functions with gradient-safe
   `jnp.where`. Never recover the operator with `log(exp(L*dt))`.
 

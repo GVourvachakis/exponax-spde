@@ -22,20 +22,21 @@ WIDE = tuple(
 @pytest.mark.parametrize("n", [7, 8])
 @pytest.mark.parametrize("parity", ["even", "odd"])
 @pytest.mark.parametrize("dtype", [jnp.float32, jnp.float64])
-def test_flip_roll_projection_is_bitwise_gather(n, parity, dtype):
+def test_gather_projection_is_bitwise_flip_roll(n, parity, dtype):
     u = jax.random.normal(jax.random.key(320001), (1, n, n + 1, n + 2), dtype=dtype)
     sign = 1 if parity == "even" else -1
 
     @jax.jit
-    def gather(field):
+    def flip_roll(field):
         for axis in range(1, field.ndim):
-            reverse = (-jnp.arange(field.shape[axis])) % field.shape[axis]
-            field = (field + sign * jnp.take(field, reverse, axis=axis)) * 0.5
+            reflected = jnp.roll(jnp.flip(field, axis=axis), 1, axis=axis)
+            field = (field + sign * reflected) * 0.5
         return field
 
     new = jax.jit(lambda field: spde.symmetry.project(field, parity))(u)
-    actual, expected = np.asarray(new), np.asarray(gather(u))
+    actual, expected = np.asarray(new), np.asarray(flip_roll(u))
     assert actual.tobytes() == expected.tobytes()
+    print(f"projection {dtype.__name__} {parity} n={n}: bitwise equal")
 
 
 @pytest.mark.parametrize("dtype", [jnp.float32, jnp.float64])
