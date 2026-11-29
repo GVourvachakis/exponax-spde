@@ -140,7 +140,7 @@ grad_u0 = jax.grad(lambda field: step_once(field).sum())(u0)
 
 ## Available Steppers
 
-See the [full stepper capability matrix](docs/capabilities.md). The [Cahn–Hilliard nucleation notebook](examples/cahn_hilliard_cook_nucleation.ipynb) demonstrates reflected forcing on a Neumann square.
+See the [full stepper capability matrix](docs/capabilities.md). The [Cahn–Hilliard nucleation notebook](examples/cahn_hilliard_cook_nucleation.ipynb) demonstrates native bounded forcing on a Neumann square.
 
 The periodic classes below are available at the `exponax_spde` root and in
 `exponax_spde.stepper`. Diffusion, Allen–Cahn, Cahn–Hilliard and
