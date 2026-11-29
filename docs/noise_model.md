@@ -686,3 +686,45 @@ estimating the fine-minus-coarse correction. An observed correction
 below its sampling uncertainty gives an inconclusive order estimate.
 The [validation notebook](../validation/validate_stochastic_allen_cahn.ipynb)
 displays both samplers together, with the coupled estimate first.
+
+
+## Energy functionals
+
+The `exponax_spde.functionals` module uses the channel-first periodic
+grid. The quadratic terms use rFFT Parseval multipliers, with each
+conjugate pair counted once. The scalar `quadratic_energy(u)` uses unit
+total volume. Pass a scalar volume, or spatial Fourier multipliers
+times the volume, as `weights`. The free-energy routines read the
+physical volume and Fourier wavenumbers from the stepper and use
+$dx^d$ for local potential terms.
+
+- `ginzburg_landau(stepper, u)` integrates the Allen–Cahn gradient term
+  and double well $\lambda(u^2-1)^2/4$.
+  [Allen & Cahn (1979)](https://doi.org/10.1016/0001-6160(79)90196-2)
+- `van_der_waals(stepper, u)` uses the $H^{-1}$ mobility $-\Delta$ with
+  $\nu\gamma|\nabla u|^2/2$ and local potential
+  $\nu(c_1 u^2/2 + c_3u^4/4)$. Exponax writes $+\Delta(c_1u+c_3u^3-\gamma\Delta u)$.
+  The paper writes $-\Delta(f(u)+\varepsilon^2\Delta u)$, so its
+  $F'=-f$ equals $c_1u+c_3u^3$, up to the mobility factor $\nu$.
+  [Cahn & Hilliard (1958)](https://doi.org/10.1063/1.1744102) ·
+  [Blömker, Sander & Wanner (2016)](https://doi.org/10.1137/15M1028844)
+- `swift_hohenberg(stepper, u)` integrates the squared operator
+  $\|(k_c+\Delta)u\|^2/2$, subtracts $r\|u\|^2/2$, and subtracts the
+  polynomial antiderivative of the reaction.
+  [Swift & Hohenberg (1977)](https://doi.org/10.1103/PhysRevA.15.319) ·
+  [Cross & Hohenberg (1993)](https://doi.org/10.1103/RevModPhys.65.851)
+
+**Derived fixed-grid checks.** The deterministic energy decay and mass
+checks use the declared stable timestep. The Itô diagnostic tests the
+conditional energy of the deterministic step $a$ plus its independent
+centred OU increment $O$. For the double well and local variance $s^2$
+the correction to $F(a)$ is
+$(6a^2s^2+3s^4-2s^2)/4$ at unit well strength. The spectral gradient
+term adds the OU derivative power to the deterministic gradient power.
+The residual compares this exact conditional energy change with the
+left-point quadrature of dissipation and
+$\sigma^2\operatorname{tr}(Q D^2 E)/2$. A projected nonlinear drift can
+have a different mesh energy, so the three gradient-flow diagnostics
+use the unfiltered drift. The Burgers and conservative-KS quadratic
+budgets use dealiased convection on the retained band. The Diffusion
+and advection–diffusion budgets use their exact linear drift.
