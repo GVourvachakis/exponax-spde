@@ -187,9 +187,11 @@ def test_float32_bounded_step_and_rollout(name, boundary):
     model = constructor(2, 1.0, 8, 0.002, boundary=boundary, **options)
     initial = jnp.full((1, 8, 8), 0.1, dtype=jnp.float32)
     key = jax.random.key(320250)
-    coefficients = jax.jit(model.to_coefficients)(initial)
-    draw = jax.jit(model.sample_increment)(key)
+    coefficients = jax.jit(lambda u: model.to_coefficients(u))(initial)
+    draw = jax.jit(lambda k: model.sample_increment(k))(key)
     path = jax.jit(spde.stochastic_rollout(model, 3))(initial, key)
-    output = jax.jit(model.step_with_increment)(coefficients, draw)
+    output = jax.jit(lambda c, inc: model.step_with_increment(c, inc))(
+        coefficients, draw
+    )
     assert all(v.dtype == jnp.float32 for v in (coefficients, draw, path, output))
     assert all(np.isfinite(np.asarray(v)).all() for v in (output, path))
