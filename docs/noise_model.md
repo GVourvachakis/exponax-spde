@@ -77,6 +77,60 @@ equation-specific threshold. For the heat, Allen–Cahn and KS height screens
 the threshold is $d-2$ under the conditions below. Milstein requires a
 decay exponent strictly greater than $d$, which is the trace-class condition.
 
+## Boundary conditions via reflection
+
+On a periodic channel-first grid, `noise_symmetry="even"` or `"odd"`
+averages the white draw with its signed reflection separately on each
+spatial axis before applying the OU filter. Reflection maps index $i$
+to $-i\bmod N$. Use `symmetry.extend(u_half, parity)` for symmetric initial
+data and `symmetry.restrict(u_full, parity)` to recover the half grid.
+For even periodic sizes, each half grid includes both endpoints
+$0,\ldots,N/2$. The odd helpers set both endpoints to zero. Even fields
+satisfy homogeneous Neumann conditions, with both normal derivatives
+zero for the reflected Cahn–Hilliard solution. Odd fields vanish at
+the boundary. Apply the same parity on every spatial axis.
+
+| Stepper | Even | Odd |
+| --- | --- | --- |
+| Allen–Cahn, Diffusion, Cahn–Hilliard | Yes | Yes |
+| Swift–Hohenberg | Yes | Only for an odd polynomial |
+| KS height | Yes | — |
+| 1-D Burgers and conservative KS | — | Yes |
+| Advection–diffusion and vorticity steppers | — | — |
+
+Reflections are available for additive noise. Supply initial data with
+the selected symmetry to preserve it throughout a trajectory.
+`noise_symmetry=None` preserves existing keyed paths. Replay and
+coarsening use the same increment API.
+
+On a half grid, use trapezoid weights $dx/2$ at even endpoints and
+$dx$ on the interior, tensorised across axes. An extended mode has
+squared grid norm $2^d$ times its half-grid norm. If $b$ has half-grid
+norm one, the periodic orthogonal projection of grid white noise onto
+$\operatorname{extend}(b)$ has half-domain coefficient standard
+deviation $2^{-d/2}$ relative to half-domain cylindrical noise.
+The exact OU filter multiplies its variance by the same spectral and
+time factors as on the full grid. This proof applies to endpoint-inclusive
+DCT-I cosine modes and to DST-I sine modes with zero endpoints.
+[Lord, Powell & Shardlow (2014)](https://doi.org/10.1017/CBO9781139017329)
+
+For a periodic square of side two, the Neumann square has side one.
+The squared half-grid norm of an interior cosine product is $1/4$,
+so a unit white-noise amplitude gives variance one in the
+unnormalised $\cos(j\pi x)\cos(k\pi y)$ coefficient. An axis cosine
+has squared norm $1/2$ and half that variance. A mode with two fixed
+frequency indices (DC or Nyquist) has squared norm one and one
+quarter of that variance. The reference expansion uses unnormalised
+products with its own weights and excludes DC.
+[Blömker, Sander & Wanner (2016), equation (2.1)](https://doi.org/10.1137/15M1028844)
+
+`Modes(indices, weights=None)` assigns unit spectral power or one power
+weight per indexed tuple and includes its sign reflections. For
+instance, `Modes([(2, 3)])` with even reflection on the side-two periodic
+square forces only the product $\cos(2\pi x)\cos(3\pi y)$.
+The grid validates each integer index against its Nyquist bound.
+The family list must contain distinct absolute tuples.
+
 ## Complex Fourier symbols
 
 **Derived.** Advection–diffusion has $L_k=-\nu|k|^2-i\,v\cdot k$.

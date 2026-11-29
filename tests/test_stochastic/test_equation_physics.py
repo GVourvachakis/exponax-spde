@@ -181,7 +181,7 @@ def test_diffusion_scalar_diffusivity_and_burgers_scope():
 )
 def test_constructor_matches_upstream(stepper, upstream):
     params = dict(inspect.signature(stepper).parameters)
-    for name in ("sigma", "noise_alpha", "noise_spectrum"):
+    for name in ("sigma", "noise_alpha", "noise_spectrum", "noise_symmetry"):
         assert params.pop(name).kind is inspect.Parameter.KEYWORD_ONLY
     mean_noise = params.pop("mean_noise")
     assert mean_noise.kind is inspect.Parameter.KEYWORD_ONLY

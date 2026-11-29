@@ -5,6 +5,7 @@ from exponax.stepper import KuramotoSivashinsky, KuramotoSivashinskyConservative
 
 from .._warnings import NoiseRegularityWarning, _warn_at_caller
 from ..noise import _resolve_spectrum, _Spectrum
+from ..symmetry import _Parity
 from ._base import _BaseStochasticStepper, _validate_noise_parameters
 
 
@@ -23,6 +24,8 @@ class StochasticKuramotoSivashinsky(_BaseStochasticStepper, KuramotoSivashinsky)
     https://doi.org/10.1017/CBO9781107295513 for the Gaussian screen.
     """
 
+    _noise_parities = ("even",)
+
     def __init__(
         self,
         num_spatial_dims: int,
@@ -40,6 +43,7 @@ class StochasticKuramotoSivashinsky(_BaseStochasticStepper, KuramotoSivashinsky)
         sigma: float = 0.1,
         noise_alpha: float = 1.0,
         noise_spectrum: _Spectrum | None = None,
+        noise_symmetry: _Parity | None = None,
         mean_noise: bool = False,
     ):
         if num_spatial_dims not in (1, 2, 3):
@@ -74,7 +78,9 @@ class StochasticKuramotoSivashinsky(_BaseStochasticStepper, KuramotoSivashinsky)
             num_circle_points=num_circle_points,
             circle_radius=circle_radius,
         )
-        self._prepare_additive_noise(sigma, spectrum, mean_noise=mean_noise)
+        self._prepare_additive_noise(
+            sigma, spectrum, mean_noise=mean_noise, noise_symmetry=noise_symmetry
+        )
 
 
 class StochasticKuramotoSivashinskyConservative(
@@ -91,6 +97,8 @@ class StochasticKuramotoSivashinskyConservative(
     https://doi.org/10.1016/S0362-546X(99)00259-X for a related boundary
     value problem.
     """
+
+    _noise_parities = ("odd",)
 
     def __init__(
         self,
@@ -111,6 +119,7 @@ class StochasticKuramotoSivashinskyConservative(
         sigma: float = 0.1,
         noise_alpha: float = 1.0,
         noise_spectrum: _Spectrum | None = None,
+        noise_symmetry: _Parity | None = None,
         mean_noise: bool = False,
     ):
         if num_spatial_dims != 1:
@@ -134,4 +143,6 @@ class StochasticKuramotoSivashinskyConservative(
             num_circle_points=num_circle_points,
             circle_radius=circle_radius,
         )
-        self._prepare_additive_noise(sigma, spectrum, mean_noise=mean_noise)
+        self._prepare_additive_noise(
+            sigma, spectrum, mean_noise=mean_noise, noise_symmetry=noise_symmetry
+        )

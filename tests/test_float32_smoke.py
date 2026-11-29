@@ -116,3 +116,20 @@ def test_float32_vorticity_step(cls):
     assert out.dtype == jnp.float32 and increment.dtype == jnp.complex64
     assert np.asarray(increment)[0, 0, 0] == 0
     assert np.isfinite(np.asarray(out)).all()
+
+
+def test_float32_reflected_modes():
+    model = spde.StochasticDiffusion(
+        1,
+        2.0,
+        8,
+        0.01,
+        noise_symmetry="odd",
+        noise_spectrum=spde.noise.Modes([(1,)]),
+    )
+    u0 = jnp.zeros((1, 8), dtype=jnp.float32)
+    step = jax.jit(lambda u, k: model(u, key=k))
+    result = np.asarray(step(u0, jax.random.key(310018)))
+    assert result.dtype == np.float32
+    reverse = (-np.arange(8)) % 8
+    np.testing.assert_allclose(result[:, reverse], -result, atol=1e-7, rtol=1e-6)

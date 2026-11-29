@@ -172,7 +172,8 @@ Use the optional `noise_spectrum` keyword with `exponax_spde.noise.Matern`, an i
 The default uses the Matérn exponent `noise_alpha` and keeps the existing
 keyed paths. An explicit `noise_spectrum` sets the spectrum. In that case
 leave `noise_alpha` at its default. See the
-[noise spectra guide](docs/noise_model.md#noise-spectra).
+[noise spectra guide](docs/noise_model.md#noise-spectra). Use `Modes` to select specific Fourier index families.
+The compatible additive steppers also support [reflection boundary conditions](docs/noise_model.md#boundary-conditions-via-reflection).
 
 For Allen–Cahn, choose `scheme="lie"` or `scheme="strang"` for
 [taming-free exact reaction splitting](docs/noise_model.md#exact-flow-allencahn-splitting).

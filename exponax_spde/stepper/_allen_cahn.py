@@ -60,6 +60,7 @@ from jaxtyping import Array, Complex
 
 from ..noise import _resolve_spectrum, _Spectrum
 from ..nonlin_fun import TamedPolynomialNonlinearFun
+from ..symmetry import _Parity
 from ._base import (
     _BaseStochasticStepper,
     _validate_noise_parameters,
@@ -298,6 +299,8 @@ class StochasticAllenCahn(_BaseStochasticStepper):
     scheme: str = eqx.field(static=True)
     _dealiasing_fraction_stoch: float
 
+    _noise_parities = ("even", "odd")
+
     def __init__(
         self,
         num_spatial_dims: int,
@@ -311,6 +314,7 @@ class StochasticAllenCahn(_BaseStochasticStepper):
         sigma: float = 0.1,
         noise_alpha: float = 1.0,
         noise_spectrum: _Spectrum | None = None,
+        noise_symmetry: _Parity | None = None,
         use_taming: bool | None = None,
         use_milstein: bool = False,
         order: int = 1,
@@ -398,6 +402,7 @@ class StochasticAllenCahn(_BaseStochasticStepper):
             num_points,
             dt,
             mean_noise=mean_noise,
+            noise_symmetry=noise_symmetry,
         )
 
         # ── BaseStepper.__init__ (confirmed signature) ─────────────────

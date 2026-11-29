@@ -2,7 +2,7 @@
 
 from importlib.metadata import version as _distribution_version
 
-from . import noise, nonlin_fun, stepper
+from . import noise, nonlin_fun, stepper, symmetry
 from ._diagnostics import (
     richardson_weak_extrapolation,
     stochastic_structure_factor,
@@ -50,5 +50,6 @@ __all__ = [
     "stepper",
     "nonlin_fun",
     "noise",
+    "symmetry",
     "__version__",
 ]

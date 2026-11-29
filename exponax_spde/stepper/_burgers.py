@@ -3,6 +3,7 @@
 from exponax.stepper import Burgers
 
 from ..noise import _resolve_spectrum, _Spectrum
+from ..symmetry import _Parity
 from ._base import _BaseStochasticStepper, _validate_noise_parameters
 
 
@@ -19,6 +20,8 @@ class StochasticBurgers(_BaseStochasticStepper, Burgers):
     with Dirichlet boundaries, see Da Prato, Debussche & Temam (1994),
     https://doi.org/10.1007/BF01194987.
     """
+
+    _noise_parities = ("odd",)
 
     def __init__(
         self,
@@ -38,6 +41,7 @@ class StochasticBurgers(_BaseStochasticStepper, Burgers):
         sigma: float = 0.1,
         noise_alpha: float = 1.0,
         noise_spectrum: _Spectrum | None = None,
+        noise_symmetry: _Parity | None = None,
         mean_noise: bool = True,
     ):
         if num_spatial_dims != 1:
@@ -58,4 +62,6 @@ class StochasticBurgers(_BaseStochasticStepper, Burgers):
             num_circle_points=num_circle_points,
             circle_radius=circle_radius,
         )
-        self._prepare_additive_noise(sigma, spectrum, mean_noise=mean_noise)
+        self._prepare_additive_noise(
+            sigma, spectrum, mean_noise=mean_noise, noise_symmetry=noise_symmetry
+        )

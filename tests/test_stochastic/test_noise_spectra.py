@@ -41,11 +41,12 @@ def test_matern_replays_legacy_noise_bit_for_bit(cls, d):
 
 
 def test_spectrum_public_api_and_exact_weights():
-    assert spde.noise.__all__ == ["Matern", "Band", "Conservative"]
+    assert spde.noise.__all__ == ["Matern", "Band", "Conservative", "Modes"]
     assert {name for name in dir(spde.noise) if not name.startswith("_")} == {
         "Matern",
         "Band",
         "Conservative",
+        "Modes",
     }
     k_squared = jnp.asarray([0.0, 1.0, 4.0, 9.0])
     np.testing.assert_array_equal(Matern(1, 2)(k_squared), 1 / (1 + 4 * k_squared))

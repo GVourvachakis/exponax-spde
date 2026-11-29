@@ -29,6 +29,7 @@ ROOT_API = [
     "stepper",
     "nonlin_fun",
     "noise",
+    "symmetry",
     "__version__",
 ]
 

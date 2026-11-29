@@ -5,6 +5,7 @@ from exponax.stepper.reaction import CahnHilliard
 
 from .._warnings import NoiseRegularityWarning, _warn_at_caller
 from ..noise import _resolve_spectrum, _Spectrum
+from ..symmetry import _Parity
 from ._base import _BaseStochasticStepper, _validate_noise_parameters
 
 
@@ -16,6 +17,8 @@ class StochasticCahnHilliard(_BaseStochasticStepper, CahnHilliard):
     noise_spectrum is authoritative and noise_alpha must stay at its
     default. The stochastic increment always has zero DC.
     """
+
+    _noise_parities = ("even", "odd")
 
     def __init__(
         self,
@@ -35,6 +38,7 @@ class StochasticCahnHilliard(_BaseStochasticStepper, CahnHilliard):
         sigma: float = 0.1,
         noise_alpha: float = 1.0,
         noise_spectrum: _Spectrum | None = None,
+        noise_symmetry: _Parity | None = None,
     ):
         if num_spatial_dims not in (1, 2, 3):
             raise ValueError("StochasticCahnHilliard requires 1–3 spatial dimensions.")
@@ -72,4 +76,6 @@ class StochasticCahnHilliard(_BaseStochasticStepper, CahnHilliard):
             num_circle_points=num_circle_points,
             circle_radius=circle_radius,
         )
-        self._prepare_additive_noise(sigma, spectrum, mean_noise=False)
+        self._prepare_additive_noise(
+            sigma, spectrum, mean_noise=False, noise_symmetry=noise_symmetry
+        )

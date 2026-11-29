@@ -7,6 +7,9 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Add even and odd reflected additive noise, half-grid helpers and weighted Fourier modes.
+  [#74](https://github.com/GVourvachakis/exponax-spde/issues/74)
+
 - Add a stochastic Swift–Hohenberg stepper with additive spectral forcing.
   [#71](https://github.com/GVourvachakis/exponax-spde/issues/71)
 

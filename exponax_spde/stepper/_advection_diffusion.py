@@ -7,6 +7,7 @@ import jax.numpy as jnp
 from exponax.stepper import AdvectionDiffusion
 
 from ..noise import _resolve_spectrum, _Spectrum
+from ..symmetry import _Parity
 from ._base import (
     _BaseStochasticStepper,
     _validate_noise_parameters,
@@ -42,6 +43,7 @@ class StochasticAdvectionDiffusion(_BaseStochasticStepper, AdvectionDiffusion):
         sigma: float = 0.1,
         noise_alpha: float = 1.0,
         noise_spectrum: _Spectrum | None = None,
+        noise_symmetry: _Parity | None = None,
         mean_noise: bool = True,
     ):
         d = num_spatial_dims
@@ -87,4 +89,6 @@ class StochasticAdvectionDiffusion(_BaseStochasticStepper, AdvectionDiffusion):
             velocity=velocity,
             diffusivity=isotropic,
         )
-        self._prepare_additive_noise(sigma, spectrum, mean_noise=mean_noise)
+        self._prepare_additive_noise(
+            sigma, spectrum, mean_noise=mean_noise, noise_symmetry=noise_symmetry
+        )
