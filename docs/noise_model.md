@@ -698,6 +698,10 @@ Allen–Cahn's Hutzenthaler–Jentzen taming is specific to its polynomial drift
 [Hutzenthaler, Jentzen & Salimova (2018)](https://doi.org/10.4310/CMS.2018.v16.n6.a2) ·
 [Jentzen, Salimova & Welti (2019)](https://doi.org/10.1016/j.jmaa.2018.09.032)
 
+With convection in the explicit drift, ETDRK1 can become unstable in
+advection-dominated runs. The [turbulence notebook](../examples/two_dimensional_turbulence.ipynb)
+uses ETDRK4 for its nonlinear stationary balance and spectrum experiments.
+
 ## Drift order
 
 `StochasticAllenCahn(order=k)` selects the deterministic exponential

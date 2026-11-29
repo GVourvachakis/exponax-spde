@@ -56,6 +56,8 @@ and a Strang-split hybrid scaffold. Deterministic behaviour must agree with `exp
   Leave Python scalar operands as scalars.
 - Keep traced JAX code free of Python side effects and global RNG state. Thread
   `jax.random` keys explicitly.
+- Author notebook Markdown from raw strings or files. Python string escape
+  processing can corrupt LaTeX commands such as `\tilde` and `\frac`.
 - Steppers are `equinox.Module`s. Declare configuration that drives Python branching
   static and precompute spectral arrays in `__init__`.
 - Use quoted jaxtyping shape annotations such as `Float[Array, "1 *N"]`. Ruff UP037 is
