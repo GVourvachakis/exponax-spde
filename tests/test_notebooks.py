@@ -13,26 +13,44 @@ NOTEBOOKS = sorted((*ROOT.glob("examples/*.ipynb"), *ROOT.glob("validation/*.ipy
 IDS = [str(path.relative_to(ROOT)) for path in NOTEBOOKS]
 MATH = re.compile(r"(?<!\\)(\$\$?)(.*?)(?<!\\)\1", flags=re.DOTALL)
 BARE_MACRO = re.compile(
-    r"(?<![\\A-Za-z])(mu|sigma|kappa|eta|pi|sqrt|exp|varepsilon|nu|gamma)(?![A-Za-z])"
+    r"(?:alpha|beta|gamma|delta|epsilon|zeta|eta|theta|iota|kappa|lambda|mu|nu|xi|"
+    r"omicron|pi|rho|sigma|tau|upsilon|phi|chi|psi|omega|"
+    r"varepsilon|vartheta|varkappa|varpi|varrho|varsigma|varphi|"
+    r"tilde|hat|bar|frac|sqrt|partial|nabla|int|sum|prod|cdot|times|exp|log|"
+    r"mathrm|operatorname|leq|geq|infty|langle|rangle)(?![A-Za-z])",
+    re.IGNORECASE,
 )
+LATEX_COMMAND = re.compile(r"\\text\s*\{(?:\\.|[^\\}])*\}|\\[A-Za-z]+")
+
+
+def check_notebook_markdown(text, where):
+    assert all(category(c) != "Cc" or c == "\n" for c in text), where
+    assert re.search(r"(?<!\\)\$", MATH.sub("", text)) is None, where
+    parser = MathTextParser("path")
+    for _, expression in MATH.findall(text):
+        missing = BARE_MACRO.search(LATEX_COMMAND.sub(" ", expression))
+        assert missing is None, f"{where}: bare LaTeX command in {expression}"
+        try:
+            parser.parse("$" + " ".join(expression.split()) + "$")
+        except ValueError as error:
+            raise AssertionError(f"{where}: {expression}") from error
 
 
 @pytest.mark.parametrize("notebook", NOTEBOOKS, ids=IDS)
 def test_notebook_math(notebook):
-    parser = MathTextParser("path")
     for cell in json.loads(notebook.read_text())["cells"]:
         if cell["cell_type"] != "markdown":
             continue
         text = "".join(cell["source"])
         where = f"{notebook.name} cell {cell['id']}"
-        assert all(category(c) != "Cc" or c in "\n\t" for c in text), where
-        assert BARE_MACRO.search(text) is None, where
-        assert re.search(r"(?<!\\)\$", MATH.sub("", text)) is None, where
-        for _, expression in MATH.findall(text):
-            try:
-                parser.parse("$" + " ".join(expression.split()) + "$")
-            except ValueError as error:
-                raise AssertionError(f"{where}: {expression}") from error
+        check_notebook_markdown(text, where)
+
+
+def test_notebook_math_rejects_lost_escapes():
+    for invalid in ("$x\tilde$", "$L_kDelta$", "$phi$", "$xalpha_1$", "$a frac b$"):
+        with pytest.raises(AssertionError):
+            check_notebook_markdown(invalid, "example")
+    check_notebook_markdown(r"Log notes: $L_k\Delta x+\text{log gamma}$", "example")
 
 
 @pytest.mark.slow
