@@ -21,7 +21,8 @@ def project(u: _Array, parity: _Parity) -> _Array:
         raise ValueError("Expected a nonempty channel-first spatial field.")
     sign = _sign(parity)
     for axis in range(1, u.ndim):
-        reflected = _jnp.roll(_jnp.flip(u, axis=axis), 1, axis=axis)
+        reverse = (-_jnp.arange(u.shape[axis])) % u.shape[axis]
+        reflected = _jnp.take(u, reverse, axis=axis)
         u = (u + sign * reflected) * 0.5
     return u
 

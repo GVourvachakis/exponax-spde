@@ -373,7 +373,7 @@ class StochasticAllenCahn(_BoundedStepper):
         noise_spectrum: _Spectrum | None = None,
         noise_basis: _NoiseBasis = "orthonormal",
         mean_noise=True,
-        dealiasing_fraction=2 / 3,
+        dealiasing_fraction=0.5,
         order=1,
         num_circle_points=16,
         circle_radius=1.0,

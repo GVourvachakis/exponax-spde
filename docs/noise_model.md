@@ -181,7 +181,9 @@ Alternating the sample signs and reversing the cosine coefficients gives
 the sine transform. The wavenumbers are $\pi j/L$. The bounded coefficients
 use a real ETDRK operator with the same linear symbol as the half-sample
 periodic mirror construction. The retained nonlinear indices satisfy
-$j\leq fM-1$ along each axis for dealiasing fraction $f$. See
+$j\leq fM-1$ along each axis for dealiasing fraction $f$.
+Bounded Allen–Cahn defaults to $f=1/2$ for an alias-free cubic, while periodic
+`StochasticAllenCahn` keeps its $2/3$ default. See
 [Makhoul (1980)](https://doi.org/10.1109/TASSP.1980.1163351) for the fast
 cosine transform and [Kutri and Scheichl (2024)](https://arxiv.org/abs/2412.07929)
 for boundary effects on Whittle–Matérn fields.

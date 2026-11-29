@@ -102,7 +102,13 @@ def test_bounded_mirrored_deterministic_equivalence(
 ):
     m, h, steps = 6, 1e-4, 200
     settings = params(name, options, boundary)
-    model = cls(d, 1.0, m, h, order=order, boundary=boundary, sigma=0, **settings)
+    # Exercise bounded Allen–Cahn's default against an explicit half-grid mask.
+    bounded_settings = options if name == "ac" else settings
+    model = cls(
+        d, 1.0, m, h, order=order, boundary=boundary, sigma=0, **bounded_settings
+    )
+    if name == "ac":
+        assert model.dealiasing_fraction == 0.5
     ref = periodic(
         d, 2.0, 2 * m, h, **settings, **({} if name == "diff" else {"order": order})
     )
