@@ -7,6 +7,10 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Add conservative noise spectra and the mass-conserving stochastic
+  Cahn–Hilliard stepper with Cook forcing by default.
+  [#56](https://github.com/GVourvachakis/exponax-spde/issues/56)
+
 - Added periodic 2-D Navier–Stokes vorticity and Kolmogorov-flow steppers
   with unforced DC and configurable additive spectra.
   [#55](https://github.com/GVourvachakis/exponax-spde/issues/55)
