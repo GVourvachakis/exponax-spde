@@ -51,7 +51,7 @@ Homepage = "https://github.com/GVourvachakis/exponax-spde"
 Repository = "https://github.com/GVourvachakis/exponax-spde"
 Issues = "https://github.com/GVourvachakis/exponax-spde/issues"
 Changelog = "https://github.com/GVourvachakis/exponax-spde/blob/main/CHANGELOG.md"
-Documentation = "https://github.com/GVourvachakis/exponax-spde/tree/main/docs"
+Documentation = "https://gvourvachakis.github.io/exponax-spde/"
 
 [tool.poetry]
 packages = [{ include = "exponax_spde" }]
@@ -68,6 +68,21 @@ dev = [
     "commitizen>=3.29.0", # CLI commit helper
 ]
 test = ["jaxlib", "pytest>=7.0.0", "pytest-cov>=2.3.1", "physverify>=0.9.1,<0.10"]
+
+docs = [
+    "mkdocs==1.6.1",
+    "mkdocs-material==9.7.1",
+    "mkdocstrings==1.0.3",
+    "mkdocstrings-python==2.0.1",
+    "mknotebooks==0.8.0",
+    "griffe==1.15.0",
+    "black==26.1.0",
+    "pymdown-extensions==10.21.3",
+    "markdown==3.10.2",
+    "mkdocs-autorefs==1.4.4",
+    "pygments==2.20.0",
+    "nbconvert==7.17.1",
+]
 
 [tool.ruff]
 line-length = 88

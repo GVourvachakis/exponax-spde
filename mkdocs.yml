@@ -1,0 +1,89 @@
+site_name: exponax-spde
+site_description: Stochastic PDE solvers built on exponax
+site_url: https://gvourvachakis.github.io/exponax-spde/
+repo_url: https://github.com/GVourvachakis/exponax-spde
+repo_name: GVourvachakis/exponax-spde
+strict: true
+
+theme:
+  name: material
+  logo: imgs/logo_exponax_spde.svg
+  features:
+    - navigation.sections
+    - content.code.copy
+  palette:
+    - scheme: default
+      primary: teal
+      accent: amber
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+    - scheme: slate
+      primary: teal
+      accent: amber
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+
+markdown_extensions:
+  - admonition
+  - pymdownx.arithmatex:
+      generic: true
+  - pymdownx.superfences
+  - toc:
+      permalink: true
+extra_javascript:
+  - javascripts/mathjax.js
+  - https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js
+
+plugins:
+  - search
+  - autorefs
+  - mknotebooks:
+      execute: false
+      enable_default_pandas_dataframe_styling: false
+  - mkdocstrings:
+      handlers:
+        python:
+          paths: [.]
+          options:
+            show_root_heading: true
+            show_root_full_path: true
+            show_source: false
+            show_bases: false
+            show_signature_annotations: true
+            separate_signature: true
+            docstring_style: null
+            members: false
+
+nav:
+  - Getting started: index.md
+  - Examples:
+      - Basics:
+          - Quickstart: examples/quickstart.ipynb
+      - Physics:
+          - Cahn–Hilliard nucleation: examples/cahn_hilliard_cook_nucleation.ipynb
+          - Two-dimensional turbulence: examples/two_dimensional_turbulence.ipynb
+          - Swift–Hohenberg onset: examples/swift_hohenberg_onset.ipynb
+          - KS roughening: examples/ks_roughening.ipynb
+      - Validation:
+          - Allen–Cahn validation: validation/validate_stochastic_allen_cahn.ipynb
+  - Steppers:
+      - Overview: steppers/index.md
+      - Linear: steppers/linear.md
+      - Nonlinear: steppers/nonlinear.md
+      - Reaction: steppers/reaction.md
+      - Bounded: steppers/bounded.md
+  - Noise:
+      - Model and regularity: noise_model.md
+      - Spectra and reflection API: noise.md
+  - Schemes: schemes.md
+  - Diagnostics: diagnostics.md
+  - Validation:
+      - Summary: validation_summary.md
+      - Capabilities: capabilities.md
+  - Background:
+      - Migration: migration-0.3.md
+      - Performance: performance.md
+      - Extending: extending.md
+      - References: references.md
