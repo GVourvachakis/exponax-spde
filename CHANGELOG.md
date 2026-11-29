@@ -3,35 +3,30 @@
 All notable changes to this project are documented in this file. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
-
-### Fixed
-
-- Retain band-edge lattice modes and align dealiased drift energies with their Galerkin projection.
-  [#74](https://github.com/GVourvachakis/exponax-spde/issues/74)
+## [0.4.0] - Unreleased
 
 ### Added
 
-- Add periodic 2-D and 3-D vector Burgers with additive potential noise.
+- Added periodic 2-D and 3-D vector Burgers with additive potential noise.
   [#54](https://github.com/GVourvachakis/exponax-spde/issues/54)
 
-- Add DCT-II and DST-II bounded steppers for diffusion, Allen–Cahn,
+- Added DCT-II and DST-II bounded steppers for diffusion, Allen–Cahn,
   Cahn–Hilliard and Swift–Hohenberg, with additive convolution increments,
   bounded energy quadrature and coupled Richardson extrapolation.
   [#83](https://github.com/GVourvachakis/exponax-spde/issues/83)
 
-- Add a bounded Cahn–Hilliard nucleation example with a paper-scale default preset
+- Added a bounded Cahn–Hilliard nucleation example with a paper-scale default preset
   and a tested, generated capability matrix.
 
-- Add spectral free-energy functionals and deterministic and Itô energy benchmarks.
+- Added spectral free-energy functionals and deterministic and Itô energy benchmarks.
 
-- Add even and odd reflected additive noise, half-grid helpers and weighted Fourier modes.
+- Added even and odd reflected additive noise, half-grid helpers and weighted Fourier modes.
   [#74](https://github.com/GVourvachakis/exponax-spde/issues/74)
 
-- Add a stochastic Swift–Hohenberg stepper with additive spectral forcing.
+- Added a stochastic Swift–Hohenberg stepper with additive spectral forcing.
   [#71](https://github.com/GVourvachakis/exponax-spde/issues/71)
 
-- Add conservative noise spectra and the mass-conserving stochastic
+- Added conservative noise spectra and the mass-conserving stochastic
   Cahn–Hilliard stepper with Cook forcing by default.
   [#56](https://github.com/GVourvachakis/exponax-spde/issues/56)
 
@@ -39,16 +34,52 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   with unforced DC and configurable additive spectra.
   [#55](https://github.com/GVourvachakis/exponax-spde/issues/55)
 
-- Select a Fourier noise spectrum with `noise_spectrum`. Matérn adds a
-  physical length scale and Band selects an inclusive shell. The default
-  preserves the v0.3.0 noise paths. [#65](https://github.com/GVourvachakis/exponax-spde/issues/65)
+- Added the `noise_spectrum` option, a physical length scale for Matérn, and
+  inclusive shell bounds for Band. Default noise paths stayed bitwise
+  identical to v0.3.0. [#65](https://github.com/GVourvachakis/exponax-spde/issues/65)
 
-### Removed (breaking)
+- Exposed the public type aliases `noise.Spectrum`, `symmetry.Parity`,
+  `bounded.Boundary` and `bounded.NoiseBasis`.
 
-- Removed the temporary 0.3 deterministic-name migration errors and the
-  `exponax_spde.stepper.stochastic` import stub. Use the replacement paths in
-  the [0.3 migration guide](docs/migration-0.3.md).
+- Added the [documentation site](https://gvourvachakis.github.io/exponax-spde/)
+  with generated capability and validation pages.
+  [#75](https://github.com/GVourvachakis/exponax-spde/issues/75)
+
+- Added the 0.4 demo notebooks for the quickstart, Cahn–Hilliard nucleation,
+  Swift–Hohenberg onset, two-dimensional turbulence and KS roughening.
+  [#76](https://github.com/GVourvachakis/exponax-spde/issues/76)
+
+### Changed
+
+- Kept the existing FFT sampler and its noise stream. The lower-FFT concat
+  candidate passed the law checks and missed the 10% speedup gate in both
+  precisions. Kept bit-exact replay by leaving the white-noise Euler–Maruyama
+  shortcut and physical-input reuse out of scope. The close-out concluded,
+  “The #21 NamedSharding example covers device sharding.” The performance
+  guide retained that example and documented buffer donation.
+  [#22 close-out](https://github.com/GVourvachakis/exponax-spde/issues/22#issuecomment-7247415225)
+
+- Clarified the continuum noise screen for vorticity steppers with zero
+  diffusivity. The stochastic mean mode remained unforced.
+  [#55](https://github.com/GVourvachakis/exponax-spde/issues/55)
+
+### Removed
+
+- **Breaking:** Removed the temporary 0.3 deterministic-name migration errors
+  and the `exponax_spde.stepper.stochastic` import stub.
   [#63](https://github.com/GVourvachakis/exponax-spde/issues/63)
+
+### Fixed
+
+- Retained band-edge lattice modes and aligned dealiased drift energies with their Galerkin projection.
+  [#74](https://github.com/GVourvachakis/exponax-spde/issues/74)
+
+### Upgrading from 0.3
+
+Imports through `exponax_spde.stepper.stochastic` moved to
+`exponax_spde.stepper` or the package root. The
+[0.3 migration guide](docs/migration-0.3.md) listed the replacements for the
+removed deterministic names. Default stochastic paths stayed identical.
 
 ## [0.3.0] - 2026-11-28
 
@@ -206,6 +237,6 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   [#7](https://github.com/GVourvachakis/exponax-spde/issues/7),
   [PR #23](https://github.com/GVourvachakis/exponax-spde/pull/23).
 
-[Unreleased]: https://github.com/GVourvachakis/exponax-spde/compare/v0.3.0...HEAD
+[0.4.0]: https://github.com/GVourvachakis/exponax-spde/compare/v0.3.0...v0.4.0rc1
 [0.3.0]: https://github.com/GVourvachakis/exponax-spde/releases/tag/v0.3.0
 [0.2.0]: https://github.com/GVourvachakis/exponax-spde/releases/tag/v0.2.0
