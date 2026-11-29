@@ -1,6 +1,7 @@
 """Stage notebook copies, optionally execute them, and build the strict site."""
 
 import argparse
+import html
 import logging
 import os
 import re
@@ -93,6 +94,22 @@ def main():
                     resources={"metadata": {"path": str(path.parent)}},
                 ).execute()
                 print(f"{path.name} executed in {monotonic() - began:.2f}s", flush=True)
+            figure_descriptions = iter(notebook.metadata.get("figure_alt", ()))
+            for cell in notebook.cells:
+                for output in cell.get("outputs", ()):
+                    data = output.get("data", {})
+                    if "image/png" in data:
+                        description = html.escape(next(figure_descriptions), quote=True)
+                        data["text/html"] = (
+                            f'<img src="data:image/png;base64,{data.pop("image/png")}" '
+                            f'alt="{description}">'
+                        )
+            if args.execute and next(figure_descriptions, None) is not None:
+                raise ValueError(f"Unused figure descriptions in {path.name}")
+            source_link = f"{REPO}/blob/{revision}/{path.relative_to(ROOT)}"
+            notebook.cells[0].source = notebook.cells[0].source.replace(
+                "\n", f"\n\n[View or download the notebook]({source_link})\n", 1
+            )
             nbformat.write(notebook, dest)
 
         shutil.rmtree(stage / "_validation_output", ignore_errors=True)

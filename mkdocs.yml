@@ -36,12 +36,19 @@ extra_javascript:
   - javascripts/mathjax.js
   - https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js
 
+hooks:
+  - .github/scripts/notebook_html.py
+
 plugins:
   - search
   - autorefs
-  - mknotebooks:
+  - mkdocs-jupyter:
+      include: ["*.ipynb"]
       execute: false
-      enable_default_pandas_dataframe_styling: false
+      cache: false
+      no_prompt: true
+      remove_tag_config:
+        remove_input_tags: [hide-input]
   - mkdocstrings:
       handlers:
         python:

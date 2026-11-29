@@ -23,6 +23,7 @@ variances $P/2$.
 ## Additive variance and the meaning of σ
 
 The additive step draws one real white field and uses the increment
+
 $$
 \widehat O_k=\sigma\sqrt{q_k F_h(L_k)/a}\;\mathrm{rfft}(\xi)_k,
 \qquad F_h(L)=h\varphi_1(2hL), \quad
@@ -279,10 +280,12 @@ mask above follows from the stored rFFT reality constraint.
 For $\lambda=0$ and $k\ne0$, divide the one-step raw power by
 $1-e^{-2\nu |k|^2h}$ and by $D_k^2$. This gives the invariant spectrum
 returned by `structure_factor` and `stochastic_structure_factor`:
+
 $$
 S_k=\frac{P\sigma^2q_k}{2\nu|k|^2 a D_k^2}
    =\frac{4^{m(k)}\sigma^2q_k}{2\nu|k|^2\ell^d}.
 $$
+
 It is independent of $h$. The spatial mean is Brownian with variance
 $\sigma^2t/\ell^d$ from zero, so the stationary comparison excludes DC.
 
@@ -342,6 +345,7 @@ The legacy draw counted $h$ both in its base variance and through $F_h$.
 It also multiplied circular complex samples by $R_k$. The real inverse
 projects the last-axis boundary planes, halving their expected power.
 Let $g_k=1/2$ on these planes and $g_k=1$ elsewhere. At fixed $\sigma$,
+
 $$
 \frac{V_{\rm new}}{V_{\rm old}}
 =\frac{P\sum w_k q_k F_h(L_k)}
@@ -361,11 +365,13 @@ fixed in quantitative comparisons.
 ## Multiplicative noise and Milstein
 
 The plain Wiener draw contains no $\sigma$:
+
 $$
 \Delta\widehat W_k=\sqrt{q_k h/a}\;\mathrm{rfft}(\xi)_k,
 \qquad
 v_W=E[\Delta W(x)^2]=\frac{h}{aP}\sum_{\rm rfft} w_k q_k.
 $$
+
 The final-axis weights account for all frequencies, including the odd and
 even grid cases. Translation invariance makes $v_W$ the same at every
 grid point.
@@ -373,12 +379,14 @@ grid point.
 Write $D_h(\widehat u)$ for the order-1 deterministic step. Multiply the
 noise and the step-start state at the grid points (collocation). The drift
 uses its usual dealiasing mask. The step is
+
 $$
 \widehat u_{n+1}
 =D_h(\widehat u_n)
 + E_h\,\mathcal F\!\left[\sigma u_n\Delta W
    + \tfrac12\sigma^2 u_n(\Delta W^2-v_W)\right],
 $$
+
 with the quadratic term included only when `use_milstein=True`. The
 propagated Euler kick follows the stochastic exponential Euler form.
 [Lord & Tambue (2013)](https://doi.org/10.1093/imanum/drr059)

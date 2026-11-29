@@ -53,6 +53,26 @@ def test_notebook_math_rejects_lost_escapes():
     check_notebook_markdown(r"Log notes: $L_k\Delta x+\text{log gamma}$", "example")
 
 
+@pytest.mark.parametrize(
+    "page", sorted((ROOT / "docs").glob("*.md")), ids=lambda p: p.name
+)
+def test_documentation_math(page):
+    text = re.sub(r"```.*?```|`[^`\n]+`", "", page.read_text(), flags=re.DOTALL)
+    for _, expression in MATH.findall(text):
+        missing = BARE_MACRO.search(LATEX_COMMAND.sub(" ", expression))
+        assert missing is None, f"{page.name}: bare LaTeX command in {expression}"
+    lines = text.splitlines()
+    opening = True
+    for i, line in enumerate(lines):
+        if line.strip() == "$$":
+            neighbour = i - 1 if opening else i + 1
+            assert not (0 <= neighbour < len(lines) and lines[neighbour].strip()), (
+                f"{page.name}:{i + 1}: leave a blank line around display maths"
+            )
+            opening = not opening
+    assert opening, f"{page.name}: unclosed display maths"
+
+
 @pytest.mark.slow
 @pytest.mark.parametrize("notebook", NOTEBOOKS, ids=IDS)
 def test_notebook_headless(notebook, monkeypatch, tmp_path):
