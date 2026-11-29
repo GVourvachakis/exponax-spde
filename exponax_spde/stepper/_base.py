@@ -11,7 +11,7 @@ from exponax import BaseStepper, fft, ifft, spectral
 from jaxtyping import Array, Complex, Float, PRNGKeyArray
 
 from .._warnings import NoiseRegularityWarning, TamingOrderWarning, _warn_at_caller
-from ..noise import Matern, _Spectrum
+from ..noise import Conservative, Matern, _Spectrum
 
 
 def _validate_noise_parameters(parameters: tuple[tuple[str, float], ...]) -> bool:
@@ -82,9 +82,12 @@ class _BaseStochasticStepper(BaseStepper):
 
     def _set_noise_spectrum(self, noise_spectrum: _Spectrum) -> None:
         self.noise_spectrum = noise_spectrum
-        self.noise_alpha = (
-            noise_spectrum.alpha if isinstance(noise_spectrum, Matern) else 1.0
+        matern = (
+            noise_spectrum.inner
+            if isinstance(noise_spectrum, Conservative)
+            else noise_spectrum
         )
+        self.noise_alpha = matern.alpha if isinstance(matern, Matern) else 1.0
 
     def _prepare_additive_noise(
         self, sigma: float, noise_spectrum: _Spectrum, *, mean_noise: bool = True

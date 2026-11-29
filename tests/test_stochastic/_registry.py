@@ -183,7 +183,32 @@ ADVECTION_DIFFUSION = Equation(
     advection_speed=0.7,
 )
 POWER_CASES = (ALLEN_CAHN, DIFFUSION, BURGERS, KS_HEIGHT, KS_CONSERVATIVE)
-REGISTRY = (*POWER_CASES, ADVECTION_DIFFUSION)
+
+
+def _cahn_hilliard(n, h, *, extent=2 * np.pi, **params):
+    return spde.StochasticCahnHilliard(
+        1, extent, n, h, diffusivity=0.2, gamma=0.025, **params
+    )
+
+
+def _cahn_hilliard_drift(n, h, order, extent=2 * np.pi):
+    return ex.stepper.reaction.CahnHilliard(
+        1, extent, n, h, diffusivity=0.2, gamma=0.025, order=order
+    )
+
+
+CAHN_HILLIARD = Equation(
+    "Cahn–Hilliard",
+    _cahn_hilliard,
+    _cahn_hilliard_drift,
+    (1, 2, 3, 4),
+    linear_growth=0.0,
+    extent=2 * np.pi,
+    second_order_scale=0.2,
+    fourth_order_scale=0.005000000000000001,
+)
+
+REGISTRY = (*POWER_CASES, ADVECTION_DIFFUSION, CAHN_HILLIARD)
 SPLIT_TRANSFORMS = tuple(
     replace(
         ALLEN_CAHN,

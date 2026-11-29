@@ -7,7 +7,7 @@ import jax as _jax
 import jax.numpy as _jnp
 from jaxtyping import Array as _Array
 
-__all__ = ["Matern", "Band"]
+__all__ = ["Matern", "Band", "Conservative"]
 
 
 class Matern(_eqx.Module):
@@ -61,14 +61,37 @@ class Band(_eqx.Module):
         return ((k >= self.k_min) & (k <= self.k_max)).astype(k.dtype)
 
 
-_Spectrum = Matern | Band
+class Conservative(_eqx.Module):
+    """Divergence of an isotropic random flux with Matérn or band weights."""
+
+    inner: Matern | Band
+
+    def __init__(self, inner: Matern | Band):
+        if not isinstance(inner, (Matern, Band)):
+            raise TypeError("Conservative requires a Matern or Band spectrum.")
+        self.inner = inner
+
+    @property
+    def decay_exponent(self) -> float:
+        """The two derivatives in the power weight reduce decay by two."""
+        return self.inner.decay_exponent - 2
+
+    def __call__(self, k_squared: _Array) -> _Array:
+        """Evaluate |k|² times the inner spectrum, with zero DC."""
+        return k_squared * self.inner(k_squared)
 
 
-def _resolve_spectrum(noise_alpha: float, spectrum: _Spectrum | None) -> _Spectrum:
+_Spectrum = Matern | Band | Conservative
+
+
+def _resolve_spectrum(
+    noise_alpha: float, spectrum: _Spectrum | None, *, conservative: bool = False
+) -> _Spectrum:
     if spectrum is None:
-        return Matern(noise_alpha)
+        matern = Matern(noise_alpha)
+        return Conservative(matern) if conservative else matern
     if isinstance(noise_alpha, _jax.core.Tracer) or noise_alpha != 1.0:
         raise ValueError("noise_alpha must stay at its default with noise_spectrum.")
-    if not isinstance(spectrum, (Matern, Band)):
-        raise TypeError("noise_spectrum must be a Matern or Band.")
+    if not isinstance(spectrum, (Matern, Band, Conservative)):
+        raise TypeError("noise_spectrum must be a Matern, Band or Conservative.")
     return spectrum

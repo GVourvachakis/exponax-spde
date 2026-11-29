@@ -46,8 +46,9 @@ the drift and the additive draw covers the full resolved grid.
 ## Noise spectra
 
 `noise_spectrum` is a keyword-only parameter on stochastic steppers.
-The default is `exponax_spde.noise.Matern(noise_alpha)`, which preserves the
-unit-scale Q-Wiener spectrum and keyed paths.
+The default is `exponax_spde.noise.Matern(noise_alpha)` for most steppers.
+This preserves their unit-scale Q-Wiener spectrum and keyed paths.
+Cahn–Hilliard instead defaults to `Conservative(Matern(noise_alpha))`.
 
 - `Matern(alpha, length_scale=1.0)` gives
   $q_k=(1+(\ell|k|)^2)^{-\alpha}$ with physical length scale $\ell$.
@@ -57,6 +58,12 @@ unit-scale Q-Wiener spectrum and keyed paths.
 - `Band(k_min, k_max)` only forces modes with
   $k_{\min}\leq|k|\leq k_{\max}$. Both edges are included. Finite support
   gives an infinite decay exponent.
+- `Conservative(inner)` gives $q_k=|k|^2 q_k^{\mathrm{inner}}$ with
+  `Matern` or `Band` as the inner spectrum. It represents the divergence
+  of an isotropic random flux. It excludes DC even if the inner spectrum
+  includes it. The two derivatives in the power spectrum reduce the
+  decay exponent by two following the convention $q_k\sim |k|^{-p}$.
+  [Cook (1970)](https://doi.org/10.1016/0001-6160(70)90144-6)
 
 `noise_alpha` is the Matérn exponent used to construct the default spectrum.
 With an explicit `noise_spectrum`, that spectrum determines the weights
@@ -437,6 +444,45 @@ The more general time-discretisation results in the literature address
 different schemes and assumptions.
 [Carelli & Prohl (2012)](https://doi.org/10.1137/110845008) ·
 [Bessaih & Millet (2019)](https://doi.org/10.1093/imanum/dry058)
+
+### Cahn–Hilliard and Cook forcing
+
+The drift is $\nu\Delta(c_1u+c_3u^3-\gamma\Delta u)$. The default
+divergence-of-flux forcing uses `Conservative(Matern(noise_alpha))`.
+An explicit scalar or conservative spectrum is available. The solver
+always zeros DC, so the spatial mean is conserved on every path.
+
+**Derived screen.** For $\nu\gamma>0$ the OU variance has high-mode
+behaviour $|k|^{-p-4}$. A nonzero noise amplitude warns at $p\le d-4$.
+A white flux gives $p=-2$, so it passes this screen in 1-D and warns
+in 2-D and 3-D. The screen concerns the linear convolution. The nonlinear
+equation and degenerate fourth-order coefficients require separate analysis.
+
+**Derived equilibrium and linear spectrum.** On a finite grid at fixed
+mass, write the gradient drift as $-(-\Delta)\nabla F$ and include the
+mobility factor $\nu$ in $F$. Then $-\Delta$ is the mobility associated
+with the $H^{-1}$ metric. For $Q=-\Delta$ the reversibility condition gives
+the formal density proportional to $\exp(-2F/\sigma^2)$ when normalisable.
+A coloured conservative spectrum generally fails that condition for an
+unmodified nonlinear drift.
+
+With the cubic term switched off, $L_k=-\nu|k|^2(c_1+\gamma|k|^2)$.
+A stable nonzero mode has stationary power
+$\sigma^2q_k/(2|L_k|)$ in the unit-volume spectral normalisation.
+For white flux, $q_k=|k|^2$, this becomes the Ornstein–Zernike form
+$\sigma^2/[2\nu(c_1+\gamma|k|^2)]$. For general volumes and stored
+Fourier powers apply the grid-volume and FFT convention above. Unstable
+spinodal modes instead use the finite-time OU law.
+
+**Published context.** Cook introduced noise through a random flux.
+Da Prato & Debussche treated non-conservative white noise in $d\le 3$.
+The cited discretisation results have their own covariance and
+boundary assumptions.
+[Cook (1970)](https://doi.org/10.1016/0001-6160(70)90144-6) ·
+[Da Prato & Debussche (1996)](https://doi.org/10.1016/0362-546X(94)00277-O) ·
+[Kovács, Larsson & Mesforush (2011)](https://doi.org/10.1137/110828150) ·
+[Furihata et al. (2018)](https://doi.org/10.1137/17M1121627) ·
+[Cui, Hong & Sun (2021)](https://doi.org/10.1137/20M1382131)
 
 ### Mean-mode policy
 

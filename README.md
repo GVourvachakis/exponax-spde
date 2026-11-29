@@ -153,6 +153,7 @@ Each class is available at the `exponax_spde` root and in
 | `StochasticKuramotoSivashinskyConservative` | Periodic 1-D conservative-form KS | Additive, with DC unforced by default |
 | `StochasticNavierStokesVorticity` | Periodic 2-D Navier–Stokes vorticity | Additive, with unforced DC |
 | `StochasticKolmogorovFlowVorticity` | Periodic 2-D vorticity with a deterministic sinusoidal drive | Additive, with unforced DC |
+| `StochasticCahnHilliard` | Periodic Cahn–Hilliard in 1-D, 2-D and 3-D | Additive with conserved mass and Cook flux noise by default |
 
 | Supporting class | Purpose |
 | --- | --- |
@@ -165,8 +166,8 @@ noise keywords `sigma`, `noise_alpha` and `mean_noise`. Supply a JAX key to take
 step or use the stochastic rollout and increment APIs. For the assumptions
 behind the warnings, see the [equation-specific regularity screens](docs/noise_model.md#equation-specific-regularity-screens).
 
-Use the optional `noise_spectrum` keyword for a physical-length-scale
-`exponax_spde.noise.Matern` or an inclusive `exponax_spde.noise.Band`.
+Use the optional `noise_spectrum` keyword with `exponax_spde.noise.Matern`, an inclusive
+`exponax_spde.noise.Band`, or `exponax_spde.noise.Conservative`.
 The default uses the Matérn exponent `noise_alpha` and keeps the existing
 keyed paths. An explicit `noise_spectrum` sets the spectrum. In that case
 leave `noise_alpha` at its default. See the
