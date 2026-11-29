@@ -54,7 +54,9 @@ def test_notebook_math_rejects_lost_escapes():
 
 
 @pytest.mark.parametrize(
-    "page", sorted((ROOT / "docs").glob("*.md")), ids=lambda p: p.name
+    "page",
+    sorted((ROOT / "docs").rglob("*.md")),
+    ids=lambda p: str(p.relative_to(ROOT)),
 )
 def test_documentation_math(page):
     text = re.sub(r"```.*?```|`[^`\n]+`", "", page.read_text(), flags=re.DOTALL)

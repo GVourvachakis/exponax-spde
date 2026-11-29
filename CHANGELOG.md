@@ -111,8 +111,8 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Breaking:** Additive noise uses the correctly normalised stochastic
   convolution. Multiplicative noise uses a correctly normalised Wiener increment
   and an unprojected pointwise product. A fixed `sigma` now has different
-  variance. Use the [additive σ migration](docs/noise_model.md#additive-migration) and
-  [multiplicative σ migration](docs/noise_model.md#multiplicative-migration)
+  variance. Use the [additive σ migration](docs/migration-0.3.md#additive-migration) and
+  [multiplicative σ migration](docs/migration-0.3.md#multiplicative-migration)
   to preserve an intended noise scale. Reported by @rcgiri-physics.
   [#4](https://github.com/GVourvachakis/exponax-spde/issues/4),
   [PR #18](https://github.com/GVourvachakis/exponax-spde/pull/18),

@@ -16,6 +16,7 @@ from validation.collect_capabilities import (
     domain_case,
     feature_case,
     render,
+    write_csv,
 )
 
 
@@ -78,10 +79,12 @@ def test_stepper_domain(cls, d, domain):
     assert result.shape == initial.shape and np.isfinite(np.asarray(result)).all()
 
 
-def test_capabilities_document_is_current():
+def test_capabilities_document_is_current(tmp_path):
     assert {cls.__name__ for cls, _ in STEPPERS} == {
         name for name in spde.stepper.__all__ if name.startswith("Stochastic")
     }
-    assert (
-        Path(__file__).resolve().parents[1] / "docs/capabilities.md"
-    ).read_text() == render()
+    docs = Path(__file__).resolve().parents[1] / "docs"
+    assert (docs / "capabilities.md").read_text() == render()
+    target = tmp_path / "capabilities.csv"
+    write_csv(target)
+    assert (docs / target.name).read_bytes() == target.read_bytes()

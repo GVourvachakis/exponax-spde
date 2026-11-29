@@ -1,4 +1,4 @@
-# Migrating to exponax-spde 0.3
+# Migration guide
 
 Use `exponax` for deterministic functionality and `exponax_spde` for its
 stochastic add-on. Installing the add-on installs exponax.
@@ -53,5 +53,44 @@ for traced sine offsets.
 ## Extras
 
 Use `pip install "exponax[vape4d]"` for optional volume rendering in the
-validation notebook. The `docs` extra was removed. The documentation is in
-Markdown, and the add-on retains its `test` and `dev` extras.
+validation notebook. The `docs` extra was removed in 0.3 and restored for the
+documentation site in 0.4. The add-on retains its `test` and `dev` extras.
+
+## Noise normalisation from v0.1.0
+
+The [noise model](noise_model.md#fourier-conventions) defines the Fourier weights and the variance of the additive convolution.
+
+### Additive migration
+
+The legacy draw counted $h$ both in its base variance and through $F_h$.
+It also multiplied circular complex samples by $R_k$. The real inverse
+projects the last-axis boundary planes, halving their expected power.
+Let $g_k=1/2$ on these planes and $g_k=1$ elsewhere. At fixed $\sigma$,
+
+$$
+\frac{V_{\rm new}}{V_{\rm old}}
+=\frac{P\sum w_k q_k F_h(L_k)}
+       {h\sum w_k g_k R_k^2 q_k F_h(L_k)}.
+$$
+
+In 1-D with even $N$, white noise and negligible drift, the ratio is
+$4/((N+2)h)$. A matching one-step intensity for an illustration uses
+$\sigma_{\rm matched}=\sigma_{\rm old}\sqrt{(N+2)h/4}$ in that case.
+For other settings divide by the square root of the weighted ratio.
+One matched value preserves only the aggregate variance because interior
+and boundary mode ratios differ. Several high-resolution 2-D and 3-D
+examples received too much legacy noise, for example the 2-D $N=256$
+and 3-D $N=32$ validation figures with $h=0.0005$. Keep physical $\sigma$
+fixed in quantitative comparisons.
+
+### Multiplicative migration
+
+The v0.1.0 draw counted time twice, used reconstruction scaling and
+applied the linear-convolution factor to the noise before multiplication.
+It also projected the state and stochastic product. Its Milstein term
+subtracted a field in place of $v_W$ and carried an extra time-step
+factor. The variance change depends on the grid, colour, step size and
+state. Keep physical $\sigma$ fixed in quantitative work. For an
+illustration, match the conditional one-step variance at its initial
+field if the legacy noise level matters. Such a match preserves one
+aggregate variance and can leave different modal power and mean.

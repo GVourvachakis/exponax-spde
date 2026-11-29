@@ -30,3 +30,12 @@ def on_page_content(html, *, page, **_kwargs):
                 end = match.end()
             node.replace_with(node[end:])
     return str(soup)
+
+
+def on_page_context(context, *, page, config, **_kwargs):
+    # The notebook and changelog sources live outside docs/.
+    path = page.file.src_uri
+    if path.endswith(".ipynb") or path == "changelog.md":
+        source = "CHANGELOG.md" if path == "changelog.md" else path
+        page.edit_url = f"{config.repo_url}/blob/main/{source}"
+    return context

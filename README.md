@@ -5,7 +5,7 @@
 Stochastic PDE steppers, ensembles and diagnostics for [exponax](https://fkoehler.site/exponax/).
 Steppers accept JAX keys and compose with `jit`, `vmap` and `grad`.
 
-[Documentation](https://gvourvachakis.github.io/exponax-spde/) · [Capability matrix](docs/capabilities.md) · [Validation evidence](docs/validation_summary.md)
+[Documentation](https://gvourvachakis.github.io/exponax-spde/) · [Capability matrix](https://gvourvachakis.github.io/exponax-spde/capabilities/) · [Validation evidence](https://gvourvachakis.github.io/exponax-spde/validation_summary/)
 
 ## Install
 
@@ -45,7 +45,7 @@ power = spectrum(initial, jax.random.key(2))
 | Navier–Stokes vorticity and Kolmogorov flow | Periodic | Additive with no mean forcing |
 
 Bounded steppers support Neumann and Dirichlet grids. See the
-[capability matrix](docs/capabilities.md) for dimensional, parity and scheme limits.
+[capability matrix](https://gvourvachakis.github.io/exponax-spde/capabilities/) for dimensional, parity and scheme limits.
 
 ## Notebooks
 
@@ -58,11 +58,11 @@ Bounded steppers support Neumann and Dirichlet grids. See the
 
 ![Four Cahn–Hilliard concentration snapshots under white noise](docs/imgs/nucleation_white.webp)
 
-Cahn–Hilliard nucleation with white noise on the paper preset at $h=5\times10^{-7}$.
+Cahn–Hilliard nucleation with white noise on the paper preset at h = 5 × 10⁻⁷.
 
 ![Cahn–Hilliard concentration under three single-mode forces with nodal lines](docs/imgs/nucleation_single_modes.webp)
 
-Single-mode forcing on the paper grid at $h=2\times10^{-6}$. The dashed lines show each forcing mode’s nodes.
+Single-mode forcing on the paper grid at h = 2 × 10⁻⁶. The dashed lines show each forcing mode’s nodes.
 
 ![A vorticity field beside its radial kinetic energy spectrum](docs/imgs/turbulence_spectrum.webp)
 
