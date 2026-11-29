@@ -214,6 +214,40 @@ endpoint-inclusive half grids. Choose bounded steppers to work directly
 with cell centres and real coefficients, including raw product noise
 without an axis-dependent rescaling of the reflected periodic spectrum.
 
+## Vector Burgers with potential noise
+
+`StochasticVectorBurgers` solves the periodic non-conservative equation
+$du=(\nu\Delta u-b(u\cdot\nabla)u)\,dt+\sigma\nabla dW_Q$ in two or three
+dimensions. Each spatial direction has one velocity channel. The
+potential spectrum $q$ is scalar, with a default Matérn exponent of 7.
+One shared scalar mode produces the velocity multiplier $ik$.
+For normalised Fourier coefficients the one-step covariance is
+$\sigma^2 k k^{\mathsf T}q_k V_h(-\nu|k|^2)/dx^d$. Raw FFT coefficients
+multiply this covariance by $N^d$. DC and all even-grid Nyquist planes
+are unforced, using exponax's oddball filter for the odd derivative.
+[Potential Burgers turbulence, Boritchev (2016)](https://doi.org/10.1007/s00220-015-2521-7)
+
+For potential data, $\partial_j u_i=\partial_i u_j$, so
+$(u\cdot\nabla)u=\nabla(|u|^2/2)$. For alias-free quadratic products the
+pre- and post-dealiased convection therefore preserves the discrete
+curl-free subspace. The scalar diffusion factor and each gradient kick
+preserve it as well. The Cole–Hopf cross-check uses the 1-D convection
+convention $u_t+buu_x=\nu u_{xx}$ and
+$u=-(2\nu/b)\partial_x\log\theta$ for a positive heat solution $\theta$.
+[Hopf (1950)](https://doi.org/10.1002/cpa.3160030302) ·
+[Cole (1951)](https://doi.org/10.1090/qam/42889)
+
+The continuum screen is a sufficient condition. The potential-noise
+operator in Corollary 5.1 of Brzeźniak, Goldys and Neklyudov is
+$\gamma$-radonifying into $H^{5,2p}$ for $p>d$. For spatially homogeneous
+Fourier forcing the squared Sobolev multipliers sum to
+$\sum_k(1+|k|^2)^5q_k$. For algebraic potential decay this is finite
+when the gradient spectrum $|k|^2 q_k$ decays with exponent greater
+than $d+8$. Construction warns outside this viscous screen. Finite
+bands or explicit mode families satisfy the decay condition.
+[Brzeźniak, Goldys & Neklyudov (2014)](https://doi.org/10.1137/120866117)
+
+
 ## Complex Fourier symbols
 
 **Derived.** Advection–diffusion has $L_k=-\nu|k|^2-i\,v\cdot k$.

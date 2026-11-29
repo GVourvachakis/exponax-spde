@@ -10,6 +10,7 @@ STEPPERS = (
     (spde.StochasticDiffusion, 1),
     (spde.StochasticAdvectionDiffusion, 1),
     (spde.StochasticBurgers, 1),
+    (spde.StochasticVectorBurgers, 2),
     (spde.StochasticKuramotoSivashinsky, 1),
     (spde.StochasticKuramotoSivashinskyConservative, 1),
     (spde.StochasticCahnHilliard, 1),
@@ -20,6 +21,7 @@ STEPPERS = (
 
 EXACT_LINEAR = {spde.StochasticDiffusion, spde.StochasticAdvectionDiffusion}
 FIXED_DC = {
+    spde.StochasticVectorBurgers,
     spde.StochasticCahnHilliard,
     spde.StochasticNavierStokesVorticity,
     spde.StochasticKolmogorovFlowVorticity,
@@ -108,10 +110,11 @@ def feature_case(cls, d, feature):
         return True, {
             "noise_type": "additive"
         } if cls is spde.StochasticAllenCahn else {}
+    vector = cls is spde.StochasticVectorBurgers
     spectra = {
-        "Matérn": Matern(2.0),
+        "Matérn": Matern(7.0 if vector else 2.0),
         "Band": Band(1.0, 3.0),
-        "Conservative": Conservative(Matern(2.0)),
+        "Conservative": Conservative(Matern(8.0 if vector else 2.0)),
         "Modes": Modes([(1,) * d]),
     }
     return True, {"noise_spectrum": spectra[feature]}
@@ -164,7 +167,8 @@ def render():
             "The complex-symbol probe selects nonzero advection velocity.",
             "",
             "The odd Swift–Hohenberg probe uses an odd polynomial. "
-            "Reflection is additive only. Cahn–Hilliard and both vorticity "
+            "Reflection is additive only. Vector Burgers, Cahn–Hilliard "
+            "and both vorticity "
             "steppers always omit stochastic DC. Allen–Cahn splitting is "
             "additive with order 1 and no taming.",
             "",

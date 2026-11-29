@@ -1,7 +1,10 @@
 """Stochastic Burgers on a periodic interval."""
 
+import jax
+from exponax import fft, spectral
 from exponax.stepper import Burgers
 
+from .._warnings import NoiseRegularityWarning, _warn_at_caller
 from ..noise import _resolve_spectrum, _Spectrum
 from ..symmetry import _Parity
 from ._base import _BaseStochasticStepper, _validate_noise_parameters
@@ -65,3 +68,96 @@ class StochasticBurgers(_BaseStochasticStepper, Burgers):
         self._prepare_additive_noise(
             sigma, spectrum, mean_noise=mean_noise, noise_symmetry=noise_symmetry
         )
+
+
+class StochasticVectorBurgers(_BaseStochasticStepper, Burgers):
+    r"""Periodic 2-D or 3-D vector Burgers with additive potential noise.
+
+    The drift is νΔu − b(u·∇)u. For a potential with spectrum q, draw
+    a shared scalar normalised Fourier coefficient z_k with E|z_k|²=1
+    and multiply it by i k and the exact OU amplitude
+    σ sqrt(q V_h(L_k)/dx^d), where L_k=−ν|k|² and
+    V_h(L)=h φ₁(2hL). Thus mode covariance is
+    σ² k kᵀ q V_h(L_k)/dx^d. Raw FFT coefficients multiply this
+    covariance by N^d. DC and even-grid Nyquist planes are unforced.
+
+    Corollary 5.1 of Brzeźniak, Goldys & Neklyudov (2014) assumes a
+    potential noise operator that is γ-radonifying into H^{5,2p},
+    for p>d and positive viscosity. For a spatially homogeneous
+    spectrum this is satisfied if ∑_k (1+|k|²)^5 q_k is finite.
+    For algebraic power decay, the power of the gradient |k|² q_k
+    must decay with exponent greater than d+8. Warn outside this
+    sufficient screen. Default potential Matérn exponent: 7.
+
+    https://doi.org/10.1137/120866117
+    """
+
+    def __init__(
+        self,
+        num_spatial_dims: int,
+        domain_extent: float,
+        num_points: int,
+        dt: float,
+        *,
+        diffusivity: float = 0.1,
+        convection_scale: float = 1.0,
+        order: int = 1,
+        dealiasing_fraction: float = 2 / 3,
+        num_circle_points: int = 16,
+        circle_radius: float = 1.0,
+        sigma: float = 0.1,
+        noise_alpha: float = 7.0,
+        noise_spectrum: _Spectrum | None = None,
+        noise_symmetry: _Parity | None = None,
+    ):
+        d = num_spatial_dims
+        if d not in (2, 3):
+            raise ValueError("StochasticVectorBurgers supports 2-D and 3-D.")
+        concrete = _validate_noise_parameters(
+            (
+                ("sigma", sigma),
+                ("noise_alpha", noise_alpha),
+                ("diffusivity", diffusivity),
+            )
+        )
+        spectrum = _resolve_spectrum(noise_alpha, noise_spectrum, default_alpha=7.0)
+        super().__init__(
+            d,
+            domain_extent,
+            num_points,
+            dt,
+            diffusivity=diffusivity,
+            convection_scale=convection_scale,
+            order=order,
+            dealiasing_fraction=dealiasing_fraction,
+            num_circle_points=num_circle_points,
+            circle_radius=circle_radius,
+        )
+        self._prepare_additive_noise(
+            sigma, spectrum, mean_noise=False, noise_symmetry=noise_symmetry
+        )
+        exponent = spectrum.decay_exponent
+        if (
+            concrete
+            and sigma != 0
+            and (
+                diffusivity == 0
+                or (not isinstance(exponent, jax.core.Tracer) and exponent - 2 <= d + 8)
+            )
+        ):
+            _warn_at_caller(
+                "The potential Burgers sufficient regularity screen requires positive "
+                "diffusivity and |k|²q decay exponent greater than d+8.",
+                NoiseRegularityWarning,
+            )
+        gradient = spectral.build_derivative_operator(d, domain_extent, num_points)
+        mask = spectral.oddball_filter_mask(d, num_points)
+        self._increment_amplitude = self._increment_amplitude * gradient.imag * mask
+
+    def sample_increment(self, key):
+        """Draw one scalar field and apply its spectral gradient to all channels."""
+        d, n = self.num_spatial_dims, self.num_points
+        white = jax.random.normal(
+            key, (1,) + (n,) * d, dtype=self._increment_amplitude.dtype
+        )
+        return (1j * self._increment_amplitude) * fft(white, num_spatial_dims=d)

@@ -35,14 +35,16 @@ def test_stepper_feature(cls, d, feature):
         with pytest.raises((TypeError, ValueError), match=match):
             cls(d, 2 * np.pi, n, 0.002, **options)
         return
+    model = cls(d, 2 * np.pi, n, 0.002, **options)
     points = 2 * jnp.pi * jnp.arange(n) / n
     if feature in ("Even", "Odd"):
         basis = (jnp.cos if feature == "Even" else jnp.sin)(points[: n // 2 + 1])
         half = basis if d == 1 else jnp.outer(basis, basis)
         initial = 0.1 * spde.symmetry.extend(half[None], feature.lower())
     else:
-        initial = jnp.broadcast_to(0.1 * jnp.sin(points), (1,) + (n,) * d)
-    model = cls(d, 2 * np.pi, n, 0.002, **options)
+        initial = jnp.broadcast_to(
+            0.1 * jnp.sin(points), (model.num_channels,) + (n,) * d
+        )
     result = jax.jit(lambda u, k: model(u, key=k))(initial, jax.random.key(313000))
     assert result.shape == initial.shape and np.isfinite(np.asarray(result)).all()
     if feature == "Complex symbol":
@@ -65,13 +67,13 @@ def test_stepper_domain(cls, d, domain):
             with pytest.raises(AttributeError, match=cls.__name__):
                 getattr(spde.bounded, cls.__name__)
         return
+    model = constructor(d, 2 * np.pi, 8, 0.002, **options)
     if domain == "Reflected":
         initial = 0.1 * spde.symmetry.extend(
             jnp.full((1,) + (5,) * d, 0.5), options["noise_symmetry"]
         )
     else:
-        initial = jnp.full((1,) + (8,) * d, 0.05)
-    model = constructor(d, 2 * np.pi, 8, 0.002, **options)
+        initial = jnp.full((model.num_channels,) + (8,) * d, 0.05)
     result = jax.jit(lambda u, k: model(u, key=k))(initial, jax.random.key(320500))
     assert result.shape == initial.shape and np.isfinite(np.asarray(result)).all()
 

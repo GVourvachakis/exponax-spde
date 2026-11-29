@@ -195,3 +195,18 @@ def test_float32_bounded_step_and_rollout(name, boundary):
     )
     assert all(v.dtype == jnp.float32 for v in (coefficients, draw, path, output))
     assert all(np.isfinite(np.asarray(v)).all() for v in (output, path))
+
+
+@pytest.mark.parametrize("d", [2, 3])
+def test_float32_vector_burgers_replay(d):
+    model = spde.StochasticVectorBurgers(
+        d, 2 * np.pi, 8, 0.003, noise_spectrum=spde.noise.Modes([(1,) * d])
+    )
+    u = jnp.zeros((d,) + (8,) * d, dtype=jnp.float32)
+    key = jax.random.key(330560)
+    inc = jax.jit(lambda key: model.sample_increment(key))(key)
+    out = jax.jit(lambda u: model(u, key=key))(u)
+    assert inc.dtype == jnp.complex64 and out.dtype == jnp.float32
+    assert np.isfinite(np.asarray(inc)).all()
+    assert np.isfinite(np.asarray(out)).all()
+    np.testing.assert_allclose(out, ex.ifft(inc, num_points=8), atol=2e-7, rtol=2e-7)

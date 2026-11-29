@@ -153,6 +153,7 @@ in `exponax_spde.bounded` for cell-centred Neumann or Dirichlet grids.
 | `StochasticAllenCahn` | Periodic Allen–Cahn in 1-D, 2-D and 3-D | Additive or multiplicative, with optional Milstein. Lie and Strang are additive only. |
 | `StochasticDiffusion` | Periodic diffusion with positive scalar diffusivity | Additive, with exact drift and convolution on the chosen Fourier grid |
 | `StochasticBurgers` | Periodic 1-D Burgers with either upstream convection form | Additive, with ETDRK1 as the default drift order |
+| `StochasticVectorBurgers` | Periodic 2-D and 3-D non-conservative vector Burgers | Additive potential noise, with no DC or reflection |
 | `StochasticKuramotoSivashinsky` | Periodic KS height equation in 1-D, 2-D and 3-D with upstream's anisotropic unmixed fourth-order operator | Additive, with DC unforced by default |
 | `StochasticKuramotoSivashinskyConservative` | Periodic 1-D conservative-form KS | Additive, with DC unforced by default |
 | `StochasticNavierStokesVorticity` | Periodic 2-D Navier–Stokes vorticity | Additive, with unforced DC |
