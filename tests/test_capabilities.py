@@ -9,7 +9,14 @@ import numpy as np
 import pytest
 
 import exponax_spde as spde
-from validation.collect_capabilities import FEATURES, STEPPERS, feature_case, render
+from validation.collect_capabilities import (
+    DOMAINS,
+    FEATURES,
+    STEPPERS,
+    domain_case,
+    feature_case,
+    render,
+)
 
 
 @pytest.mark.parametrize(
@@ -42,6 +49,31 @@ def test_stepper_feature(cls, d, feature):
         state = ex.fft(initial)
         drift = model.step_with_increment(state, jnp.zeros_like(state))
         assert abs(complex(drift[0, 1]).real) > 1e-8
+
+
+@pytest.mark.parametrize(
+    ("cls", "d"), STEPPERS, ids=[cls.__name__ for cls, _ in STEPPERS]
+)
+@pytest.mark.parametrize("domain", DOMAINS)
+def test_stepper_domain(cls, d, domain):
+    constructor, options = domain_case(cls, domain)
+    if constructor is None:
+        if domain == "Reflected":
+            with pytest.raises(ValueError, match="noise_symmetry"):
+                cls(d, 2 * np.pi, 8, 0.002, noise_symmetry="even")
+        else:
+            with pytest.raises(AttributeError, match=cls.__name__):
+                getattr(spde.bounded, cls.__name__)
+        return
+    if domain == "Reflected":
+        initial = 0.1 * spde.symmetry.extend(
+            jnp.full((1,) + (5,) * d, 0.5), options["noise_symmetry"]
+        )
+    else:
+        initial = jnp.full((1,) + (8,) * d, 0.05)
+    model = constructor(d, 2 * np.pi, 8, 0.002, **options)
+    result = jax.jit(lambda u, k: model(u, key=k))(initial, jax.random.key(320500))
+    assert result.shape == initial.shape and np.isfinite(np.asarray(result)).all()
 
 
 def test_capabilities_document_is_current():

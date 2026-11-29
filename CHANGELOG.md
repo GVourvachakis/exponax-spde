@@ -17,7 +17,7 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   bounded energy quadrature and coupled Richardson extrapolation.
   [#83](https://github.com/GVourvachakis/exponax-spde/issues/83)
 
-- Add a reflected Cahn–Hilliard nucleation example and a tested, generated capability matrix.
+- Add a bounded Cahn–Hilliard nucleation example and a tested, generated capability matrix.
 
 - Add spectral free-energy functionals and deterministic and Itô energy benchmarks.
 

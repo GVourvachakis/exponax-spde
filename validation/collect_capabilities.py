@@ -63,6 +63,23 @@ NOISE_FEATURES = (
     "Odd",
 )
 FEATURES = (*DRIFT_FEATURES, *NOISE_FEATURES)
+DOMAINS = ("Periodic", "Reflected", "Bounded Neumann", "Bounded Dirichlet")
+
+
+def domain_case(cls, domain):
+    """Return the constructor and options for the selected domain probe."""
+    if domain == "Periodic":
+        return cls, {}
+    if domain == "Reflected":
+        if cls in EVEN:
+            return cls, {"noise_symmetry": "even"}
+        return (cls, {"noise_symmetry": "odd"}) if cls in ODD else (None, {})
+    constructor = getattr(spde.bounded, cls.__name__, None)
+    boundary = domain.split()[-1].lower()
+    options = {"boundary": boundary}
+    if cls is spde.StochasticSwiftHohenberg and boundary == "dirichlet":
+        options["polynomial_coefficients"] = (0.0, 0.0, 0.0, -1.0)
+    return constructor, options
 
 
 def feature_case(cls, d, feature):
@@ -126,6 +143,23 @@ def render():
         lines.append("")
     lines.extend(
         (
+            "## Domains",
+            "",
+            "| Stepper | " + " | ".join(DOMAINS) + " |",
+            "| " + " | ".join(["---"] * (1 + len(DOMAINS))) + " |",
+        )
+    )
+    for cls, _ in STEPPERS:
+        entries = [
+            "Yes" if domain_case(cls, d)[0] is not None else "—" for d in DOMAINS
+        ]
+        lines.append(f"| `{cls.__name__}` | " + " | ".join(entries) + " |")
+    lines.extend(
+        (
+            "",
+            "Bounded steppers use additive noise on cell-centred grids. "
+            "Dirichlet Swift–Hohenberg uses an odd polynomial.",
+            "",
             "Diffusion and advection–diffusion use exact linear propagation. "
             "The complex-symbol probe selects nonzero advection velocity.",
             "",
