@@ -3,6 +3,7 @@
 import argparse
 import re
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from bs4 import BeautifulSoup
 
@@ -44,6 +45,10 @@ def main():
             notebooks += 1
             if not article.find("a", string="View or download the notebook"):
                 errors.append(f"{name}: notebook source link missing")
+            for link in article.select("a[href]"):
+                url = urlsplit(link["href"])
+                if not (url.scheme or url.netloc) and url.path.endswith(".md"):
+                    errors.append(f"{name}: unconverted Markdown link {url.path}")
             images = article.select('.jp-OutputArea img[src^="data:"]')
             figures += len(images)
             if any(not image.get("alt", "").strip() for image in images):
