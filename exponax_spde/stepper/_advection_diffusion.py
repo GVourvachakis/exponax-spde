@@ -6,8 +6,8 @@ import jax
 import jax.numpy as jnp
 from exponax.stepper import AdvectionDiffusion
 
-from ..noise import _resolve_spectrum, _Spectrum
-from ..symmetry import _Parity
+from ..noise import Spectrum, _resolve_spectrum
+from ..symmetry import Parity
 from ._base import (
     _BaseStochasticStepper,
     _validate_noise_parameters,
@@ -17,16 +17,33 @@ from ._diffusion import _isotropic_diffusivity
 
 
 class StochasticAdvectionDiffusion(_BaseStochasticStepper, AdvectionDiffusion):
-    """Periodic Itô advection–diffusion: du = (ν Δu − v·∇u) dt + σ dW_Q.
+    r"""Periodic Itô advection–diffusion.
+
+    $du=(\nu\Delta u-v\cdot\nabla u)\,dt+\sigma\,dW_Q$.
 
     The linear drift agrees with exponax. Use positive scalar diffusivity
-    and a finite real velocity (scalar or length-d vector). ``sigma`` is
-    the amplitude, ``noise_alpha`` is the spectral colour, and
-    ``mean_noise=True`` forces DC. Rough forcing warns when alpha ≤ d/2−1
+    and a finite real velocity (scalar or length-d vector). `sigma` is
+    the amplitude, `noise_alpha` is the spectral colour, and
+    `mean_noise=True` forces DC. Rough forcing warns when alpha ≤ d/2−1
     for d ≥ 2. Use odd N to force every resolved non-DC mode.
 
-    See https://fkoehler.site/exponax/api/stepper/linear/advection_diffusion/
+    See [exponax API](https://fkoehler.site/exponax/api/stepper/linear/advection_diffusion/)
     and the complex-symbol section of the noise model.
+
+    Args:
+        num_spatial_dims: Number of spatial dimensions.
+        domain_extent: Side length of the domain on every axis.
+        num_points: Number of grid points per spatial axis.
+        dt: Time between consecutive states.
+        velocity (float | Array): Advection velocity, as a scalar or one value per
+            spatial axis.
+        diffusivity: Diffusion coefficient.
+        sigma: Physical noise intensity.
+        noise_alpha: Matérn exponent when no explicit spectrum is supplied.
+        noise_spectrum: Explicit spectrum. Leave the Matérn exponent at its default when
+            supplied.
+        noise_symmetry: Only None is supported.
+        mean_noise: Whether to force the constant mode when it exists.
     """
 
     _complex_symbol: ClassVar[bool] = True
@@ -42,8 +59,8 @@ class StochasticAdvectionDiffusion(_BaseStochasticStepper, AdvectionDiffusion):
         diffusivity: float = 0.01,
         sigma: float = 0.1,
         noise_alpha: float = 1.0,
-        noise_spectrum: _Spectrum | None = None,
-        noise_symmetry: _Parity | None = None,
+        noise_spectrum: Spectrum | None = None,
+        noise_symmetry: Parity | None = None,
         mean_noise: bool = True,
     ):
         d = num_spatial_dims

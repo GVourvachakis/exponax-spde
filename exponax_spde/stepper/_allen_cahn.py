@@ -58,9 +58,9 @@ from exponax import fft, ifft, spectral
 from exponax.nonlin_fun import ZeroNonlinearFun
 from jaxtyping import Array, Complex
 
-from ..noise import _resolve_spectrum, _Spectrum
+from ..noise import Spectrum, _resolve_spectrum
 from ..nonlin_fun import TamedPolynomialNonlinearFun
-from ..symmetry import _Parity
+from ..symmetry import Parity
 from ._base import (
     _BaseStochasticStepper,
     _validate_noise_parameters,
@@ -99,197 +99,76 @@ def _reaction_flow(u: Array, scaled_time: float) -> Array:
 
 
 class StochasticAllenCahn(_BaseStochasticStepper):
-    """
-    Timestepper for the d-dimensional (``d ∈ {1, 2, 3}``) stochastic
-    Allen-Cahn SPDE on periodic boundary conditions, with an exponential
-    drift integrator and additive or multiplicative stochastic forcing.
+    r"""Advance the Itô Allen–Cahn equation with a keyed stochastic increment.
 
-    In Itô form the equation reads
+    The model is $du=[\nu\Delta u+\lambda(u-u^3)]\,dt+\sigma G(u)\,dW_Q$.
+    Additive noise uses $G(u)=1$ and multiplicative noise uses $G(u)=u$.
+    For $\lambda>0$, the deterministic model coarsens phase domains with
+    interfaces on the scale $\sqrt{\nu/\lambda}$. Use periodic states directly,
+    or match the initial parity to additive reflected forcing. For native
+    cell-centred grids, use
+    [bounded Allen–Cahn][exponax_spde.bounded.StochasticAllenCahn].
 
-    ```
-        ∂ₜu = ν Δu + λ(u - u³) + σ(u) ξ(x, t)
-    ```
+    Args:
+        num_spatial_dims: Number of spatial dimensions.
+        domain_extent: Side length of the periodic domain on each axis.
+        num_points: Points per axis, including the left boundary and excluding the
+            right.
+        dt: Time between consecutive states.
+        diffusivity: Diffusion coefficient $\nu\geq 0$. At zero, this is a grid-level
+            SDE.
+        lambda_: Any real reaction rate. The Allen–Cahn regime has $\lambda\geq0$.
+            In a split step with $\lambda<0$, states with $|u|>1$ can reach a
+            finite-time
+            reaction pole and return non-finite values.
+        noise_type: Additive or pointwise multiplicative noise.
+        sigma: Physical non-negative noise intensity. Zero recovers deterministic drift.
+        noise_alpha: Non-negative Matérn exponent $\alpha$ when no spectrum is supplied.
+        noise_spectrum: Explicit spectrum. Leave the Matérn exponent at its default
+            when supplying one.
+        noise_symmetry: Even or odd reflection for additive noise, or None.
+        use_taming: Apply $\mathcal N(u)/(1+h|\mathcal N(u)|)$ to the cubic drift.
+            None enables taming for ETDRK and disables it for the split schemes.
+        use_milstein: Add the multiplicative Milstein term. This needs trace-class
+            noise. For a Matérn spectrum the threshold is $\alpha>d/2$.
+        order: Order 1–4 of the exponential drift integrator. The noise treatment
+            sets the stochastic order. Taming caps the drift accuracy at first order
+            relative to the untamed model.
+        scheme: ETDRK, Lie or Strang. Splitting requires order 1, additive noise and
+            taming off. The reaction flow is pointwise and has no dealiasing.
+        mean_noise: Include the constant mode in the forcing and Milstein centring.
+            Reaction can change the spatial mean even when the noise does not force it.
+        dealiasing_fraction: Fraction of modes retained by the ETDRK nonlinear
+            evaluation. The periodic default is two thirds.
 
-    with ``ν > 0`` the interface width, ``λ ≥ 0`` the reaction rate,
-    ``σ(u)`` the noise coefficient (see ``noise_type``), and ``ξ(x, t)``
-    a Q-Wiener process with spectral covariance
+    Raises:
+        ValueError: For unsupported schemes, orders or noise combinations, and for
+            concrete negative diffusivity, intensity or Matérn exponent.
 
-    ```
-        Q_k ∝ (1 + |k|²_phys)^{-α}
-    ```
+    ### Construction warnings
 
-    The deterministic limit (``sigma=0``) recovers the classical Allen-Cahn
-    reaction-diffusion equation, producing sharp diffuse interfaces whose
-    width scales as ``√ν``.  The expected long-time behaviour is the
-    formation and coarsening of phase domains separated by smooth interfaces
-    of thickness ``O(ν)``.
+    For concrete positive intensity and diffusivity, in two or more dimensions,
+    the additive and multiplicative Euler–Maruyama paths warn when the spectrum
+    decay exponent is at most $d-2$. A traced noise parameter suppresses these
+    checks. Higher-order tamed drift warns when the parameters are concrete.
 
-    Note that the Allen-Cahn equation is often solved with Dirichlet boundary
-    conditions; here we use periodic boundary conditions throughout.
+    ### Keyed stepping
 
-    **Arguments:**
+    Call the stepper with a field and keyword-only key. Use the Fourier stepping
+    method for raw rFFT state. The experimental increment API supports replay and
+    coupled coarsening. Multiplicative replay takes a $\sigma$-free Wiener increment.
 
-    - `num_spatial_dims`: The number of spatial dimensions ``d``.
-    - `domain_extent`: The size of the domain ``L``; the domain is assumed
-        to be a scaled hypercube ``Ω = (0, L)ᵈ`` with periodic boundaries.
-    - `num_points`: The number of points ``N`` used to discretize the
-        domain. This **includes** the left boundary point and **excludes**
-        the right boundary point. In higher dimensions the number of points
-        in each dimension is the same. Hence, the total number of degrees of
-        freedom is ``Nᵈ``.
-    - `dt`: The timestep size ``Δt`` between two consecutive states.
-    - `diffusivity`: The diffusion coefficient ``ν ≥ 0``. Smaller positive values
-        produce thinner interfaces. With ``ν = 0`` the model is a grid-level
-        SDE system with no continuum claim. Defaults to ``0.01``.
-    - `lambda_`: Any real reaction rate. The Allen–Cahn regime has ``λ ≥ 0``.
-        With splitting and ``λ < 0``, states with ``|u| > 1`` may reach a
-        finite-time reaction pole within a step and return non-finite values.
-        Setting ``lambda_=0``
-        reduces the equation to the stochastic heat equation, whose
-        nonzero modes have Gaussian invariant covariance ``C_k = Q_k/(2ν|k|²)``
-        and can be validated analytically.  Defaults to ``1.0``.
-    - `noise_type`: Either ``"additive"`` (``σ(u) = σ``) or
-        ``"multiplicative"`` (``σ(u) = σu``, linear / gradient-type).
-        Defaults to ``"additive"``.
-    - `sigma`: The physical Q-Wiener amplitude ``σ ≥ 0``.
-        Setting ``sigma=0`` recovers the deterministic Allen-Cahn solver; the output is
-        then identical regardless of the PRNG key. Defaults to ``0.1``.
-        Negative values of ``sigma``, ``diffusivity`` or ``noise_alpha`` raise
-        ``ValueError``.
-    - `noise_spectrum`: Optional Matérn or band spectrum. With a spectrum,
-        leave `noise_alpha` at its default.
-    - `noise_alpha`: Spectral colour index ``α ≥ 0`` for the Q-Wiener
-        covariance ``Q_k ∝ (1 + |k|²_phys)^{-α}``.  ``α = 0`` gives
-        space-time white noise; ``α > d/2`` gives a trace-class
-        noise. With ``σ > 0``, ``ν > 0`` and ``d ≥ 2``, construction warns
-        with ``exponax_spde.NoiseRegularityWarning`` for additive and
-        multiplicative Euler–Maruyama noise when ``α ≤ d/2 - 1``.
-        See ``docs/noise_model.md`` for the continuum assumptions and how to
-        silence the warning for intentional finite-grid use. Each sign
-        check requires a concrete argument. A tracer in any of the three
-        noise parameters suppresses the constructor's regularity warning.
-        Validate those inputs before tracing. Defaults to ``1.0``.
-    - `use_taming`: Whether to apply Hutzenthaler-Jentzen taming to the
-        cubic nonlinear term
+    ### References
 
-        ```
-            𝒩_tamed(u) = 𝒩(u) / (1 + Δt |𝒩(u)|)
-        ```
-
-        Recommended for large ``lambda_`` or large ``sigma``.  Set to
-        ``False`` only when comparing against an untamed deterministic
-        reference (``exponax.stepper.reaction.AllenCahn``). The default
-        ``None`` resolves to ``True`` for ETDRK and ``False`` for splitting.
-    - `use_milstein`: Whether to add the first-order Milstein correction
-        for multiplicative noise. Enabling it requires trace-class noise
-        (``noise_alpha > num_spatial_dims / 2``); the term is applied only
-        to multiplicative updates. Defaults to ``False``.
-    - `order`: Order of the exponential integrator for the drift. Supported
-        values are 1, 2, 3 and 4, with default 1 (exponential Euler).
-        Other values raise ``ValueError``. The noise treatment sets the overall
-        stochastic order. With taming enabled, higher drift orders warn
-        because taming changes the drift by O(h), limiting accuracy to
-        first order relative to the untamed model. A traced noise
-        parameter suppresses this construction-time warning.
-    - `scheme`: ``"etdrk"`` (default), ``"lie"`` or ``"strang"``. The split
-        schemes use exact pointwise reaction and a heat-convolution step.
-        They require additive noise, ``order=1``, and no taming or Milstein.
-        The nonlinear reaction is collocated without dealiasing. The
-        convolution and coarsening use only the diffusion symbol.
-        The ``strang_split_step`` utility is a separate SSA–SPDE scaffold.
-    - `mean_noise`: Include DC in the forcing (default ``True``).
-        Setting it to ``False`` also removes DC from the Milstein centring
-        variance. Reaction can still change the spatial mean.
-    - `dealiasing_fraction`: For ETDRK, the fraction of the highest wavenumbers to
-        dealias in the nonlinear evaluation.  Default ``2/3`` (Orszag's
-        rule); ``1/2`` is tighter for the cubic nonlinearity.
-
-    **Notes on calling convention:**
-
-    ```python
-    u_next = stepper(u, key=jax.random.PRNGKey(0))
-    ```
-
-    The ``BaseStepper.step()`` interface (no key) is deliberately
-    disabled and raises ``NotImplementedError``.  Use the ``__call__``
-    interface or ``step_fourier(u_hat, key=key)`` directly.
-
-    For batched operation use ``jax.vmap``::
-
-    ```python
-    keys = jax.random.split(jax.random.PRNGKey(0), M)
-    u_batch = jax.vmap(lambda k: stepper(u0, key=k))(keys)
-    ```
-
-    **Increments (experimental)**
-
-    ``sample_increment(key)`` gives an additive stochastic convolution or
-    a σ-free multiplicative Wiener increment in raw rFFT units. Replay it
-    with ``step_with_increment(u_hat, increment)``. On the fine stepper,
-    ``coarsen_increments(increments)`` combines consecutive draws along the
-    leading axis for one longer step.
-
-    Compile methods with ``equinox.filter_jit`` or JIT a closure over the
-    stepper. Physverify runs only in tests, after the JAX solve.
-
-    **References:**
-
-    - Allen, S. M., & Cahn, J. W. (1979). A microscopic theory for
-        antiphase boundary motion and its application to antiphase domain
-        coarsening. *Acta Metallurgica*, 27(6), 1085-1095.
-        https://doi.org/10.1016/0001-6160(79)90196-2
-
-    - Lord, G. J., Powell, C. E., & Shardlow, T. (2014).
-        *An Introduction to Computational Stochastic PDEs*.
-        Cambridge University Press.
-        https://doi.org/10.1017/CBO9781139017329
-        (EEM method, exact variance formula, and Q-Wiener
-        discretisation: Chapters 7-10.)
-
-    - Jentzen, A., & Kloeden, P. E. (2009a). Overcoming the order
-        barrier in the numerical approximation of stochastic partial
-        differential equations with additive space-time noise.
-        *Proceedings of the Royal Society A*, 465(2102), 649-667.
-        https://doi.org/10.1098/rspa.2008.0325
-        (Exponential integration with additive SPDE noise.)
-
-    - Jentzen, A., & Kloeden, P. E. (2009b). The numerical approximation
-        of stochastic partial differential equations.
-        *Milan Journal of Mathematics*, 77(1), 205-244.
-        https://doi.org/10.1007/s00032-009-0100-0
-        (Review of convergence theory for numerical SPDEs.)
-
-    - Hutzenthaler, M., Jentzen, A., & Kloeden, P. E. (2011). Strong and
-        weak divergence in finite time of Euler's method for stochastic
-        differential equations with non-globally Lipschitz continuous
-        coefficients. *Proceedings of the Royal Society A*, 467(2130),
-        1563-1576. https://doi.org/10.1098/rspa.2010.0348
-        (Divergence of untamed Euler for super-linearly growing
-        coefficients; motivation for taming.)
-
-    - Hutzenthaler, M., & Jentzen, A. (2015). Numerical approximations
-        of stochastic differential equations with non-globally Lipschitz
-        continuous coefficients. *Memoirs of the American Mathematical
-        Society*, 236(1112). https://doi.org/10.1090/memo/1112
-        (Convergence theory for tamed SDE methods with non-globally
-        Lipschitz continuous coefficients, which motivates the taming here.)
-
-    - Cox, S. M., & Matthews, P. C. (2002). Exponential time differencing
-        for stiff systems. *Journal of Computational Physics*, 176(2),
-        430-455. https://doi.org/10.1006/jcph.2002.6995
-        (ETD1 and ETDRK4 methods.)
-
-    - Kassam, A.-K., & Trefethen, L. N. (2005). Fourth-order time-stepping
-        for stiff PDEs. *SIAM Journal on Scientific Computing*, 26(4),
-        1214-1233. https://doi.org/10.1137/S1064827502410633
-        (Contour-integral method for stable ETD coefficient evaluation.)
-
-    - Funaki, T. (1995). The scaling limit for a stochastic PDE and the
-        separation of phases. *Probability Theory and Related Fields*,
-        102(2), 221-288. https://doi.org/10.1007/BF01213390
-        (Nonlinear phase separation and the sharp-interface limit of
-        stochastic Allen–Cahn. In the λ=0 tests, the reference follows from
-        the linear Ornstein–Uhlenbeck covariance in docs/noise_model.md.)
+    [Allen & Cahn (1979)](https://doi.org/10.1016/0001-6160(79)90196-2) describe
+    deterministic coarsening.
+    [Jentzen & Kloeden (2009)](https://doi.org/10.1098/rspa.2008.0325) give exact
+    treatment of additive convolution and
+    [review the convergence theory](https://doi.org/10.1007/s00032-009-0100-0).
+    Superlinear Euler divergence motivates taming
+    ([Hutzenthaler, Jentzen & Kloeden](https://doi.org/10.1098/rspa.2010.0348)).
+    [Funaki (1995)](https://doi.org/10.1007/BF01213390) studies stochastic
+    phase separation.
     """
 
     # ── Scalar hyperparameters ─────────────────────────────────────────
@@ -313,8 +192,8 @@ class StochasticAllenCahn(_BaseStochasticStepper):
         noise_type: Literal["additive", "multiplicative"] = "additive",
         sigma: float = 0.1,
         noise_alpha: float = 1.0,
-        noise_spectrum: _Spectrum | None = None,
-        noise_symmetry: _Parity | None = None,
+        noise_spectrum: Spectrum | None = None,
+        noise_symmetry: Parity | None = None,
         use_taming: bool | None = None,
         use_milstein: bool = False,
         order: int = 1,

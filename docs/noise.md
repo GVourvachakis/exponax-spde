@@ -14,3 +14,9 @@ The [noise model](noise_model.md) describes [mean-mode policy](noise_model.md#me
 ::: exponax_spde.symmetry.restrict
 ::: exponax_spde.symmetry.project
 ::: exponax_spde.NoiseRegularityWarning
+
+## Types
+
+::: exponax_spde.noise.Spectrum
+
+::: exponax_spde.symmetry.Parity

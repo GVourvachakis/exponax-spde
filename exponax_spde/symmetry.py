@@ -3,20 +3,28 @@
 from typing import Literal as _Literal
 
 import jax.numpy as _jnp
-from jaxtyping import Array as _Array
+from jaxtyping import Array
 
-__all__ = ["extend", "restrict", "project"]
-_Parity = _Literal["even", "odd"]
+__all__ = ["extend", "restrict", "project", "Parity"]
+Parity = _Literal["even", "odd"]
 
 
-def _sign(parity: _Parity) -> int:
+def _sign(parity: Parity) -> int:
     if parity not in ("even", "odd"):
         raise ValueError("parity must be 'even' or 'odd'.")
     return 1 if parity == "even" else -1
 
 
-def project(u: _Array, parity: _Parity) -> _Array:
-    """Project a channel-first periodic field onto the selected reflection parity."""
+def project(u: Array, parity: Parity) -> Array:
+    """Project a periodic field onto the requested reflection parity.
+
+    Args:
+        u: Channel-first field on the full grid.
+        parity: Even for reflection without a sign change, or odd for a sign change.
+
+    Returns:
+        Field of the same shape, projected on each spatial axis.
+    """
     if u.ndim < 2 or any(n == 0 for n in u.shape[1:]):
         raise ValueError("Expected a nonempty channel-first spatial field.")
     sign = _sign(parity)
@@ -27,16 +35,22 @@ def project(u: _Array, parity: _Parity) -> _Array:
     return u
 
 
-def _endpoints(field: _Array, axis: int) -> _Array:
+def _endpoints(field: Array, axis: int) -> Array:
     index = (slice(None),) * axis
     return field.at[(*index, 0)].set(0).at[(*index, -1)].set(0)
 
 
-def extend(u_half: _Array, parity: _Parity) -> _Array:
-    """Double each spatial grid by reflection, with channels on the first axis.
+def extend(u_half: Array, parity: Parity) -> Array:
+    """Reflect an endpoint-inclusive half-grid field onto a periodic grid.
 
-    Half-grid endpoints occur once on the periodic grid. For odd reflection,
-    both endpoints on each axis are set to zero.
+    Half-grid endpoints occur once per axis. Odd reflection sets them to zero.
+
+    Args:
+        u_half: Channel-first field, including both spatial endpoints.
+        parity: Even or odd reflection on every spatial axis.
+
+    Returns:
+        Channel-first periodic field with twice the number of grid intervals.
     """
     sign = _sign(parity)
     if u_half.ndim < 2 or any(n < 2 for n in u_half.shape[1:]):
@@ -52,8 +66,16 @@ def extend(u_half: _Array, parity: _Parity) -> _Array:
     return u_half
 
 
-def restrict(u_full: _Array, parity: _Parity) -> _Array:
-    """Take the endpoint-inclusive half grid of an even-sized periodic field."""
+def restrict(u_full: Array, parity: Parity) -> Array:
+    """Take the endpoint-inclusive half of an even-sized periodic grid.
+
+    Args:
+        u_full: Channel-first periodic field.
+        parity: Even keeps the endpoints, and odd sets them to zero.
+
+    Returns:
+        Channel-first half-grid field.
+    """
     sign = _sign(parity)
     if u_full.ndim < 2 or any(n < 2 or n % 2 for n in u_full.shape[1:]):
         raise ValueError(

@@ -4,8 +4,8 @@ import jax
 from exponax.stepper.reaction import SwiftHohenberg
 
 from .._warnings import NoiseRegularityWarning, _warn_at_caller
-from ..noise import _resolve_spectrum, _Spectrum
-from ..symmetry import _Parity
+from ..noise import Spectrum, _resolve_spectrum
+from ..symmetry import Parity
 from ._base import _BaseStochasticStepper, _validate_noise_parameters
 
 
@@ -16,6 +16,26 @@ class StochasticSwiftHohenberg(_BaseStochasticStepper, SwiftHohenberg):
     spectrum is Matern(noise_alpha). An explicit noise_spectrum is
     authoritative and noise_alpha must stay at its default. Set
     mean_noise=False to omit stochastic forcing of the mean mode.
+
+    Args:
+        num_spatial_dims: Number of spatial dimensions.
+        domain_extent: Side length of the domain on every axis.
+        num_points: Number of grid points per spatial axis.
+        dt: Time between consecutive states.
+        reactivity: Linear growth rate.
+        critical_number: The constant added to the Laplacian before squaring.
+        polynomial_coefficients: Coefficients in ascending order of power.
+        order: Order of the exponential integrator for the drift.
+        dealiasing_fraction: Fraction of spatial modes retained for the nonlinear
+            evaluation.
+        num_circle_points: Number of quadrature points for the ETDRK contour integral.
+        circle_radius: Radius of the ETDRK contour integral.
+        sigma: Physical noise intensity.
+        noise_alpha: Matérn exponent when no explicit spectrum is supplied.
+        noise_spectrum: Explicit spectrum. Leave the Matérn exponent at its default when
+            supplied.
+        noise_symmetry: Even reflection, or odd reflection with an odd polynomial.
+        mean_noise: Whether to force the constant mode when it exists.
     """
 
     _noise_parities = ("even", "odd")
@@ -36,8 +56,8 @@ class StochasticSwiftHohenberg(_BaseStochasticStepper, SwiftHohenberg):
         circle_radius: float = 1.0,
         sigma: float = 0.1,
         noise_alpha: float = 1.0,
-        noise_spectrum: _Spectrum | None = None,
-        noise_symmetry: _Parity | None = None,
+        noise_spectrum: Spectrum | None = None,
+        noise_symmetry: Parity | None = None,
         mean_noise: bool = True,
     ):
         if num_spatial_dims not in (1, 2, 3):

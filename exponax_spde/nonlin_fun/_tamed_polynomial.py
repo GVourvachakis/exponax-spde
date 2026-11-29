@@ -6,31 +6,20 @@ from jaxtyping import Array, Complex
 
 
 class TamedPolynomialNonlinearFun(BaseNonlinearFun):
-    """
-    Pseudo-spectral polynomial nonlinear function
-    with optional Hutzenthaler-Jentzen taming.
+    r"""Evaluate a polynomial with optional Hutzenthaler–Jentzen taming.
 
-    Evaluates the polynomial
-        p(u) = sum_{i=0}^{p-1} coeffs[i] * u**i
-    pointwise in physical space (after pre-dealiasing via self.ifft), optionally
-    applies the taming denominator 1/(1 + dt * |p(u)|), and returns the
-    post-dealiased Fourier transform.
+    The nonlinearity evaluates $p(u)=\sum_i c_i u^i$ on the pre-dealiased
+    physical field. When taming is enabled, it applies
+    $p(u)/(1+h|p(u)|)$ and returns the post-dealiased Fourier transform.
+    The Allen–Cahn cubic uses coefficients [0, 0, 0, −λ].
 
-    Parameters
-    ----------
-    num_spatial_dims, num_points, dealiasing_fraction:
-        forwarded to BaseNonlinearFun (controls fft/ifft and dealias mask).
-    coefficients:
-        Sequence of polynomial coefficients [c0, c1, c2, ...] such that
-        p(u) = c0 + c1 u + c2 u^2 + ...
-    dt:
-        Time step (used only when use_taming=True).
-    use_taming:
-        If True apply N_tamed = N / (1 + dt * |N|).
-
-    Notes
-    -----
-    - The Allen-Cahn cubic (−λ u^3) is represented by coefficients = [0, 0, 0, -λ].
+    Args:
+        num_spatial_dims: Number of spatial dimensions.
+        num_points: Grid points per spatial axis.
+        dealiasing_fraction: Fraction of modes retained by the nonlinear evaluation.
+        coefficients: Polynomial coefficients in ascending order of power.
+        dt: Time step used in the taming denominator.
+        use_taming: Whether to tame the evaluated polynomial.
     """
 
     coefficients: Sequence[float]

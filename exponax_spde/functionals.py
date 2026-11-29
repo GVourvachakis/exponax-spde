@@ -13,12 +13,16 @@ __all__ = ["ginzburg_landau", "van_der_waals", "swift_hohenberg", "quadratic_ene
 
 
 def quadratic_energy(u, weights=None, *, boundary=None):
-    """Return half the squared L² norm per unit volume.
+    """Return half the squared $L^2$ norm per unit volume.
 
-    Optional weights are Fourier multipliers broadcastable to the rFFT grid.
-    When boundary is given, use DCT-II or DST-II coefficients and unit
-    Parseval weights. A scalar domain volume converts the mean-square norm to a physical
-    integral. The rFFT Parseval weights count conjugate modes automatically.
+    Args:
+        u (Array): Channel-first field.
+        weights (Array | float | None): Weights for squared spectral coefficients.
+        boundary (Boundary): None for a periodic grid, otherwise select the bounded
+            transform.
+
+    Returns:
+        energy (Array): The weighted quadratic energy density.
     """
     if u.ndim < 2:
         raise ValueError(
@@ -68,7 +72,19 @@ def _projected_field(stepper, u):
 
 
 def ginzburg_landau(stepper, u):
-    """Integrate the Allen–Cahn gradient term and quartic double well."""
+    r"""Integrate the Allen–Cahn Ginzburg–Landau energy.
+
+    The energy density is $\nu|\nabla u|^2/2+\lambda(u^4-2u^2+1)/4$.
+    The quartic term uses the Galerkin projection when a mask is available.
+
+    Args:
+        stepper (object): Periodic or bounded Allen–Cahn stepper defining the grid and
+            drift.
+        u (Array): Channel-first field.
+
+    Returns:
+        energy (Array): The scalar energy on the domain.
+    """
     k2, volume = _grid(stepper, u)
     projected = _projected_field(stepper, u)
     potential = 0.25 * stepper.lambda_ * _jnp.mean(projected**4 - 2 * u**2 + 1)
@@ -80,11 +96,19 @@ def ginzburg_landau(stepper, u):
 
 
 def van_der_waals(stepper, u):
-    """Integrate the Cahn–Hilliard free energy in the H⁻¹ gradient-flow convention.
+    r"""Integrate the Cahn–Hilliard free energy in the $H^{-1}$ convention.
 
-    With exponax coefficients c1 and c3, the polynomial in the chemical
-    potential is c1·u + c3·u³. The paper's reaction f is its negative.
-    Diffusivity multiplies the full energy, leaving −Δ as the mobility.
+    The gradient coefficient is $\nu\gamma/2$. The potential is
+    $\nu(c_1u^2/2+c_3u^4/4)$ with the stepper's coefficients. The potential
+    uses the Galerkin projection for the quartic term when a mask is available.
+
+    Args:
+        stepper (object): Periodic or bounded Cahn–Hilliard stepper defining the grid
+            and drift.
+        u (Array): Channel-first field.
+
+    Returns:
+        energy (Array): The scalar free energy on the domain.
     """
     k2, volume = _grid(stepper, u)
     c1, c3 = stepper.first_order_coefficient, stepper.third_order_coefficient
@@ -102,7 +126,19 @@ def van_der_waals(stepper, u):
 
 
 def swift_hohenberg(stepper, u):
-    """Integrate the Swift–Hohenberg squared operator and polynomial potential."""
+    r"""Integrate the Swift–Hohenberg energy.
+
+    The quadratic energy uses $(k_c+\Delta)^2-r$. The polynomial potential
+    uses the Galerkin-projected field when a mask is available.
+
+    Args:
+        stepper (object): Periodic or bounded Swift–Hohenberg stepper defining the grid
+            and drift.
+        u (Array): Channel-first field.
+
+    Returns:
+        energy (Array): The scalar energy on the domain.
+    """
     k2, volume = _grid(stepper, u)
     linear = (stepper.critical_number - k2) ** 2 - stepper.reactivity
     projected = _projected_field(stepper, u)

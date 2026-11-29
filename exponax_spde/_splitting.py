@@ -35,37 +35,33 @@ def strang_split_step(
     The spectral step can be compiled separately.
 
     This SSA–SPDE scaffold differs from the reaction splitting selected by
-    ``StochasticAllenCahn(scheme="strang")``.
+    `StochasticAllenCahn(scheme="strang")`.
 
-    **Arguments:**
+    Args:
+        spectral_stepper: A `StochasticAllenCahn` instance.
+        ssa_step_fn: Function of the SSA state and half-step size.
+                new_ssa_state = ssa_step_fn(ssa_state, dt_half)
+            Must update the SSA compartment counts and return the updated
+            state dict including a `"delta_concentration"` field
+            (numpy array of shape `(1, *N)`) representing the concentration
+            change to inject into the PDE field. A missing key or a shape
+            different from `u.shape` raises `ValueError`.
+        u: Current PDE field, shape `(1, *N)`.
+        ssa_state: Current SSA state dictionary (Python-level, not JAX).
+        dt: Full time step; the SSA steps use `dt/2` each.
+        key: PRNGKey for the spectral noise increment.
+        domain_extent: Deprecated and ignored. Passing a domain length
+            emits `DeprecationWarning`.
+        num_points: Grid points N per dimension.
+        mollifier_cutoff: Fraction of Fourier modes retained by the
+            band-limited mollifier that converts discrete SSA outcomes to a
+            smooth field perturbation.  Default `0.5` retains the lowest
+            half of resolved modes.
 
-    - `spectral_stepper`: A ``StochasticAllenCahn`` instance.
-    - `ssa_step_fn`: Callable with signature::
+    Returns:
+        `(u_new, ssa_state_new)`: Updated PDE field and SSA state.
 
-            new_ssa_state = ssa_step_fn(ssa_state, dt_half)
-
-        Must update the SSA compartment counts and return the updated
-        state dict including a ``"delta_concentration"`` field
-        (numpy array of shape ``(1, *N)``) representing the concentration
-        change to inject into the PDE field. A missing key or a shape
-        different from ``u.shape`` raises ``ValueError``.
-    - `u`: Current PDE field, shape ``(1, *N)``.
-    - `ssa_state`: Current SSA state dictionary (Python-level, not JAX).
-    - `dt`: Full time step; the SSA steps use ``dt/2`` each.
-    - `key`: PRNGKey for the spectral noise increment.
-    - `domain_extent`: Deprecated and ignored. Passing a domain length
-        emits ``DeprecationWarning``. Removal is planned for v0.3.0.
-    - `num_points`: Grid points N per dimension.
-    - `mollifier_cutoff`: Fraction of Fourier modes retained by the
-        band-limited mollifier that converts discrete SSA outcomes to a
-        smooth field perturbation.  Default ``0.5`` retains the lowest
-        half of resolved modes.
-
-    **Returns:**
-
-    - ``(u_new, ssa_state_new)``: Updated PDE field and SSA state.
-
-    **Notes:**
+    ### Usage notes
 
     Gibbs artefacts from injecting discrete SSA outcomes into the spectral
     field are suppressed by a sharp Fourier truncation mollifier.  A
@@ -76,26 +72,26 @@ def strang_split_step(
     Fourier mollification. The complete algorithms from both papers are
     outside its scope.
 
-    **References:**
+    ### References
 
     - Harrison, J. U., & Yates, C. A. (2016).
         A hybrid algorithm for coupling partial differential equation and
         compartment-based dynamics.
         *Journal of the Royal Society Interface*, 13(122), 20160335.
-        https://doi.org/10.1098/rsif.2016.0335 (PDE–compartment coupling.)
+        [DOI](https://doi.org/10.1098/rsif.2016.0335) (PDE–compartment coupling.)
 
     - Flegg, M. B., Chapman, S. J., & Erban, R. (2012).
         The two-regime method for optimizing stochastic reaction–diffusion
         simulations. *Journal of the Royal Society Interface*, 9(70), 859–868.
-        https://doi.org/10.1098/rsif.2011.0574 (The two-regime method.)
+        [DOI](https://doi.org/10.1098/rsif.2011.0574) (The two-regime method.)
 
     - Strang, G. (1968). On the construction and comparison of difference
         schemes. *SIAM Journal on Numerical Analysis*, 5(3), 506-517.
-        https://doi.org/10.1137/0705041 (Second-order operator splitting.)
+        [DOI](https://doi.org/10.1137/0705041) (Second-order operator splitting.)
 
     - Gillespie, D. T. (1977). Exact stochastic simulation of coupled
         chemical reactions. *The Journal of Physical Chemistry*, 81(25),
-        2340-2361. https://doi.org/10.1021/j100540a008
+        2340-2361. [DOI](https://doi.org/10.1021/j100540a008)
         (Stochastic simulation algorithm.)
     """
     if domain_extent is not None:

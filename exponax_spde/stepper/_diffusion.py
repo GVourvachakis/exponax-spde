@@ -4,8 +4,8 @@ import jax
 import jax.numpy as jnp
 from exponax.stepper import Diffusion
 
-from ..noise import _resolve_spectrum, _Spectrum
-from ..symmetry import _Parity
+from ..noise import Spectrum, _resolve_spectrum
+from ..symmetry import Parity
 from ._base import (
     _BaseStochasticStepper,
     _validate_noise_parameters,
@@ -37,16 +37,29 @@ def _isotropic_diffusivity(diffusivity, num_spatial_dims):
 
 
 class StochasticDiffusion(_BaseStochasticStepper, Diffusion):
-    """Periodic Itô diffusion: ``du = ν Δu dt + σ dW_Q``.
+    r"""Periodic Itô diffusion with $du=\nu\Delta u\,dt+\sigma\,dW_Q$.
 
-    Use positive scalar diffusivity. ``sigma`` is the noise amplitude and
-    ``noise_alpha`` gives ``q_k = (1+|k|²)^(-alpha)``. Nonzero forcing
+    Use positive scalar diffusivity. `sigma` is the noise amplitude and
+    `noise_alpha` gives `q_k = (1+|k|²)^(-alpha)`. Nonzero forcing
     with alpha ≤ d/2−1 warns in d ≥ 2 because the continuum point variance
-    diverges. ``mean_noise=True`` forces DC. Disable it to preserve the mean.
+    diverges. `mean_noise=True` forces DC. Disable it to preserve the mean.
 
     See exponax's drift API at
-    https://fkoehler.site/exponax/api/stepper/linear/diffusion/ and
-    Da Prato & Zabczyk (2014), https://doi.org/10.1017/CBO9781107295513.
+    [exponax API](https://fkoehler.site/exponax/api/stepper/linear/diffusion/) and
+    Da Prato & Zabczyk (2014), [DOI](https://doi.org/10.1017/CBO9781107295513)
+
+    Args:
+        num_spatial_dims: Number of spatial dimensions.
+        domain_extent: Side length of the domain on every axis.
+        num_points: Number of grid points per spatial axis.
+        dt: Time between consecutive states.
+        diffusivity: Diffusion coefficient.
+        sigma: Physical noise intensity.
+        noise_alpha: Matérn exponent when no explicit spectrum is supplied.
+        noise_spectrum: Explicit spectrum. Leave the Matérn exponent at its default when
+            supplied.
+        noise_symmetry: Optional even or odd reflection supported by the drift.
+        mean_noise: Whether to force the constant mode when it exists.
     """
 
     _noise_parities = ("even", "odd")
@@ -61,8 +74,8 @@ class StochasticDiffusion(_BaseStochasticStepper, Diffusion):
         diffusivity: float = 0.01,
         sigma: float = 0.1,
         noise_alpha: float = 1.0,
-        noise_spectrum: _Spectrum | None = None,
-        noise_symmetry: _Parity | None = None,
+        noise_spectrum: Spectrum | None = None,
+        noise_symmetry: Parity | None = None,
         mean_noise: bool = True,
     ):
         isotropic = _isotropic_diffusivity(diffusivity, num_spatial_dims)
