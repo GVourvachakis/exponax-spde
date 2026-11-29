@@ -1,16 +1,16 @@
 """Regenerate the frozen-test evidence with the locked CPU float64 environment."""
 
 import argparse
+import csv
 import os
 import platform
 import re
 import subprocess
-from html import escape
+from collections import Counter, defaultdict
 from importlib.metadata import version
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SECTION = "## Frozen test evidence"
 TEST_FILES = (
     "test_contracts.py",
     "test_equation_physics.py",
@@ -37,6 +37,136 @@ DIAGNOSTICS = {
 }
 
 
+SECTION = "## Frozen test evidence"
+VERDICTS = ("PASS", "DIAGNOSTIC", "INCONCLUSIVE", "FAIL")
+FIELDS = ("Area", "Check", "Verdict", "Evidence", "Pytest node id")
+NOTEBOOK = "Allen–Cahn notebook"
+TESTS = "Frozen tests"
+GROUP_NAMES = {
+    "1": "Deterministic parity",
+    "2": "Stationary spectrum in 1-D",
+    "3": "Stationary spectrum in 2-D",
+    "4": "Noise colour",
+    "5": "Conditional kick laws",
+    "8": "Radial power spectrum",
+    "10": "Additive strong order",
+    "11": "Multiplicative strong orders",
+    "12": "Nonlinear weak Richardson comparison",
+    "13": "Hybrid SSA–SPDE scaffold",
+}
+
+
+def notebook_evidence(summary):
+    text = summary.read_text(encoding="utf-8")
+    provenance = next(
+        line.strip()
+        for line in text.splitlines()
+        if line.lstrip().startswith("Notebook commit ")
+    )
+    # Accept the raw notebook summary and the collapsed site version.
+    rows = []
+    for line in text.partition(SECTION)[0].splitlines():
+        cells = line.strip().removeprefix("| ").removesuffix(" |").split(" | ")
+        if len(cells) == 3 and cells[1] in VERDICTS:
+            rows.append((NOTEBOOK, *cells, ""))
+    if not rows:
+        raise ValueError(f"No Allen–Cahn verdicts in {summary}")
+    return provenance, rows
+
+
+def markdown_table(header, rows):
+    def row(cells):
+        return (
+            "| " + " | ".join(str(cell).replace("|", "&#124;") for cell in cells) + " |"
+        )
+
+    return [row(header), row(["---"] * len(header)), *(row(cells) for cells in rows)]
+
+
+def write_summary(
+    summary, notebook_provenance, test_provenance, notebook_rows, test_rows
+):
+    evidence = [*notebook_rows, *test_rows]
+    by_area = defaultdict(Counter)
+    by_module = defaultdict(Counter)
+    by_section = defaultdict(list)
+    for area, name, verdict, value, node in evidence:
+        by_area[area][verdict] += 1
+        if area == TESTS:
+            by_module[Path(node.split("::", 1)[0]).stem][verdict] += 1
+        else:
+            match = re.match(r"§(\d+)", name)
+            section = match[1] if match else "Schemes"
+            if match:
+                section = f"§{section} · {GROUP_NAMES.get(section, 'Notebook checks')}"
+            by_section[section].append((name, verdict, value))
+
+    csv_path = summary.with_name("validation_evidence.csv")
+    with csv_path.open("w", encoding="utf-8", newline="") as stream:
+        writer = csv.writer(stream, lineterminator="\n")
+        writer.writerow(FIELDS)
+        writer.writerows(evidence)
+
+    def counts(groups):
+        return [
+            (name, *(values[v] for v in VERDICTS)) for name, values in groups.items()
+        ]
+
+    lines = [
+        "# Validation summary",
+        "",
+        "[Download all checks and printed evidence (CSV)](validation_evidence.csv).",
+        "",
+        *markdown_table(("Area", *VERDICTS), counts(by_area)),
+        "",
+        "**PASS** meets the gate. **DIAGNOSTIC** is descriptive. "
+        "**INCONCLUSIVE** leaves the signal or resolution unresolved. "
+        "**FAIL** misses the gate.",
+        "",
+        "## Allen–Cahn notebook",
+        "",
+        "[Methods and reproducible code]"
+        "(validation/validate_stochastic_allen_cahn.ipynb).",
+        "",
+        '??? info "Notebook provenance"',
+        "",
+        f"    {notebook_provenance}",
+        "",
+    ]
+    for section, rows in by_section.items():
+        lines.extend(
+            (
+                f'??? example "{section}"',
+                "",
+                *(
+                    f"    {line}"
+                    for line in markdown_table(("Check", "Verdict", "Evidence"), rows)
+                ),
+                "",
+            )
+        )
+    lines.extend(
+        (
+            SECTION,
+            "",
+            '??? info "Test provenance"',
+            "",
+            f"    {test_provenance}",
+            "",
+            '??? example "Frozen tests by module"',
+            "",
+            *(
+                f"    {line}"
+                for line in markdown_table(("Module", *VERDICTS), counts(by_module))
+            ),
+            "",
+            "The CSV preserves each pytest node id. An em dash records empty output.",
+            "",
+        )
+    )
+    summary.write_text("\n".join(lines), encoding="utf-8")
+
+
 class Evidence:
     def __init__(self):
         self.rows = {}
@@ -52,16 +182,10 @@ class Evidence:
         if report.passed and name.split("[", 1)[0] in DIAGNOSTICS:
             status = "DIAGNOSTIC"
         lines = [line for line in report.capstdout.splitlines() if line.strip()]
-        printed = (
-            "<br>".join(
-                escape(line, quote=False).replace("|", "&#124;") for line in lines
-            )
-            or "—"
-        )
         name = re.sub(
             r"\\u([0-9a-fA-F]{4})", lambda match: chr(int(match[1], 16)), name
         )
-        self.rows[node] = f"| `{name}` | {status} | {printed} | `{node}` |"
+        self.rows[node] = (TESTS, name, status, "\n".join(lines) or "—", node)
 
 
 def main():
@@ -70,11 +194,7 @@ def main():
         "--summary", type=Path, default=ROOT / "docs" / "validation_summary.md"
     )
     summary = parser.parse_args().summary.resolve()
-    notebook_section = re.split(
-        r"\n## (?:0\.3 steppers|Frozen test evidence)\n",
-        summary.read_text(encoding="utf-8"),
-        maxsplit=1,
-    )[0]
+    notebook_provenance, notebook_rows = notebook_evidence(summary)
 
     os.chdir(ROOT)
     os.environ["JAX_PLATFORMS"] = "cpu"
@@ -97,23 +217,16 @@ def main():
         plugins=[evidence],
     )
     if evidence.rows:
-        lines = [
-            SECTION,
-            "",
+        provenance = (
             f"Test commit `{commit}` · library tree `{tree}` · "
-            f"Python {platform.python_version()}, {versions} · CPU, x64 enabled.",
-            "",
-            "The table records the frozen test outcomes and their captured output. "
-            "An em dash marks a test with no captured output. "
-            "A diagnostic row passed its test and retains its diagnostic label.",
-            "",
-            "| Check | Verdict | Printed evidence | Pytest node id |",
-            "| --- | --- | --- | --- |",
-            *evidence.rows.values(),
-            "",
-        ]
-        summary.write_text(
-            notebook_section.rstrip() + "\n\n" + "\n".join(lines), encoding="utf-8"
+            f"Python {platform.python_version()}, {versions} · CPU, x64 enabled."
+        )
+        write_summary(
+            summary,
+            notebook_provenance,
+            provenance,
+            notebook_rows,
+            list(evidence.rows.values()),
         )
     return result or (pytest.ExitCode.TESTS_FAILED if evidence.failed else 0)
 

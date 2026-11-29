@@ -1,19 +1,19 @@
 # Getting started
 
-exponax-spde adds stochastic forcing, ensembles and verification tools to
-[exponax](https://fkoehler.site/exponax/). The steppers compose with JAX
-transforms and take explicit random keys.
+![exponax-spde logo](imgs/logo_exponax_spde.svg){ width="440" }
+
+Build and verify stochastic PDE simulations with JAX. exponax-spde adds Gaussian forcing to [exponax](https://fkoehler.site/exponax/) spectral steppers and supplies keyed rollouts, coupled paths and diagnostics for periodic and bounded domains.
+
+## Install
 
 ```bash
 pip install exponax-spde
 ```
 
-This site describes main, including the 0.4 development features. Install main
-when following an example that uses one of those features.
+The examples here use the 0.4 development API. Install
+[main](https://github.com/GVourvachakis/exponax-spde) to follow along with those features.
 
-```bash
-pip install 'exponax-spde @ git+https://github.com/GVourvachakis/exponax-spde'
-```
+## Quickstart
 
 ```python
 import jax
@@ -22,31 +22,41 @@ import exponax_spde as spde
 
 step = spde.StochasticDiffusion(1, 1.0, 64, 0.01, sigma=0.1)
 initial = jnp.zeros((1, 64))
-trajectory = jax.jit(spde.stochastic_rollout(step, 100))(initial, jax.random.key(0))
+run = jax.jit(spde.stochastic_rollout(step, 100, include_init=True))
+trajectory = run(initial, jax.random.key(0))
 ```
 
-Try the [quickstart notebook](examples/quickstart.ipynb) for periodic, reflected,
-bounded and vector examples. The [capability matrix](capabilities.md) describes
-supported combinations. The [validation summary](validation_summary.md) records
-the exact-law checks and diagnostics.
+The [quickstart notebook](examples/quickstart.ipynb) adds ensembles, spectra and coupled increments.
 
-Use exponax's documentation for
-[grids](https://fkoehler.site/exponax/api/utilities/grid_generation/),
-[initial conditions](https://fkoehler.site/exponax/api/utilities/initial_conditions/gaussian_random_field/),
-[interpolation](https://fkoehler.site/exponax/api/utilities/interpolation/),
-[metrics](https://fkoehler.site/exponax/api/utilities/metrics/spatial/),
-[plotting](https://fkoehler.site/exponax/api/utilities/visualization/plot_states/),
-[normalised steppers](https://fkoehler.site/exponax/api/utilities/normalized_and_difficulty/)
-and [forced steppers](https://fkoehler.site/exponax/api/utilities/forced_stepper/).
+## Explore the examples
 
-## Build the documentation
+<div class="grid cards notebook-gallery" markdown>
 
-From a repository checkout, install the locked extras, then build with
-Python 3.13. Add `--execute` to run the default notebook presets before
-rendering. Notebook outputs are written into a temporary staging directory.
+- [![Four snapshots of white-noise nucleation](imgs/nucleation_white.webp)](examples/cahn_hilliard_cook_nucleation.ipynb)
 
-```bash
-poetry env use python3.13
-poetry install --all-extras
-poetry run python .github/scripts/build_docs.py
-```
+    [White-noise nucleation](examples/cahn_hilliard_cook_nucleation.ipynb)
+
+- [![Three droplet patterns and their cosine nodal lines](imgs/nucleation_single_modes.webp)](examples/cahn_hilliard_cook_nucleation.ipynb#single-mode-forcing-and-nodal-domains)
+
+    [Single-mode forcing](examples/cahn_hilliard_cook_nucleation.ipynb#single-mode-forcing-and-nodal-domains)
+
+- [![Vorticity field and radial kinetic-energy spectrum](imgs/turbulence_spectrum.webp)](examples/two_dimensional_turbulence.ipynb)
+
+    [Band-forced turbulence](examples/two_dimensional_turbulence.ipynb)
+
+</div>
+
+## Choose a model
+
+| Family | Models | Domains | Noise |
+| --- | --- | --- | --- |
+| [Linear](steppers/linear.md) | Diffusion, advection–diffusion | Periodic, reflected or bounded | Additive |
+| [Nonlinear](steppers/nonlinear.md) | Burgers, KS, vorticity | Periodic or reflected | Additive |
+| [Reaction](steppers/reaction.md) | Allen–Cahn, Cahn–Hilliard, Swift–Hohenberg | Periodic, reflected or bounded | Additive, plus periodic multiplicative Allen–Cahn |
+
+See the [capabilities](capabilities.md) for model-specific limits and the
+[validation summary](validation_summary.md) for independently checked laws.
+
+!!! note "Cite"
+    Cite exponax-spde using the [Zenodo concept DOI](https://doi.org/10.5281/zenodo.24628654)
+    or export a citation from [CITATION.cff](../CITATION.cff).

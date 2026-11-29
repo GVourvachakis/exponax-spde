@@ -33,7 +33,7 @@ def relocate(text, original, staged, sources, revision):
             return match[0]
         return f"]({relative}{match[2]})"
 
-    return re.sub(r"\]\((\.\./[^)#]+)([^)]*)\)", replace, text)
+    return re.sub(r"\]\(((?:\.\./|docs/)[^)#]+)([^)]*)\)", replace, text)
 
 
 def main():
@@ -57,6 +57,7 @@ def main():
             for path in (ROOT / "docs").rglob("*")
             if path.is_file()
         }
+        sources[ROOT / "CHANGELOG.md"] = stage / "changelog.md"
         sources.update({path: stage / path.relative_to(ROOT) for path in notebooks})
         for doc, dest in sources.items():
             if doc.suffix == ".md":

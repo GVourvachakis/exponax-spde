@@ -3,18 +3,25 @@
 import argparse
 import re
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from bs4 import BeautifulSoup
 
 ESCAPED_OPERATOR = re.compile(r"&(?:lt|gt|amp|#(?:38|60|62)|#x(?:26|3c|3e));", re.I)
 UNRENDERED_TEX = re.compile(r"\$\$|\\\(|\\\[")
-LEGACY_TABLE_WIDTH = {"capabilities/index.html": 11}
 PAGE_WORD_BUDGETS = {
-    "index.html": 500,
-    "steppers/index.html": 300,
-    "capabilities/index.html": 1300,
-    "validation_summary/index.html": 14_000,
-    "noise_model/index.html": 8500,
+    "404.html": 20,
+    "index.html": 330,
+    "steppers/index.html": 290,
+    "capabilities/index.html": 300,
+    "validation_summary/index.html": 210,
+    "noise_model/index.html": 450,
+    "contributing/index.html": 250,
+    "extending/index.html": 550,
+    "migration-0.3/index.html": 620,
+    "performance/index.html": 800,
+    "references/index.html": 350,
+    "changelog/index.html": 1600,
 }
 
 
@@ -33,10 +40,15 @@ def main():
             continue
         pages += 1
         notebook = article.select_one(".jupyter-wrapper") is not None
+        api = article.select_one(".doc-object") is not None
         if notebook:
             notebooks += 1
             if not article.find("a", string="View or download the notebook"):
                 errors.append(f"{name}: notebook source link missing")
+            for link in article.select("a[href]"):
+                url = urlsplit(link["href"])
+                if not (url.scheme or url.netloc) and url.path.endswith(".md"):
+                    errors.append(f"{name}: unconverted Markdown link {url.path}")
             images = article.select('.jp-OutputArea img[src^="data:"]')
             figures += len(images)
             if any(not image.get("alt", "").strip() for image in images):
@@ -60,7 +72,7 @@ def main():
                 default=0,
             )
             widths = max(widths, width)
-            if width > LEGACY_TABLE_WIDTH.get(name, 6):
+            if width > 6:
                 errors.append(f"{name}: table has {width} columns")
         for node in article.select("pre, code, script, style, .arithmatex"):
             node.decompose()
@@ -68,7 +80,10 @@ def main():
             errors.append(f"{name}: TeX delimiter outside arithmatex")
         for node in article.select("details:not([open]) > :not(summary)"):
             node.decompose()
-        if name in PAGE_WORD_BUDGETS:
+        if not (notebook or api):
+            if name not in PAGE_WORD_BUDGETS:
+                errors.append(f"{name}: height budget missing")
+                continue
             words = len(article.get_text(" ", strip=True).split())
             budget = PAGE_WORD_BUDGETS[name]
             print(f"{name}: {words}/{budget} words")

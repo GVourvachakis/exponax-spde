@@ -1,0 +1,20 @@
+.stepper-table + .md-typeset__scrollwrap td:first-child,
+.stepper-table + table td:first-child {
+    white-space: nowrap;
+}
+
+.notebook-gallery img {
+    aspect-ratio: 16 / 9;
+    object-fit: contain;
+    width: 100%;
+}
+
+.md-typeset .arithmatex {
+    overflow-x: auto;
+}
+
+@media (min-width: 60em) {
+    .md-typeset .notebook-gallery > ul {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}

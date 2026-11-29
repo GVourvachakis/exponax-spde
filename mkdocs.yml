@@ -3,14 +3,20 @@ site_description: Stochastic PDE solvers built on exponax
 site_url: https://gvourvachakis.github.io/exponax-spde/
 repo_url: https://github.com/GVourvachakis/exponax-spde
 repo_name: GVourvachakis/exponax-spde
+edit_uri: blob/main/docs/
 strict: true
 
 theme:
   name: material
-  logo: imgs/logo_exponax_spde.svg
+  logo: imgs/logo-mark.svg
+  favicon: imgs/logo-mark.svg
   features:
-    - navigation.sections
+    - navigation.top
+    - navigation.indexes
+    - toc.follow
+    - search.highlight
     - content.code.copy
+    - content.action.view
   palette:
     - scheme: default
       primary: teal
@@ -27,11 +33,16 @@ theme:
 
 markdown_extensions:
   - admonition
+  - attr_list
+  - md_in_html
+  - pymdownx.details
   - pymdownx.arithmatex:
       generic: true
   - pymdownx.superfences
   - toc:
       permalink: true
+extra_css:
+  - stylesheets/site.css
 extra_javascript:
   - javascripts/mathjax.js
   - https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js
@@ -73,10 +84,8 @@ nav:
           - Two-dimensional turbulence: examples/two_dimensional_turbulence.ipynb
           - Swift–Hohenberg onset: examples/swift_hohenberg_onset.ipynb
           - KS roughening: examples/ks_roughening.ipynb
-      - Validation:
-          - Allen–Cahn validation: validation/validate_stochastic_allen_cahn.ipynb
   - Steppers:
-      - Overview: steppers/index.md
+      - steppers/index.md
       - Linear: steppers/linear.md
       - Nonlinear: steppers/nonlinear.md
       - Reaction: steppers/reaction.md
@@ -87,6 +96,7 @@ nav:
   - Schemes: schemes.md
   - Diagnostics: diagnostics.md
   - Validation:
+      - Allen–Cahn notebook: validation/validate_stochastic_allen_cahn.ipynb
       - Summary: validation_summary.md
       - Capabilities: capabilities.md
   - Background:
@@ -94,3 +104,5 @@ nav:
       - Performance: performance.md
       - Extending: extending.md
       - References: references.md
+      - Contributing: contributing.md
+      - Changelog: changelog.md

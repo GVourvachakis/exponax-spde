@@ -1,0 +1,243 @@
+Stepper,Probe,Feature,Supported
+StochasticAllenCahn,Feature,Order 1,True
+StochasticAllenCahn,Feature,Order 2,True
+StochasticAllenCahn,Feature,Order 3,True
+StochasticAllenCahn,Feature,Order 4,True
+StochasticAllenCahn,Feature,Taming,True
+StochasticAllenCahn,Feature,Lie,True
+StochasticAllenCahn,Feature,Strang,True
+StochasticAllenCahn,Feature,Complex symbol,False
+StochasticAllenCahn,Feature,Additive,True
+StochasticAllenCahn,Feature,Multiplicative EM,True
+StochasticAllenCahn,Feature,Milstein,True
+StochasticAllenCahn,Feature,Matérn,True
+StochasticAllenCahn,Feature,Band,True
+StochasticAllenCahn,Feature,Conservative,True
+StochasticAllenCahn,Feature,Modes,True
+StochasticAllenCahn,Feature,Mean switch,True
+StochasticAllenCahn,Feature,Even,True
+StochasticAllenCahn,Feature,Odd,True
+StochasticAllenCahn,Domain,Periodic,True
+StochasticAllenCahn,Domain,Reflected,True
+StochasticAllenCahn,Domain,Bounded Neumann,True
+StochasticAllenCahn,Domain,Bounded Dirichlet,True
+StochasticDiffusion,Feature,Order 1,False
+StochasticDiffusion,Feature,Order 2,False
+StochasticDiffusion,Feature,Order 3,False
+StochasticDiffusion,Feature,Order 4,False
+StochasticDiffusion,Feature,Taming,False
+StochasticDiffusion,Feature,Lie,False
+StochasticDiffusion,Feature,Strang,False
+StochasticDiffusion,Feature,Complex symbol,False
+StochasticDiffusion,Feature,Additive,True
+StochasticDiffusion,Feature,Multiplicative EM,False
+StochasticDiffusion,Feature,Milstein,False
+StochasticDiffusion,Feature,Matérn,True
+StochasticDiffusion,Feature,Band,True
+StochasticDiffusion,Feature,Conservative,True
+StochasticDiffusion,Feature,Modes,True
+StochasticDiffusion,Feature,Mean switch,True
+StochasticDiffusion,Feature,Even,True
+StochasticDiffusion,Feature,Odd,True
+StochasticDiffusion,Domain,Periodic,True
+StochasticDiffusion,Domain,Reflected,True
+StochasticDiffusion,Domain,Bounded Neumann,True
+StochasticDiffusion,Domain,Bounded Dirichlet,True
+StochasticAdvectionDiffusion,Feature,Order 1,False
+StochasticAdvectionDiffusion,Feature,Order 2,False
+StochasticAdvectionDiffusion,Feature,Order 3,False
+StochasticAdvectionDiffusion,Feature,Order 4,False
+StochasticAdvectionDiffusion,Feature,Taming,False
+StochasticAdvectionDiffusion,Feature,Lie,False
+StochasticAdvectionDiffusion,Feature,Strang,False
+StochasticAdvectionDiffusion,Feature,Complex symbol,True
+StochasticAdvectionDiffusion,Feature,Additive,True
+StochasticAdvectionDiffusion,Feature,Multiplicative EM,False
+StochasticAdvectionDiffusion,Feature,Milstein,False
+StochasticAdvectionDiffusion,Feature,Matérn,True
+StochasticAdvectionDiffusion,Feature,Band,True
+StochasticAdvectionDiffusion,Feature,Conservative,True
+StochasticAdvectionDiffusion,Feature,Modes,True
+StochasticAdvectionDiffusion,Feature,Mean switch,True
+StochasticAdvectionDiffusion,Feature,Even,False
+StochasticAdvectionDiffusion,Feature,Odd,False
+StochasticAdvectionDiffusion,Domain,Periodic,True
+StochasticAdvectionDiffusion,Domain,Reflected,False
+StochasticAdvectionDiffusion,Domain,Bounded Neumann,False
+StochasticAdvectionDiffusion,Domain,Bounded Dirichlet,False
+StochasticBurgers,Feature,Order 1,True
+StochasticBurgers,Feature,Order 2,True
+StochasticBurgers,Feature,Order 3,True
+StochasticBurgers,Feature,Order 4,True
+StochasticBurgers,Feature,Taming,False
+StochasticBurgers,Feature,Lie,False
+StochasticBurgers,Feature,Strang,False
+StochasticBurgers,Feature,Complex symbol,False
+StochasticBurgers,Feature,Additive,True
+StochasticBurgers,Feature,Multiplicative EM,False
+StochasticBurgers,Feature,Milstein,False
+StochasticBurgers,Feature,Matérn,True
+StochasticBurgers,Feature,Band,True
+StochasticBurgers,Feature,Conservative,True
+StochasticBurgers,Feature,Modes,True
+StochasticBurgers,Feature,Mean switch,True
+StochasticBurgers,Feature,Even,False
+StochasticBurgers,Feature,Odd,True
+StochasticBurgers,Domain,Periodic,True
+StochasticBurgers,Domain,Reflected,True
+StochasticBurgers,Domain,Bounded Neumann,False
+StochasticBurgers,Domain,Bounded Dirichlet,False
+StochasticVectorBurgers,Feature,Order 1,True
+StochasticVectorBurgers,Feature,Order 2,True
+StochasticVectorBurgers,Feature,Order 3,True
+StochasticVectorBurgers,Feature,Order 4,True
+StochasticVectorBurgers,Feature,Taming,False
+StochasticVectorBurgers,Feature,Lie,False
+StochasticVectorBurgers,Feature,Strang,False
+StochasticVectorBurgers,Feature,Complex symbol,False
+StochasticVectorBurgers,Feature,Additive,True
+StochasticVectorBurgers,Feature,Multiplicative EM,False
+StochasticVectorBurgers,Feature,Milstein,False
+StochasticVectorBurgers,Feature,Matérn,True
+StochasticVectorBurgers,Feature,Band,True
+StochasticVectorBurgers,Feature,Conservative,True
+StochasticVectorBurgers,Feature,Modes,True
+StochasticVectorBurgers,Feature,Mean switch,False
+StochasticVectorBurgers,Feature,Even,False
+StochasticVectorBurgers,Feature,Odd,False
+StochasticVectorBurgers,Domain,Periodic,True
+StochasticVectorBurgers,Domain,Reflected,False
+StochasticVectorBurgers,Domain,Bounded Neumann,False
+StochasticVectorBurgers,Domain,Bounded Dirichlet,False
+StochasticKuramotoSivashinsky,Feature,Order 1,True
+StochasticKuramotoSivashinsky,Feature,Order 2,True
+StochasticKuramotoSivashinsky,Feature,Order 3,True
+StochasticKuramotoSivashinsky,Feature,Order 4,True
+StochasticKuramotoSivashinsky,Feature,Taming,False
+StochasticKuramotoSivashinsky,Feature,Lie,False
+StochasticKuramotoSivashinsky,Feature,Strang,False
+StochasticKuramotoSivashinsky,Feature,Complex symbol,False
+StochasticKuramotoSivashinsky,Feature,Additive,True
+StochasticKuramotoSivashinsky,Feature,Multiplicative EM,False
+StochasticKuramotoSivashinsky,Feature,Milstein,False
+StochasticKuramotoSivashinsky,Feature,Matérn,True
+StochasticKuramotoSivashinsky,Feature,Band,True
+StochasticKuramotoSivashinsky,Feature,Conservative,True
+StochasticKuramotoSivashinsky,Feature,Modes,True
+StochasticKuramotoSivashinsky,Feature,Mean switch,True
+StochasticKuramotoSivashinsky,Feature,Even,True
+StochasticKuramotoSivashinsky,Feature,Odd,False
+StochasticKuramotoSivashinsky,Domain,Periodic,True
+StochasticKuramotoSivashinsky,Domain,Reflected,True
+StochasticKuramotoSivashinsky,Domain,Bounded Neumann,False
+StochasticKuramotoSivashinsky,Domain,Bounded Dirichlet,False
+StochasticKuramotoSivashinskyConservative,Feature,Order 1,True
+StochasticKuramotoSivashinskyConservative,Feature,Order 2,True
+StochasticKuramotoSivashinskyConservative,Feature,Order 3,True
+StochasticKuramotoSivashinskyConservative,Feature,Order 4,True
+StochasticKuramotoSivashinskyConservative,Feature,Taming,False
+StochasticKuramotoSivashinskyConservative,Feature,Lie,False
+StochasticKuramotoSivashinskyConservative,Feature,Strang,False
+StochasticKuramotoSivashinskyConservative,Feature,Complex symbol,False
+StochasticKuramotoSivashinskyConservative,Feature,Additive,True
+StochasticKuramotoSivashinskyConservative,Feature,Multiplicative EM,False
+StochasticKuramotoSivashinskyConservative,Feature,Milstein,False
+StochasticKuramotoSivashinskyConservative,Feature,Matérn,True
+StochasticKuramotoSivashinskyConservative,Feature,Band,True
+StochasticKuramotoSivashinskyConservative,Feature,Conservative,True
+StochasticKuramotoSivashinskyConservative,Feature,Modes,True
+StochasticKuramotoSivashinskyConservative,Feature,Mean switch,True
+StochasticKuramotoSivashinskyConservative,Feature,Even,False
+StochasticKuramotoSivashinskyConservative,Feature,Odd,True
+StochasticKuramotoSivashinskyConservative,Domain,Periodic,True
+StochasticKuramotoSivashinskyConservative,Domain,Reflected,True
+StochasticKuramotoSivashinskyConservative,Domain,Bounded Neumann,False
+StochasticKuramotoSivashinskyConservative,Domain,Bounded Dirichlet,False
+StochasticCahnHilliard,Feature,Order 1,True
+StochasticCahnHilliard,Feature,Order 2,True
+StochasticCahnHilliard,Feature,Order 3,True
+StochasticCahnHilliard,Feature,Order 4,True
+StochasticCahnHilliard,Feature,Taming,False
+StochasticCahnHilliard,Feature,Lie,False
+StochasticCahnHilliard,Feature,Strang,False
+StochasticCahnHilliard,Feature,Complex symbol,False
+StochasticCahnHilliard,Feature,Additive,True
+StochasticCahnHilliard,Feature,Multiplicative EM,False
+StochasticCahnHilliard,Feature,Milstein,False
+StochasticCahnHilliard,Feature,Matérn,True
+StochasticCahnHilliard,Feature,Band,True
+StochasticCahnHilliard,Feature,Conservative,True
+StochasticCahnHilliard,Feature,Modes,True
+StochasticCahnHilliard,Feature,Mean switch,False
+StochasticCahnHilliard,Feature,Even,True
+StochasticCahnHilliard,Feature,Odd,True
+StochasticCahnHilliard,Domain,Periodic,True
+StochasticCahnHilliard,Domain,Reflected,True
+StochasticCahnHilliard,Domain,Bounded Neumann,True
+StochasticCahnHilliard,Domain,Bounded Dirichlet,True
+StochasticSwiftHohenberg,Feature,Order 1,True
+StochasticSwiftHohenberg,Feature,Order 2,True
+StochasticSwiftHohenberg,Feature,Order 3,True
+StochasticSwiftHohenberg,Feature,Order 4,True
+StochasticSwiftHohenberg,Feature,Taming,False
+StochasticSwiftHohenberg,Feature,Lie,False
+StochasticSwiftHohenberg,Feature,Strang,False
+StochasticSwiftHohenberg,Feature,Complex symbol,False
+StochasticSwiftHohenberg,Feature,Additive,True
+StochasticSwiftHohenberg,Feature,Multiplicative EM,False
+StochasticSwiftHohenberg,Feature,Milstein,False
+StochasticSwiftHohenberg,Feature,Matérn,True
+StochasticSwiftHohenberg,Feature,Band,True
+StochasticSwiftHohenberg,Feature,Conservative,True
+StochasticSwiftHohenberg,Feature,Modes,True
+StochasticSwiftHohenberg,Feature,Mean switch,True
+StochasticSwiftHohenberg,Feature,Even,True
+StochasticSwiftHohenberg,Feature,Odd,True
+StochasticSwiftHohenberg,Domain,Periodic,True
+StochasticSwiftHohenberg,Domain,Reflected,True
+StochasticSwiftHohenberg,Domain,Bounded Neumann,True
+StochasticSwiftHohenberg,Domain,Bounded Dirichlet,True
+StochasticNavierStokesVorticity,Feature,Order 1,True
+StochasticNavierStokesVorticity,Feature,Order 2,True
+StochasticNavierStokesVorticity,Feature,Order 3,True
+StochasticNavierStokesVorticity,Feature,Order 4,True
+StochasticNavierStokesVorticity,Feature,Taming,False
+StochasticNavierStokesVorticity,Feature,Lie,False
+StochasticNavierStokesVorticity,Feature,Strang,False
+StochasticNavierStokesVorticity,Feature,Complex symbol,False
+StochasticNavierStokesVorticity,Feature,Additive,True
+StochasticNavierStokesVorticity,Feature,Multiplicative EM,False
+StochasticNavierStokesVorticity,Feature,Milstein,False
+StochasticNavierStokesVorticity,Feature,Matérn,True
+StochasticNavierStokesVorticity,Feature,Band,True
+StochasticNavierStokesVorticity,Feature,Conservative,True
+StochasticNavierStokesVorticity,Feature,Modes,True
+StochasticNavierStokesVorticity,Feature,Mean switch,False
+StochasticNavierStokesVorticity,Feature,Even,False
+StochasticNavierStokesVorticity,Feature,Odd,False
+StochasticNavierStokesVorticity,Domain,Periodic,True
+StochasticNavierStokesVorticity,Domain,Reflected,False
+StochasticNavierStokesVorticity,Domain,Bounded Neumann,False
+StochasticNavierStokesVorticity,Domain,Bounded Dirichlet,False
+StochasticKolmogorovFlowVorticity,Feature,Order 1,True
+StochasticKolmogorovFlowVorticity,Feature,Order 2,True
+StochasticKolmogorovFlowVorticity,Feature,Order 3,True
+StochasticKolmogorovFlowVorticity,Feature,Order 4,True
+StochasticKolmogorovFlowVorticity,Feature,Taming,False
+StochasticKolmogorovFlowVorticity,Feature,Lie,False
+StochasticKolmogorovFlowVorticity,Feature,Strang,False
+StochasticKolmogorovFlowVorticity,Feature,Complex symbol,False
+StochasticKolmogorovFlowVorticity,Feature,Additive,True
+StochasticKolmogorovFlowVorticity,Feature,Multiplicative EM,False
+StochasticKolmogorovFlowVorticity,Feature,Milstein,False
+StochasticKolmogorovFlowVorticity,Feature,Matérn,True
+StochasticKolmogorovFlowVorticity,Feature,Band,True
+StochasticKolmogorovFlowVorticity,Feature,Conservative,True
+StochasticKolmogorovFlowVorticity,Feature,Modes,True
+StochasticKolmogorovFlowVorticity,Feature,Mean switch,False
+StochasticKolmogorovFlowVorticity,Feature,Even,False
+StochasticKolmogorovFlowVorticity,Feature,Odd,False
+StochasticKolmogorovFlowVorticity,Domain,Periodic,True
+StochasticKolmogorovFlowVorticity,Domain,Reflected,False
+StochasticKolmogorovFlowVorticity,Domain,Bounded Neumann,False
+StochasticKolmogorovFlowVorticity,Domain,Bounded Dirichlet,False
