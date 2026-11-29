@@ -26,6 +26,7 @@ jobs:
           python-version: "3.13"
       - run: pipx install poetry==2.4.2
       - run: poetry install --all-extras
+      - run: poetry run pytest -q .github/scripts/test_check_site.py
       - name: Build without execution
         if: github.event_name == 'pull_request'
         run: poetry run python .github/scripts/build_docs.py

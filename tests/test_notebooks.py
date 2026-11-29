@@ -78,7 +78,6 @@ def test_documentation_math(page):
 @pytest.mark.slow
 @pytest.mark.parametrize("notebook", NOTEBOOKS, ids=IDS)
 def test_notebook_headless(notebook, monkeypatch, tmp_path):
-    monkeypatch.setenv("MPLBACKEND", "Agg")
     monkeypatch.setenv("EXPONAX_SPDE_HEADLESS", "1")
     monkeypatch.setenv("EXPONAX_SPDE_PRESET", "smoke")
     monkeypatch.setenv("EXPONAX_SPDE_NUCLEATION_PRESET", "smoke")
