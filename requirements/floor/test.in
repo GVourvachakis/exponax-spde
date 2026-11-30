@@ -1,0 +1,4 @@
+# Keep the NumPy 1.x compatibility check from the previous floor job.
+matplotlib==3.8.1
+# Install the editable project without downloading a separate build backend.
+poetry-core==2.5.0

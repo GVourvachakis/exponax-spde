@@ -4025,4 +4025,4 @@ test = ["jaxlib", "physverify", "pytest", "pytest-cov"]
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.12,<4.0"
-content-hash = "95e38b6feb6f351b2246a633a164c7668641f3ae7ccb80289cead8f182f002f7"
+content-hash = "37afe8ee1cfe17667e7664692890bcdea4d567f74f063b58c7e5fe804d770f5f"

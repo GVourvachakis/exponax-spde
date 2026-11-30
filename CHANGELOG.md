@@ -9,6 +9,11 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Added Python 3.14 support. [#104](https://github.com/GVourvachakis/exponax-spde/issues/104)
 
+### Changed
+
+- Raised the minimum pytest version for the test extra to 9.0.3, which fixes
+  [GHSA-6w46-j5rx-g56g](https://github.com/advisories/GHSA-6w46-j5rx-g56g).
+
 ### Removed
 
 - Raised the minimum Python version to 3.12. Python 3.10 reached end of life

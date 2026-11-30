@@ -1,0 +1,29 @@
+name: Set up locked Poetry
+description: Install Poetry in a Python 3.12 bootstrap and select the project interpreter.
+inputs:
+  python-version:
+    description: Python version for the project environment
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      id: bootstrap
+      with:
+        python-version: "3.12"
+        cache: pip
+        cache-dependency-path: requirements/ci/poetry.txt
+    - shell: bash
+      run: python -m pip install --require-hashes -r requirements/ci/poetry.txt
+    - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      id: project
+      if: inputs.python-version != '3.12'
+      with:
+        python-version: ${{ inputs.python-version }}
+    - shell: bash
+      env:
+        POETRY_VIRTUALENVS_IN_PROJECT: "true"
+        PROJECT_PYTHON: ${{ steps.project.outputs.python-path || steps.bootstrap.outputs.python-path }}
+      run: |
+        poetry env use "$PROJECT_PYTHON"
+        echo 'POETRY_VIRTUALENVS_IN_PROJECT=true' >> "$GITHUB_ENV"

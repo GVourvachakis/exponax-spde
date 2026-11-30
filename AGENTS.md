@@ -25,7 +25,8 @@ and a Strang-split hybrid scaffold. Deterministic behaviour must agree with `exp
 - Use Poetry 2.5.2 with the committed lock. Build the in-project `.venv` with
   `POETRY_VIRTUALENVS_IN_PROJECT=true poetry install --all-extras`.
   Use `.venv/bin/python` in VS Code and select the Jupyter kernel
-  "Python (exponax-spde)". CI installs `.[test]` with pip.
+  "Python (exponax-spde)". CI uses the lock for standard test runs and hash-pinned
+  lowest-direct requirements for the floor run.
 - Install hooks with `poetry run pre-commit install --hook-type pre-commit --hook-type commit-msg`.
 - Lint and format with `poetry run pre-commit run --all-files`.
 - Run fast tests with `JAX_ENABLE_X64=1 poetry run pytest -m "not slow" -q`.
