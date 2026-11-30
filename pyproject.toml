@@ -76,7 +76,7 @@ docs = [
     "mkdocstrings-python==2.0.1",
     "mkdocs-jupyter==0.26.3",
     "griffe==1.15.0",
-    "black==26.1.0",
+    "black==26.10.1",
     "pymdown-extensions==10.21.3",
     "markdown==3.10.2",
     "mkdocs-autorefs==1.4.4",
