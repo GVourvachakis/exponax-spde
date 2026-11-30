@@ -59,10 +59,15 @@ GROUP_NAMES = {
 def notebook_evidence(summary):
     text = summary.read_text(encoding="utf-8")
     provenance = next(
-        line.strip()
-        for line in text.splitlines()
-        if line.lstrip().startswith("Executed commit ")
+        (
+            line.strip()
+            for line in text.splitlines()
+            if line.lstrip().startswith("Executed commit ")
+        ),
+        None,
     )
+    if provenance is None:
+        raise ValueError("Rerun the notebook with EXPONAX_VALIDATION_STRICT=1.")
     # Accept the raw notebook summary and the collapsed site version.
     rows = []
     for line in text.partition(SECTION)[0].splitlines():
@@ -197,6 +202,7 @@ def main():
         "--summary", type=Path, default=ROOT / "docs" / "validation_summary.md"
     )
     summary = parser.parse_args().summary.resolve()
+    os.environ["EXPONAX_VALIDATION_STRICT"] = "1"
     os.chdir(ROOT)
     status = subprocess.check_output(
         ["git", "status", "--porcelain", "--", "exponax_spde"], text=True
