@@ -16,7 +16,7 @@ pip install exponax-spde
 To try unreleased changes, install from GitHub:
 
 ```bash
-pip install 'exponax-spde @ git+https://github.com/GVourvachakis/exponax-spde'
+pip install --force-reinstall 'exponax-spde @ git+https://github.com/GVourvachakis/exponax-spde'
 ```
 
 ## Quickstart

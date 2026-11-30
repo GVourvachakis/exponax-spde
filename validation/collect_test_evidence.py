@@ -213,6 +213,11 @@ def main():
     import jax
     import pytest
 
+    import exponax_spde
+
+    origin = Path(exponax_spde.__file__).resolve().parent
+    if origin != (ROOT / "exponax_spde").resolve():
+        raise RuntimeError(f"Validation requires the checkout library: {origin}")
     if jax.default_backend() != "cpu" or not jax.config.jax_enable_x64:
         raise RuntimeError("The evidence requires CPU float64.")
 
