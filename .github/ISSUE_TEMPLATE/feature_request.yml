@@ -1,0 +1,17 @@
+name: Feature request
+description: Propose a solver, diagnostic or usability improvement.
+body:
+  - type: textarea
+    id: use-case
+    attributes:
+      label: Use case
+      description: Describe the problem and how you handle it today.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behaviour
+      description: Describe the API or outcome and any relevant references.
+    validations:
+      required: true

@@ -18,7 +18,8 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Raised the minimum Python version to 3.12. Python 3.10 reached end of life
   on 2026-10-01, and patched Pillow, filelock, tornado and soupsieve releases
-  require Python 3.11 or newer.
+  require Python 3.11 or newer. JAX 0.11.0 and later require Python 3.12 or
+  newer, so this release also drops Python 3.11.
 
 ## [0.4.0] - 2026-11-30
 

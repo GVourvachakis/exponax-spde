@@ -4,6 +4,40 @@ Use Python 3.12–3.14 and Poetry 2.5.2 to work on the development branch.
 See the [contributor guide](https://gvourvachakis.github.io/exponax-spde/contributing/)
 for the locked installation and the documentation build.
 
+## Report a problem or suggest a feature
+
+Use the [GitHub issue forms](https://github.com/GVourvachakis/exponax-spde/issues/new/choose)
+for bugs and feature requests. Follow the [security policy](SECURITY.md) to
+report vulnerabilities privately.
+
+## Submit a change
+
+1. Work on a branch in your fork or in this repository.
+2. Open a pull request against `main` and describe the change and its evidence.
+3. Keep the branch up to date and pass these nine required checks.
+
+   | Workflow | Required checks |
+   | --- | --- |
+   | CI | `lint`, `test (3.12)`, `test (3.13)`, `test (3.14)`, `test-float32`, `test-python-floor` |
+   | Documentation | `build` |
+   | CodeQL | `Analyze (python)`, `Analyze (actions)` |
+
+4. The maintainer reviews and merges the pull request.
+
+### Tests and numerical evidence
+
+Add tests in `tests/` for new or changed behaviour. Support numerical claims
+with frozen verification tests or reproducible notebook evidence. Keep all
+v8.7 fingerprints unless the change is intended and recorded with its
+numerical evidence.
+
+### Coding standards
+
+Run Ruff through `poetry run pre-commit run --all-files`. Use Conventional
+Commits and Google-style docstrings. Use exponax's public API. The documented
+subclass hooks and nonlinear dispatch used by `exponax_spde.bounded` are the
+only exceptions described in [AGENTS.md](AGENTS.md).
+
 ## Release checklist
 
 1. Confirm the version and dated entry in `CHANGELOG.md` match the release.

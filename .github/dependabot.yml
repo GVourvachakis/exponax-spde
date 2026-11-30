@@ -14,10 +14,20 @@ updates:
     groups:
       poetry:
         patterns: ["*"]
+    ignore:
+      # Issue #47 manages the physverify upgrade.
+      - dependency-name: physverify
   - package-ecosystem: pip
     directory: /requirements/ci
     schedule:
       interval: monthly
     groups:
       ci-tools:
+        patterns: ["*"]
+  - package-ecosystem: pre-commit
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      pre-commit:
         patterns: ["*"]
