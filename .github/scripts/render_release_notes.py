@@ -4,6 +4,8 @@ import os
 import re
 from pathlib import Path
 
+from absolutize_readme import rewrite
+
 
 def main():
     tag = os.environ["GITHUB_REF_NAME"]
@@ -15,7 +17,7 @@ def main():
     if section is None or not section[1].strip():
         raise SystemExit("The tag needs a populated CHANGELOG section")
 
-    changes = section[1].strip()
+    changes = rewrite(section[1].strip(), os.environ["GITHUB_SHA"])
     upgrading = re.search(r"^### Upgrading\b.*?(?=^### |\Z)", changes, re.M | re.S)
     if upgrading:
         changes = (changes[: upgrading.start()] + changes[upgrading.end() :]).strip()
