@@ -7,3 +7,17 @@ updates:
     groups:
       github-actions:
         patterns: ["*"]
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      poetry:
+        patterns: ["*"]
+  - package-ecosystem: pip
+    directory: /requirements/ci
+    schedule:
+      interval: monthly
+    groups:
+      ci-tools:
+        patterns: ["*"]
