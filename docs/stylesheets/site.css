@@ -3,6 +3,14 @@
     white-space: nowrap;
 }
 
+.stepper-dimension {
+    white-space: nowrap;
+}
+
+.md-typeset .grid.notebook-gallery {
+    grid-template-columns: minmax(0, 1fr);
+}
+
 .notebook-gallery img {
     aspect-ratio: 16 / 9;
     object-fit: contain;
@@ -20,7 +28,7 @@
         padding-inline: .65em;
     }
 
-    .md-typeset .notebook-gallery > ul {
+    .md-typeset .grid.notebook-gallery {
         grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 }

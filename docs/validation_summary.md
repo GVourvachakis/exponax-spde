@@ -13,9 +13,11 @@
 
 [Methods and reproducible code](validation/validate_stochastic_allen_cahn.ipynb).
 
+§ numbers follow the notebook sections; sections without numerical checks are omitted.
+
 ??? info "Notebook provenance"
 
-    Notebook commit `97f1fe2ede369b95af182f3822919d093d33bf6a` · library tree `db7b63bafb6fc7c9b52a4adf8427257d05ddaa6c` · 2026-11-29 · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.4.0.dev0 · CPU float64.
+    Notebook commit `18dbebcaa98cf02885c02e5b85db48f59c05e692` · library tree `db7b63bafb6fc7c9b52a4adf8427257d05ddaa6c` · 2026-11-30 · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.4.0rc1 · CPU float64.
 
 ??? example "§1 · Deterministic parity"
 
@@ -125,7 +127,7 @@
 
 ??? info "Test provenance"
 
-    Test commit `228853556a29aff0cca682adf44007e849c551db` · library tree `db7b63bafb6fc7c9b52a4adf8427257d05ddaa6c` · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.4.0.dev0, equinox 0.13.8 · CPU, x64 enabled.
+    Test commit `8e2657a30552efd3798e2817b4f14af0acf51512` · library tree `2807c0a9d22cf4253d606adfd9e332ba484e1f40` · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.4.0rc1, equinox 0.13.8 · CPU, x64 enabled.
 
 ??? example "Frozen tests by module"
 

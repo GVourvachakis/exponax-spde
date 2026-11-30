@@ -9,6 +9,9 @@ from bs4 import BeautifulSoup
 
 ESCAPED_OPERATOR = re.compile(r"&(?:lt|gt|amp|#(?:38|60|62)|#x(?:26|3c|3e));", re.I)
 UNRENDERED_TEX = re.compile(r"\$\$|\\\(|\\\[")
+UNRENDERED_INLINE_TEX = re.compile(
+    r"(?<![\\$])\$(?![\s$])(?=[^$]*[\\^_{}])[^$]+(?<![\s\\$])\$(?!\$)"
+)
 PAGE_WORD_BUDGETS = {
     "404.html": 20,
     "index.html": 330,
@@ -76,8 +79,11 @@ def main():
                 errors.append(f"{name}: table has {width} columns")
         for node in article.select("pre, code, script, style, .arithmatex"):
             node.decompose()
-        if UNRENDERED_TEX.search(article.get_text(" ")):
+        visible_text = article.get_text(" ")
+        if UNRENDERED_TEX.search(visible_text):
             errors.append(f"{name}: TeX delimiter outside arithmatex")
+        if hit := UNRENDERED_INLINE_TEX.search(visible_text):
+            errors.append(f"{name}: unrendered inline maths {hit[0]}")
         for node in article.select("details:not([open]) > :not(summary)"):
             node.decompose()
         if not (notebook or api):
