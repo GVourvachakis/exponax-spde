@@ -61,7 +61,7 @@ def notebook_evidence(summary):
     provenance = next(
         line.strip()
         for line in text.splitlines()
-        if line.lstrip().startswith("Notebook commit ")
+        if line.lstrip().startswith("Executed commit ")
     )
     # Accept the raw notebook summary and the collapsed site version.
     rows = []
@@ -197,9 +197,17 @@ def main():
         "--summary", type=Path, default=ROOT / "docs" / "validation_summary.md"
     )
     summary = parser.parse_args().summary.resolve()
+    os.chdir(ROOT)
+    status = subprocess.check_output(
+        ["git", "status", "--porcelain", "--", "exponax_spde"], text=True
+    )
+    if status:
+        raise RuntimeError(f"The validation library is modified:\n{status}")
+    commit, tree = subprocess.check_output(
+        ["git", "rev-parse", "HEAD", "HEAD:exponax_spde"], text=True
+    ).splitlines()
     notebook_provenance, notebook_rows = notebook_evidence(summary)
 
-    os.chdir(ROOT)
     os.environ["JAX_PLATFORMS"] = "cpu"
     os.environ["JAX_ENABLE_X64"] = "1"
     import jax
@@ -208,9 +216,6 @@ def main():
     if jax.default_backend() != "cpu" or not jax.config.jax_enable_x64:
         raise RuntimeError("The evidence requires CPU float64.")
 
-    commit, tree = subprocess.check_output(
-        ["git", "rev-parse", "HEAD", "HEAD:exponax_spde"], text=True
-    ).splitlines()
     packages = ("jax", "jaxlib", "numpy", "exponax", "exponax-spde", "equinox")
     versions = ", ".join(f"{name} {version(name)}" for name in packages)
     evidence = Evidence()
@@ -221,8 +226,9 @@ def main():
     )
     if evidence.rows:
         provenance = (
-            f"Test commit `{commit}` · library tree `{tree}` · "
-            f"Python {platform.python_version()}, {versions} · CPU, x64 enabled."
+            f"Executed commit `{commit}` · executed library tree `{tree}` · "
+            f"library clean · Python {platform.python_version()}, {versions} · "
+            "CPU, x64 enabled."
         )
         write_summary(
             summary,
