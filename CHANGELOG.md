@@ -3,7 +3,9 @@
 All notable changes to this project are documented in this file. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [0.4.0] - Unreleased
+## [Unreleased]
+
+## [0.4.0] - 2026-11-30
 
 ### Added
 
@@ -52,8 +54,9 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Changed
 
 - Kept the existing FFT sampler and its noise stream. The lower-FFT concat
-  candidate passed the law checks and missed the 10% speedup gate in both
-  precisions. Kept bit-exact replay by leaving the white-noise Euler–Maruyama
+  candidate passed the law checks and was slower than the existing sampler.
+  Median time reductions were −17.6% in float64 and −46.9% in float32,
+  against a +10% gate. Kept bit-exact replay by leaving the white-noise Euler–Maruyama
   shortcut and physical-input reuse out of scope. The close-out concluded,
   “The #21 NamedSharding example covers device sharding.” The performance
   guide retained that example and documented buffer donation.
@@ -237,6 +240,7 @@ removed deterministic names. Default stochastic paths stayed identical.
   [#7](https://github.com/GVourvachakis/exponax-spde/issues/7),
   [PR #23](https://github.com/GVourvachakis/exponax-spde/pull/23).
 
-[0.4.0]: https://github.com/GVourvachakis/exponax-spde/compare/v0.3.0...v0.4.0rc1
+[Unreleased]: https://github.com/GVourvachakis/exponax-spde/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/GVourvachakis/exponax-spde/releases/tag/v0.4.0
 [0.3.0]: https://github.com/GVourvachakis/exponax-spde/releases/tag/v0.3.0
 [0.2.0]: https://github.com/GVourvachakis/exponax-spde/releases/tag/v0.2.0

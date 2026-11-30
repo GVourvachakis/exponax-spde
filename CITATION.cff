@@ -6,8 +6,8 @@ authors:
   - given-names: Georgios
     family-names: Vourvachakis
     orcid: "https://orcid.org/0009-0003-4940-4508"
-version: "0.3.0"
-date-released: "2026-11-28"
+version: "0.4.0"
+date-released: "2026-11-30"
 license: MIT
 repository-code: "https://github.com/GVourvachakis/exponax-spde"
 identifiers:
@@ -17,15 +17,29 @@ identifiers:
 keywords:
   - stochastic partial differential equations
   - Allen–Cahn equation
+  - Cahn–Hilliard–Cook equation
+  - Swift–Hohenberg equation
+  - Kuramoto–Sivashinsky equation
+  - Burgers equation
+  - Navier–Stokes equations
   - Fourier spectral methods
+  - discrete cosine and sine transforms
   - exponential integrators
   - JAX
 abstract: >-
-  exponax-spde implements Fourier spectral time steppers for stochastic
-  partial differential equations in JAX, including stochastic Allen–Cahn
-  dynamics with additive or multiplicative noise.
-  The package provides coupled noise increments, ensemble statistics and
-  reproducible diagnostics for assessing numerical accuracy.
+  exponax-spde adds Gaussian stochastic forcing to the Fourier pseudo-spectral
+  exponential time-differencing steppers of exponax, in JAX. It provides
+  stochastic diffusion, advection–diffusion, Allen–Cahn, Cahn–Hilliard–Cook,
+  Swift–Hohenberg, Kuramoto–Sivashinsky, scalar and vector Burgers, and
+  two-dimensional Navier–Stokes vorticity and Kolmogorov-flow steppers on
+  periodic grids, with reflection-symmetric noise for most scalar steppers and
+  DCT/DST bounded domains for diffusion, Allen–Cahn, Cahn–Hilliard and
+  Swift–Hohenberg. Additive noise is sampled as exact stochastic convolutions
+  of the linear part with Matérn, band-limited, conservative or explicit-mode
+  spectra; vector Burgers uses gradient noise, and Allen–Cahn also supports
+  multiplicative noise. Keyed rollouts, coupled increments, Richardson
+  extrapolation and ensemble diagnostics support reproducible convergence
+  and validation studies.
 references:
   - type: conference-paper
     title: "APEBench: A Benchmark for Autoregressive Neural Emulators of PDEs"

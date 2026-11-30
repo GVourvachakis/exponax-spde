@@ -10,9 +10,6 @@ Build and verify stochastic PDE simulations with JAX. exponax-spde adds Gaussian
 pip install exponax-spde
 ```
 
-The examples here use the 0.4 development API. Install
-[main](https://github.com/GVourvachakis/exponax-spde) to follow along with those features.
-
 ## Quickstart
 
 ```python
