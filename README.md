@@ -13,7 +13,7 @@ Steppers accept JAX keys and compose with `jit`, `vmap` and `grad`.
 pip install exponax-spde
 ```
 
-For 0.4 development features, install main.
+To try unreleased changes, install from GitHub:
 
 ```bash
 pip install 'exponax-spde @ git+https://github.com/GVourvachakis/exponax-spde'
