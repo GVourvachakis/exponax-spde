@@ -31,6 +31,8 @@ with frozen verification tests or reproducible notebook evidence. Keep all
 v8.7 fingerprints unless the change is intended and recorded with its
 numerical evidence.
 
+The project meets the [OpenSSF Best Practices passing criteria](https://www.bestpractices.dev/projects/17335).
+
 ### Coding standards
 
 Run Ruff through `poetry run pre-commit run --all-files`. Use Conventional

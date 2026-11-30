@@ -8,7 +8,7 @@
   <a href="https://github.com/GVourvachakis/exponax-spde/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/GVourvachakis/exponax-spde/ci.yml?branch=main&amp;label=tests" alt="Tests"></a>
   <a href="https://app.codecov.io/gh/GVourvachakis/exponax-spde"><img src="https://img.shields.io/codecov/c/github/GVourvachakis/exponax-spde/main?label=coverage" alt="Coverage"></a>
   <a href="https://gvourvachakis.github.io/exponax-spde/"><img src="https://img.shields.io/github/actions/workflow/status/GVourvachakis/exponax-spde/docs.yml?branch=main&amp;label=docs" alt="Docs"></a>
-  <a href="https://github.com/astral-sh/ruff"><img src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json" alt="Ruff"></a>
+  <a href="https://www.bestpractices.dev/projects/17335"><img src="https://img.shields.io/cii/level/17335?label=best%20practices" alt="OpenSSF Best Practices"></a>
   <a href="https://doi.org/10.5281/zenodo.24628654"><img src="https://img.shields.io/badge/DOI-10.5281%2Fzenodo.24628654-blue" alt="DOI"></a>
 </p>
 
