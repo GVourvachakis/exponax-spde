@@ -7,7 +7,7 @@
     white-space: nowrap;
 }
 
-.md-typeset .notebook-gallery > ul {
+.md-typeset .grid.notebook-gallery {
     grid-template-columns: minmax(0, 1fr);
 }
 
@@ -28,7 +28,7 @@
         padding-inline: .65em;
     }
 
-    .md-typeset .notebook-gallery > ul {
+    .md-typeset .grid.notebook-gallery {
         grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 }
