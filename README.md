@@ -22,6 +22,8 @@
 
 ## Installation
 
+The development branch supports Python 3.12–3.14.
+
 ```bash
 pip install exponax-spde
 ```

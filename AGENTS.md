@@ -22,7 +22,7 @@ and a Strang-split hybrid scaffold. Deterministic behaviour must agree with `exp
 
 ## Commands
 
-- Use Poetry 2.4.2 with the committed lock. Build the in-project `.venv` with
+- Use Poetry 2.5.2 with the committed lock. Build the in-project `.venv` with
   `POETRY_VIRTUALENVS_IN_PROJECT=true poetry install --all-extras`.
   Use `.venv/bin/python` in VS Code and select the Jupyter kernel
   "Python (exponax-spde)". CI installs `.[test]` with pip.
