@@ -31,7 +31,7 @@ def test_plain_inline_maths_fail(site, inline_math):
 
 def test_rendered_maths_code_and_plain_dollars_pass(site):
     site(
-        "<p>From $10 to $20.</p>"
+        "<p>From $10 for x_0 to $20.</p>"
         r'<span class="arithmatex">\($\alpha$\)</span>'
         r"<code>$x^2$</code><pre>$x_0$</pre>"
         r"<script>$\beta$</script><style>$x{y}$</style>"

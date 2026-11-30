@@ -10,7 +10,7 @@ from bs4 import BeautifulSoup
 ESCAPED_OPERATOR = re.compile(r"&(?:lt|gt|amp|#(?:38|60|62)|#x(?:26|3c|3e));", re.I)
 UNRENDERED_TEX = re.compile(r"\$\$|\\\(|\\\[")
 UNRENDERED_INLINE_TEX = re.compile(
-    r"(?<![\\$])\$(?!\$)(?=[^$]*[\\^_{}])[^$]+(?<![\\$])\$(?!\$)"
+    r"(?<![\\$])\$(?![\s$])(?=[^$]*[\\^_{}])[^$]+(?<![\s\\$])\$(?!\$)"
 )
 PAGE_WORD_BUDGETS = {
     "404.html": 20,
