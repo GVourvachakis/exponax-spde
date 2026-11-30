@@ -9,6 +9,12 @@ Include the affected version and enough detail to reproduce the issue privately.
 Security fixes are made for the latest minor release. Include the complete
 installed version in a report.
 
+## Security posture
+
+See the [OpenSSF Scorecard results](https://scorecard.dev/viewer/?uri=github.com/GVourvachakis/exponax-spde)
+for the repository's security checks. The OpenSSF Best Practices page will be
+linked here once the project ID is available.
+
 ## Response and disclosure
 
 The maintainer aims to acknowledge reports within seven days. Share further

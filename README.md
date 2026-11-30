@@ -18,7 +18,7 @@
 
 <p align="center"><img src="docs/imgs/nucleation_white.webp" alt="Four Cahn–Hilliard concentration snapshots under white noise" width="660"></p>
 
-<p align="center">White-noise Cahn–Hilliard nucleation on the 512 × 512 paper grid, at h = 5 × 10⁻⁷ (PAPER_STEP=True) and σ = 0.05.</p>
+<p align="center">White-noise Cahn–Hilliard nucleation on the 512 × 512 paper grid, at h = 5 × 10⁻⁷ and σ = 0.05.</p>
 
 ## Installation
 
@@ -89,6 +89,12 @@ Band-forced vorticity on a 64 × 64 grid at T = 20, with h = 0.005 and forcing i
 - [Noise model](https://gvourvachakis.github.io/exponax-spde/noise_model/) and [capability matrix](https://gvourvachakis.github.io/exponax-spde/capabilities/)
 - [Validation summary](https://gvourvachakis.github.io/exponax-spde/validation_summary/) and [migration guide](https://gvourvachakis.github.io/exponax-spde/migration-0.3/)
 - [CHANGELOG](CHANGELOG.md)
+
+## Contributing and support
+
+Report bugs and request features in [GitHub Issues](https://github.com/GVourvachakis/exponax-spde/issues).
+See the [contribution guide](CONTRIBUTING.md) to submit changes and the
+[security policy](SECURITY.md) to report vulnerabilities privately.
 
 ## Citation
 

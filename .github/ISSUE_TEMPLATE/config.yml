@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentation
+    url: https://gvourvachakis.github.io/exponax-spde/
+    about: Find examples, installation help and validation evidence.
+  - name: Report a security vulnerability privately
+    url: https://github.com/GVourvachakis/exponax-spde/security/advisories/new
+    about: Use a private report for suspected vulnerabilities.

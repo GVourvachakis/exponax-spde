@@ -1,0 +1,49 @@
+name: Bug report
+description: Report reproducible incorrect behaviour.
+body:
+  - type: input
+    id: versions
+    attributes:
+      label: Package versions
+      description: Include exponax-spde, exponax, jax and jaxlib.
+    validations:
+      required: true
+  - type: input
+    id: python
+    attributes:
+      label: Python version
+    validations:
+      required: true
+  - type: dropdown
+    id: backend
+    attributes:
+      label: Backend
+      options:
+        - CPU
+        - GPU
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: precision
+    attributes:
+      label: Precision
+      options:
+        - float32
+        - float64
+        - Other or unknown
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Minimal reproducible example
+      description: Include any random keys, environment variables and error output.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+    validations:
+      required: true
