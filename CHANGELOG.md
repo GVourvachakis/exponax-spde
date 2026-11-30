@@ -5,6 +5,16 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- Added Python 3.14 support. [#104](https://github.com/GVourvachakis/exponax-spde/issues/104)
+
+### Removed
+
+- Raised the minimum Python version to 3.12. Python 3.10 reached end of life
+  on 2026-10-01, and patched Pillow, filelock, tornado and soupsieve releases
+  require Python 3.11 or newer.
+
 ## [0.4.0] - 2026-11-30
 
 ### Added

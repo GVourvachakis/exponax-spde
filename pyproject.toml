@@ -7,7 +7,7 @@ name = "exponax-spde"
 version = "0.5.0.dev0"
 description = "Stochastic PDE solvers built on top of Exponax."
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.12"
 authors = [{ name = "Georgios Vourvachakis" }]
 license = "MIT"
 license-files = ["LICENSE.txt"]
@@ -32,10 +32,9 @@ keywords = [
 
 classifiers = [
     "Development Status :: 3 - Alpha",
-    "Programming Language :: Python :: 3.10",
-    "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "Topic :: Scientific/Engineering",
 ]
 
@@ -58,7 +57,7 @@ packages = [{ include = "exponax_spde" }]
 
 [tool.poetry.dependencies]
 # Commitizen supports Python 3 in the development lock.
-python = ">=3.10,<4.0"
+python = ">=3.12,<4.0"
 
 [project.optional-dependencies]
 dev = [
@@ -71,17 +70,17 @@ test = ["jaxlib", "pytest>=7.0.0", "pytest-cov>=2.3.1", "physverify>=0.9.1,<0.10
 
 docs = [
     "mkdocs==1.6.1",
-    "mkdocs-material==9.7.1",
+    "mkdocs-material==9.8.2",
     "mkdocstrings==1.0.3",
     "mkdocstrings-python==2.0.1",
     "mkdocs-jupyter==0.26.3",
     "griffe==1.15.0",
-    "black==26.1.0",
-    "pymdown-extensions==10.21.3",
+    "black==26.10.1",
+    "pymdown-extensions==11.0.1",
     "markdown==3.10.2",
     "mkdocs-autorefs==1.4.4",
     "pygments==2.20.0",
-    "nbconvert==7.17.1",
+    "nbconvert==7.17.2",
 ]
 
 [tool.ruff]
