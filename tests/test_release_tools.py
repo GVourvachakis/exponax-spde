@@ -36,6 +36,17 @@ def test_release_preserves_absolute_urls_anchors_and_code():
     assert rewrite(input_markdown, REF) == input_markdown
 
 
+def test_release_preserves_absolute_badge_links():
+    badge = (
+        '<a href="https://github.com/GVourvachakis/exponax-spde/actions/workflows/ci.yml">'
+        '<img src="https://img.shields.io/github/actions/workflow/status/'
+        'GVourvachakis/exponax-spde/ci.yml?branch=main&amp;label=tests"></a>\n'
+        "[![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.24628654-blue)]"
+        "(https://doi.org/10.5281/zenodo.24628654)\n"
+    )
+    assert rewrite(badge, REF) == badge
+
+
 def test_release_rewrite_is_idempotent():
     once = rewrite("[Guide](docs/noise_model.md)", REF)
     assert rewrite(once, REF) == once
