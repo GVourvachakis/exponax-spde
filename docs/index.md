@@ -33,13 +33,19 @@ The [quickstart notebook](examples/quickstart.ipynb) adds ensembles, spectra and
 
     [White-noise nucleation](examples/cahn_hilliard_cook_nucleation.ipynb)
 
+    512 × 512 paper grid, h = 5 × 10⁻⁷ (`PAPER_STEP=True`), σ = 0.05.
+
 - [![Three droplet patterns and their cosine nodal lines](imgs/nucleation_single_modes.webp)](examples/cahn_hilliard_cook_nucleation.ipynb#single-mode-forcing-and-nodal-domains)
 
     [Single-mode forcing](examples/cahn_hilliard_cook_nucleation.ipynb#single-mode-forcing-and-nodal-domains)
 
+    Modes (10, 10), (15, 15) and (18, 17) on the paper grid, h = 2 × 10⁻⁶, σ = 5.
+
 - [![Vorticity field and radial kinetic-energy spectrum](imgs/turbulence_spectrum.webp)](examples/two_dimensional_turbulence.ipynb)
 
     [Band-forced turbulence](examples/two_dimensional_turbulence.ipynb)
+
+    64 × 64 grid, forcing shells 7–9, h = 0.005, T = 20. The spectrum averages eight terminal fields.
 
 </div>
 

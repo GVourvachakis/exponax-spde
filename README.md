@@ -1,13 +1,26 @@
-<p align="center"><img src="docs/imgs/logo_exponax_spde.svg" alt="exponax-spde logo" width="240"></p>
+<p align="center"><img src="docs/imgs/logo_exponax_spde.svg" alt="exponax-spde logo" width="300"></p>
 
-# exponax-spde
+<h4 align="center">Stochastic PDE steppers, ensembles and diagnostics built on top of <a href="https://github.com/Ceyron/exponax">Exponax</a>.</h4>
 
-Stochastic PDE steppers, ensembles and diagnostics for [exponax](https://fkoehler.site/exponax/).
-Steppers accept JAX keys and compose with `jit`, `vmap` and `grad`.
+<p align="center">
+  <a href="https://pypi.org/project/exponax-spde/"><img src="https://img.shields.io/pypi/v/exponax-spde" alt="PyPI"></a>
+  <a href="https://pypi.org/project/exponax-spde/"><img src="https://img.shields.io/python/required-version-toml?tomlFilePath=https%3A%2F%2Fraw.githubusercontent.com%2FGVourvachakis%2Fexponax-spde%2Fmain%2Fpyproject.toml" alt="Python"></a>
+  <a href="https://github.com/GVourvachakis/exponax-spde/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/GVourvachakis/exponax-spde/ci.yml?branch=main&amp;label=tests" alt="Tests"></a>
+  <a href="https://app.codecov.io/gh/GVourvachakis/exponax-spde"><img src="https://img.shields.io/codecov/c/github/GVourvachakis/exponax-spde/main?label=coverage" alt="Coverage"></a>
+  <a href="https://gvourvachakis.github.io/exponax-spde/"><img src="https://img.shields.io/github/actions/workflow/status/GVourvachakis/exponax-spde/docs.yml?branch=main&amp;label=docs" alt="Docs"></a>
+  <a href="https://github.com/astral-sh/ruff"><img src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json" alt="Ruff"></a>
+  <a href="https://doi.org/10.5281/zenodo.24628654"><img src="https://img.shields.io/badge/DOI-10.5281%2Fzenodo.24628654-blue" alt="DOI"></a>
+</p>
 
-[Documentation](https://gvourvachakis.github.io/exponax-spde/) · [Capability matrix](https://gvourvachakis.github.io/exponax-spde/capabilities/) · [Validation evidence](https://gvourvachakis.github.io/exponax-spde/validation_summary/)
+<p align="center">
+  <a href="#installation">Installation</a> • <a href="#quickstart">Quickstart</a> • <a href="#equations">Equations</a> • <a href="#notebooks">Notebooks</a> • <a href="#documentation">Documentation</a> • <a href="CHANGELOG.md">Changelog</a> • <a href="#citation">Citation</a>
+</p>
 
-## Install
+<p align="center"><img src="docs/imgs/nucleation_white.webp" alt="Four Cahn–Hilliard concentration snapshots under white noise" width="660"></p>
+
+<p align="center">White-noise Cahn–Hilliard nucleation on the 512 × 512 paper grid, at h = 5 × 10⁻⁷ (PAPER_STEP=True) and σ = 0.05.</p>
+
+## Installation
 
 ```bash
 pip install exponax-spde
@@ -16,8 +29,10 @@ pip install exponax-spde
 To try unreleased changes, install from GitHub:
 
 ```bash
-pip install --force-reinstall 'exponax-spde @ git+https://github.com/GVourvachakis/exponax-spde'
+pip install 'exponax-spde @ git+https://github.com/GVourvachakis/exponax-spde'
 ```
+
+Add `--force-reinstall --no-deps` only to refresh an earlier install of the same development version.
 
 ## Quickstart
 
@@ -34,6 +49,8 @@ trajectory = rollout(initial, jax.random.key(1))  # shape (201, 1, 64)
 spectrum = jax.jit(spde.stochastic_structure_factor(step, 200, 16))
 power = spectrum(initial, jax.random.key(2))
 ```
+
+## Equations
 
 | Equation | Domains | Noise |
 | --- | --- | --- |
@@ -56,17 +73,47 @@ Bounded steppers support Neumann and Dirichlet grids. See the
 - [KS roughening](examples/ks_roughening.ipynb) estimates growth and late-time roughness exponents.
 - [Allen–Cahn validation](validation/validate_stochastic_allen_cahn.ipynb) compares paths, moments and convergence with analytical predictions.
 
-![Four Cahn–Hilliard concentration snapshots under white noise](docs/imgs/nucleation_white.webp)
-
-Cahn–Hilliard nucleation with white noise on the paper preset at h = 5 × 10⁻⁷.
-
 ![Cahn–Hilliard concentration under three single-mode forces with nodal lines](docs/imgs/nucleation_single_modes.webp)
 
-Single-mode forcing on the paper grid at h = 2 × 10⁻⁶. The dashed lines show each forcing mode’s nodes.
+Single-mode Cahn–Hilliard forcing on the 512 × 512 paper grid at h = 2 × 10⁻⁶ and σ = 5. The dashed lines show the nodes of modes (10, 10), (15, 15) and (18, 17).
 
 ![A vorticity field beside its radial kinetic energy spectrum](docs/imgs/turbulence_spectrum.webp)
 
-Band-forced vorticity and its shell-energy spectrum after nonlinear redistribution.
+Band-forced vorticity on a 64 × 64 grid at T = 20, with h = 0.005 and forcing in shells 7–9. The shell-energy spectrum averages eight terminal fields.
 
-See the [bibliographic references](https://gvourvachakis.github.io/exponax-spde/references/),
-[software concept DOI](https://doi.org/10.5281/zenodo.24628654), and [MIT licence](LICENSE.txt).
+## Documentation
+
+- [Documentation site](https://gvourvachakis.github.io/exponax-spde/) and [steppers](https://gvourvachakis.github.io/exponax-spde/steppers/)
+- [Noise model](https://gvourvachakis.github.io/exponax-spde/noise_model/) and [capability matrix](https://gvourvachakis.github.io/exponax-spde/capabilities/)
+- [Validation summary](https://gvourvachakis.github.io/exponax-spde/validation_summary/) and [migration guide](https://gvourvachakis.github.io/exponax-spde/migration-0.3/)
+- [CHANGELOG](CHANGELOG.md)
+
+## Citation
+
+```bibtex
+@misc{vourvachakis2026exponaxspde,
+author = {Vourvachakis, Georgios},
+doi = {10.5281/zenodo.24628654},
+month = {11},
+title = {exponax-spde},
+url = {https://github.com/GVourvachakis/exponax-spde},
+year = {2026}
+}
+```
+
+Please also cite exponax.
+
+```bibtex
+@article{koehler2024apebench,
+  title={Apebench: A benchmark for autoregressive neural emulators of pdes},
+  author={Koehler, Felix and Niedermayr, Simon and Westermann, R{\"u}diger and Thuerey, Nils},
+  journal={Advances in Neural Information Processing Systems},
+  volume={37},
+  pages={120252--120310},
+  year={2024}
+}
+```
+
+## License
+
+[MIT](LICENSE.txt).

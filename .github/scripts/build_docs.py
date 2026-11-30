@@ -69,6 +69,7 @@ def main():
                 )
 
         if args.execute:
+            os.environ["EXPONAX_VALIDATION_STRICT"] = "1"
             os.environ.setdefault(
                 "EXPONAX_VALIDATION_OUTPUT", str(stage / "_validation_output")
             )
