@@ -71,7 +71,7 @@ test = ["jaxlib", "pytest>=7.0.0", "pytest-cov>=2.3.1", "physverify>=0.9.1,<0.10
 
 docs = [
     "mkdocs==1.6.1",
-    "mkdocs-material==9.7.1",
+    "mkdocs-material==9.7.7",
     "mkdocstrings==1.0.3",
     "mkdocstrings-python==2.0.1",
     "mkdocs-jupyter==0.26.3",
