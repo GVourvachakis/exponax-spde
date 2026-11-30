@@ -95,6 +95,13 @@ def test_strict_provenance_rejects_modified_library(checkout, monkeypatch):
         run_provenance(monkeypatch, repo, library, strict=True)
 
 
+def test_strict_provenance_rejects_modified_notebook(checkout, monkeypatch):
+    repo, library = checkout
+    (repo / NOTEBOOK).write_text('{"edited": true}', encoding="utf-8")
+    with pytest.raises(RuntimeError, match="notebook is modified"):
+        run_provenance(monkeypatch, repo, library, strict=True)
+
+
 def test_strict_provenance_rejects_installed_library(checkout, tmp_path, monkeypatch):
     repo, _ = checkout
     installed = tmp_path / "site-packages" / "exponax_spde" / "__init__.py"
