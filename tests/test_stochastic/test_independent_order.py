@@ -49,6 +49,17 @@ def test_independent_level_order_power_law(power, n_levels, status):
     assert result.status == status
 
 
+def test_independent_level_order_statistical_inconclusive():
+    hs = 2.0 ** -np.arange(4)
+    rms = hs**1.1
+    result = check_order_mc(
+        hs, rms, 0.1 * rms, 1.0, tol_low=0.2, tol_high=0.2, level=0.99
+    )
+    half_width = NormalDist().inv_cdf(0.995) * result.fitted_se
+    assert 0.8 < result.fitted - half_width < 1.2 < result.fitted + half_width
+    assert result.status == "INCONCLUSIVE"
+
+
 def test_independent_level_order_invalid_band():
     with pytest.raises(ValueError):
         independent_level_order(
