@@ -17,7 +17,7 @@
 
 ??? info "Notebook provenance"
 
-    Notebook commit `18dbebcaa98cf02885c02e5b85db48f59c05e692` · library tree `db7b63bafb6fc7c9b52a4adf8427257d05ddaa6c` · 2026-11-30 · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.4.0rc1 · CPU float64.
+    Executed commit `8f6cba182d80aaa823fa4de693e14fa9faadb85b` · executed library tree `2807c0a9d22cf4253d606adfd9e332ba484e1f40` · library clean · notebook source commit `083480e602770cd5894a367bff282fd2ca3925d4` · 2026-11-30 · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.4.0 · CPU float64.
 
 ??? example "§1 · Deterministic parity"
 
@@ -127,7 +127,7 @@
 
 ??? info "Test provenance"
 
-    Test commit `8e2657a30552efd3798e2817b4f14af0acf51512` · library tree `2807c0a9d22cf4253d606adfd9e332ba484e1f40` · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.4.0rc1, equinox 0.13.8 · CPU, x64 enabled.
+    Executed commit `8f6cba182d80aaa823fa4de693e14fa9faadb85b` · executed library tree `2807c0a9d22cf4253d606adfd9e332ba484e1f40` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.4.0, equinox 0.13.8 · CPU, x64 enabled.
 
 ??? example "Frozen tests by module"
 
