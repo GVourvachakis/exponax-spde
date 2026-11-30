@@ -240,7 +240,7 @@ def _advance(stepper, initial, increments):
     )[0]
 
 
-def _paired_order_interval(hs, squared, *, seed, resamples=500):
+def _paired_order_slopes(hs, squared, *, seed, resamples=500):
     """Fit log-RMS slopes after resampling the same paths at every level."""
     rng = np.random.default_rng(seed)
     log_h = np.log(hs)
@@ -250,21 +250,18 @@ def _paired_order_interval(hs, squared, *, seed, resamples=500):
     for i in range(resamples):
         indices = rng.integers(n_paths, size=n_paths)
         slopes[:, i] = 0.5 * np.log(squared[..., indices].mean(axis=-1)) @ weights
+    return slopes
+
+
+def _paired_order_interval(hs, squared, *, seed, resamples=500):
+    slopes = _paired_order_slopes(hs, squared, seed=seed, resamples=resamples)
     return np.quantile(slopes, (0.025, 0.975), axis=1).T
 
 
-@pytest.mark.slow
-def test_coupled_geometric_brownian_motion_orders():
-    """The near-DC covariance reduces the uniform-state model to Itô GBM.
-
-    Use the same W_T across schemes and levels for the exact exponential
-    endpoint, with 32768 paths for RMS relative SE below 3%. Bootstrap
-    paired squared errors across all refinements. Require the whole 95% slope
-    interval inside [0.40, 0.65] for Euler–Maruyama or [0.85, 1.20] for Milstein.
-    """
+def gbm_order_samples(key, samples, levels=(16, 32, 64, 128, 256)):
     n, sigma, u0, alpha = 8, 0.5, 0.8, 20
-    levels = np.array([16, 32, 64, 128, 256])
-    samples, batch, horizon = 32768, 256, 1.0
+    levels = np.asarray(levels)
+    batch, horizon = 256, 1.0
     block_steps = levels[-1] // levels[0]
     hs = horizon / levels
     methods = [
@@ -329,12 +326,25 @@ def test_coupled_geometric_brownian_motion_orders():
 
     errors = []
     uniformity = 0.0
-    key = jax.random.PRNGKey(224)
     for i in range(samples // batch):
         squared, deviation = sample_batch(jax.random.fold_in(key, i))
         errors.append(np.asarray(squared))
         uniformity = max(uniformity, float(deviation))
     squared = np.concatenate(errors, axis=-1)
+    return hs, squared, uniformity
+
+
+@pytest.mark.slow
+def test_coupled_geometric_brownian_motion_orders():
+    """The near-DC covariance reduces the uniform-state model to Itô GBM.
+
+    Use the same W_T across schemes and levels for the exact exponential
+    endpoint, with 32768 paths for RMS relative SE below 3%. Bootstrap
+    paired squared errors across all refinements. Require the whole 95% slope
+    interval inside [0.40, 0.65] for Euler–Maruyama or [0.85, 1.20] for Milstein.
+    """
+    samples, alpha = 32768, 20
+    hs, squared, uniformity = gbm_order_samples(jax.random.PRNGKey(224), samples)
     mse = squared.mean(axis=-1)
     relative_se = squared.std(axis=-1, ddof=1) / (2 * np.sqrt(samples) * mse)
     intervals = _paired_order_interval(hs, squared, seed=225)
@@ -358,34 +368,14 @@ def test_coupled_geometric_brownian_motion_orders():
         assert result.status == "PASS", result.message
 
 
-@pytest.mark.slow
-def test_coupled_spde_strong_order():
-    """Estimate strong order from adjacent, coupled endpoints on the fixed grid.
-
-    Each pair uses the same Brownian path. The RMS difference of levels h
-    and h/2 estimates the leading strong O(h^p) error. Use 4096 paths,
-    delta-method RMS standard errors and paired bootstrap 95% intervals.
-    The coarsest h satisfies ν(πN)²h≤1.
-
-    Print the original T/1024 reference comparison on the first four levels.
-    A leading error C(h−h_ref) against a nearby first-order reference has
-    local log-log slope h/(h−h_ref), so that fit can exceed the true order.
-
-    For 32, 64, 128, 256, 512 and 1024 steps, σ² v_W is respectively
-    0.001955713, 0.0009778565, 0.0004889282, 0.0002444641, 0.0001222321
-    and 0.0000611160, from σ² h ∑(1+|k|²)^(-α)/ℓ.
-    """
+def multiplicative_order_samples(key, samples, levels=(32, 64, 128, 256, 512, 1024)):
     n, horizon, nu, sigma, alpha = 32, 0.25, 0.01, 0.5, 2
-    samples, batch = 4096, 128
-    levels = np.array([32, 64, 128, 256, 512, 1024])
+    batch = 128
+    levels = np.asarray(levels)
     fine_steps = 1024
     hs = horizon / levels[:-1]
     ratios = fine_steps // levels
     block_steps = int(ratios[0])
-    k = 2 * np.pi * np.fft.fftfreq(n, d=1 / n)
-    sigma2_vw_per_h = sigma**2 * np.sum((1 + k**2) ** (-alpha))
-    assert np.max(nu * k**2 * hs[0]) <= 1
-    assert np.max(nu * k**2 * hs[0] * 2) > 1
 
     def make_stepper(steps, milstein):
         return StochasticAllenCahn(
@@ -449,7 +439,6 @@ def test_coupled_spde_strong_order():
         against_reference = mean_square(values[:, :4] - values[1, -1])
         return differences, against_reference
 
-    key = jax.random.PRNGKey(262)
     batches = [
         sample_batch(jax.random.fold_in(key, i)) for i in range(samples // batch)
     ]
@@ -457,6 +446,36 @@ def test_coupled_spde_strong_order():
         np.concatenate([np.asarray(values) for values in parts], axis=-1)
         for parts in zip(*batches, strict=True)
     )
+    return hs, squared, reference_squared
+
+
+@pytest.mark.slow
+def test_coupled_spde_strong_order():
+    """Estimate strong order from adjacent, coupled endpoints on the fixed grid.
+
+    Each pair uses the same Brownian path. The RMS difference of levels h
+    and h/2 estimates the leading strong O(h^p) error. Use 4096 paths,
+    delta-method RMS standard errors and paired bootstrap 95% intervals.
+    The coarsest h satisfies ν(πN)²h≤1.
+
+    Print the original T/1024 reference comparison on the first four levels.
+    A leading error C(h−h_ref) against a nearby first-order reference has
+    local log-log slope h/(h−h_ref), so that fit can exceed the true order.
+
+    For 32, 64, 128, 256, 512 and 1024 steps, σ² v_W is respectively
+    0.001955713, 0.0009778565, 0.0004889282, 0.0002444641, 0.0001222321
+    and 0.0000611160, from σ² h ∑(1+|k|²)^(-α)/ℓ.
+    """
+    n, nu, sigma, alpha, samples = 32, 0.01, 0.5, 2, 4096
+    levels = (32, 64, 128, 256, 512, 1024)
+    hs, squared, reference_squared = multiplicative_order_samples(
+        jax.random.PRNGKey(262), samples, levels
+    )
+    k = 2 * np.pi * np.fft.fftfreq(n, d=1 / n)
+    sigma2_vw_per_h = sigma**2 * np.sum((1 + k**2) ** (-alpha))
+    assert np.max(nu * k**2 * hs[0]) <= 1
+    assert np.max(nu * k**2 * hs[0] * 2) > 1
+
     mse = squared.mean(axis=-1)
     rms = np.sqrt(mse)
     se = squared.std(axis=-1, ddof=1) / (2 * np.sqrt(samples) * rms)

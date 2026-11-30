@@ -27,6 +27,7 @@ TEST_FILES = (
     "test_bounded.py",
     "test_bounded_convergence.py",
     "test_vector_burgers.py",
+    "test_independent_order.py",
 )
 DIAGNOSTICS = {
     "test_split_coupled_order_diagnostic",
@@ -128,6 +129,23 @@ def write_summary(
         "**INCONCLUSIVE** leaves the signal or resolution unresolved. "
         "**FAIL** misses the gate.",
         "",
+        "## How order claims are judged",
+        "",
+        "The primary gate fits the order on shared Brownian paths and bootstraps "
+        "whole paths across levels. For time-discretisation and coupling "
+        "background, see "
+        "[Higham (2001)](https://doi.org/10.1137/S0036144500378302) and "
+        "[Giles (2008)](https://doi.org/10.1287/opre.1070.0496).",
+        "",
+        "The [physverify 0.10 order check]"
+        "(https://github.com/rcgiri-physics/physverify/issues/120) cross-checks claims "
+        "using fresh paths per step size and standard errors of the RMS errors. "
+        "The scheme and reference still share increments within each path.",
+        "",
+        "At equal path counts, the round-41 comparison found that sharing paths "
+        "made the additive Allen–Cahn slope interval about three times narrower. "
+        "The width changed little for GBM Milstein and multiplicative Euler–Maruyama.",
+        "",
         "## Allen–Cahn notebook",
         "",
         "[Methods and reproducible code]"
@@ -227,7 +245,15 @@ def main():
     if jax.default_backend() != "cpu" or not jax.config.jax_enable_x64:
         raise RuntimeError("The evidence requires CPU float64.")
 
-    packages = ("jax", "jaxlib", "numpy", "exponax", "exponax-spde", "equinox")
+    packages = (
+        "jax",
+        "jaxlib",
+        "numpy",
+        "exponax",
+        "exponax-spde",
+        "equinox",
+        "physverify",
+    )
     versions = ", ".join(f"{name} {version(name)}" for name in packages)
     evidence = Evidence()
     paths = [f"tests/test_stochastic/{name}" for name in TEST_FILES]

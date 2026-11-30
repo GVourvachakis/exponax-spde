@@ -13,6 +13,8 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Raised the minimum pytest version for the test extra to 9.0.3, which fixes
   [GHSA-6w46-j5rx-g56g](https://github.com/advisories/GHSA-6w46-j5rx-g56g).
+- Updated the test extra to physverify 0.10 and added independent-level strong-order
+  cross-checks alongside the paired bootstrap. [#47](https://github.com/GVourvachakis/exponax-spde/issues/47)
 
 ### Removed
 
