@@ -13,10 +13,13 @@ import pytest
 NOTEBOOK = Path("validation/validate_stochastic_allen_cahn.ipynb")
 ROOT = Path(__file__).resolve().parents[1]
 CELLS = json.loads((ROOT / NOTEBOOK).read_text(encoding="utf-8"))["cells"]
+(SOURCE,) = (
+    cell["source"]
+    for cell in CELLS
+    if "validation-provenance" in cell["metadata"].get("tags", [])
+)
 PROVENANCE = compile(
-    "".join(
-        next(cell["source"] for cell in CELLS if cell["id"] == "validation-provenance")
-    ),
+    "".join(SOURCE),
     f"{NOTEBOOK}::validation-provenance",
     "exec",
 )
