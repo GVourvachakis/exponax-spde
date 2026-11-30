@@ -17,6 +17,8 @@ Allen–Cahn notebook,§11 #20 N=32 Euler–Maruyama,PASS,"order 0.5170, paired 
 Allen–Cahn notebook,§11 #20 N=32 Milstein,PASS,"order 1.0082, paired 95% [0.9980, 1.0190], band [0.8, 1.25], physverify PASS",
 Allen–Cahn notebook,§11 geometric Brownian Euler–Maruyama,PASS,"order 0.5185, paired 95% [0.4936, 0.5448], band [0.4, 0.65], physverify PASS",
 Allen–Cahn notebook,§11 geometric Brownian Milstein,PASS,"order 0.9949, paired 95% [0.9670, 1.0225], band [0.85, 1.2], physverify PASS",
+Allen–Cahn notebook,§11 independent GBM Milstein,PASS,"M=6912/level, p=0.99727, 99% CI [0.97207, 1.02246], MC PASS, max RMS RSE=3.001%, agreement z=0.418",
+Allen–Cahn notebook,§11 independent Allen–Cahn Euler–Maruyama,PASS,"M=4096/level, p=0.51117, 99% CI [0.49630, 0.52605], MC PASS, max RMS RSE=1.324%, agreement z=0.739",
 Allen–Cahn notebook,Schemes untamed order 1,PASS,observed order 1.03 (expected 1),
 Allen–Cahn notebook,Schemes tamed order 1,PASS,observed order 1.02 (expected 1),
 Allen–Cahn notebook,Schemes upstream ETDRK1 parity,PASS,one and 20 steps,
@@ -536,3 +538,10 @@ Frozen tests,test_vector_burgers_coupled_strong_order[2],PASS,"vector d=2: M=192
 vector d=2: rms=[1.51781537e-04 7.83611099e-05 3.80423923e-05] se=[3.56453750e-06 1.88592062e-06 8.11569845e-07] rse=[0.02348466 0.02406705 0.0213333 ]",tests/test_stochastic/test_vector_burgers.py::test_vector_burgers_coupled_strong_order[2]
 Frozen tests,test_vector_burgers_coupled_strong_order[3],PASS,"vector d=3: M=64 slope=1.00203 CI=(0.958929,1.04142)
 vector d=3: rms=[1.30390782e-04 6.45679480e-05 3.25060137e-05] se=[3.15095073e-06 1.27802872e-06 6.74260075e-07] rse=[0.02416544 0.01979355 0.02074263]",tests/test_stochastic/test_vector_burgers.py::test_vector_burgers_coupled_strong_order[3]
+Frozen tests,test_independent_level_order_power_law[1.0-4-PASS],PASS,—,tests/test_stochastic/test_independent_order.py::test_independent_level_order_power_law[1.0-4-PASS]
+Frozen tests,test_independent_level_order_power_law[2.0-4-FAIL],PASS,—,tests/test_stochastic/test_independent_order.py::test_independent_level_order_power_law[2.0-4-FAIL]
+Frozen tests,test_independent_level_order_power_law[1.0-3-INCONCLUSIVE],PASS,—,tests/test_stochastic/test_independent_order.py::test_independent_level_order_power_law[1.0-3-INCONCLUSIVE]
+Frozen tests,test_independent_level_order_invalid_band,PASS,—,tests/test_stochastic/test_independent_order.py::test_independent_level_order_invalid_band
+Frozen tests,test_independent_strong_order_cross_check[gbm-milstein],PASS,"gbm-milstein: M=6912 per level; independent 0.997266 99% CI [0.972074, 1.022459] PASS; shared 1.001912 95% CI [0.992174, 1.011335]; max RMS RSE=3.0011%; agreement z=0.4187",tests/test_stochastic/test_independent_order.py::test_independent_strong_order_cross_check[gbm-milstein]
+Frozen tests,test_independent_strong_order_cross_check[additive],PASS,"additive: M=4608 per level; independent 1.049446 99% CI [0.992196, 1.106696] PASS; shared 1.017878 95% CI [1.003002, 1.032447]; max RMS RSE=2.3044%; agreement z=1.3425",tests/test_stochastic/test_independent_order.py::test_independent_strong_order_cross_check[additive]
+Frozen tests,test_independent_strong_order_cross_check[multiplicative-em],PASS,"multiplicative-em: M=4096 per level; independent 0.511173 99% CI [0.496297, 0.526048] PASS; shared 0.516985 95% CI [0.507343, 0.527620]; max RMS RSE=1.3244%; agreement z=0.7414",tests/test_stochastic/test_independent_order.py::test_independent_strong_order_cross_check[multiplicative-em]

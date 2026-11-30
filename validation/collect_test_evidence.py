@@ -131,20 +131,17 @@ def write_summary(
         "",
         "## How order claims are judged",
         "",
-        "The primary gate fits the order on shared Brownian paths and bootstraps "
-        "whole paths across levels. For time-discretisation and coupling "
-        "background, see "
+        "The primary paired bootstrap resamples shared paths. See "
         "[Higham (2001)](https://doi.org/10.1137/S0036144500378302) and "
-        "[Giles (2008)](https://doi.org/10.1287/opre.1070.0496).",
+        "[Giles (2008)](https://doi.org/10.1287/opre.1070.0496) "
+        "for discretisation and coupling. "
+        "[physverify 0.10](https://github.com/rcgiri-physics/physverify/issues/120) "
+        "cross-checks RMS and SE on independent levels, coupling each scheme "
+        "to its reference.",
         "",
-        "The [physverify 0.10 order check]"
-        "(https://github.com/rcgiri-physics/physverify/issues/120) cross-checks claims "
-        "using fresh paths per step size and standard errors of the RMS errors. "
-        "The scheme and reference still share increments within each path.",
-        "",
-        "At equal path counts, the round-41 comparison found that sharing paths "
-        "made the additive Allen–Cahn slope interval about three times narrower. "
-        "The width changed little for GBM Milstein and multiplicative Euler–Maruyama.",
+        "In round 41, coupling narrowed additive Allen–Cahn intervals about 3× "
+        "per path. GBM Milstein and multiplicative Euler–Maruyama intervals "
+        "changed little.",
         "",
         "## Allen–Cahn notebook",
         "",
