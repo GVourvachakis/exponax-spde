@@ -589,9 +589,9 @@ packaging==26.4 \
     # via
     #   matplotlib
     #   pytest
-physverify==0.9.1 \
-    --hash=sha256:0d3ae1a9ff5d9fb5a685411602fb874e0c4e329c4ff43d7b20a190861be1fa9d \
-    --hash=sha256:be94fe4138bd5f7c6b8007143c9f6cca38f9f3f731d4164635b006cf1a9ea690
+physverify==0.10.0 \
+    --hash=sha256:18795bf9241178fca5cbb8ae57656a46f094eb8125cd3368eed9a16a01dafffd \
+    --hash=sha256:f9e79b9e7bbf814055aac20cd970eb43ec32f328d015cb6d7e2a2d4173bc480a
     # via exponax-spde (pyproject.toml)
 pillow==13.0.0 \
     --hash=sha256:02464da86f561f410e13b061ec37c3068a9cb557a095494157742d07b3c24a27 \

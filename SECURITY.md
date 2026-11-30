@@ -11,9 +11,11 @@ installed version in a report.
 
 ## Security posture
 
-See the [OpenSSF Scorecard results](https://scorecard.dev/viewer/?uri=github.com/GVourvachakis/exponax-spde)
-for the repository's security checks. The OpenSSF Best Practices page will be
-linked here once the project ID is available.
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/17335/badge)](https://www.bestpractices.dev/projects/17335)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/GVourvachakis/exponax-spde/badge)](https://scorecard.dev/viewer/?uri=github.com/GVourvachakis/exponax-spde)
+
+The OpenSSF Best Practices passing badge records that the project meets the programme’s passing criteria for open-source development and security practices.
+OpenSSF Scorecard reports automated checks of the repository’s security and software supply chain practices.
 
 ## Response and disclosure
 

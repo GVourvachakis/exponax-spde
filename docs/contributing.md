@@ -12,6 +12,14 @@ poetry run python .github/scripts/build_docs.py
 
 [Release checklist](../CONTRIBUTING.md)
 
+## Project health
+
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/17335/badge)](https://www.bestpractices.dev/projects/17335)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/GVourvachakis/exponax-spde/badge)](https://scorecard.dev/viewer/?uri=github.com/GVourvachakis/exponax-spde)
+
+The OpenSSF Best Practices passing badge records that the project meets the programme’s passing criteria for open-source development and security practices.
+OpenSSF Scorecard reports automated checks of the repository’s security and software supply chain practices.
+
 ## Exponax guides
 
 Use exponax's documentation for

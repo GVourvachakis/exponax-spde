@@ -2633,24 +2633,25 @@ ptyprocess = ">=0.5"
 
 [[package]]
 name = "physverify"
-version = "0.9.1"
+version = "0.10.0"
 description = "Code verification for numerical simulation: test whether simulation code behaves as the mathematics predicts (convergence order, exact and manufactured solutions, conservation laws, time-integration coefficients)."
 optional = true
 python-versions = ">=3.10"
 groups = ["main"]
 markers = "extra == \"test\""
 files = [
-    {file = "physverify-0.9.1-py3-none-any.whl", hash = "sha256:0d3ae1a9ff5d9fb5a685411602fb874e0c4e329c4ff43d7b20a190861be1fa9d"},
-    {file = "physverify-0.9.1.tar.gz", hash = "sha256:be94fe4138bd5f7c6b8007143c9f6cca38f9f3f731d4164635b006cf1a9ea690"},
+    {file = "physverify-0.10.0-py3-none-any.whl", hash = "sha256:f9e79b9e7bbf814055aac20cd970eb43ec32f328d015cb6d7e2a2d4173bc480a"},
+    {file = "physverify-0.10.0.tar.gz", hash = "sha256:18795bf9241178fca5cbb8ae57656a46f094eb8125cd3368eed9a16a01dafffd"},
 ]
 
 [package.dependencies]
 numpy = ">=1.24"
 
 [package.extras]
-dev = ["hypothesis (>=6)", "pytest (>=8)", "pytest-cov (>=6.1)", "ruff (>=0.6)", "sympy (>=1.12)"]
+dev = ["coverage (>=7.10)", "hypothesis (>=6)", "mypy (>=1.10)", "pint (>=0.23)", "pytest (>=8)", "ruff (>=0.6)", "sympy (>=1.12)"]
 docs = ["mkdocs (>=1.6,<2)", "mkdocs-material (>=9.5,<10)", "mkdocstrings[python] (>=1.0.8,<2)"]
 symbolic = ["sympy (>=1.12)"]
+units = ["pint (>=0.23)"]
 
 [[package]]
 name = "pillow"
@@ -4025,4 +4026,4 @@ test = ["jaxlib", "physverify", "pytest", "pytest-cov"]
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.12,<4.0"
-content-hash = "37afe8ee1cfe17667e7664692890bcdea4d567f74f063b58c7e5fe804d770f5f"
+content-hash = "e4f40b596909820c40cfaf8ef43611bce4f305604c9ea1e497de162c7a3eef5c"

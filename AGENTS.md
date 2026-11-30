@@ -77,9 +77,11 @@ and a Strang-split hybrid scaffold. Deterministic behaviour must agree with `exp
 
 ## Numerical-correctness rules (mandatory)
 
-- Keep physverify in the test extra (`>=0.9.1,<0.10`). Run solvers under JIT in
+- Keep physverify in the test extra (`>=0.10.0,<0.11`). Run solvers under JIT in
   float64 and pass only host NumPy arrays of final errors or statistics to physverify.
-  Keep physverify out of runtime and traced JAX code.
+  Keep physverify out of runtime and traced JAX code. Use `check_order_mc` only
+  with independent paths across step sizes. Couple the scheme and reference
+  within each path. The shared-path paired bootstrap remains the primary gate.
 - Derive verification references from the physics and keep standard-error-based checks
   primary. Verification tests use only the public `exponax_spde` API and installed
   `exponax`.

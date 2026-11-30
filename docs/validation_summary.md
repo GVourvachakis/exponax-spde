@@ -4,10 +4,16 @@
 
 | Area | PASS | DIAGNOSTIC | INCONCLUSIVE | FAIL |
 | --- | --- | --- | --- | --- |
-| Allen–Cahn notebook | 47 | 2 | 0 | 0 |
-| Frozen tests | 423 | 13 | 0 | 0 |
+| Allen–Cahn notebook | 49 | 2 | 0 | 0 |
+| Frozen tests | 430 | 13 | 0 | 0 |
 
 **PASS** meets the gate. **DIAGNOSTIC** is descriptive. **INCONCLUSIVE** leaves the signal or resolution unresolved. **FAIL** misses the gate.
+
+## How order claims are judged
+
+The primary paired bootstrap resamples shared paths. See [Higham (2001)](https://doi.org/10.1137/S0036144500378302) and [Giles (2008)](https://doi.org/10.1287/opre.1070.0496) for discretisation and coupling. [physverify 0.10](https://github.com/rcgiri-physics/physverify/issues/120) cross-checks RMS and SE on independent levels, coupling each scheme to its reference.
+
+In round 41, coupling narrowed additive Allen–Cahn intervals about 3× per path. GBM Milstein and multiplicative Euler–Maruyama intervals changed little.
 
 ## Allen–Cahn notebook
 
@@ -17,7 +23,7 @@
 
 ??? info "Notebook provenance"
 
-    Executed commit `5cdcaf416d234c4dc469d192ab8323a3967920ce` · executed library tree `2807c0a9d22cf4253d606adfd9e332ba484e1f40` · library clean · notebook source commit `5cdcaf416d234c4dc469d192ab8323a3967920ce` · 2026-11-30 · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.4.0 · CPU float64.
+    Executed commit `1103a73ab464bf3c4fafee035c42e86afabf0434` · executed library tree `2807c0a9d22cf4253d606adfd9e332ba484e1f40` · library clean · notebook source commit `1103a73ab464bf3c4fafee035c42e86afabf0434` · 2026-11-30 · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.5.0.dev0 · CPU float64.
 
 ??? example "§1 · Deterministic parity"
 
@@ -76,6 +82,8 @@
     | §11 #20 N=32 Milstein | PASS | order 1.0082, paired 95% [0.9980, 1.0190], band [0.8, 1.25], physverify PASS |
     | §11 geometric Brownian Euler–Maruyama | PASS | order 0.5185, paired 95% [0.4936, 0.5448], band [0.4, 0.65], physverify PASS |
     | §11 geometric Brownian Milstein | PASS | order 0.9949, paired 95% [0.9670, 1.0225], band [0.85, 1.2], physverify PASS |
+    | §11 independent GBM Milstein | PASS | M=6912/level, p=0.99727, 99% CI [0.97207, 1.02246], MC PASS, max RMS RSE=3.001%, agreement z=0.418 |
+    | §11 independent Allen–Cahn Euler–Maruyama | PASS | M=4096/level, p=0.51117, 99% CI [0.49630, 0.52605], MC PASS, max RMS RSE=1.324%, agreement z=0.739 |
 
 ??? example "Schemes"
 
@@ -127,7 +135,7 @@
 
 ??? info "Test provenance"
 
-    Executed commit `5cdcaf416d234c4dc469d192ab8323a3967920ce` · executed library tree `2807c0a9d22cf4253d606adfd9e332ba484e1f40` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.4.0, equinox 0.13.8 · CPU, x64 enabled.
+    Executed commit `1103a73ab464bf3c4fafee035c42e86afabf0434` · executed library tree `2807c0a9d22cf4253d606adfd9e332ba484e1f40` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.5.0.dev0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.
 
 ??? example "Frozen tests by module"
 
@@ -148,5 +156,6 @@
     | test_bounded | 136 | 0 | 0 | 0 |
     | test_bounded_convergence | 1 | 1 | 0 | 0 |
     | test_vector_burgers | 20 | 0 | 0 | 0 |
+    | test_independent_order | 7 | 0 | 0 | 0 |
 
 The CSV preserves each pytest node id. An em dash records empty output.

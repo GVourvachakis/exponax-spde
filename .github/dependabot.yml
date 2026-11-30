@@ -17,6 +17,7 @@ updates:
     ignore:
       # Issue #47 manages the physverify upgrade.
       - dependency-name: physverify
+        update-types: ["version-update:semver-minor", "version-update:semver-major"]
   - package-ecosystem: pip
     directory: /requirements/ci
     schedule:

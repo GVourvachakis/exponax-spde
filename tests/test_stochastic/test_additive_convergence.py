@@ -7,20 +7,9 @@ from exponax import fft, ifft, spectral
 from exponax_spde.stepper import StochasticAllenCahn
 
 
-@pytest.mark.slow
-def test_coupled_additive_strong_order():
-    """Order near one for smooth additive increments at this fixed grid.
-
-    A local drift quadrature defect has mean O(h²) and centred RMS
-    O(h**1.5). Over O(1/h) steps the mean and accumulated martingale
-    RMS are O(h). The paired 95% slope lower bound must exceed 0.75.
-    The first reference step is 1/8 of the smallest measured step.
-    Its difference from a reference twice as fine must be below 20%
-    of the smallest measured error, allowing for sampling error.
-    """
-    n, batch, paths, finest_steps, end = 32, 256, 4096, 2048, 0.25
+def additive_order_samples(key, paths, factors=(128, 64, 32, 16, 2)):
+    n, batch, finest_steps, end = 32, 256, 2048, 0.25
     h = end / finest_steps
-    factors = (128, 64, 32, 16, 2)
     config = dict(
         diffusivity=0.05,
         lambda_=1.0,
@@ -91,14 +80,29 @@ def test_coupled_additive_strong_order():
             ),
         ), squared_error(ref, finer)
 
-    by_batch = [
-        run_batch(k) for k in jax.random.split(jax.random.PRNGKey(806), paths // batch)
-    ]
+    by_batch = [run_batch(k) for k in jax.random.split(key, paths // batch)]
     errors = np.concatenate([np.asarray(a) for a, _ in by_batch], axis=-1)
     reference_errors = np.concatenate([np.asarray(b) for _, b in by_batch])
+    return np.array(factors[:-1]) * h, errors, reference_errors
+
+
+@pytest.mark.slow
+def test_coupled_additive_strong_order():
+    """Order near one for smooth additive increments at this fixed grid.
+
+    A local drift quadrature defect has mean O(h²) and centred RMS
+    O(h**1.5). Over O(1/h) steps the mean and accumulated martingale
+    RMS are O(h). The paired 95% slope lower bound must exceed 0.75.
+    The first reference step is 1/8 of the smallest measured step.
+    Its difference from a reference twice as fine must be below 20%
+    of the smallest measured error, allowing for sampling error.
+    """
+    paths = 4096
+    times, errors, reference_errors = additive_order_samples(
+        jax.random.PRNGKey(806), paths
+    )
     # Retain one squared error per path and level. Re-sample joint path indices
     # across levels, in batches, so uncertainty respects the coupling.
-    times = np.array(factors[:-1]) * h
     x = np.log(times)
     x = (x - x.mean()) / np.sum((x - x.mean()) ** 2)
     rng = np.random.default_rng(812)

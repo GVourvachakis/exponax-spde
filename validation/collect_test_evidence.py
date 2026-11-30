@@ -27,6 +27,7 @@ TEST_FILES = (
     "test_bounded.py",
     "test_bounded_convergence.py",
     "test_vector_burgers.py",
+    "test_independent_order.py",
 )
 DIAGNOSTICS = {
     "test_split_coupled_order_diagnostic",
@@ -128,6 +129,20 @@ def write_summary(
         "**INCONCLUSIVE** leaves the signal or resolution unresolved. "
         "**FAIL** misses the gate.",
         "",
+        "## How order claims are judged",
+        "",
+        "The primary paired bootstrap resamples shared paths. See "
+        "[Higham (2001)](https://doi.org/10.1137/S0036144500378302) and "
+        "[Giles (2008)](https://doi.org/10.1287/opre.1070.0496) "
+        "for discretisation and coupling. "
+        "[physverify 0.10](https://github.com/rcgiri-physics/physverify/issues/120) "
+        "cross-checks RMS and SE on independent levels, coupling each scheme "
+        "to its reference.",
+        "",
+        "In round 41, coupling narrowed additive Allen–Cahn intervals about 3× "
+        "per path. GBM Milstein and multiplicative Euler–Maruyama intervals "
+        "changed little.",
+        "",
         "## Allen–Cahn notebook",
         "",
         "[Methods and reproducible code]"
@@ -227,7 +242,15 @@ def main():
     if jax.default_backend() != "cpu" or not jax.config.jax_enable_x64:
         raise RuntimeError("The evidence requires CPU float64.")
 
-    packages = ("jax", "jaxlib", "numpy", "exponax", "exponax-spde", "equinox")
+    packages = (
+        "jax",
+        "jaxlib",
+        "numpy",
+        "exponax",
+        "exponax-spde",
+        "equinox",
+        "physverify",
+    )
     versions = ", ".join(f"{name} {version(name)}" for name in packages)
     evidence = Evidence()
     paths = [f"tests/test_stochastic/{name}" for name in TEST_FILES]
