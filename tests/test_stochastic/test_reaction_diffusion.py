@@ -59,20 +59,23 @@ def oracle_case(scheme, d):
     y = np.fft.irfftn(mask * u, s=(n,) * d, axes=axes)
     f = np.sin(y)
     F = np.fft.rfftn(f, axes=axes) * mask
-    tangent = np.fft.irfftn(
-        mask * (h**2 / 2 * (linear * u + F) + integral), s=(n,) * d, axes=axes
-    )
-    weights = np.full(n // 2 + 1, 2)
-    weights[[0, -1]] = 1
-    # Raw per-mode rate N^d sigma² q/dx^d; inverse squares divide by N^(2d).
-    c = sigma**2 * np.sum(weights * (1 + k_sq) ** -alpha * mask) / LENGTH**d
-    body = h * f + np.cos(y) * tangent - h**2 / 4 * f * c
-    correction = np.fft.rfftn(body, axes=axes) * mask
-    if scheme == "ewp":
-        correction = correction + dw + linear * (integral - h / 2 * dw)
-    expected = np.exp(h * linear) * u + np.exp(h / 2 * linear) * correction
-    if scheme == "ewp_ou":
-        expected = expected + ou
+    if scheme == "etdrk":
+        expected = np.exp(h * linear) * u + np.expm1(h * linear) / linear * F + ou
+    else:
+        tangent = np.fft.irfftn(
+            mask * (h**2 / 2 * (linear * u + F) + integral), s=(n,) * d, axes=axes
+        )
+        weights = np.full(n // 2 + 1, 2)
+        weights[[0, -1]] = 1
+        # Raw per-mode rate N^d sigma² q/dx^d; inverse squares divide by N^(2d).
+        c = sigma**2 * np.sum(weights * (1 + k_sq) ** -alpha * mask) / LENGTH**d
+        body = h * f + np.cos(y) * tangent - h**2 / 4 * f * c
+        correction = np.fft.rfftn(body, axes=axes) * mask
+        if scheme == "ewp":
+            correction = correction + dw + linear * (integral - h / 2 * dw)
+        expected = np.exp(h * linear) * u + np.exp(h / 2 * linear) * correction
+        if scheme == "ewp_ou":
+            expected = expected + ou
     return (n, h, nu, r, sigma, alpha), u, (dw, integral, ou), expected
 
 
@@ -87,10 +90,10 @@ def advance_with_supplied(scheme, d, params, u, draws):
     return np.asarray(jax.jit(lambda y, w: model.step_with_increment(y, w))(u, inc))
 
 
-@pytest.mark.parametrize("scheme", EWP)
+@pytest.mark.parametrize("scheme", ("etdrk", *EWP))
 @pytest.mark.parametrize("d", (1, 2))
-def test_ewp_numpy_step(scheme, d):
-    """Use a supplied draw and an independent NumPy rFFT Taylor step."""
+def test_supplied_increment_numpy_step(scheme, d):
+    """Use supplied noise and independent NumPy rFFT drift formulae."""
     params, u, draws, expected = oracle_case(scheme, d)
     actual = advance_with_supplied(scheme, d, params, u, draws)
     error = np.max(np.abs(actual - expected)) / np.max(np.abs(expected))
