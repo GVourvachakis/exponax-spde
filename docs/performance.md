@@ -25,10 +25,12 @@ before importing JAX to allocate on demand, or limit the pool with
 
 ## NVIDIA T4 benchmark
 
-NVIDIA T4, CUDA 12.9, JAX 0.12.1, 2026-12-01. Rates are member steps/s
+NVIDIA T4, CUDA 12.9 libraries, driver 580.82.07, JAX 0.12.1, 2026-12-01.
+Rates are member steps/s
 on the T4 and a 2.00 GHz Intel Xeon CPU in the same runtime. Each value
 is the median of seven 30-step samples after JIT warm-up, timed with
-device synchronisation.
+device synchronisation. The CPU core count was not recorded; treat the CPU
+column as a same-runtime reference, not a tuned CPU baseline.
 
 | Stepper | Grid, batch | CPU float64 | T4 float64 | CPU float32 | T4 float32 |
 | --- | --- | ---: | ---: | ---: | ---: |
@@ -36,6 +38,10 @@ device synchronisation.
 | Allen–Cahn | 64^2, 16 | 5,991 | 27,969 | 5,998 | 70,944 |
 | Vector Burgers | 24^3, 8 | 362 | 4,502 | 406 | 15,298 |
 | Bounded Cahn–Hilliard | 64^2, 16 | 2,621 | 26,771 | 4,850 | 53,360 |
+
+The T4's peak FP64 rate is about 1/32 of its FP32 rate. In these measurements,
+float32 was 1.3–3.4× faster than float64 on the T4.
+[NVIDIA compute capability 7.5](https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/compute-capabilities.html).
 
 [Benchmark conditions and numerical checks (#113)](https://github.com/GVourvachakis/exponax-spde/issues/113).
 
