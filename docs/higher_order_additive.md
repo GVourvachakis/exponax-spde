@@ -224,7 +224,9 @@ At zero noise the update agrees bit for bit with ETDRK at the same order.
     respectively. Their adjacent-level slopes decreased to 1.52 and 1.56.
     Quadratic and cubic drifts lack global Lipschitz bounds, and explicit
     schemes can lose moment bounds. These finite-grid studies are
-    diagnostic. Hutzenthaler, Jentzen and Kloeden establish a moment
+    diagnostic. The standalone driver is
+    `tests/test_stochastic/periodic_taylor_study.py`. Hutzenthaler, Jentzen
+    and Kloeden establish a moment
     divergence result for Euler under superlinear growth.
     [Paper](https://doi.org/10.1098/rspa.2010.0348) · [Open text](https://arxiv.org/abs/0905.0273)
 

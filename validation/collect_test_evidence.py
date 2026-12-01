@@ -36,7 +36,6 @@ TEST_FILES = (
     "test_taylor_order.py",
     "test_additive_amplitudes.py",
     "test_taylor_extension.py",
-    "test_periodic_taylor_order.py",
 )
 DIAGNOSTICS = {
     "test_split_coupled_order_diagnostic",
@@ -46,7 +45,6 @@ DIAGNOSTICS = {
     "test_bounded_conditional_ito_budget",
     "test_additive_wagner_platen_order[B128]",
     "test_taylor_spatial_resolution_diagnostic",
-    "test_periodic_taylor_order_diagnostic",
     "test_taylor_smooth_noise_diagnostic",
 }
 

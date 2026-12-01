@@ -1,12 +1,12 @@
 """Fixed-grid diagnostics with common reference paths and joint coarsening."""
 
+from argparse import ArgumentParser
 from functools import lru_cache
 
 import exponax as ex
 import jax
 import jax.numpy as jnp
 import numpy as np
-import pytest
 from test_taylor_extension import CLASSES, LENGTH
 from test_wagner_platen_order import HS, LEVELS, bootstrap_slopes, display, statistics
 
@@ -176,7 +176,7 @@ def report_diagnostic(index, squared):
         )
 
 
-@pytest.mark.slow
-@pytest.mark.parametrize("index", range(len(CLASSES)), ids=list(CLASSES))
-def test_periodic_taylor_order_diagnostic(index):
-    extension_diagnostic(index)
+if __name__ == "__main__":
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("case", choices=NAMES)
+    extension_diagnostic(NAMES.index(parser.parse_args().case))
