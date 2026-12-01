@@ -57,20 +57,22 @@ is refined and strong rates under rough noise require separate analysis.
 
 ## Transform counts
 
-From a Fourier state, each ETDRK drift stage uses one inverse and one forward
-transform. Each EWP update uses two inverse and two forward transforms for
-the common correction. Keyed sampling adds one transform for ETDRK, two for
-EWP and three for EWP OU. Replay with supplied increments omits those sampling
-transforms.
+??? example "FFT counts and how to count them"
 
-| Scheme | Keyed FFTs per Fourier step | Supplied increment FFTs |
-| --- | ---: | ---: |
-| ETDRK1 | 3 | 2 |
-| ETDRK2 | 5 | 4 |
-| ETDRK3 | 7 | 6 |
-| ETDRK4 | 9 | 8 |
-| EWP | 6 | 4 |
-| EWP OU | 7 | 4 |
+    From a Fourier state, each ETDRK drift stage uses one inverse and one forward
+    transform. Each EWP update uses two inverse and two forward transforms for
+    the common correction. Keyed sampling adds one transform for ETDRK, two for
+    EWP and three for EWP OU. Replay with supplied increments omits those sampling
+    transforms.
+
+    | Scheme | Keyed FFTs per Fourier step | Supplied increment FFTs |
+    | --- | ---: | ---: |
+    | ETDRK1 | 3 | 2 |
+    | ETDRK2 | 5 | 4 |
+    | ETDRK3 | 7 | 6 |
+    | ETDRK4 | 9 | 8 |
+    | EWP | 6 | 4 |
+    | EWP OU | 7 | 4 |
 
 ## Frozen fixed-grid results
 
@@ -94,8 +96,22 @@ $\nu=0.05,\ \alpha=4$ and regime B has $\nu=2,\ \alpha=1.5$.
 | B64 | etdrk1 | 0.992 [0.983, 1.002] | 0.86% | 0.006219 | PASS |
 | B128 | ewp_ou | 1.510 [1.486, 1.533] | 1.93% | 0.0002014 | DIAGNOSTIC |
 
-All eight gated slopes also passed the independent-level 99% interval test.
-Their largest agreement z was 1.56 and their largest observed RMS RSE
-was 2.04%. The diagnostic ETDRK2 slopes stayed near one. The weaker tail
-decay in regime B reduced the original EWP slope at this grid.
-[Measured costs](performance.md#cpu-workprecision-for-additive-schemes).
+All eight gated slopes passed the independent-level 99% interval test.
+The [frozen evidence](validation_evidence.csv) lists the
+`test_independent_wagner_platen_order` node IDs for A64, A128 and B64.
+The largest agreement z was 1.56 and the largest observed RMS RSE was 2.04%.
+The diagnostic ETDRK2 slopes stayed near one.
+
+In regime B the formal noise-regularity ceiling for EWP is
+$\min(3/2,(2\cdot1.5-1)/4+1/2)=1.0$. The strict inequality would
+require an exponent below 1, outside BJK's theorem range of $[1,3/2)$.
+The measured slope of 1.018 [1.014, 1.022] is consistent with order one
+at this grid. Regime B falls outside the
+sufficient smoothness rule for order $3/2$. The EWP OU slope of 1.52 is a
+fixed-grid result. Its finest-step errors at $N=64$ and $N=128$ differ by
+less than 4%.
+
+At the finest step, EWP OU has about 32 times lower RMS than ETDRK1 at
+about 2.4 times the cost per step. Extrapolating the order-one ETDRK1
+error and a constant per-step cost, ETDRK1 would cost about 13–14 times
+as much at equal RMS. [Measured costs](performance.md#cpu-workprecision-for-additive-schemes).
