@@ -36,6 +36,7 @@ TEST_FILES = (
     "test_taylor_order.py",
     "test_additive_amplitudes.py",
     "test_taylor_extension.py",
+    "test_exact_multiplicative_reference.py",
 )
 DIAGNOSTICS = {
     "test_split_coupled_order_diagnostic",
