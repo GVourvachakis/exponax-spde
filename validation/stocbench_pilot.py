@@ -1,0 +1,586 @@
+"""Independent Fourier–Galerkin work–precision pilot with directional forcing.
+
+Use JAX_ENABLE_X64=1. On CPU, expose eight logical devices for independent
+paths. Each checkpoint contains only a frame boundary or terminal statistics.
+"""
+
+import csv
+import json
+import subprocess
+from argparse import ArgumentParser
+from decimal import Decimal, localcontext
+from functools import lru_cache
+from hashlib import sha256
+from importlib.metadata import version
+from pathlib import Path
+from time import perf_counter
+
+import exponax as ex
+import jax
+import jax.numpy as jnp
+import numpy as np
+
+from exponax_spde import StochasticNavierStokesVorticity
+from exponax_spde.noise import Modes
+
+N, L, NU, ALPHA, EPS = 64, 2 * np.pi, 0.001, 0.1, 1.0
+FRAME, PATHS, BATCH = 0.5, 64, 8
+SPIN, STABILITY, BUDGET, REPEATS = 100, 20, 200, 7
+SPIN_M, EM_M, FINE_M = 8, 12, 13
+SEEDS = {"spin": 4801, "strong": 4802, "stability": 4803, "budget": 4804}
+DIRECTIONS = ((6, 0), (7, 0), (5, 5), (8, 8))
+METHODS = {
+    "ETDRK1": ("etdrk", 1),
+    "ETDRK2": ("etdrk", 2),
+    "Taylor2": ("etdrk_taylor", 2),
+    "Taylor4": ("etdrk_taylor", 4),
+}
+REFERENCE = ("Taylor4", FINE_M)
+BASELINE = ("EM", EM_M)
+LEVELS = tuple(range(2, 10))
+PREREG = "ce86b4062a50157f1d323a3569131d53b668ed08094a55d0bf4c09ff2ff1bd6b"
+
+
+def step_size(level):
+    return FRAME / 2**level
+
+
+def stepper(level, scheme="etdrk_taylor", order=4):
+    return StochasticNavierStokesVorticity(
+        2,
+        L,
+        N,
+        step_size(level),
+        diffusivity=NU,
+        drag=-ALPHA,
+        order=order,
+        scheme=scheme,
+        dealiasing_fraction=2 / 3,
+        sigma=EPS,
+        noise_spectrum=Modes(DIRECTIONS, [L**2 / 2] * len(DIRECTIONS), reflect=False),
+    )
+
+
+@lru_cache
+def geometry():
+    derivative = ex.spectral.build_derivative_operator(2, L, N)
+    nonlinear = ex.nonlin_fun.VorticityConvection2d(
+        2,
+        N,
+        derivative_operator=derivative,
+        dealiasing_fraction=2 / 3,
+    )
+    radius2 = -jnp.sum(derivative**2, axis=0).real
+    linear = -ALPHA - NU * radius2
+    return nonlinear, radius2, linear
+
+
+def expand(compact):
+    x, y = jnp.asarray(DIRECTIONS).T
+    hat = jnp.zeros((1, N, N // 2 + 1), dtype=compact.dtype)
+    return hat.at[0, x, y].set(compact).at[0, -x[:2], 0].set(compact[:2].conj())
+
+
+def ou_coefficients(level):
+    # Orthogonal projection onto 1 and sqrt(3)(2s-1) on [0,1].
+    rows = []
+    with localcontext() as ctx:
+        ctx.prec = 70
+        for x, y in DIRECTIONS:
+            h = Decimal(step_size(level))
+            z = -(Decimal(str(ALPHA)) + Decimal(str(NU)) * (x * x + y * y)) * h
+            a = (z.exp() - 1) / z
+            b = Decimal(3).sqrt() * (2 * (z.exp() * (z - 1) + 1) / z**2 - a)
+            residual = ((2 * z).exp() - 1) / (2 * z) - a * a - b * b
+            rows.append((float(a), float(b), float(residual.sqrt())))
+    return jnp.asarray(rows).T
+
+
+def many_paths(function):
+    if jax.local_device_count() == BATCH:
+        return jax.pmap(function)
+    return jax.jit(jax.vmap(function))
+
+
+@lru_cache
+def fine_draw(level):
+    a, b, residual = ou_coefficients(level)
+    h = step_size(level)
+    scale = EPS * N**2 / 2 * np.sqrt(h)
+
+    def one(key):
+        normals = jax.random.normal(key, (2**level, len(DIRECTIONS), 3, 2), jnp.float64)
+        x, y, z = (normals[..., 0] + 1j * normals[..., 1]).transpose(2, 0, 1)
+        return scale * jnp.stack(
+            (x, h * (x + y / jnp.sqrt(3.0)) / 2, a * x + b * y + residual * z), axis=1
+        )
+
+    return many_paths(one)
+
+
+def frame_keys(seed, offset, frame):
+    root = jax.random.key(seed, impl="threefry2x32")
+    return jax.vmap(lambda i: jax.random.fold_in(jax.random.fold_in(root, i), frame))(
+        jnp.arange(offset, offset + BATCH)
+    )
+
+
+@lru_cache
+def compact_coarsener(fine_level, level):
+    ratio = 2 ** (fine_level - level)
+    tau = step_size(fine_level) * jnp.arange(ratio - 1, -1, -1)[:, None]
+    symbol = -ALPHA - NU * jnp.sum(jnp.asarray(DIRECTIONS) ** 2, axis=1)
+    weights = jnp.exp(tau * symbol)
+
+    def one(fine):
+        grouped = fine.reshape(-1, ratio, 3, len(DIRECTIONS))
+        w, integral, ou = grouped.transpose(2, 0, 1, 3)
+        return jnp.stack(
+            (w.sum(1), (integral + tau * w).sum(1), (ou * weights).sum(1)), axis=1
+        )
+
+    return many_paths(one)
+
+
+def euler(omega, w, h):
+    nonlinear, _, symbol = geometry()
+    return omega + h * (symbol * omega + nonlinear(omega)) + w
+
+
+@lru_cache
+def frame_solver(method, level):
+    if method == "EM":
+
+        def advance(omega, kick):
+            return euler(omega, expand(kick[0]), step_size(level)), None
+    else:
+        scheme, order = METHODS[method]
+        solver = stepper(level, scheme, order)
+        if scheme == "etdrk":
+
+            def advance(omega, kick):
+                return solver.step_with_increment(omega, expand(kick[2])), None
+        else:
+            template = jax.tree.structure(solver.sample_increment(jax.random.key(0)))
+
+            def advance(omega, kick):
+                triple = jax.tree.unflatten(
+                    template, tuple(expand(leaf) for leaf in kick)
+                )
+                return solver.step_with_increment(omega, triple), None
+
+    def frame(omega, kicks):
+        return jax.lax.scan(advance, omega, kicks)[0]
+
+    return many_paths(frame)
+
+
+@lru_cache
+def measures():
+    nonlinear, radius2, _ = geometry()
+    multiplicity = jnp.full((N // 2 + 1,), 2).at[0].set(1)
+    if N % 2 == 0:
+        multiplicity = multiplicity.at[-1].set(1)
+    enstrophy_weight = multiplicity / (2 * N**4)
+    keep = nonlinear.dealiasing_mask[0]
+    shells = jnp.floor(jnp.sqrt(radius2) + 0.5).astype(jnp.int32)
+    shell_count = int(jnp.max(jnp.where(keep, shells, 0))) + 1
+    inverse = jnp.where(radius2 == 0, 0, 1 / jnp.where(radius2 == 0, 1, radius2))
+
+    def one(omega):
+        power = enstrophy_weight * abs(omega[0]) ** 2
+        ezp = jnp.stack(((inverse * power).sum(), power.sum(), (radius2 * power).sum()))
+        radial = jax.ops.segment_sum(
+            jnp.where(keep, power, 0).ravel(), shells.ravel(), shell_count
+        )
+        field = ex.ifft(omega, num_spatial_dims=2, num_points=N)
+        return ezp, radial, jnp.max(jnp.abs(field))
+
+    def squared_error(omega, ref):
+        return (2 * L**2 * enstrophy_weight * abs(omega[0] - ref[0]) ** 2).sum()
+
+    return many_paths(one), many_paths(squared_error)
+
+
+def check_formulae():
+    """Check the public coarsener, direct OU moments, and an independent EM step."""
+    nonlinear, radius2, _ = geometry()
+    _, radius2 = np.asarray(nonlinear.dealiasing_mask[0]), np.asarray(radius2)
+    kx = np.fft.fftfreq(N, 1 / N)[:, None]
+    ky = np.fft.rfftfreq(N, 1 / N)[None, :]
+    keep = (abs(kx) <= int(N / 3 - 1)) & (abs(ky) <= int(N / 3 - 1))
+    np.testing.assert_array_equal(np.asarray(nonlinear.dealiasing_mask[0]), keep)
+    rng = np.random.default_rng(4800)
+    state = np.fft.rfft2(rng.normal(size=(1, N, N))) * keep
+    stream = -state / np.where(radius2, radius2, 1)
+    velocity_x, velocity_y = (
+        np.fft.irfft2(1j * ky * stream),
+        np.fft.irfft2(-1j * kx * stream),
+    )
+    dx, dy = np.fft.irfft2(1j * kx * state), np.fft.irfft2(1j * ky * state)
+    kick = expand(jnp.asarray(rng.normal(size=4) + 1j * rng.normal(size=4)))
+    h = step_size(EM_M)
+    oracle = (
+        state
+        + h
+        * (
+            (-NU * radius2 - ALPHA) * state
+            - keep * np.fft.rfft2(velocity_x * dx + velocity_y * dy)
+        )
+        + np.asarray(kick)
+    )
+    observed = np.asarray(jax.jit(euler)(jnp.asarray(state), kick, h))
+    assert np.max(abs(oracle - observed)) / np.max(abs(oracle)) <= 1e-13
+
+    a, b, residual = np.asarray(ou_coefficients(FINE_M))
+    z = step_size(FINE_M) * (-ALPHA - NU * np.sum(np.asarray(DIRECTIONS) ** 2, axis=1))
+    np.testing.assert_allclose(a, np.expm1(z) / z, rtol=2e-15)
+    np.testing.assert_allclose(
+        a * a + b * b + residual * residual, np.expm1(2 * z) / (2 * z), rtol=2e-15
+    )
+    model = stepper(FINE_M)
+    tree = jax.tree.structure(model.sample_increment(jax.random.key(0)))
+    compact = fine_draw(FINE_M)(frame_keys(4800, 0, 0))
+    for level in (12, 9, 6):
+        ratio = 2 ** (FINE_M - level)
+        first = compact[0, :ratio]
+        expanded = jax.vmap(jax.vmap(expand))(first)
+        supplied = jax.tree.unflatten(tree, tuple(expanded.transpose(1, 0, 2, 3, 4)))
+        expected = model.coarsen_increments(supplied)
+        actual = jax.vmap(expand)(compact_coarsener(FINE_M, level)(compact)[0, 0])
+        np.testing.assert_allclose(
+            np.asarray(actual),
+            np.stack(jax.tree.leaves(expected)),
+            atol=1e-12,
+            rtol=1e-13,
+        )
+    print(
+        "EM NumPy replay, directional OU covariance, public coarsening and mask match.",
+        flush=True,
+    )
+
+
+def checkpoint(path, **values):
+    temporary = path.with_suffix(".tmp")
+    with temporary.open("wb") as stream:
+        np.savez(stream, **values)
+    temporary.replace(path)
+
+
+def spinup(root):
+    path = root / "spin.npz"
+    state = np.zeros((PATHS, 1, N, N // 2 + 1), dtype=np.complex128)
+    series = np.zeros((SPIN + 1, 3))
+    start = 0
+    if path.exists():
+        with np.load(path) as saved:
+            start, state, series = int(saved["frame"]), saved["state"], saved["series"]
+    frame = frame_solver("Taylor4", SPIN_M)
+    stats, _ = measures()
+    for i in range(start, SPIN):
+        summaries, maxima = [], []
+        for offset in range(0, PATHS, BATCH):
+            chunk = slice(offset, offset + BATCH)
+            kicks = fine_draw(SPIN_M)(frame_keys(SEEDS["spin"], offset, i))
+            next_state = frame(state[chunk], kicks)
+            ezp, _, peak = jax.device_get(stats(next_state))
+            state[chunk] = np.asarray(next_state)
+            summaries.append(ezp[:, :2])
+            maxima.append(peak.max())
+        series[i + 1, :2] = np.concatenate(summaries).mean(0)
+        series[i + 1, 2] = max(maxima)
+        assert np.isfinite(series[i + 1]).all(), "Spin-up failed."
+        checkpoint(path, frame=i + 1, state=state, series=series)
+        if (i + 1) % 10 == 0:
+            print(
+                f"spin-up {i + 1}/{SPIN}; E, Z, max = {series[i + 1].tolist()}",
+                flush=True,
+            )
+    return state, series
+
+
+def one_frame(root, states):
+    configs = [*((method, level) for method in METHODS for level in LEVELS), BASELINE]
+    _, squared = measures()
+    chunks = []
+    for offset in range(0, PATHS, BATCH):
+        path = root / f"strong-{offset}.npz"
+        if not path.exists():
+            initial = states[offset : offset + BATCH]
+            fine = fine_draw(FINE_M)(frame_keys(SEEDS["strong"], offset, 0))
+            ref = frame_solver(*REFERENCE)(initial, fine)
+            errors = []
+            for method, level in configs:
+                kicks = compact_coarsener(FINE_M, level)(fine)
+                terminal = frame_solver(method, level)(initial, kicks)
+                errors.append(np.asarray(squared(terminal, ref)))
+            checkpoint(path, errors=np.asarray(errors))
+            print(f"one-frame errors {offset + BATCH}/{PATHS}", flush=True)
+        with np.load(path) as data:
+            chunks.append(data["errors"])
+    return dict(zip(configs, np.concatenate(chunks, axis=1), strict=True))
+
+
+def stability(root, states, spin_peak):
+    result = {}
+    largest = {}
+    stats, _ = measures()
+    for method in (*METHODS, "EM"):
+        for level in LEVELS if method != "EM" else (EM_M,):
+            path = root / f"stability-{method}-{level}.npz"
+            start, state, peak = 0, states.copy(), spin_peak
+            if path.exists():
+                with np.load(path) as old:
+                    start, state, peak = (
+                        int(old["frame"]),
+                        old["state"],
+                        float(old["peak"]),
+                    )
+            validate = frame_solver(method, level)
+            for i in range(start, STABILITY):
+                if not np.isfinite(peak) or peak >= 10 * spin_peak:
+                    break
+                for offset in range(0, PATHS, BATCH):
+                    take = slice(offset, offset + BATCH)
+                    fine = fine_draw(FINE_M)(frame_keys(SEEDS["stability"], offset, i))
+                    kicks = compact_coarsener(FINE_M, level)(fine)
+                    next_state = validate(state[take], kicks)
+                    _, _, maximum = stats(next_state)
+                    state[take] = np.asarray(next_state)
+                    largest_step = float(jnp.max(maximum))
+                    peak = (
+                        max(peak, largest_step) if np.isfinite(largest_step) else np.inf
+                    )
+                start = i + 1
+                checkpoint(path, frame=start, state=state, peak=peak)
+            stable = np.isfinite(peak) and peak < 10 * spin_peak and start == STABILITY
+            result[method, level] = start, peak, int(stable)
+            print(
+                f"stability {method}/{level}: frame {start}, "
+                f"max={peak:.6g}, stable={stable}",
+                flush=True,
+            )
+            if stable:
+                largest[method] = level
+                break
+    return result, largest
+
+
+def timings(root, states, errors, largest):
+    path = root / "timings.npz"
+    configs = [
+        cfg
+        for cfg, values in errors.items()
+        if cfg[0] in largest and cfg[1] >= largest[cfg[0]] and np.isfinite(values).all()
+    ]
+    if not path.exists():
+        fine = fine_draw(FINE_M)(frame_keys(SEEDS["strong"], 0, 0))
+        kicks = {
+            m: jax.block_until_ready(compact_coarsener(FINE_M, m)(fine))
+            for m in sorted(set(m for _, m in configs))
+        }
+        initial = states[:BATCH]
+
+        def run(index):
+            return jax.block_until_ready(
+                frame_solver(*configs[index])(initial, kicks[configs[index][1]])
+            )
+
+        for index in range(len(configs)):
+            run(index)
+        seconds = np.zeros((len(configs), REPEATS))
+        for rep in range(REPEATS):
+            for index in np.roll(np.arange(len(configs)), -rep):
+                before = perf_counter()
+                run(index)
+                seconds[index, rep] = perf_counter() - before
+            print(f"timing repetition {rep + 1}/{REPEATS}", flush=True)
+        checkpoint(path, seconds=seconds)
+    with np.load(path) as data:
+        return dict(zip(configs, data["seconds"], strict=True))
+
+
+def budgets(root, states, largest):
+    configs = sorted(
+        set(largest.items()) | {(name, EM_M) for name in (*METHODS, "EM")} | {REFERENCE}
+    )
+    stats, _ = measures()
+    results = {}
+    for method, level in configs:
+        path = root / f"budget-{method}-{level}.npz"
+        start, state, series, spectra = 0, states[:BATCH], [], []
+        if path.exists():
+            with np.load(path) as old:
+                start, state = int(old["frame"]), old["state"]
+                series, spectra = list(old["series"]), list(old["spectra"])
+        if start and not np.isfinite(series[-1]).all():
+            results[method, level] = np.asarray(series), np.asarray(spectra)
+            continue
+        for i in range(start, BUDGET):
+            fine = fine_draw(FINE_M)(frame_keys(SEEDS["budget"], 0, i))
+            kicks = fine if level == FINE_M else compact_coarsener(FINE_M, level)(fine)
+            state = frame_solver(method, level)(state, kicks)
+            values, shell, _ = jax.device_get(stats(state))
+            series.append(values)
+            spectra.append(shell)
+            checkpoint(
+                path,
+                frame=i + 1,
+                state=np.asarray(state),
+                series=series,
+                spectra=spectra,
+            )
+            if (i + 1) % 20 == 0:
+                print(f"budget {method}/{level}: {i + 1}/{BUDGET}", flush=True)
+            if not np.isfinite(values).all():
+                print(
+                    f"budget {method}/{level}: first nonfinite frame {i + 1}",
+                    flush=True,
+                )
+                break
+        results[method, level] = np.asarray(series), np.asarray(spectra)
+    return results
+
+
+FIELDS = (
+    "section",
+    "method",
+    "m",
+    "h",
+    "paths",
+    "time",
+    "shell",
+    "metric",
+    "value",
+    "se",
+    "rse",
+    "q1",
+    "q3",
+    "reference_ratio",
+)
+
+
+def write_summary(path, spin, errors, stable, largest, seconds, stationary):
+    rows = []
+
+    def add(section, method, level, paths, metric, value, **details):
+        rows.append(
+            dict(
+                section=section,
+                method=method,
+                m=level,
+                h=step_size(level),
+                paths=paths,
+                metric=metric,
+                value=value,
+                **details,
+            )
+        )
+
+    for i, values in enumerate(spin):
+        for metric, value in zip(
+            ("energy", "enstrophy", "max_vorticity"), values, strict=True
+        ):
+            add("spin-up", "Taylor4", SPIN_M, PATHS, metric, value, time=i * FRAME)
+    for (name, level), values in errors.items():
+        finite = np.isfinite(values)
+        if finite.all():
+            rms = np.sqrt(values.mean())
+            se = values.std(ddof=1) / (2 * rms * np.sqrt(PATHS))
+            add("strong", name, level, PATHS, "rms_L2", rms, se=se, rse=se / rms)
+        else:
+            add("strong", name, level, PATHS, "finite_paths", finite.sum())
+    for (name, level), (frames, peak, passed) in stable.items():
+        add("stability", name, level, PATHS, "max_vorticity", peak, time=frames * FRAME)
+        add("stability", name, level, PATHS, "stable", passed, time=frames * FRAME)
+    for name, level in largest.items():
+        add("stability", name, level, PATHS, "largest_stable_h", step_size(level))
+    for (name, level), elapsed in seconds.items():
+        q1, median, q3 = np.quantile(elapsed, (0.25, 0.5, 0.75))
+        add("timing", name, level, BATCH, "seconds_per_frame", median, q1=q1, q3=q3)
+    ref = stationary[REFERENCE][1].mean(axis=(0, 1))
+    input_e = EPS**2 / 2 * sum(1 / (x * x + y * y) for x, y in DIRECTIONS)
+    input_z = EPS**2 * len(DIRECTIONS) / 2
+    for (name, level), (series, spectrum) in stationary.items():
+        add("budget", name, level, BATCH, "completed_time", len(series) * FRAME)
+        if len(series) != BUDGET or not np.isfinite(series).all():
+            continue
+        e, z, p = series.transpose(2, 0, 1)
+        for metric, values in (
+            ("energy", e),
+            ("enstrophy", z),
+            ("palinstrophy", p),
+            ("energy_residual", 2 * ALPHA * e + 2 * NU * z - input_e),
+            ("enstrophy_residual", 2 * ALPHA * z + 2 * NU * p - input_z),
+        ):
+            block = values.reshape(10, 20, BATCH).mean(axis=1)
+            add(
+                "budget",
+                name,
+                level,
+                BATCH,
+                metric,
+                values.mean(),
+                se=block.std(ddof=1) / np.sqrt(block.size),
+            )
+        for j, value in enumerate(spectrum.mean(axis=(0, 1))):
+            if np.isfinite(ref[j]) and ref[j] > 0:
+                add(
+                    "spectrum",
+                    name,
+                    level,
+                    BATCH,
+                    "enstrophy",
+                    value,
+                    shell=j,
+                    reference_ratio=value / ref[j],
+                )
+    temporary = path.with_suffix(".tmp")
+    with temporary.open("w", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=FIELDS, lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(rows)
+    temporary.replace(path)
+
+
+def main():
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("checkpoint_dir", type=Path)
+    parser.add_argument(
+        "--summary", type=Path, default=Path("validation/stocbench_pilot.csv")
+    )
+    args = parser.parse_args()
+    assert jax.config.x64_enabled, "Use JAX_ENABLE_X64=1."
+    root = args.checkpoint_dir
+    root.mkdir(exist_ok=True, parents=True)
+    metadata = {
+        "script_sha256": sha256(Path(__file__).read_bytes()).hexdigest(),
+        "preregistration_sha256": PREREG,
+        "library_tree": subprocess.check_output(
+            ["git", "rev-parse", "HEAD:exponax_spde"], text=True
+        ).strip(),
+        "jax": version("jax"),
+        "jaxlib": version("jaxlib"),
+        "exponax": version("exponax"),
+        "devices": [str(device) for device in jax.local_devices()],
+        "dtype": "float64",
+        "N": N,
+    }
+    manifest = root / "metadata.json"
+    if manifest.exists():
+        if json.loads(manifest.read_text()) != metadata:
+            raise ValueError(f"Checkpoint configuration changed: {manifest}")
+    else:
+        check_formulae()
+        manifest.write_text(json.dumps(metadata, indent=2) + "\n")
+    print(json.dumps(metadata), flush=True)
+    states, spin = spinup(root)
+    errors = one_frame(root, states)
+    stable, largest = stability(root, states, spin[:, 2].max())
+    seconds = timings(root, states, errors, largest)
+    stationary = budgets(root, states, largest)
+    write_summary(args.summary, spin, errors, stable, largest, seconds, stationary)
+
+
+if __name__ == "__main__":
+    main()
