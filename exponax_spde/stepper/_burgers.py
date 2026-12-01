@@ -3,7 +3,7 @@
 from typing import Literal
 
 import jax
-from exponax import fft, spectral
+from exponax import fft
 from exponax.stepper import Burgers
 
 from .._warnings import NoiseRegularityWarning, _warn_at_caller
@@ -143,6 +143,8 @@ class StochasticVectorBurgers(_BaseStochasticStepper, Burgers):
         noise_symmetry: Only None is supported.
     """
 
+    _gradient_noise = True
+
     def __init__(
         self,
         num_spatial_dims: int,
@@ -201,9 +203,6 @@ class StochasticVectorBurgers(_BaseStochasticStepper, Burgers):
                 "diffusivity and |k|²q decay exponent greater than d+8.",
                 NoiseRegularityWarning,
             )
-        gradient = spectral.build_derivative_operator(d, domain_extent, num_points)
-        mask = spectral.oddball_filter_mask(d, num_points)
-        self._increment_amplitude = self._increment_amplitude * gradient.imag * mask
 
     def sample_increment(self, key):
         """Draw one scalar field and apply its spectral gradient to all channels."""

@@ -82,6 +82,7 @@ class _BaseStochasticStepper(BaseStepper):
     """Scalar noise on a periodic grid with a diagonal linear symbol."""
 
     _complex_symbol: ClassVar[bool] = False
+    _gradient_noise: ClassVar[bool] = False
     _noise_parities: ClassVar[tuple[Parity, ...]] = ()
 
     sigma: float
@@ -164,16 +165,37 @@ class _BaseStochasticStepper(BaseStepper):
         self.noise_symmetry = noise_symmetry
         self.mean_noise = mean_noise
         self._linear_symbol = linear_symbol
-        sigma, noise_type = self.sigma, self.noise_type
+        noise_type = self.noise_type
         if self._complex_symbol and noise_type != "additive":
             raise ValueError("Complex symbols support additive noise only.")
         self._propagator = jnp.exp(dt * self._linear_symbol)
+        dx_d = (domain_extent / num_points) ** num_spatial_dims
+        q = self._noise_weights(deriv_op, num_points)
+        if noise_type == "additive":
+            decay = linear_symbol.real if self._complex_symbol else linear_symbol
+            variance_factor = dt * phi1(2 * dt * decay)
+            self._increment_amplitude = self._additive_amplitude(
+                q, dx_d, variance_factor, deriv_op, num_points
+            )
+            self._wiener_variance = None
+        else:
+            self._increment_amplitude = jnp.sqrt(q * dt / dx_d)
+            # Only the last rFFT axis omits negative frequencies. DC and the
+            # even-grid Nyquist plane occur once in the full spectrum.
+            weights = jnp.full(q.shape[-1], 2, dtype=q.dtype).at[0].set(1)
+            if num_points % 2 == 0:
+                weights = weights.at[-1].set(1)
+            self._wiener_variance = (
+                dt / dx_d * jnp.sum(weights * q) / num_points**num_spatial_dims
+            )
+
+    def _noise_weights(self, deriv_op, num_points):
+        num_spatial_dims = deriv_op.shape[0]
+        linear_symbol = self._linear_symbol
         # Physical wavenumber squared: |k|²_phys = -∑ᵢ (∂/∂xᵢ)²_k (real part)
         k_sq = -jnp.sum(deriv_op**2, axis=0, keepdims=True).real  # (1, *wn)
-        dx_d = (domain_extent / num_points) ** num_spatial_dims
-
         q = self.noise_spectrum(k_sq)
-        if not mean_noise:
+        if not self.mean_noise:
             q = q.at[(0,) * q.ndim].set(0)
         if self._complex_symbol:
             mirror = linear_symbol
@@ -186,21 +208,17 @@ class _BaseStochasticStepper(BaseStepper):
                 boundary = boundary | (last == num_points // 2)
             # The other half of a non-boundary mode is implicit in the rFFT.
             q = jnp.where(boundary & (linear_symbol != jnp.conj(mirror)), 0, q)
-        if noise_type == "additive":
-            decay = linear_symbol.real if self._complex_symbol else linear_symbol
-            variance_factor = dt * phi1(2 * dt * decay)
-            self._increment_amplitude = sigma * jnp.sqrt(q * variance_factor / dx_d)
-            self._wiener_variance = None
-        else:
-            self._increment_amplitude = jnp.sqrt(q * dt / dx_d)
-            # Only the last rFFT axis omits negative frequencies. DC and the
-            # even-grid Nyquist plane occur once in the full spectrum.
-            weights = jnp.full(q.shape[-1], 2, dtype=q.dtype).at[0].set(1)
-            if num_points % 2 == 0:
-                weights = weights.at[-1].set(1)
-            self._wiener_variance = (
-                dt / dx_d * jnp.sum(weights * q) / num_points**num_spatial_dims
-            )
+        return q
+
+    def _additive_amplitude(
+        self, q, dx_d, variance_factor, deriv_op, num_points, *, potential=False
+    ):
+        # Keep the legacy order of operations when scaling the OU variance.
+        amplitude = self.sigma * jnp.sqrt(q * variance_factor / dx_d)
+        if self._gradient_noise and not potential:
+            mask = spectral.oddball_filter_mask(deriv_op.shape[0], num_points)
+            amplitude = amplitude * deriv_op.imag * mask
+        return amplitude
 
     def step(self, u: Float[Array, "1 * N"]) -> Float[Array, "1 * N"]:
         """Disabled: stochastic steppers require a PRNG key.
