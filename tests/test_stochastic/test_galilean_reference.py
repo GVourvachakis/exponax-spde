@@ -31,7 +31,7 @@ PATHS = (1408, 1024)
 BANDS = {1: (0.85, 1.15), 4: (0.9, 1.1)}
 
 
-def stepper(equation, level, order, sigma=SIGMA):
+def stepper(equation, level, order, sigma=SIGMA, *, scheme="etdrk"):
     common = dict(
         order=order,
         dealiasing_fraction=0.5,
@@ -39,6 +39,8 @@ def stepper(equation, level, order, sigma=SIGMA):
         noise_spectrum=Modes([(0,)]),
         mean_noise=True,
     )
+    if equation != "ks-height":
+        common["scheme"] = scheme
     if equation == "burgers":
         return StochasticBurgers(
             1, L, N, 2.0**-level, diffusivity=0.1, convection_scale=B, **common

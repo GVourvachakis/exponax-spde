@@ -28,6 +28,12 @@ FIXED_DC = {
     spde.StochasticNavierStokesVorticity,
     spde.StochasticKolmogorovFlowVorticity,
 }
+TAYLOR = {
+    spde.StochasticReactionDiffusion,
+    spde.StochasticAllenCahn,
+    spde.StochasticBurgers,
+    spde.StochasticKuramotoSivashinskyConservative,
+}
 EVEN = {
     spde.StochasticAllenCahn,
     spde.StochasticDiffusion,
@@ -53,6 +59,7 @@ DRIFT_FEATURES = (
     "Lie",
     "Strang",
     "Complex symbol",
+    "ETDRK Taylor",
 )
 NOISE_FEATURES = (
     "Additive",
@@ -99,6 +106,8 @@ def feature_case(cls, d, feature):
             "Milstein": {"noise_type": "multiplicative", "use_milstein": True},
         }
         return cls is spde.StochasticAllenCahn, options[feature]
+    if feature == "ETDRK Taylor":
+        return cls in TAYLOR, {"scheme": "etdrk_taylor", "order": 2}
     if feature == "Complex symbol":
         return cls is spde.StochasticAdvectionDiffusion, {"velocity": 0.5}
     if feature == "Mean switch":
@@ -153,6 +162,8 @@ def render():
             drift += ", taming, Lie and Strang"
         if cls is spde.StochasticReactionDiffusion:
             drift += ", experimental EWP and EWP OU"
+        if "ETDRK Taylor" in available:
+            drift += ", experimental ETDRK Taylor 2–4"
         if "Complex symbol" in available:
             drift += ", complex symbol"
         domains = [domain for domain in DOMAINS[1:] if domain_case(cls, domain)[0]]

@@ -1,72 +1,28 @@
 """Experimental fixed-grid additive reaction–diffusion steppers."""
 
 from collections.abc import Callable
-from fractions import Fraction
-from math import factorial
-from typing import Literal, NamedTuple
+from typing import Literal
 
 import equinox as eqx
 import jax
 import jax.numpy as jnp
-from exponax import fft, spectral
+from exponax import spectral
 from exponax.nonlin_fun import BaseNonlinearFun
 
 from .._increments import _validate_increment
 from .._warnings import NoiseRegularityWarning, _warn_at_caller
 from ..noise import Matern, Spectrum, _resolve_spectrum
-from ._base import (
-    _BaseStochasticStepper,
-    _coarsen_additive,
-    _validate_noise_parameters,
-    phi1,
+from ._base import _validate_noise_parameters
+from ._joint_noise import (
+    _coarsen_wiener,
+    _ou_weights,
+    _projected_point_rate,
+    _sample_wiener,
+    _wiener_amplitude,
+    _WienerPair,
+    _WienerTriple,
 )
-
-
-class _WienerPair(NamedTuple):
-    delta_w: jax.Array
-    time_integral: jax.Array
-
-
-class _WienerTriple(NamedTuple):
-    delta_w: jax.Array
-    time_integral: jax.Array
-    convolution: jax.Array
-
-
-def _ou_taylor_coefficients():
-    # Project exp(z t) onto the orthonormal pair (1, sqrt(3)(2t-1)).
-    a = tuple(Fraction(1, factorial(n + 1)) for n in range(19))
-    b = tuple(a[n] * Fraction(n, n + 2) for n in range(19))
-    residual = tuple(
-        2**n * a[n] - sum(a[i] * a[n - i] + 3 * b[i] * b[n - i] for i in range(n + 1))
-        for n in range(4, 19)
-    )
-    return tuple(map(float, b[1:])), tuple(map(float, residual))
-
-
-_OU_B, _OU_RESIDUAL = _ou_taylor_coefficients()
-
-
-def _ou_weights(z):
-    """Regression weights and residual deviation for the unit-interval OU kernel."""
-    small = jnp.abs(z) <= 1
-    t = jnp.where(small, z, 0)
-    safe = jnp.where(small, 1, z)
-    a = phi1(z)
-    a_safe = phi1(safe)
-    root_three = jnp.sqrt(jnp.asarray(3, dtype=z.dtype))
-    b = root_three * (2 * jnp.exp(safe) - (safe + 2) * a_safe) / safe
-    residual = phi1(2 * safe) - a_safe**2 - b**2
-    b_series = root_three * t * jnp.polyval(jnp.asarray(_OU_B[::-1], z.dtype), t)
-    # At zero the residual starts at z⁴/720. Factor out z² before sqrt.
-    sd_series = t**2 * jnp.sqrt(
-        jnp.polyval(jnp.asarray(_OU_RESIDUAL[::-1], z.dtype), t)
-    )
-    return (
-        a,
-        jnp.where(small, b_series, b),
-        jnp.where(small, sd_series, jnp.sqrt(jnp.maximum(residual, 0))),
-    )
+from ._taylor import _TaylorStepper, _validate_taylor
 
 
 class _Reaction(BaseNonlinearFun):
@@ -80,7 +36,7 @@ class _Reaction(BaseNonlinearFun):
         return self.fft(self.f(self.ifft(u_hat)))
 
 
-class StochasticReactionDiffusion(_BaseStochasticStepper):
+class StochasticReactionDiffusion(_TaylorStepper):
     r"""Experimental scalar reaction–diffusion with additive periodic forcing.
 
     The drift is $\nu\Delta u+c u+f(u)$. ETDRK integrates the drift with orders
@@ -94,12 +50,13 @@ class StochasticReactionDiffusion(_BaseStochasticStepper):
         num_points: Number of points per spatial axis.
         dt: Time step.
         reaction: Pure elementwise JAX reaction with the same input and output shape.
-            The Wagner–Platen schemes need two derivatives.
+            The Wagner–Platen and Taylor schemes need two derivatives.
         diffusivity: Coefficient $\nu$ of the Laplacian.
         first_order_coefficient: Linear reaction coefficient $c$. BJK Assumption 1
             requires $\nu|k|^2-c>0$ for every retained mode, hence $c<0$
             on the full periodic grid.
-        scheme: "etdrk", "ewp" or "ewp_ou". The last uses the exact OU kick.
+        scheme: "etdrk", "ewp", "ewp_ou" or "etdrk_taylor". The last adds
+            integrated-Wiener and trace corrections to ETDRK at orders 2–4.
         order: ETDRK drift order. Leave at 1 for the Wagner–Platen schemes.
         dealiasing_fraction: Fraction retained on input and output of
             nonlinear evaluations. Use None for unmasked products.
@@ -114,7 +71,6 @@ class StochasticReactionDiffusion(_BaseStochasticStepper):
 
     diffusivity: float
     first_order_coefficient: float
-    scheme: str = eqx.field(static=True)
     _reaction: _Reaction
     _wiener_amplitude: jax.Array | None
     _point_rate: jax.Array | None
@@ -131,7 +87,7 @@ class StochasticReactionDiffusion(_BaseStochasticStepper):
         reaction: Callable,
         diffusivity: float = 0.1,
         first_order_coefficient: float = -1.0,
-        scheme: Literal["etdrk", "ewp", "ewp_ou"] = "etdrk",
+        scheme: Literal["etdrk", "ewp", "ewp_ou", "etdrk_taylor"] = "etdrk",
         order: int = 1,
         dealiasing_fraction: float | None = 0.5,
         sigma: float = 0.1,
@@ -142,9 +98,13 @@ class StochasticReactionDiffusion(_BaseStochasticStepper):
         noise_symmetry: str | None = None,
         boundary: str | None = None,
     ):
-        if scheme not in ("etdrk", "ewp", "ewp_ou"):
-            raise ValueError("scheme must be 'etdrk', 'ewp' or 'ewp_ou'.")
-        if order not in (1, 2, 3, 4) or (scheme != "etdrk" and order != 1):
+        if scheme not in ("etdrk", "ewp", "ewp_ou", "etdrk_taylor"):
+            raise ValueError(
+                "scheme must be 'etdrk', 'ewp', 'ewp_ou' or 'etdrk_taylor'."
+            )
+        if scheme == "etdrk_taylor":
+            _validate_taylor(order, noise_symmetry)
+        if order not in (1, 2, 3, 4) or (scheme in ("ewp", "ewp_ou") and order != 1):
             raise ValueError("Use order=1–4 for ETDRK or leave order=1 for EWP.")
         if noise_type != "additive":
             raise ValueError("StochasticReactionDiffusion requires additive noise.")
@@ -184,27 +144,20 @@ class StochasticReactionDiffusion(_BaseStochasticStepper):
             n,
             dt,
             num_channels=1,
-            order=order if scheme == "etdrk" else 0,
+            order=0 if scheme in ("ewp", "ewp_ou") else order,
         )
         self._prepare_additive_noise(sigma, spectrum, mean_noise=mean_noise)
+        self._prepare_taylor()
         self._wiener_amplitude = None
         self._point_rate = None
         self._half_propagator = None
         self._regression = None
-        if scheme != "etdrk":
+        if scheme in ("ewp", "ewp_ou"):
             derivative = spectral.build_derivative_operator(d, domain_extent, n)
-            k_sq = -jnp.sum(derivative**2, axis=0, keepdims=True).real
-            q = spectrum(k_sq)
-            if not mean_noise:
-                q = q.at[(0,) * q.ndim].set(0)
-            self._wiener_amplitude = sigma * jnp.sqrt(q / self.dx**d)
-            weights = jnp.full(q.shape[-1], 2).at[0].set(1)
-            if n % 2 == 0:
-                weights = weights.at[-1].set(1)
-            amplitude = self._wiener_amplitude
-            if self._reaction.dealiasing_mask is not None:
-                amplitude = self._reaction.dealias(amplitude)
-            self._point_rate = jnp.sum(weights * amplitude**2) / n**d
+            self._wiener_amplitude = _wiener_amplitude(self, derivative)
+            self._point_rate = _projected_point_rate(
+                self._wiener_amplitude, self._reaction, d, n
+            )
             self._half_propagator = jnp.exp(0.5 * dt * self._linear_symbol)
             if scheme == "ewp_ou":
                 self._regression = _ou_weights(dt * self._linear_symbol)
@@ -218,6 +171,16 @@ class StochasticReactionDiffusion(_BaseStochasticStepper):
     def _build_nonlinear_fun(self, derivative_operator):
         return self._reaction
 
+    def _taylor_trace(self, nonlinear, u_hat, point_rate):
+        y = nonlinear.ifft(u_hat)
+        unit = jnp.ones_like(y)
+
+        def derivative(u):
+            return jax.jvp(nonlinear.f, (u,), (unit,))[1]
+
+        _, second = jax.jvp(derivative, (y,), (unit,))
+        return nonlinear.fft(second * point_rate)
+
     def _increment_signature(self):
         leaf = super()._increment_signature()
         if self.scheme == "ewp":
@@ -228,46 +191,23 @@ class StochasticReactionDiffusion(_BaseStochasticStepper):
 
     def sample_increment(self, key):
         """Draw the OU array or a tuple of correlated raw rFFT increments."""
-        if self.scheme == "etdrk":
+        if self.scheme in ("etdrk", "etdrk_taylor"):
             return super().sample_increment(key)
 
         d, n, h = self.num_spatial_dims, self.num_points, self.dt
-        amplitude = self._wiener_amplitude
-
-        def white(subkey):
-            sample = jax.random.normal(subkey, (1,) + (n,) * d, dtype=amplitude.dtype)
-            return amplitude * fft(sample, num_spatial_dims=d)
-
-        first, second, third = jax.random.split(key, 3)
-        x, y = white(first), white(second)
-        root_h = jnp.sqrt(jnp.asarray(h, dtype=amplitude.dtype))
-        delta_w = root_h * x
-        integral = (h * root_h / 2) * (x + y / jnp.sqrt(3.0))
-        if self.scheme == "ewp":
-            return _WienerPair(delta_w, integral)
-        a, b, sd = self._regression
-        convolution = root_h * (a * x + b * y + sd * white(third))
-        return _WienerTriple(delta_w, integral, convolution)
+        return _sample_wiener(key, d, n, h, self._wiener_amplitude, self._regression)
 
     def coarsen_increments(self, increments):
         """Combine successive fine increments along every leaf's leading axis."""
-        if self.scheme == "etdrk":
+        if self.scheme in ("etdrk", "etdrk_taylor"):
             return super().coarsen_increments(increments)
 
         _validate_increment(increments, self._increment_signature(), stacked=True)
-        dw = increments.delta_w
-        count = dw.shape[0]
-        offsets = jnp.arange(count - 1, -1, -1).reshape((count,) + (1,) * (dw.ndim - 1))
-        delta_w = jnp.sum(dw, axis=0)
-        integral = jnp.sum(increments.time_integral + self.dt * offsets * dw, axis=0)
-        if self.scheme == "ewp":
-            return _WienerPair(delta_w, integral)
-        convolution = _coarsen_additive(self._propagator, increments.convolution)
-        return _WienerTriple(delta_w, integral, convolution)
+        return _coarsen_wiener(increments, self.dt, self._propagator)
 
     def step_with_increment(self, u_hat, increment):
         """Advance the spectral state with the supplied increment."""
-        if self.scheme == "etdrk":
+        if self.scheme in ("etdrk", "etdrk_taylor"):
             return super().step_with_increment(u_hat, increment)
 
         _validate_increment(increment, self._increment_signature())

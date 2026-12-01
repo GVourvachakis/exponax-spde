@@ -120,3 +120,59 @@ At the finest step, EWP OU has about 32 times lower RMS than ETDRK1 at
 about 2.4 times the cost per step. Extrapolating the order-one ETDRK1
 error and a constant per-step cost, ETDRK1 would cost about 13–14 times
 as much at equal RMS. [Measured costs](performance.md#cpu-workprecision-for-additive-schemes).
+
+## Stochastic Taylor correction to ETDRK
+
+On the periodic grid, `scheme="etdrk_taylor"` adds a joint-Wiener
+correction to the existing deterministic ETDRK step at orders 2–4.
+It supports scalar reaction–diffusion, untamed Allen–Cahn, Burgers and
+conservative Kuramoto–Sivashinsky with unreflected additive noise.
+At zero noise the update agrees bit for bit with ETDRK at the same order.
+
+??? example "Update and trace contractions"
+
+    For deterministic step $\Phi_p$ and projected nonlinear operator $F$,
+    the corrected update is
+
+    $$
+    Y_+=\Phi_p(Y)+O+e^{hA/2}\left(DF(Y)[I_B]+\frac{h^2}{4}T(Y)\right).
+    $$
+
+    $O$ is the exact linear stochastic convolution. The amplitude-scaled
+    $I_B=\int_0^h (h-s)B\,dW_s$ is its jointly sampled integrated Wiener term.
+    Autodiff differentiates the stepper's masked nonlinear operator.
+    In raw rFFT units, its point variance rate is the Hermitian-weighted
+    sum of the squared projected amplitudes divided by $N^d$.
+    The second derivative contracts against that projected covariance.
+    The factor $h^2/4$ comes from integrating the second-order term
+    $sT(Y)/2$ over the step.
+
+    | Nonlinearity | Hessian trace for homogeneous noise |
+    | --- | --- |
+    | Pointwise reaction, Allen–Cahn, Swift–Hohenberg | $P[f''(P Y)C]$, with point variance rate $C$ |
+    | Cahn–Hilliard | $6\nu c_3 C\,P\Delta(PY)$, including the mobility $\nu$ |
+    | Scalar or potential vector Burgers, conservative KS | Zero by reflection symmetry of the covariance or differentiation of a constant |
+    | Navier–Stokes and Kolmogorov vorticity | Zero by orthogonality of the velocity and gradient wavevectors |
+    | Height-form KS | Spatially constant before the zero-mode fix, zero with the fix |
+
+    The trace checks sum nested directional derivatives over the full real
+    grid noise basis. The three leaves can be coarsened exactly with the
+    same rules as EWP OU.
+
+??? example "Strong order and the Galilean reference"
+
+    In the [mean-only forcing examples](exact_results.md), ETDRK orders
+    2–4 give finest-step RMS-to-prediction ratios of about 0.98–1.04.
+    At order 1, the Burgers and conservative KS ratios are 1.26 and 1.12.
+    The order-one deterministic error contributes at the same order as
+    the missing within-step Brownian translation. The Taylor term
+    recovers that translation to leading order. Its centred placement
+    error is locally of RMS order $h^{5/2}$ and the next translation term
+    has a conditional mean of order $h^3$. Both can contribute to
+    order two globally on these mean-only forcing problems.
+
+    | Noise and setting | Strong time order |
+    | --- | --- |
+    | Smooth additive, corrected ETDRK on a fixed grid | $3/2$ under the smooth additive SDE assumptions |
+    | White additive in the 1-D OU-sample setting above | One is the information ceiling for schemes using only grid-time OU samples |
+    | Smooth commutative pointwise multiplicative | One with Milstein under its regularity assumptions. Order $3/2$ is [planned](https://github.com/GVourvachakis/exponax-spde/issues/136). |

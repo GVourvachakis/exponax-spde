@@ -62,11 +62,11 @@ from ..noise import Spectrum, _resolve_spectrum
 from ..nonlin_fun import TamedPolynomialNonlinearFun
 from ..symmetry import Parity
 from ._base import (
-    _BaseStochasticStepper,
     _validate_noise_parameters,
     _warn_for_rough_noise,
     _warn_for_taming,
 )
+from ._taylor import _TaylorStepper, _validate_taylor
 
 
 def _reaction_flow(u: Array, scaled_time: float) -> Array:
@@ -98,7 +98,7 @@ def _reaction_flow(u: Array, scaled_time: float) -> Array:
     )
 
 
-class StochasticAllenCahn(_BaseStochasticStepper):
+class StochasticAllenCahn(_TaylorStepper):
     r"""Advance the Itô Allen–Cahn equation with a keyed stochastic increment.
 
     The model is $du=[\nu\Delta u+\lambda(u-u^3)]\,dt+\sigma G(u)\,dW_Q$.
@@ -134,7 +134,9 @@ class StochasticAllenCahn(_BaseStochasticStepper):
         order: Order 1–4 of the exponential drift integrator. The noise treatment
             sets the stochastic order. Taming caps the drift accuracy at first order
             relative to the untamed model.
-        scheme: ETDRK, Lie or Strang. Splitting requires order 1, additive noise and
+        scheme: ETDRK, Lie, Strang or corrected ETDRK. The correction
+            requires order 2–4 and untamed, unreflected additive noise.
+            Splitting requires order 1, additive noise and
             taming off. The reaction flow is pointwise and has no dealiasing.
         mean_noise: Include the constant mode in the forcing and Milstein centring.
             Reaction can change the spatial mean even when the noise does not force it.
@@ -175,7 +177,6 @@ class StochasticAllenCahn(_BaseStochasticStepper):
     diffusivity: float
     lambda_: float
     use_taming: bool
-    scheme: str = eqx.field(static=True)
     _dealiasing_fraction_stoch: float
 
     _noise_parities = ("even", "odd")
@@ -198,14 +199,20 @@ class StochasticAllenCahn(_BaseStochasticStepper):
         use_milstein: bool = False,
         order: int = 1,
         dealiasing_fraction: float = 2.0 / 3.0,
-        scheme: Literal["etdrk", "lie", "strang"] = "etdrk",
+        scheme: Literal["etdrk", "lie", "strang", "etdrk_taylor"] = "etdrk",
         mean_noise: bool = True,
     ) -> None:
-        if scheme not in ("etdrk", "lie", "strang"):
-            raise ValueError("scheme must be 'etdrk', 'lie' or 'strang'.")
+        if scheme not in ("etdrk", "lie", "strang", "etdrk_taylor"):
+            raise ValueError(
+                "scheme must be 'etdrk', 'lie', 'strang' or 'etdrk_taylor'."
+            )
         if use_taming is None:
             use_taming = scheme == "etdrk"
-        if scheme != "etdrk":
+        if scheme == "etdrk_taylor":
+            _validate_taylor(order, noise_symmetry)
+            if noise_type != "additive" or use_milstein or use_taming:
+                raise ValueError("etdrk_taylor requires additive noise and no taming.")
+        if scheme in ("lie", "strang"):
             if noise_type != "additive" or use_milstein:
                 raise ValueError("Splitting requires additive noise without Milstein.")
             if order != 1:
@@ -294,8 +301,10 @@ class StochasticAllenCahn(_BaseStochasticStepper):
             num_points=num_points,
             dt=dt,
             num_channels=1,
-            order=order if scheme == "etdrk" else 0,
+            order=0 if scheme in ("lie", "strang") else order,
         )
+
+        self._prepare_taylor()
 
     # ── Abstract methods required by BaseStepper ──────────────────────
 
@@ -313,7 +322,7 @@ class StochasticAllenCahn(_BaseStochasticStepper):
         Their sum recovers ``ν Δu + λu - λu³ = ν Δu + λ(u - u³)``. ✓
         """
         laplacian = jnp.sum(derivative_operator**2, axis=0, keepdims=True)
-        if self.scheme != "etdrk":
+        if self.scheme in ("lie", "strang"):
             return self.diffusivity * laplacian
         return self.diffusivity * laplacian + self.lambda_
 
@@ -328,7 +337,7 @@ class StochasticAllenCahn(_BaseStochasticStepper):
         forward them to the tamed polynomial helper which handles dealiasing
         and optional Hutzenthaler-Jentzen taming.
         """
-        if self.scheme != "etdrk":
+        if self.scheme in ("lie", "strang"):
             return ZeroNonlinearFun(self.num_spatial_dims, self.num_points)
         # Polynomial coefficients for -λ u³
         coeffs = [0.0, 0.0, 0.0, -float(self.lambda_)]
@@ -341,13 +350,21 @@ class StochasticAllenCahn(_BaseStochasticStepper):
             use_taming=self.use_taming,
         )
 
+    def _taylor_trace(self, nonlinear, u_hat, point_rate):
+        state = u_hat if nonlinear.dealiasing_mask is None else nonlinear.dealias(u_hat)
+        return (-6 * self.lambda_ * point_rate) * state
+
     def step_with_increment(
         self,
         u_hat: Complex[Array, "1 ... (N//2)+1"],
-        increment: Complex[Array, "1 ... (N//2)+1"],
+        increment: Complex[Array, "1 ... (N//2)+1"] | tuple[Array, Array, Array],
     ) -> Complex[Array, "1 ... (N//2)+1"]:
-        """Apply the ETDRK or exact-reaction split step with a supplied increment."""
-        if self.scheme == "etdrk":
+        """Apply the drift and a supplied increment.
+
+        The corrected scheme takes a joint triple of Fourier arrays.
+        The other schemes take one Fourier array.
+        """
+        if self.scheme in ("etdrk", "etdrk_taylor"):
             return super().step_with_increment(u_hat, increment)
 
         d, n = self.num_spatial_dims, self.num_points

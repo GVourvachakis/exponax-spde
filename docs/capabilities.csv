@@ -7,6 +7,7 @@ StochasticAllenCahn,Feature,Taming,True
 StochasticAllenCahn,Feature,Lie,True
 StochasticAllenCahn,Feature,Strang,True
 StochasticAllenCahn,Feature,Complex symbol,False
+StochasticAllenCahn,Feature,ETDRK Taylor,True
 StochasticAllenCahn,Feature,Additive,True
 StochasticAllenCahn,Feature,Multiplicative EM,True
 StochasticAllenCahn,Feature,Milstein,True
@@ -29,6 +30,7 @@ StochasticDiffusion,Feature,Taming,False
 StochasticDiffusion,Feature,Lie,False
 StochasticDiffusion,Feature,Strang,False
 StochasticDiffusion,Feature,Complex symbol,False
+StochasticDiffusion,Feature,ETDRK Taylor,False
 StochasticDiffusion,Feature,Additive,True
 StochasticDiffusion,Feature,Multiplicative EM,False
 StochasticDiffusion,Feature,Milstein,False
@@ -51,6 +53,7 @@ StochasticAdvectionDiffusion,Feature,Taming,False
 StochasticAdvectionDiffusion,Feature,Lie,False
 StochasticAdvectionDiffusion,Feature,Strang,False
 StochasticAdvectionDiffusion,Feature,Complex symbol,True
+StochasticAdvectionDiffusion,Feature,ETDRK Taylor,False
 StochasticAdvectionDiffusion,Feature,Additive,True
 StochasticAdvectionDiffusion,Feature,Multiplicative EM,False
 StochasticAdvectionDiffusion,Feature,Milstein,False
@@ -73,6 +76,7 @@ StochasticBurgers,Feature,Taming,False
 StochasticBurgers,Feature,Lie,False
 StochasticBurgers,Feature,Strang,False
 StochasticBurgers,Feature,Complex symbol,False
+StochasticBurgers,Feature,ETDRK Taylor,True
 StochasticBurgers,Feature,Additive,True
 StochasticBurgers,Feature,Multiplicative EM,False
 StochasticBurgers,Feature,Milstein,False
@@ -95,6 +99,7 @@ StochasticVectorBurgers,Feature,Taming,False
 StochasticVectorBurgers,Feature,Lie,False
 StochasticVectorBurgers,Feature,Strang,False
 StochasticVectorBurgers,Feature,Complex symbol,False
+StochasticVectorBurgers,Feature,ETDRK Taylor,False
 StochasticVectorBurgers,Feature,Additive,True
 StochasticVectorBurgers,Feature,Multiplicative EM,False
 StochasticVectorBurgers,Feature,Milstein,False
@@ -117,6 +122,7 @@ StochasticKuramotoSivashinsky,Feature,Taming,False
 StochasticKuramotoSivashinsky,Feature,Lie,False
 StochasticKuramotoSivashinsky,Feature,Strang,False
 StochasticKuramotoSivashinsky,Feature,Complex symbol,False
+StochasticKuramotoSivashinsky,Feature,ETDRK Taylor,False
 StochasticKuramotoSivashinsky,Feature,Additive,True
 StochasticKuramotoSivashinsky,Feature,Multiplicative EM,False
 StochasticKuramotoSivashinsky,Feature,Milstein,False
@@ -139,6 +145,7 @@ StochasticKuramotoSivashinskyConservative,Feature,Taming,False
 StochasticKuramotoSivashinskyConservative,Feature,Lie,False
 StochasticKuramotoSivashinskyConservative,Feature,Strang,False
 StochasticKuramotoSivashinskyConservative,Feature,Complex symbol,False
+StochasticKuramotoSivashinskyConservative,Feature,ETDRK Taylor,True
 StochasticKuramotoSivashinskyConservative,Feature,Additive,True
 StochasticKuramotoSivashinskyConservative,Feature,Multiplicative EM,False
 StochasticKuramotoSivashinskyConservative,Feature,Milstein,False
@@ -161,6 +168,7 @@ StochasticReactionDiffusion,Feature,Taming,False
 StochasticReactionDiffusion,Feature,Lie,False
 StochasticReactionDiffusion,Feature,Strang,False
 StochasticReactionDiffusion,Feature,Complex symbol,False
+StochasticReactionDiffusion,Feature,ETDRK Taylor,True
 StochasticReactionDiffusion,Feature,Additive,True
 StochasticReactionDiffusion,Feature,Multiplicative EM,False
 StochasticReactionDiffusion,Feature,Milstein,False
@@ -183,6 +191,7 @@ StochasticCahnHilliard,Feature,Taming,False
 StochasticCahnHilliard,Feature,Lie,False
 StochasticCahnHilliard,Feature,Strang,False
 StochasticCahnHilliard,Feature,Complex symbol,False
+StochasticCahnHilliard,Feature,ETDRK Taylor,False
 StochasticCahnHilliard,Feature,Additive,True
 StochasticCahnHilliard,Feature,Multiplicative EM,False
 StochasticCahnHilliard,Feature,Milstein,False
@@ -205,6 +214,7 @@ StochasticSwiftHohenberg,Feature,Taming,False
 StochasticSwiftHohenberg,Feature,Lie,False
 StochasticSwiftHohenberg,Feature,Strang,False
 StochasticSwiftHohenberg,Feature,Complex symbol,False
+StochasticSwiftHohenberg,Feature,ETDRK Taylor,False
 StochasticSwiftHohenberg,Feature,Additive,True
 StochasticSwiftHohenberg,Feature,Multiplicative EM,False
 StochasticSwiftHohenberg,Feature,Milstein,False
@@ -227,6 +237,7 @@ StochasticNavierStokesVorticity,Feature,Taming,False
 StochasticNavierStokesVorticity,Feature,Lie,False
 StochasticNavierStokesVorticity,Feature,Strang,False
 StochasticNavierStokesVorticity,Feature,Complex symbol,False
+StochasticNavierStokesVorticity,Feature,ETDRK Taylor,False
 StochasticNavierStokesVorticity,Feature,Additive,True
 StochasticNavierStokesVorticity,Feature,Multiplicative EM,False
 StochasticNavierStokesVorticity,Feature,Milstein,False
@@ -249,6 +260,7 @@ StochasticKolmogorovFlowVorticity,Feature,Taming,False
 StochasticKolmogorovFlowVorticity,Feature,Lie,False
 StochasticKolmogorovFlowVorticity,Feature,Strang,False
 StochasticKolmogorovFlowVorticity,Feature,Complex symbol,False
+StochasticKolmogorovFlowVorticity,Feature,ETDRK Taylor,False
 StochasticKolmogorovFlowVorticity,Feature,Additive,True
 StochasticKolmogorovFlowVorticity,Feature,Multiplicative EM,False
 StochasticKolmogorovFlowVorticity,Feature,Milstein,False
