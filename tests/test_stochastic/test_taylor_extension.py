@@ -119,13 +119,13 @@ def test_extended_taylor_supplied_increment_oracle(name, d):
                 if dw is None
                 else sum(a * b for a, b in zip(dy, dw, strict=True))
             )
-            return -mask * fft(product - np.mean(product))
+            return -(mask * fft(product - np.mean(product)))
         v = y if name == "vector-burgers" else velocity(state)
         product = advect(v, dy)
         if dw is not None:
             v_prime = w if name == "vector-burgers" else velocity(tangent)
             product = advect(v_prime, dy) + advect(v, dw)
-        result = -mask * fft(product)
+        result = -(mask * fft(product))
         if name == "kolmogorov" and w is None:
             result[0, 0, 1] -= 0.3 * N**d / 2
         return result
