@@ -91,3 +91,9 @@ $\nu=0.05,\ \alpha=4$ and regime B has $\nu=2,\ \alpha=1.5$.
 | B64 | ewp_ou | 1.521 [1.509, 1.534] | 1.11% | 0.0001941 | PASS |
 | B64 | etdrk1 | 0.992 [0.983, 1.002] | 0.86% | 0.006219 | PASS |
 | B128 | ewp_ou | 1.510 [1.486, 1.533] | 1.93% | 0.0002014 | DIAGNOSTIC |
+
+All eight gated slopes also passed the independent-level 99% interval test.
+Their largest agreement z was 1.56 and their largest observed RMS RSE
+was 2.04%. The diagnostic ETDRK2 slopes stayed near one. The weaker tail
+decay in regime B reduced the original EWP slope at this grid.
+[Measured costs](performance.md#cpu-workprecision-for-additive-schemes).
