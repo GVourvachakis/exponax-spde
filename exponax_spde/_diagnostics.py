@@ -210,7 +210,8 @@ def richardson_weak_extrapolation(
     expose `dt` and implement `sample_increment(key)`,
     `step_with_increment(u_hat, increment)` and
     `coarsen_increments(increments)`. Use steppers for the same model.
-    The fine stepper coarsens each consecutive pair of fine increments.
+    Each increment is a pytree of arrays. The fine stepper coarsens each pair
+    along the leading axis of every leaf.
     With concrete time steps, the coarse step must be twice the fine step.
     Concrete grid and noise settings must match wherever both expose them.
 
@@ -295,7 +296,9 @@ def richardson_weak_extrapolation(
                     first = stepper_fine.sample_increment(first_key)
                     second = stepper_fine.sample_increment(second_key)
                     coarse_increment = stepper_fine.coarsen_increments(
-                        jnp.stack((first, second))
+                        jax.tree_util.tree_map(
+                            lambda a, b: jnp.stack((a, b)), first, second
+                        )
                     )
                     coarse = stepper_coarse.step_with_increment(
                         coarse, coarse_increment

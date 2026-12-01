@@ -10,6 +10,7 @@ import jax.numpy as jnp
 from exponax import BaseStepper, fft, ifft, spectral
 from jaxtyping import Array, Complex, Float, PRNGKeyArray
 
+from .._increments import _validate_increment
 from .._warnings import NoiseRegularityWarning, TamingOrderWarning, _warn_at_caller
 from ..noise import Conservative, Matern, Spectrum
 from ..symmetry import Parity, project
@@ -261,17 +262,17 @@ class _BaseStochasticStepper(BaseStepper):
             white = project(white, self.noise_symmetry)
         return amplitude * fft(white, num_spatial_dims=self.num_spatial_dims)
 
+    def _increment_signature(self):
+        amplitude = self._increment_amplitude
+        return jax.ShapeDtypeStruct(amplitude.shape, jnp.result_type(amplitude, 1j))
+
     def step_with_increment(
         self,
         u_hat: Complex[Array, "1 ... (N//2)+1"],
         increment: Complex[Array, "1 ... (N//2)+1"],
     ) -> Complex[Array, "1 ... (N//2)+1"]:
         """Apply the selected ETDRK drift and the supplied increment."""
-        expected = self._increment_amplitude.shape
-        if increment.shape != expected:
-            raise ValueError(
-                f"Expected increment shape {expected}, got {increment.shape}."
-            )
+        _validate_increment(increment, self._increment_signature())
         drift = super().step_fourier(u_hat)
         if self.noise_type == "additive":
             return drift + increment
@@ -293,12 +294,7 @@ class _BaseStochasticStepper(BaseStepper):
         steps. Sum plain multiplicative Wiener increments before applying the
         collocation product and optional Milstein correction at the coarse step.
         """
-        expected = self._increment_amplitude.shape
-        if increments.shape[1:] != expected or increments.shape[0] < 2:
-            raise ValueError(
-                f"Expected r >= 2 increments each of shape {expected}, "
-                f"got {increments.shape}."
-            )
+        _validate_increment(increments, self._increment_signature(), stacked=True)
         if self.noise_type != "additive":
             return jnp.sum(increments, axis=0)
 

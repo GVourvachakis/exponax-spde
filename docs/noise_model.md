@@ -371,13 +371,15 @@ Expand a topic for the normalisation, assumptions and evidence.
 
 ??? note "Experimental increment API"
 
-    - `sample_increment(key)` returns the additive convolution in raw rFFT
-      units, including $\sigma$, or a σ-free multiplicative Wiener increment.
+    - `sample_increment(key)` returns a JAX pytree of arrays.
+      A single array represents an additive convolution (including $\sigma$)
+      or a $\sigma$-free multiplicative Wiener increment in raw rFFT units.
     - `step_with_increment(u_hat, increment)` applies the deterministic step
-      and applies the supplied increment according to the noise model. It
-      validates the increment shape and takes no key.
+      and the supplied increment according to the noise model. It validates
+      the tree structure, leaf shapes and dtypes.
     - `fine.coarsen_increments(increments)` combines $r\ge2$ consecutive fine
-      increments along the leading axis. With $E_h=e^{hL_k}$, it applies
+      increments along a common leading axis on every leaf and returns one
+      increment. With $E_h=e^{hL_k}$, it applies
       $\sum_{j=0}^{r-1} E_h^{r-1-j}\widehat O_j$ to additive increments.
       It sums the multiplicative Wiener increments before applying the
       collocation product and optional Milstein term. Match geometry,
