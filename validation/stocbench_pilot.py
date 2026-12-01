@@ -238,6 +238,12 @@ def check_formulae():
     np.testing.assert_allclose(
         a * a + b * b + residual * residual, np.expm1(2 * z) / (2 * z), rtol=2e-15
     )
+    quadrature, weights = np.polynomial.legendre.leggauss(24)
+    t = (quadrature[:, None] + 1) / 2
+    exact_integral_ou = (weights[:, None] * t * np.exp(z * t)).sum(0) / 2
+    np.testing.assert_allclose(
+        a / 2 + b / (2 * np.sqrt(3)), exact_integral_ou, rtol=2e-15
+    )
     model = stepper(FINE_M)
     tree = jax.tree.structure(model.sample_increment(jax.random.key(0)))
     compact = fine_draw(FINE_M)(frame_keys(4800, 0, 0))
