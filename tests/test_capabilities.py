@@ -13,6 +13,7 @@ from validation.collect_capabilities import (
     DOMAINS,
     FEATURES,
     STEPPERS,
+    TAYLOR,
     domain_case,
     feature_case,
     render,
@@ -38,11 +39,10 @@ def test_stepper_feature(cls, d, feature):
             if feature in ("Even", "Odd")
             else "unexpected keyword argument"
         )
-        if cls is spde.StochasticReactionDiffusion:
-            if feature in ("Lie", "Strang"):
-                match = "scheme must be"
-            elif feature == "Multiplicative EM":
-                match = "requires additive noise"
+        if cls in TAYLOR and feature in ("Lie", "Strang"):
+            match = "scheme must be"
+        elif cls is spde.StochasticReactionDiffusion and feature == "Multiplicative EM":
+            match = "requires additive noise"
         with pytest.raises((TypeError, ValueError), match=match):
             cls(d, 2 * np.pi, n, 0.002, **options)
         return
