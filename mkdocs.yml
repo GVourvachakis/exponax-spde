@@ -105,5 +105,6 @@ nav:
       - Extending: extending.md
       - References: references.md
       - Experimental: experimental.md
+      - Higher-order additive schemes: higher_order_additive.md
       - Contributing: contributing.md
       - Changelog: changelog.md

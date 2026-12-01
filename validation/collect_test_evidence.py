@@ -28,6 +28,8 @@ TEST_FILES = (
     "test_bounded_convergence.py",
     "test_vector_burgers.py",
     "test_independent_order.py",
+    "test_reaction_diffusion.py",
+    "test_wagner_platen_order.py",
 )
 DIAGNOSTICS = {
     "test_split_coupled_order_diagnostic",
@@ -35,6 +37,7 @@ DIAGNOSTICS = {
     "test_navier_stokes_enstrophy_and_energy_budget_diagnostic",
     "test_conditional_ito_energy_budget",
     "test_bounded_conditional_ito_budget",
+    "test_additive_wagner_platen_order[B128]",
 }
 
 
@@ -202,7 +205,9 @@ class Evidence:
         name = node.split("::", 1)[-1]
         status = "PASS" if report.passed else "FAIL"
         self.failed |= not report.passed
-        if report.passed and name.split("[", 1)[0] in DIAGNOSTICS:
+        if report.passed and (
+            name in DIAGNOSTICS or name.split("[", 1)[0] in DIAGNOSTICS
+        ):
             status = "DIAGNOSTIC"
         lines = [line for line in report.capstdout.splitlines() if line.strip()]
         name = re.sub(
