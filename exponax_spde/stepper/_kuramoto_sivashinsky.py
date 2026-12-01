@@ -1,5 +1,7 @@
 """Additive stochastic Kuramoto–Sivashinsky steppers."""
 
+from typing import Literal
+
 import jax
 from exponax.stepper import KuramotoSivashinsky, KuramotoSivashinskyConservative
 
@@ -7,6 +9,7 @@ from .._warnings import NoiseRegularityWarning, _warn_at_caller
 from ..noise import Spectrum, _resolve_spectrum
 from ..symmetry import Parity
 from ._base import _BaseStochasticStepper, _validate_noise_parameters
+from ._taylor import _TaylorStepper, _validate_taylor
 
 
 class StochasticKuramotoSivashinsky(_BaseStochasticStepper, KuramotoSivashinsky):
@@ -105,7 +108,7 @@ class StochasticKuramotoSivashinsky(_BaseStochasticStepper, KuramotoSivashinsky)
 
 
 class StochasticKuramotoSivashinskyConservative(
-    _BaseStochasticStepper, KuramotoSivashinskyConservative
+    _TaylorStepper, KuramotoSivashinskyConservative
 ):
     r"""Periodic conservative 1-D Itô KS.
 
@@ -133,6 +136,8 @@ class StochasticKuramotoSivashinskyConservative(
         dealiasing_fraction: Fraction of spatial modes retained for the nonlinear
             evaluation.
         order: Order of the exponential integrator for the drift.
+        scheme: "etdrk" or "etdrk_taylor". The latter requires order 2–4
+            with additive noise and no reflection.
         num_circle_points: Number of quadrature points for the ETDRK contour integral.
         circle_radius: Radius of the ETDRK contour integral.
         sigma: Physical noise intensity.
@@ -166,7 +171,13 @@ class StochasticKuramotoSivashinskyConservative(
         noise_spectrum: Spectrum | None = None,
         noise_symmetry: Parity | None = None,
         mean_noise: bool = False,
+        scheme: Literal["etdrk", "etdrk_taylor"] = "etdrk",
     ):
+        if scheme not in ("etdrk", "etdrk_taylor"):
+            raise ValueError("scheme must be 'etdrk' or 'etdrk_taylor'.")
+        if scheme == "etdrk_taylor":
+            _validate_taylor(order, noise_symmetry)
+        self.scheme = scheme
         if num_spatial_dims != 1:
             raise ValueError(
                 "StochasticKuramotoSivashinskyConservative is 1-D only in 0.3."
@@ -191,3 +202,4 @@ class StochasticKuramotoSivashinskyConservative(
         self._prepare_additive_noise(
             sigma, spectrum, mean_noise=mean_noise, noise_symmetry=noise_symmetry
         )
+        self._prepare_taylor()

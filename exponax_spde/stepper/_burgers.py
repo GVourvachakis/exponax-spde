@@ -1,5 +1,7 @@
 """Stochastic Burgers on a periodic interval."""
 
+from typing import Literal
+
 import jax
 from exponax import fft, spectral
 from exponax.stepper import Burgers
@@ -8,9 +10,10 @@ from .._warnings import NoiseRegularityWarning, _warn_at_caller
 from ..noise import Spectrum, _resolve_spectrum
 from ..symmetry import Parity
 from ._base import _BaseStochasticStepper, _validate_noise_parameters
+from ._taylor import _TaylorStepper, _validate_taylor
 
 
-class StochasticBurgers(_BaseStochasticStepper, Burgers):
+class StochasticBurgers(_TaylorStepper, Burgers):
     r"""Periodic 1-D Itô Burgers with $du=(\nu u_{xx}-b u u_x)\,dt+\sigma\,dW_Q$.
 
     `sigma` is the noise amplitude and `noise_alpha` gives
@@ -33,6 +36,8 @@ class StochasticBurgers(_BaseStochasticStepper, Burgers):
         single_channel: Use the scalar-field form of convection.
         conservative: Use the flux form of the nonlinear term.
         order (int): Order of the exponential integrator for the drift.
+        scheme: "etdrk" or "etdrk_taylor". The latter requires order 2–4
+            with additive noise and no reflection.
         dealiasing_fraction: Fraction of spatial modes retained for the nonlinear
             evaluation.
         num_circle_points: Number of quadrature points for the ETDRK contour integral.
@@ -67,7 +72,13 @@ class StochasticBurgers(_BaseStochasticStepper, Burgers):
         noise_spectrum: Spectrum | None = None,
         noise_symmetry: Parity | None = None,
         mean_noise: bool = True,
+        scheme: Literal["etdrk", "etdrk_taylor"] = "etdrk",
     ):
+        if scheme not in ("etdrk", "etdrk_taylor"):
+            raise ValueError("scheme must be 'etdrk' or 'etdrk_taylor'.")
+        if scheme == "etdrk_taylor":
+            _validate_taylor(order, noise_symmetry)
+        self.scheme = scheme
         if num_spatial_dims != 1:
             raise ValueError("StochasticBurgers is 1-D only in 0.3.")
         _validate_noise_parameters((("sigma", sigma), ("noise_alpha", noise_alpha)))
@@ -89,6 +100,7 @@ class StochasticBurgers(_BaseStochasticStepper, Burgers):
         self._prepare_additive_noise(
             sigma, spectrum, mean_noise=mean_noise, noise_symmetry=noise_symmetry
         )
+        self._prepare_taylor()
 
 
 class StochasticVectorBurgers(_BaseStochasticStepper, Burgers):

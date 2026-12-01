@@ -273,6 +273,9 @@ class _BaseStochasticStepper(BaseStepper):
         amplitude = self._increment_amplitude
         return jax.ShapeDtypeStruct(amplitude.shape, jnp.result_type(amplitude, 1j))
 
+    def _drift_step(self, u_hat):
+        return super().step_fourier(u_hat)
+
     def step_with_increment(
         self,
         u_hat: Complex[Array, "1 ... (N//2)+1"],
@@ -280,7 +283,7 @@ class _BaseStochasticStepper(BaseStepper):
     ) -> Complex[Array, "1 ... (N//2)+1"]:
         """Apply the selected ETDRK drift and the supplied increment."""
         _validate_increment(increment, self._increment_signature())
-        drift = super().step_fourier(u_hat)
+        drift = self._drift_step(u_hat)
         if self.noise_type == "additive":
             return drift + increment
 

@@ -49,6 +49,8 @@ def band(case, method):
 def model_for(case, method, level, sigma=2):
     _, n, nu, alpha, _ = case
     scheme = "etdrk" if method.startswith("etdrk") else method
+    if method.startswith("taylor"):
+        scheme = "etdrk_taylor"
     return StochasticReactionDiffusion(
         1,
         LENGTH,
@@ -60,17 +62,26 @@ def model_for(case, method, level, sigma=2):
         noise_alpha=alpha,
         sigma=sigma,
         scheme=scheme,
-        order=2 if method == "etdrk2" else 1,
+        order=int(method[-1]) if method.startswith(("etdrk", "taylor")) else 1,
     )
 
 
 @lru_cache(maxsize=12)
-def build_coupled(case, levels, sigma=2, *, measure_refinement=True):
+def build_coupled(
+    case,
+    levels,
+    sigma=2,
+    *,
+    measure_refinement=True,
+    factory=model_for,
+    reference="ewp_ou",
+    mixed_initial=False,
+):
     """Stream blocks of 16 fine increments and retain only terminal errors."""
     _, n, _, _, methods = case
-    fine = model_for(case, "ewp_ou", 11, sigma)
-    medium = model_for(case, "ewp_ou", 10, sigma)
-    block = model_for(case, "ewp_ou", 7, sigma)
+    fine = factory(case, reference, 11, sigma)
+    medium = factory(case, reference, 10, sigma)
+    block = factory(case, reference, 7, sigma)
     advance_fine = jax.vmap(fine.step_with_increment)
     advance_medium = jax.vmap(medium.step_with_increment)
     coarsen_pair = jax.vmap(fine.coarsen_increments, in_axes=1)
@@ -78,13 +89,16 @@ def build_coupled(case, levels, sigma=2, *, measure_refinement=True):
     append_block = jax.vmap(block.coarsen_increments, in_axes=1)
     candidates = tuple(
         tuple(
-            jax.vmap(model_for(case, method, level, sigma).step_with_increment)
+            jax.vmap(factory(case, method, level, sigma).step_with_increment)
             for method in methods
         )
         for level in levels
     )
     x = jnp.arange(n) * (LENGTH / n)
     initial = ex.fft(jnp.cos(x)[None])
+    if mixed_initial:
+        initial = ex.fft((0.5 * jnp.sin(x) + 0.125 * jnp.cos(2 * x))[None])
+        initial = initial.at[0, 0].set(0)
     zero = jax.tree_util.tree_map(
         lambda v: jnp.zeros((BATCH, *v.shape), v.dtype),
         fine.sample_increment(jax.random.key(0)),
@@ -137,7 +151,7 @@ def build_coupled(case, levels, sigma=2, *, measure_refinement=True):
                         if method == "ewp":
                             # Construct the public pair type alongside the model.
                             supplied = pair_type(draw.delta_w, draw.time_integral)
-                        elif method == "ewp_ou":
+                        elif method == "ewp_ou" or method.startswith("taylor"):
                             supplied = draw
                         else:
                             supplied = draw.convolution
@@ -168,15 +182,15 @@ def build_coupled(case, levels, sigma=2, *, measure_refinement=True):
         return jnp.sum(modal, axis=-1), jnp.sum(modal, axis=-2), ref_sq
 
     pair_type = (
-        type(model_for(case, "ewp", 7, sigma).sample_increment(jax.random.key(0)))
+        type(factory(case, "ewp", 7, sigma).sample_increment(jax.random.key(0)))
         if "ewp" in methods
         else None
     )
     return run
 
 
-def collect(case, levels, key, paths, sigma=2, *, measure_refinement=True):
-    simulate = build_coupled(case, levels, sigma, measure_refinement=measure_refinement)
+def collect(case, levels, key, paths, sigma=2, **options):
+    simulate = build_coupled(case, levels, sigma, **options)
     squares, refinement = [], []
     modal = 0.0
     for keys in jax.random.split(key, paths).reshape(-1, BATCH):
@@ -187,9 +201,9 @@ def collect(case, levels, key, paths, sigma=2, *, measure_refinement=True):
     return np.concatenate(squares, axis=-1), modal / paths, np.concatenate(refinement)
 
 
-def bootstrap_slopes(squared):
+def bootstrap_slopes(squared, *, seed=4422):
     size = squared.shape[-1]
-    rng = np.random.default_rng(4422)
+    rng = np.random.default_rng(seed)
     logh = np.log(HS)
     weights = (logh - logh.mean()) / ((logh - logh.mean()) ** 2).sum()
     primary, local = [], []

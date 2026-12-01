@@ -166,3 +166,19 @@ If a compiled rollout consumes its input state, an outer `jax.jit` can
 donate that argument through `donate_argnums`. Donation lets the compiler
 reuse the input storage. Supply a fresh state when the caller needs the
 original buffer for another rollout.
+
+## CPU cost of the additive Taylor correction
+
+??? example "Median keyed Fourier step time"
+
+    AMD Ryzen 7 5800H with Radeon Graphics, 16 schedulable CPUs, JAX 0.12.1, float64.
+    The timed batch contains 64 fields of length 64 at step size $2^{-7}$.
+    Each median uses seven synchronised samples of 30 steps after warm-up.
+
+    | Scheme | Regime A, ms per batch step | Regime B, ms per batch step |
+    | --- | ---: | ---: |
+    | ETDRK2 | 0.1953 | 0.1570 |
+    | ETDRK4 | 0.3656 | 0.2828 |
+    | Corrected ETDRK2 | 0.4393 | 0.3419 |
+    | Corrected ETDRK4 | 0.4931 | 0.6472 |
+    | EWP OU | 0.3010 | 0.2682 |
