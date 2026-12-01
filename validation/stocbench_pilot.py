@@ -321,14 +321,14 @@ def one_frame(root, states):
     return dict(zip(configs, np.concatenate(chunks, axis=1), strict=True))
 
 
-def stability(root, states, spin_peak):
+def stability(root, states, spin_peak, initial_peak):
     result = {}
     largest = {}
     stats, _ = measures()
     for method in (*METHODS, "EM"):
         for level in LEVELS if method != "EM" else (EM_M,):
             path = root / f"stability-{method}-{level}.npz"
-            start, state, peak = 0, states.copy(), spin_peak
+            start, state, peak = 0, states.copy(), initial_peak
             if path.exists():
                 with np.load(path) as old:
                     start, state, peak = (
@@ -576,7 +576,7 @@ def main():
     print(json.dumps(metadata), flush=True)
     states, spin = spinup(root)
     errors = one_frame(root, states)
-    stable, largest = stability(root, states, spin[:, 2].max())
+    stable, largest = stability(root, states, spin[:, 2].max(), spin[-1, 2])
     seconds = timings(root, states, errors, largest)
     stationary = budgets(root, states, largest)
     write_summary(args.summary, spin, errors, stable, largest, seconds, stationary)
