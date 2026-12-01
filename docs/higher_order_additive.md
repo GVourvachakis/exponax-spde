@@ -224,14 +224,42 @@ At zero noise the update agrees bit for bit with ETDRK at the same order.
     respectively. Their adjacent-level slopes decreased to 1.52 and 1.56.
     Quadratic and cubic drifts lack global Lipschitz bounds, and explicit
     schemes can lose moment bounds. These finite-grid studies are
-    diagnostic. The standalone driver is
-    `tests/test_stochastic/periodic_taylor_study.py`. Hutzenthaler, Jentzen
-    and Kloeden establish a moment
+    diagnostic. Hutzenthaler, Jentzen and Kloeden establish a moment
     divergence result for Euler under superlinear growth.
     [Paper](https://doi.org/10.1098/rspa.2010.0348) · [Open text](https://arxiv.org/abs/0905.0273)
 
-    **Extrapolation.** At the previously measured CPU costs, matching the
-    finest corrected ETDRK2 RMS at first-order convergence would cost
-    plain ETDRK2 about 13–15 times as much. EWP OU had comparable
-    reaction–diffusion RMS at about 1.3–1.5 times lower per-step cost.
+    **Extrapolation.** At the finest corrected ETDRK2 RMS, plain ETDRK2
+    would cost 15.08× as much in A and 12.93× in B. This multiplies the
+    interleaved per-step cost ratio by the finest-step RMS ratio, assuming
+    first-order error decay and constant step cost for plain ETDRK2.
+    Corrected ETDRK2 took 1.19–1.22× the per-step time of EWP OU.
     See the [interleaved timing measurements](performance.md#cpu-cost-of-the-additive-taylor-correction).
+
+??? example "Extended periodic Taylor study · DIAGNOSTIC"
+
+    The first six cases use $N=16$ per axis, noise intensity 0.35 and
+    initial cosine amplitude 0.1. Scalar fields average the axis cosines,
+    while vector Burgers uses one cosine per component. These small-grid,
+    small-amplitude checks exercise each implementation. The Chen–StocBench
+    case uses directional forcing of intensity 1 and starts at zero.
+
+    | Case | Grid | Corrected ETDRK2 | Corrected ETDRK4 | ETDRK2 |
+    | --- | --- | ---: | ---: | ---: |
+    | Navier–Stokes | 2-D, $N=16$ | 1.501 [1.494, 1.507] | 1.501 [1.494, 1.508] | 0.991 [0.985, 0.996] |
+    | Kolmogorov | 2-D, $N=16$ | 1.899 [1.889, 1.909] | 1.887 [1.877, 1.897] | 1.003 [0.990, 1.016] |
+    | Cahn–Hilliard | 1-D, $N=16$ | 1.490 [1.467, 1.514] | 1.490 [1.467, 1.514] | 0.993 [0.973, 1.014] |
+    | Swift–Hohenberg | 1-D, $N=16$ | 1.508 [1.485, 1.532] | 1.507 [1.485, 1.532] | 0.984 [0.964, 1.006] |
+    | Vector Burgers | 2-D, $N=16$ | 1.584 [1.573, 1.594] | 1.565 [1.554, 1.575] | 0.996 [0.987, 1.003] |
+    | Height KS | 1-D, $N=16$ | 1.520 [1.504, 1.538] | 1.517 [1.501, 1.535] | 0.999 [0.984, 1.014] |
+    | Chen–StocBench | 2-D, $N=64$ | 1.511 [1.499, 1.522] | 1.515 [1.503, 1.527] | 0.987 [0.976, 0.999] |
+
+    Entries are fitted RMS slopes and paired 99% intervals from 1,024 paths
+    per case at $h=2^{-3}$ through $2^{-7}$. Corrected ETDRK4 at $2^{-11}$
+    supplies the common-path reference. Corrected ETDRK2 local slopes fell
+    from 1.96 to 1.81 for Kolmogorov and from 1.67 to 1.52 for vector Burgers.
+    Second-order contributions are most visible at these coarser steps,
+    and the finer slopes move toward 1.5. The Cahn–Hilliard and Swift–Hohenberg
+    ETDRK2 controls exceeded 4% RMS RSE, reaching 4.39% and 4.07%.
+
+    [Per-level estimates and seeds](../validation/periodic_taylor_study.csv) ·
+    [Reproduction driver](../tests/test_stochastic/periodic_taylor_study.py)

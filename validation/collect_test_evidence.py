@@ -143,17 +143,19 @@ def write_summary(
         "",
         "## How order claims are judged",
         "",
-        "The primary paired bootstrap resamples shared paths. See "
+        "The paired bootstrap resamples shared paths. "
         "[Higham (2001)](https://doi.org/10.1137/S0036144500378302) and "
         "[Giles (2008)](https://doi.org/10.1287/opre.1070.0496) "
-        "for discretisation and coupling. "
+        "give discretisation background. "
         "[physverify 0.10](https://github.com/rcgiri-physics/physverify/issues/120) "
-        "cross-checks RMS and SE on independent levels, coupling each scheme "
-        "to its reference.",
+        "cross-checks independent levels with coupled references.",
         "",
-        "The [three order rows in the CSV](validation_evidence.csv) show "
-        "roughly 3× narrower additive Allen–Cahn intervals with coupling "
-        "at equal path count and confidence. The other widths change little.",
+        "Strong orders use path RMS (L²). Mean absolute error shares the "
+        "asymptotic order and may give lower coarse-step slopes.",
+        "",
+        "At equal path count and confidence, coupling narrowed additive Allen–Cahn "
+        "intervals roughly 3×. Other widths changed little. "
+        "[Three order rows](validation_evidence.csv)",
         "",
         "## Allen–Cahn notebook",
         "",
