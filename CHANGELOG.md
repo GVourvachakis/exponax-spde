@@ -7,6 +7,10 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Extended additive stochastic Taylor correction to periodic vorticity,
+  Cahn–Hilliard, Swift–Hohenberg, vector Burgers and height-form
+  Kuramoto–Sivashinsky. [#14](https://github.com/GVourvachakis/exponax-spde/issues/14)
+
 - Added experimental `scheme="etdrk_taylor"` at drift orders 2–4 for periodic
   additive reaction–diffusion, untamed Allen–Cahn, scalar Burgers and conservative
   Kuramoto–Sivashinsky. [#14](https://github.com/GVourvachakis/exponax-spde/issues/14)

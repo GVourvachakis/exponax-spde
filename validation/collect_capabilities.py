@@ -33,6 +33,12 @@ TAYLOR = {
     spde.StochasticAllenCahn,
     spde.StochasticBurgers,
     spde.StochasticKuramotoSivashinskyConservative,
+    spde.StochasticNavierStokesVorticity,
+    spde.StochasticKolmogorovFlowVorticity,
+    spde.StochasticCahnHilliard,
+    spde.StochasticSwiftHohenberg,
+    spde.StochasticVectorBurgers,
+    spde.StochasticKuramotoSivashinsky,
 }
 EVEN = {
     spde.StochasticAllenCahn,

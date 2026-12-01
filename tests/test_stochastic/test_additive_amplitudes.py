@@ -90,7 +90,14 @@ def assert_amplitudes(cls, d, spectrum, options, linear, zero_modes):
     z = 2 * H * linear
     ou_variance = H * np.divide(np.expm1(z), z, out=np.ones_like(z), where=z != 0)
     expected = ou_variance * wiener
+    k = waves(d)
+    supported = np.asarray(spectrum(jnp.asarray((k**2).sum(axis=0))[None])) > 0
+    if not legacy.mean_noise:
+        supported[(0,) * supported.ndim] = False
+    if cls is spde.StochasticVectorBurgers:
+        supported = supported & (k != 0) & (abs(k) != N // 2).all(axis=0)
     active = expected != 0
+    np.testing.assert_array_equal(active, supported)
     assert active.any()
     assert bool((~active).any()) == zero_modes
     np.testing.assert_array_equal(ou[~active], 0)

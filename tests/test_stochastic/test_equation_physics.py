@@ -186,6 +186,7 @@ def test_constructor_matches_upstream(stepper, upstream):
     if stepper in (
         spde.StochasticBurgers,
         spde.StochasticKuramotoSivashinskyConservative,
+        spde.StochasticKuramotoSivashinsky,
     ):
         scheme = params.pop("scheme")
         assert scheme.kind is inspect.Parameter.KEYWORD_ONLY

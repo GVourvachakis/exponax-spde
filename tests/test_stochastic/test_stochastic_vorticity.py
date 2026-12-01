@@ -183,8 +183,11 @@ def test_vorticity_signatures_warnings_and_validation(cls, upstream):
         "noise_alpha",
         "noise_spectrum",
         "noise_symmetry",
+        "scheme",
     }
     assert actual["order"].default == 1
+    assert actual["scheme"].default == "etdrk"
+    assert actual["scheme"].kind is inspect.Parameter.KEYWORD_ONLY
     for name, param in expected.items():
         assert actual[name].kind is param.kind
         if name != "order":

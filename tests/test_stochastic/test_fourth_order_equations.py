@@ -110,7 +110,8 @@ def _assert_signature(cls, upstream, *, mean_noise):
     signature = inspect.signature
     expected = signature(upstream).parameters
     actual = signature(cls).parameters
-    stochastic = {"sigma", "noise_alpha", "noise_spectrum", "noise_symmetry"}
+    stochastic = {"sigma", "noise_alpha", "noise_spectrum", "noise_symmetry", "scheme"}
+    assert actual["scheme"].default == "etdrk"
     if mean_noise:
         stochastic.add("mean_noise")
         assert actual["mean_noise"].default is True

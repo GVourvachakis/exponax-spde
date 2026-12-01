@@ -210,14 +210,19 @@ class _BaseStochasticStepper(BaseStepper):
             q = jnp.where(boundary & (linear_symbol != jnp.conj(mirror)), 0, q)
         return q
 
+    def _gradient_weights(self, deriv_op, num_points):
+        return deriv_op.imag, spectral.oddball_filter_mask(
+            deriv_op.shape[0], num_points
+        )
+
     def _additive_amplitude(
         self, q, dx_d, variance_factor, deriv_op, num_points, *, potential=False
     ):
         # Keep the legacy order of operations when scaling the OU variance.
         amplitude = self.sigma * jnp.sqrt(q * variance_factor / dx_d)
         if self._gradient_noise and not potential:
-            mask = spectral.oddball_filter_mask(deriv_op.shape[0], num_points)
-            amplitude = amplitude * deriv_op.imag * mask
+            wavenumbers, mask = self._gradient_weights(deriv_op, num_points)
+            amplitude = amplitude * wavenumbers * mask
         return amplitude
 
     def step(self, u: Float[Array, "1 * N"]) -> Float[Array, "1 * N"]:

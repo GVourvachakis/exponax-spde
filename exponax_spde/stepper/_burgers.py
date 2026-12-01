@@ -9,7 +9,7 @@ from exponax.stepper import Burgers
 from .._warnings import NoiseRegularityWarning, _warn_at_caller
 from ..noise import Spectrum, _resolve_spectrum
 from ..symmetry import Parity
-from ._base import _BaseStochasticStepper, _validate_noise_parameters
+from ._base import _validate_noise_parameters
 from ._taylor import _TaylorStepper, _validate_taylor
 
 
@@ -103,7 +103,7 @@ class StochasticBurgers(_TaylorStepper, Burgers):
         self._prepare_taylor()
 
 
-class StochasticVectorBurgers(_BaseStochasticStepper, Burgers):
+class StochasticVectorBurgers(_TaylorStepper, Burgers):
     """Periodic 2-D or 3-D vector Burgers with additive potential noise.
 
     The drift is νΔu − b(u·∇)u. For a potential with spectrum q, draw
@@ -132,6 +132,7 @@ class StochasticVectorBurgers(_BaseStochasticStepper, Burgers):
         diffusivity: Diffusion coefficient.
         convection_scale: Coefficient of the convection term.
         order: Order of the exponential integrator for the drift.
+        scheme: "etdrk" or additive, unreflected "etdrk_taylor" at orders 2–4.
         dealiasing_fraction: Fraction of spatial modes retained for the nonlinear
             evaluation.
         num_circle_points: Number of quadrature points for the ETDRK contour integral.
@@ -162,7 +163,9 @@ class StochasticVectorBurgers(_BaseStochasticStepper, Burgers):
         noise_alpha: float = 7.0,
         noise_spectrum: Spectrum | None = None,
         noise_symmetry: Parity | None = None,
+        scheme: Literal["etdrk", "etdrk_taylor"] = "etdrk",
     ):
+        self._set_taylor_scheme(scheme, order, noise_symmetry)
         d = num_spatial_dims
         if d not in (2, 3):
             raise ValueError("StochasticVectorBurgers supports 2-D and 3-D.")
@@ -189,6 +192,7 @@ class StochasticVectorBurgers(_BaseStochasticStepper, Burgers):
         self._prepare_additive_noise(
             sigma, spectrum, mean_noise=False, noise_symmetry=noise_symmetry
         )
+        self._prepare_taylor()
         exponent = spectrum.decay_exponent
         if (
             concrete
@@ -206,6 +210,8 @@ class StochasticVectorBurgers(_BaseStochasticStepper, Burgers):
 
     def sample_increment(self, key):
         """Draw one scalar field and apply its spectral gradient to all channels."""
+        if self._taylor is not None:
+            return super().sample_increment(key)
         d, n = self.num_spatial_dims, self.num_points
         white = jax.random.normal(
             key, (1,) + (n,) * d, dtype=self._increment_amplitude.dtype

@@ -1,15 +1,19 @@
 """Periodic stochastic Swift–Hohenberg solver."""
 
+from typing import Literal
+
 import jax
+import jax.numpy as jnp
 from exponax.stepper.reaction import SwiftHohenberg
 
 from .._warnings import NoiseRegularityWarning, _warn_at_caller
 from ..noise import Spectrum, _resolve_spectrum
 from ..symmetry import Parity
-from ._base import _BaseStochasticStepper, _validate_noise_parameters
+from ._base import _validate_noise_parameters
+from ._taylor import _TaylorStepper
 
 
-class StochasticSwiftHohenberg(_BaseStochasticStepper, SwiftHohenberg):
+class StochasticSwiftHohenberg(_TaylorStepper, SwiftHohenberg):
     """Periodic Swift–Hohenberg with additive Q-Wiener forcing.
 
     The deterministic parameters and drift follow exponax. The default
@@ -26,6 +30,7 @@ class StochasticSwiftHohenberg(_BaseStochasticStepper, SwiftHohenberg):
         critical_number: The constant added to the Laplacian before squaring.
         polynomial_coefficients: Coefficients in ascending order of power.
         order: Order of the exponential integrator for the drift.
+        scheme: "etdrk" or additive, unreflected "etdrk_taylor" at orders 2–4.
         dealiasing_fraction: Fraction of spatial modes retained for the nonlinear
             evaluation.
         num_circle_points: Number of quadrature points for the ETDRK contour integral.
@@ -59,7 +64,9 @@ class StochasticSwiftHohenberg(_BaseStochasticStepper, SwiftHohenberg):
         noise_spectrum: Spectrum | None = None,
         noise_symmetry: Parity | None = None,
         mean_noise: bool = True,
+        scheme: Literal["etdrk", "etdrk_taylor"] = "etdrk",
     ):
+        self._set_taylor_scheme(scheme, order, noise_symmetry)
         if num_spatial_dims not in (1, 2, 3):
             raise ValueError(
                 "StochasticSwiftHohenberg requires 1–3 spatial dimensions."
@@ -104,3 +111,12 @@ class StochasticSwiftHohenberg(_BaseStochasticStepper, SwiftHohenberg):
         self._prepare_additive_noise(
             sigma, spectrum, mean_noise=mean_noise, noise_symmetry=noise_symmetry
         )
+        self._prepare_taylor()
+
+    def _taylor_trace(self, nonlinear, u_hat, point_rate):
+        state = nonlinear.ifft(u_hat)
+        second = jnp.zeros_like(state)
+        for power in range(len(self.polynomial_coefficients) - 1, 1, -1):
+            coefficient = self.polynomial_coefficients[power]
+            second = second * state + power * (power - 1) * coefficient
+        return nonlinear.fft(second * point_rate)

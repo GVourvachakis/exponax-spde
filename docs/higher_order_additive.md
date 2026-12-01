@@ -39,24 +39,26 @@ schemes require additive noise on a periodic grid without reflection.
 
 ## Scope of the order claim
 
-BJK assumes a strictly negative linear operator, regular initial data, smooth
-globally Lipschitz coefficients on the needed Hilbert scales, and bounded
-moments. Assumption 1 requires $\nu|k|^2-c>0$ for all retained modes, so $c<0$ when
-the grid includes the constant mode. For Allen–Cahn, set `reaction` to
-$u\mapsto-\lambda u^3$ and `first_order_coefficient` to $\lambda$.
-With positive diffusivity and Matérn decay $q_k\sim |k|^{-2\alpha}$, the
-weighted Hilbert–Schmidt condition gives $\beta<(2\alpha-d)/4$. When
-$\alpha>1+d/2$, the resulting sufficient noise exponent is
-$\min(3/2,(2\alpha-d)/4+1/2)^-$ under the other assumptions. With nonzero noise, EWP warns below
-$\alpha=2+d/2$.
+??? example "Assumptions on the reaction and forcing"
 
-Smoothness of an elementwise function does not alone give the required
-Fréchet derivatives of its superposition on $L^2$. At fixed resolution the
-problem is a finite-dimensional SDE. For a smooth Lipschitz reaction the
-stochastic Taylor calculation motivates order $3/2$ for the two EWP variants.
-The measurements below are fixed-grid checks. Uniform estimates as the grid
-is refined and strong rates under rough noise require separate analysis.
-[Clason §2.3](https://arxiv.org/pdf/1708.04180) · [Kloeden–Platen Ch. 10](https://doi.org/10.1007/978-3-662-12616-5)
+    BJK assumes a strictly negative linear operator, regular initial data, smooth
+    globally Lipschitz coefficients on the needed Hilbert scales, and bounded
+    moments. Assumption 1 requires $\nu|k|^2-c>0$ for all retained modes, so $c<0$ when
+    the grid includes the constant mode. For Allen–Cahn, set `reaction` to
+    $u\mapsto-\lambda u^3$ and `first_order_coefficient` to $\lambda$.
+    With positive diffusivity and Matérn decay $q_k\sim |k|^{-2\alpha}$, the
+    weighted Hilbert–Schmidt condition gives $\beta<(2\alpha-d)/4$. When
+    $\alpha>1+d/2$, the resulting sufficient noise exponent is
+    $\min(3/2,(2\alpha-d)/4+1/2)^-$ under the other assumptions. With nonzero noise, EWP warns below
+    $\alpha=2+d/2$.
+
+    Smoothness of an elementwise function does not alone give the required
+    Fréchet derivatives of its superposition on $L^2$. At fixed resolution the
+    problem is a finite-dimensional SDE. For a smooth Lipschitz reaction the
+    stochastic Taylor calculation motivates order $3/2$ for the two EWP variants.
+    The measurements below are fixed-grid checks. Uniform estimates as the grid
+    is refined and strong rates under rough noise require separate analysis.
+    [Clason §2.3](https://arxiv.org/pdf/1708.04180) · [Kloeden–Platen Ch. 10](https://doi.org/10.1007/978-3-662-12616-5)
 
 ## Transform counts
 
@@ -125,8 +127,10 @@ as much at equal RMS. [Measured costs](performance.md#cpu-workprecision-for-addi
 
 On the periodic grid, `scheme="etdrk_taylor"` adds a joint-Wiener
 correction to the existing deterministic ETDRK step at orders 2–4.
-It supports scalar reaction–diffusion, untamed Allen–Cahn, Burgers and
-conservative Kuramoto–Sivashinsky with unreflected additive noise.
+It supports the nonlinear periodic steppers with unreflected additive
+noise, including untamed Allen–Cahn and both Kuramoto–Sivashinsky forms.
+Vector Burgers applies the spectral gradient to every leaf of the
+joint increment. [Stepper support](capabilities.md)
 At zero noise the update agrees bit for bit with ETDRK at the same order.
 
 ??? example "Update and trace contractions"
@@ -194,3 +198,40 @@ At zero noise the update agrees bit for bit with ETDRK at the same order.
     and bootstrap diagnostics are in the [evidence CSV](validation_evidence.csv).
 
 [Measured CPU cost per step](performance.md#cpu-cost-of-the-additive-taylor-correction).
+
+
+## Choosing a scheme
+
+| Setting | Starting point |
+| --- | --- |
+| White or rough additive forcing | ETDRK1. In the white-noise example above, order one is optimal given only grid-time OU samples. |
+| Smooth additive, stochastic error dominates | Corrected ETDRK2. EWP OU costs less for the tested reaction–diffusion problem. |
+| Smooth additive, deterministic error dominates | Corrected ETDRK4. |
+| Multiplicative forcing | Milstein under its regularity assumptions. [Order 1.5 follow-up](https://github.com/GVourvachakis/exponax-spde/issues/136) |
+| Expectations | Richardson extrapolation. [Multilevel Monte Carlo follow-up](https://github.com/GVourvachakis/exponax-spde/issues/137) |
+
+??? example "Resolution, diagnostic slopes and equal-accuracy extrapolation"
+
+    Finest-level RMS spread over $N=64,128,256,512$, as a percentage of the
+    smallest error in each row.
+
+    | Regime | EWP OU | Corrected ETDRK4 |
+    | --- | ---: | ---: |
+    | A | 3.21% | 3.26% |
+    | B | 2.64% | 2.59% |
+
+    The smooth-noise Allen–Cahn and Burgers fits were 1.57 and 1.67,
+    respectively. Their adjacent-level slopes decreased to 1.52 and 1.56.
+    Quadratic and cubic drifts lack global Lipschitz bounds, and explicit
+    schemes can lose moment bounds. These finite-grid studies are
+    diagnostic. The standalone driver is
+    `tests/test_stochastic/periodic_taylor_study.py`. Hutzenthaler, Jentzen
+    and Kloeden establish a moment
+    divergence result for Euler under superlinear growth.
+    [Paper](https://doi.org/10.1098/rspa.2010.0348) · [Open text](https://arxiv.org/abs/0905.0273)
+
+    **Extrapolation.** At the previously measured CPU costs, matching the
+    finest corrected ETDRK2 RMS at first-order convergence would cost
+    plain ETDRK2 about 13–15 times as much. EWP OU had comparable
+    reaction–diffusion RMS at about 1.3–1.5 times lower per-step cost.
+    See the [interleaved timing measurements](performance.md#cpu-cost-of-the-additive-taylor-correction).

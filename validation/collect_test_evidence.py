@@ -34,6 +34,8 @@ TEST_FILES = (
     "test_directional_modes.py",
     "test_taylor_correction.py",
     "test_taylor_order.py",
+    "test_additive_amplitudes.py",
+    "test_taylor_extension.py",
 )
 DIAGNOSTICS = {
     "test_split_coupled_order_diagnostic",
