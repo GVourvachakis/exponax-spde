@@ -1,12 +1,15 @@
 """Frozen temporal refinements for the additive periodic sine reaction."""
 
 from functools import lru_cache
+from math import hypot
+from statistics import NormalDist
 
 import exponax as ex
 import jax
 import jax.numpy as jnp
 import numpy as np
 import pytest
+from test_independent_order import independent_level_order
 from test_reaction_diffusion import LENGTH
 
 from exponax_spde import StochasticReactionDiffusion
@@ -22,6 +25,19 @@ CASES = (
 )
 PATHS = (1024, 1088, 3008, 1024)
 BANDS = {"ewp": (1.3, 1.7), "ewp_ou": (1.3, 1.7), "etdrk1": (0.85, 1.15)}
+
+# Primary estimates and bootstrap SEs from test_additive_wagner_platen_order
+# at 84c6c84 (production key 4421, bootstrap key 4422, 4,000 resamples).
+PAIRED_ESTIMATES = {
+    (0, "ewp"): (1.4933673739750195, 0.008928735390898902),
+    (0, "ewp_ou"): (1.4900019124050701, 0.009175388002019842),
+    (0, "etdrk1"): (0.9947326501826975, 0.006480606343764874),
+    (1, "ewp"): (1.4870992355530694, 0.009542583618149738),
+    (1, "ewp_ou"): (1.4850784865967497, 0.009790438723986493),
+    (1, "etdrk1"): (0.9960571620988743, 0.006323127321740947),
+    (2, "ewp_ou"): (1.5207531055610493, 0.004874757965426167),
+    (2, "etdrk1"): (0.992485115903808, 0.0038647413735912574),
+}
 
 
 def band(case, method):
@@ -49,7 +65,7 @@ def model_for(case, method, level, sigma=2):
 
 
 @lru_cache(maxsize=12)
-def build_coupled(case, levels, sigma=2):
+def build_coupled(case, levels, sigma=2, *, measure_refinement=True):
     """Stream blocks of 16 fine increments and retain only terminal errors."""
     _, n, _, _, methods = case
     fine = model_for(case, "ewp_ou", 11, sigma)
@@ -98,7 +114,8 @@ def build_coupled(case, levels, sigma=2):
                 first, second = jax.vmap(draw)(keys), jax.vmap(next_draw)(keys)
                 f_new = advance_fine(advance_fine(f_state, first), second)
                 pair = coarsen_pair(stack(first, second))
-                return (f_new, advance_medium(m_state, pair)), pair
+                m_new = advance_medium(m_state, pair) if measure_refinement else m_state
+                return (f_new, m_new), pair
 
             (f_next, m_next), pairs = jax.lax.scan(
                 two_increments, (fine_state, medium_state), jnp.arange(8)
@@ -158,8 +175,8 @@ def build_coupled(case, levels, sigma=2):
     return run
 
 
-def collect(case, levels, key, paths, sigma=2):
-    simulate = build_coupled(case, levels, sigma)
+def collect(case, levels, key, paths, sigma=2, *, measure_refinement=True):
+    simulate = build_coupled(case, levels, sigma, measure_refinement=measure_refinement)
     squares, refinement = [], []
     modal = 0.0
     for keys in jax.random.split(key, paths).reshape(-1, BATCH):
@@ -246,3 +263,42 @@ def test_additive_wagner_platen_order(index):
     if failed:
         failure_details(case, shared_key, modal)
         pytest.fail("; ".join(failed))
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize(
+    ("index", "method"),
+    PAIRED_ESTIMATES,
+    ids=[f"{CASES[index][0]}-{method}" for index, method in PAIRED_ESTIMATES],
+)
+def test_independent_wagner_platen_order(index, method):
+    """Cross-check a frozen paired slope on fresh Brownian paths at each level."""
+    name, n, nu, alpha, _ = CASES[index]
+    case = (name, n, nu, alpha, (method,))
+    key = jax.random.fold_in(jax.random.key(4431), index)
+    samples = []
+
+    def sample(level_key, level):
+        squared, _, _ = collect(
+            case, (level,), level_key, PATHS[index], measure_refinement=False
+        )
+        samples.append(squared[0, 0])
+        return samples[-1]
+
+    result, max_rse = independent_level_order(
+        HS, LEVELS, key, sample, 1.0 if method == "etdrk1" else 1.5, band(name, method)
+    )
+    rms, rse = statistics(np.stack(samples))
+    local = np.diff(np.log(rms)) / np.diff(np.log(HS))
+    paired, paired_se = PAIRED_ESTIMATES[index, method]
+    half = NormalDist().inv_cdf(0.995) * result.fitted_se
+    z = abs(result.fitted - paired) / hypot(result.fitted_se, paired_se)
+    print(
+        f"{name} {method} {result.status} independent p={result.fitted:.9g} "
+        f"99% CI [{result.fitted - half:.9g},{result.fitted + half:.9g}]; "
+        f"z={z:.9g}; maxRSE={max_rse:.9g}; RSEs [{display(rse)}]; "
+        f"RMS [{display(rms)}]; local [{display(local)}]"
+    )
+    assert result.status == "PASS", result.message
+    assert max_rse <= 0.04
+    assert z <= 3
