@@ -103,6 +103,7 @@ nav:
   - Background:
       - Migration: migration-0.3.md
       - Performance: performance.md
+      - Chen–StocBench pilot: benchmarks/stocbench.md
       - Extending: extending.md
       - References: references.md
       - Experimental: experimental.md

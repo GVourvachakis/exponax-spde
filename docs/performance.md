@@ -184,3 +184,22 @@ original buffer for another rollout.
     | Corrected ETDRK2 | 0.2658 (0.0142) | 0.2688 (0.0107) |
     | Corrected ETDRK4 | 0.3427 (0.0057) | 0.3443 (0.0113) |
     | EWP OU | 0.2225 (0.0086) | 0.2207 (0.0130) |
+
+## CPU cost of the Chen–StocBench pilot
+
+??? example "64² vorticity frame timings · DIAGNOSTIC"
+
+    AMD Ryzen 7 5800H, JAX 0.12.1, eight logical CPU devices, float64.
+    Median and IQR are for eight paths over one time interval of 0.5.
+    Every row uses its largest passing step in the 20-frame stability
+    screen. Timing covers replay of already prepared coupled kicks.
+
+    | Method | m | L² RMS | RSE | Median ms | IQR ms |
+    | --- | --- | --- | --- | --- | --- |
+    | ETDRK1 | 7 | 0.3114323 | 3.396% | 17.39 | 1.251 |
+    | ETDRK2 | 4 | 0.4878275 | 3.052% | 5.1 | 0.3631 |
+    | Taylor2 | 4 | 0.2719203 | 4.434% | 8.661 | 0.2857 |
+    | Taylor4 | 3 | 0.1718602 | 4.091% | 7.105 | 0.2936 |
+    | EM | 12 | 0.009233501 | 3.302% | 351.1 | 79.79 |
+
+    [Full settings and work–precision results](benchmarks/stocbench.md).

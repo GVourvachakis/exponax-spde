@@ -23,6 +23,7 @@ PAGE_WORD_BUDGETS = {
     "extending/index.html": 550,
     "migration-0.3/index.html": 620,
     "performance/index.html": 800,
+    "benchmarks/stocbench/index.html": 650,
     "references/index.html": 350,
     "changelog/index.html": 1600,
     "higher_order_additive/index.html": 700,
