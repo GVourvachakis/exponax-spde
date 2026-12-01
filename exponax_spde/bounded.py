@@ -125,6 +125,8 @@ class _NonlinearOnGrid(eqx.Module):
 def _mode_weights(spectrum, k_squared, low_index, num_points):
     if not isinstance(spectrum, Modes):
         return spectrum(k_squared)
+    if not spectrum.reflect:
+        raise ValueError("Directional Modes require a periodic grid.")
     d = k_squared.ndim - 1
     if len(spectrum.indices[0]) != d:
         raise ValueError("Modes index dimension must match the bounded grid.")

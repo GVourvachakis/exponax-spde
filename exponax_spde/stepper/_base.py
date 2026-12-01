@@ -12,7 +12,7 @@ from jaxtyping import Array, Complex, Float, PRNGKeyArray
 
 from .._increments import _validate_increment
 from .._warnings import NoiseRegularityWarning, TamingOrderWarning, _warn_at_caller
-from ..noise import Conservative, Matern, Spectrum
+from ..noise import Conservative, Matern, Modes, Spectrum
 from ..symmetry import Parity, project
 
 
@@ -149,6 +149,13 @@ class _BaseStochasticStepper(BaseStepper):
         if noise_symmetry is not None:
             if self.noise_type != "additive":
                 raise ValueError("noise_symmetry requires additive noise.")
+            if (
+                isinstance(self.noise_spectrum, Modes)
+                and not self.noise_spectrum.reflect
+            ):
+                raise ValueError(
+                    "Directional Modes are not compatible with reflection."
+                )
             if noise_symmetry not in self._noise_parities:
                 raise ValueError(
                     f"{type(self).__name__} does not support "

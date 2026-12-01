@@ -108,21 +108,25 @@ class Conservative(_eqx.Module):
 class Modes(_eqx.Module):
     """Power on explicit integer wave indices and their sign reflections.
 
-    In periodic coefficient space, every sign combination has the same weight.
+    By default every sign combination has the same weight. Set
+    `reflect=False` on a periodic grid to force only each listed wavevector
+    and its antipode, the pair required for a real field.
     On bounded grids, use non-negative indices for Neumann conditions and
     positive indices for Dirichlet conditions.
 
     Args:
         indices (Iterable[tuple[int, ...]]): Integer tuples of equal dimension.
         weights (Array | None): Non-negative power per tuple. Defaults to unit powers.
+        reflect (bool): Include independent reflections of each axis.
     """
 
     indices: tuple[tuple[int, ...], ...] = _eqx.field(static=True)
+    reflect: bool = _eqx.field(static=True)
     weights: tuple[float, ...]
 
-    def __init__(self, indices, weights=None):
+    def __init__(self, indices, weights=None, *, reflect: bool = True):
         try:
-            indices = tuple(tuple(abs(_index(i)) for i in mode) for mode in indices)
+            indices = tuple(tuple(_index(i) for i in mode) for mode in indices)
         except TypeError as error:
             raise ValueError("Modes requires integer wave-index tuples.") from error
         if (
@@ -131,8 +135,21 @@ class Modes(_eqx.Module):
             or any(len(m) != len(indices[0]) for m in indices)
         ):
             raise ValueError("Modes requires nonempty tuples of the same dimension.")
+        if reflect:
+            indices = tuple(tuple(abs(k) for k in mode) for mode in indices)
+        else:
+            indices = tuple(
+                tuple(-k for k in mode)
+                if next((k for k in reversed(mode) if k), 0) < 0
+                else mode
+                for mode in indices
+            )
         if len(set(indices)) != len(indices):
-            raise ValueError("Supply each sign-reflected mode family only once.")
+            raise ValueError(
+                "Supply each sign-reflected mode family only once."
+                if reflect
+                else "Supply each directional mode and its antipode only once."
+            )
         weights = (1.0,) * len(indices) if weights is None else tuple(weights)
         if len(weights) != len(indices):
             raise ValueError("Modes requires one weight per index tuple.")
@@ -142,6 +159,7 @@ class Modes(_eqx.Module):
             ):
                 raise ValueError("Modes weights must be finite and non-negative.")
         self.indices = indices
+        self.reflect = reflect
         self.weights = weights
 
     @property
@@ -157,15 +175,30 @@ class Modes(_eqx.Module):
         bounds = tuple(n // 2 for n in shape[:-1]) + (shape[-1] - 1,)
         positions, owners = [], []
         for owner, mode in enumerate(self.indices):
-            if any(k > bound for k, bound in zip(mode, bounds, strict=True)):
+            if any(abs(k) > bound for k, bound in zip(mode, bounds, strict=True)):
                 raise ValueError(f"Modes index {mode} is out of bounds for the grid.")
-            axes = [
-                sorted({k, (-k) % n})
-                for k, n in zip(mode[:-1], shape[:-1], strict=True)
-            ]
-            for position in _product(*axes, (mode[-1],)):
+            if self.reflect:
+                axes = [
+                    sorted({k, (-k) % n})
+                    for k, n in zip(mode[:-1], shape[:-1], strict=True)
+                ]
+                stored = _product(*axes, (mode[-1],))
+            elif len(shape) == 1:
+                stored = (mode,)
+            else:
+                # The last axis of the square grid is compressed. On its
+                # DC and even Nyquist faces, store both antipodes.
+                full_shape = (*shape[:-1], shape[0])
+                antipodes = {
+                    tuple((sign * k) % n for k, n in zip(mode, full_shape, strict=True))
+                    for sign in (-1, 1)
+                }
+                stored = sorted(p for p in antipodes if p[-1] <= bounds[-1])
+            for position in stored:
                 positions.append(position)
                 owners.append(owner)
+        if not self.reflect and len(set(positions)) != len(positions):
+            raise ValueError("Directional modes alias to the same mode on this grid.")
         coordinates = tuple(_jnp.asarray(axis) for axis in zip(*positions, strict=True))
         values = _jnp.asarray(self.weights, dtype=k_squared.dtype)[_jnp.asarray(owners)]
         return _jnp.zeros_like(k_squared).at[(slice(None), *coordinates)].set(values)

@@ -30,6 +30,10 @@ def _grid(n):
     return kx**2 + ky**2, weight
 
 
+def _injection_rate(power_rate, norms):
+    return np.sum(norms * power_rate, axis=(1, 2))
+
+
 def _initial(n):
     x = 2 * jnp.pi * jnp.arange(n) / n
     y = x[None, :]
@@ -254,13 +258,13 @@ def _batch_trial(index):
     def budget_row(state, next_state, drift, h):
         damped = jax.vmap(drift.step_fourier)(state)
         injection = power_rate * (-np.expm1(-2 * h * rate) / (2 * rate))
-        integrated = 2 * h * norm(state, norms * rate) - h * np.sum(
-            norms * power_rate, axis=(1, 2)
+        integrated = 2 * h * norm(state, norms * rate) - h * _injection_rate(
+            power_rate, norms
         )
         corrected = (
             norm(damped, norms)
             - norm(state, norms)
-            + np.sum(norms * injection, axis=(1, 2))
+            + _injection_rate(injection, norms)
             + integrated
         )
         raw = norm(next_state, norms) - norm(state, norms) + integrated
