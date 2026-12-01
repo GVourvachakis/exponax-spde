@@ -10,6 +10,7 @@ import jax.numpy as jnp
 from jax.scipy.fft import dctn, idctn
 from jaxtyping import Array
 
+from ._increments import _validate_increment
 from ._warnings import NoiseRegularityWarning, _warn_at_caller
 from .noise import Modes, Spectrum, _resolve_spectrum
 from .stepper._base import _coarsen_additive, _validate_noise_parameters, phi1
@@ -298,15 +299,14 @@ class _BoundedStepper(eqx.Module):
     def step_with_increment(self, coefficients, increment):
         """Advance the bounded coefficients with a supplied OU increment."""
         expected = self._increment_amplitude.shape
-        if coefficients.shape != expected or increment.shape != expected:
-            raise ValueError(f"Expected coefficient and increment shapes {expected}.")
+        if coefficients.shape != expected:
+            raise ValueError(f"Expected coefficient shape {expected}.")
+        _validate_increment(increment, self._increment_amplitude)
         return self._integrator.step_fourier(coefficients) + increment
 
     def coarsen_increments(self, increments):
         """Combine consecutive fine increments with the exact propagator."""
-        expected = self._increment_amplitude.shape
-        if increments.shape[1:] != expected or increments.shape[0] < 2:
-            raise ValueError(f"Expected at least two increments of shape {expected}.")
+        _validate_increment(increments, self._increment_amplitude, stacked=True)
         return _coarsen_additive(self._propagator, increments)
 
     def step_fourier(self, coefficients, *, key):

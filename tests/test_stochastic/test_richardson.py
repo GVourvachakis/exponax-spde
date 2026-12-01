@@ -1,6 +1,7 @@
 """Weak errors at a fixed spatial grid and paired sampling uncertainty."""
 
 from dataclasses import dataclass, replace
+from typing import NamedTuple
 
 import exponax as ex
 import jax
@@ -42,6 +43,39 @@ class EulerMode:
 
     def __call__(self, state, *, key):
         return self.step_with_increment(state, self.sample_increment(key))
+
+
+class _Pair(NamedTuple):
+    left: jax.Array
+    right: jax.Array
+
+
+@dataclass(frozen=True)
+class _TreeEulerMode(EulerMode):
+    def sample_increment(self, key):
+        draw = super().sample_increment(key)
+        return _Pair(draw / 4, draw * 0.75)
+
+    def coarsen_increments(self, increments):
+        assert isinstance(increments, _Pair)
+        return jax.tree_util.tree_map(super().coarsen_increments, increments)
+
+    def step_with_increment(self, state, increment):
+        return super().step_with_increment(state, increment.left + increment.right)
+
+
+def test_coupled_richardson_with_namedtuple_increment():
+    """Splitting a scalar kick into two leaves preserves every paired estimate."""
+    args = (jnp.ones((1, 1)), 4, KEY)
+    opts = dict(num_samples=17, coupled=True, batch_size=3)
+    expected = richardson_weak_extrapolation(
+        EulerMode(0.25), EulerMode(0.125), *args, **opts
+    )
+    actual = richardson_weak_extrapolation(
+        _TreeEulerMode(0.25), _TreeEulerMode(0.125), *args, **opts
+    )
+    for name in expected:
+        np.testing.assert_allclose(actual[name], expected[name], atol=1e-14)
 
 
 def test_weak_order_weights_and_observable():
