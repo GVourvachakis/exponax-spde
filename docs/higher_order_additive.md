@@ -1,7 +1,8 @@
 # Experimental higher-order additive schemes
 
 `StochasticReactionDiffusion` advances scalar periodic equations with drift
-$\nu\Delta u-r u+f(u)$ and additive noise. Use a pure elementwise JAX reaction.
+$\nu\Delta u+c u+f(u)$ and additive noise. Pass a pure JAX function as
+`reaction` and the linear coefficient as `first_order_coefficient` (default −1).
 Select ETDRK for orders 1–4 of the deterministic drift. ETDRK1 samples the
 exact linear stochastic convolution. For space–time white driving, use
 ETDRK1 as the baseline. Proposition 2.9 gives a $M^{-1}$ RMS lower
@@ -10,7 +11,7 @@ are the grid-time linear convolutions. [Djurdjevac, Gerencsér and Kremp](https:
 
 ## Wagner–Platen choices
 
-Let $A=\nu\Delta-r$, $S_h=\exp(hA)$ and $F$ be the masked reaction. The
+Let $A=\nu\Delta+c$, $S_h=\exp(hA)$ and $F$ be the masked reaction. The
 stage draws the raw Wiener increment $\Delta W$ and $I=\int_0^h(h-s)\,dW_s$,
 both including the spectral forcing amplitude. Its common correction is
 
@@ -40,7 +41,9 @@ schemes require additive noise on a periodic grid without reflection.
 
 BJK assumes a strictly negative linear operator, regular initial data, smooth
 globally Lipschitz coefficients on the needed Hilbert scales, and bounded
-moments. Thus $\nu|k|^2+r>0$ on every retained mode is needed for that theorem.
+moments. Assumption 1 requires $\nu|k|^2-c>0$ for all retained modes, so $c<0$ when
+the grid includes the constant mode. For Allen–Cahn, set `reaction` to
+$u\mapsto-\lambda u^3$ and `first_order_coefficient` to $\lambda$.
 With positive diffusivity and Matérn decay $q_k\sim |k|^{-2\alpha}$, the
 weighted Hilbert–Schmidt condition gives $\beta<(2\alpha-d)/4$. When
 $\alpha>1+d/2$, the resulting sufficient noise exponent is
@@ -76,7 +79,7 @@ is refined and strong rates under rough noise require separate analysis.
 
 ## Frozen fixed-grid results
 
-The periodic sine reaction uses $r=1$, noise intensity 2, the half rule,
+The periodic sine reaction uses $c=-1$, noise intensity 2, the half rule,
 and time steps $2^{-3}$ through $2^{-7}$. Reference paths use the exact-OU
 Wagner–Platen variant at $2^{-11}$ with exact coarsening. Regime A has
 $\nu=0.05,\ \alpha=4$ and regime B has $\nu=2,\ \alpha=1.5$.

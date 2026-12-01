@@ -21,7 +21,7 @@ from validation.collect_capabilities import (
 
 
 def _reaction_defaults(cls):
-    return {"f": jnp.sin} if cls is spde.StochasticReactionDiffusion else {}
+    return {"reaction": jnp.sin} if cls is spde.StochasticReactionDiffusion else {}
 
 
 @pytest.mark.parametrize(

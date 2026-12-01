@@ -83,7 +83,7 @@ class _Reaction(BaseNonlinearFun):
 class StochasticReactionDiffusion(_BaseStochasticStepper):
     r"""Experimental scalar reaction–diffusion with additive periodic forcing.
 
-    The drift is $\nu\Delta u-r u+f(u)$. ETDRK integrates the drift with orders
+    The drift is $\nu\Delta u+c u+f(u)$. ETDRK integrates the drift with orders
     1–4 and adds the exact linear stochastic convolution. The two
     Wagner–Platen choices use the first two derivatives of the reaction and
     correlated substep noise. Both are experimental at a fixed spectral grid.
@@ -93,12 +93,12 @@ class StochasticReactionDiffusion(_BaseStochasticStepper):
         domain_extent: Periodic side length along each axis.
         num_points: Number of points per spatial axis.
         dt: Time step.
-        f: Pure elementwise JAX reaction with the same input and output shape.
+        reaction: Pure elementwise JAX reaction with the same input and output shape.
             The Wagner–Platen schemes need two derivatives.
         diffusivity: Coefficient $\nu$ of the Laplacian.
-        r: Any real coefficient of the linear reaction $-r u$. The
-            Wagner–Platen convergence assumptions require $\nu|k|^2+r>0$
-            for every retained mode.
+        first_order_coefficient: Linear reaction coefficient $c$. BJK Assumption 1
+            requires $\nu|k|^2-c>0$ for every retained mode, hence $c<0$
+            on the full periodic grid.
         scheme: "etdrk", "ewp" or "ewp_ou". The last uses the exact OU kick.
         order: ETDRK drift order. Leave at 1 for the Wagner–Platen schemes.
         dealiasing_fraction: Fraction retained on input and output of
@@ -113,7 +113,7 @@ class StochasticReactionDiffusion(_BaseStochasticStepper):
     """
 
     diffusivity: float
-    r: float
+    first_order_coefficient: float
     scheme: str = eqx.field(static=True)
     _reaction: _Reaction
     _wiener_amplitude: jax.Array | None
@@ -128,9 +128,9 @@ class StochasticReactionDiffusion(_BaseStochasticStepper):
         num_points: int,
         dt: float,
         *,
-        f: Callable,
+        reaction: Callable,
         diffusivity: float = 0.1,
-        r: float = 1.0,
+        first_order_coefficient: float = -1.0,
         scheme: Literal["etdrk", "ewp", "ewp_ou"] = "etdrk",
         order: int = 1,
         dealiasing_fraction: float | None = 0.5,
@@ -150,8 +150,8 @@ class StochasticReactionDiffusion(_BaseStochasticStepper):
             raise ValueError("StochasticReactionDiffusion requires additive noise.")
         if noise_symmetry is not None or boundary not in (None, "periodic"):
             raise ValueError("Use a periodic boundary and noise_symmetry=None.")
-        if not callable(f):
-            raise ValueError("f must be a pure elementwise JAX callable.")
+        if not callable(reaction):
+            raise ValueError("reaction must be a pure elementwise JAX callable.")
         d, n = num_spatial_dims, num_points
         concrete = _validate_noise_parameters(
             (
@@ -176,8 +176,8 @@ class StochasticReactionDiffusion(_BaseStochasticStepper):
             )
         self.scheme = scheme
         self.diffusivity = diffusivity
-        self.r = r
-        self._reaction = _Reaction(d, n, dealiasing_fraction, f)
+        self.first_order_coefficient = first_order_coefficient
+        self._reaction = _Reaction(d, n, dealiasing_fraction, reaction)
         super().__init__(
             d,
             domain_extent,
@@ -212,7 +212,7 @@ class StochasticReactionDiffusion(_BaseStochasticStepper):
     def _build_linear_operator(self, derivative_operator):
         return (
             self.diffusivity * spectral.build_laplace_operator(derivative_operator)
-            - self.r
+            + self.first_order_coefficient
         )
 
     def _build_nonlinear_fun(self, derivative_operator):

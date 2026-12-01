@@ -37,8 +37,8 @@ def stepper(scheme, d, n, h, nu, r, sigma, alpha, f=jnp.sin):
         LENGTH,
         n,
         h,
-        f=f,
-        r=r,
+        reaction=f,
+        first_order_coefficient=-r,
         diffusivity=nu,
         sigma=sigma,
         noise_alpha=alpha,
@@ -293,7 +293,14 @@ def test_periodic_reaction_diffusion_allen_cahn_parity(d, order):
     n, nu, lam, h = 16, 0.05, 0.7, 1 / 64
     params = dict(diffusivity=nu, dealiasing_fraction=0.5, order=order)
     stochastic = StochasticReactionDiffusion(
-        d, LENGTH, n, h, f=lambda u: -lam * u**3, r=-lam, sigma=0, **params
+        d,
+        LENGTH,
+        n,
+        h,
+        reaction=lambda u: -lam * u**3,
+        first_order_coefficient=lam,
+        sigma=0,
+        **params,
     )
     deterministic = ex.stepper.reaction.AllenCahn(
         d,
@@ -344,7 +351,7 @@ def test_reaction_diffusion_float32(scheme):
 def test_reaction_diffusion_options(scheme, options, match):
     with pytest.raises(ValueError, match=match):
         StochasticReactionDiffusion(
-            1, LENGTH, 8, 0.1, f=jnp.sin, scheme=scheme, **options
+            1, LENGTH, 8, 0.1, reaction=jnp.sin, scheme=scheme, **options
         )
 
 

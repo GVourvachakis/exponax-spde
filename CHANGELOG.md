@@ -17,6 +17,9 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- Renamed the experimental `StochasticReactionDiffusion` arguments to
+  `reaction` and `first_order_coefficient`. The latter follows exponax’s
+  sign convention and defaults to −1, preserving the default drift.
 - Raised the minimum pytest version for the test extra to 9.0.3, which fixes
   [GHSA-6w46-j5rx-g56g](https://github.com/advisories/GHSA-6w46-j5rx-g56g).
 - Updated the test extra to physverify 0.10 and added independent-level strong-order
