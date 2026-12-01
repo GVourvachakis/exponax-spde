@@ -23,6 +23,22 @@ before importing JAX to allocate on demand, or limit the pool with
 `XLA_PYTHON_CLIENT_MEM_FRACTION`.
 [JAX GPU memory settings](https://docs.jax.dev/en/latest/gpu_memory_allocation.html)
 
+## NVIDIA T4 benchmark
+
+NVIDIA T4, CUDA 12.9, JAX 0.12.1, 2026-12-01. Rates are member steps/s
+on the T4 and a 2.00 GHz Intel Xeon CPU in the same runtime. Each value
+is the median of seven 30-step samples after JIT warm-up, timed with
+device synchronisation.
+
+| Stepper | Grid, batch | CPU float64 | T4 float64 | CPU float32 | T4 float32 |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Diffusion | 256^1, 64 | 129,069 | 407,979 | 194,366 | 518,129 |
+| Allen–Cahn | 64^2, 16 | 5,991 | 27,969 | 5,998 | 70,944 |
+| Vector Burgers | 24^3, 8 | 362 | 4,502 | 406 | 15,298 |
+| Bounded Cahn–Hilliard | 64^2, 16 | 2,621 | 26,771 | 4,850 | 53,360 |
+
+[Benchmark conditions and numerical checks (#113)](https://github.com/GVourvachakis/exponax-spde/issues/113).
+
 ## Reduce working memory
 
 - `batch_size` limits how many paths a mapped kernel processes together in

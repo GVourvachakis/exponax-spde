@@ -19,7 +19,7 @@ from _registry import (
     initial,
 )
 
-# Frozen sizes from round-24 pilots and the round-25 exact-law or pilot plans.
+# Frozen sizes from exact-law calculations and independent pilots.
 PATHS = {
     0: 4160,
     1: 3584,
@@ -146,7 +146,7 @@ def check_powers(id_, batch, target):
 def test_zero_state_exact_convolution_power(id_):
     """Raw rFFT white noise has N power per mode, including DC and Nyquist.
 
-    Multiply by sigma² q F_h/dx on this 1-D grid. The frozen round-24 sizes
+    Multiply by sigma² q F_h/dx on this 1-D grid. The frozen pilot sizes
     come from pilots. The KS sizes use the exact maximal CV of √2.
     Measured SE gives the five-SE band and the 4% resolution gate.
     """

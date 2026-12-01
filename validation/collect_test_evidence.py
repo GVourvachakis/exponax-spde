@@ -17,7 +17,7 @@ TEST_FILES = (
     "test_kuramoto_sivashinsky.py",
     "test_complex_advection_diffusion.py",
     "test_exact_splitting.py",
-    "test_round25_followups.py",
+    "test_ks_and_allen_cahn_splitting.py",
     "test_noise_spectra.py",
     "test_stochastic_vorticity.py",
     "test_fourth_order_equations.py",
@@ -139,9 +139,9 @@ def write_summary(
         "cross-checks RMS and SE on independent levels, coupling each scheme "
         "to its reference.",
         "",
-        "In round 41, coupling narrowed additive Allen–Cahn intervals about 3× "
-        "per path. GBM Milstein and multiplicative Euler–Maruyama intervals "
-        "changed little.",
+        "The [three order rows in the CSV](validation_evidence.csv) show "
+        "roughly 3× narrower additive Allen–Cahn intervals with coupling "
+        "at equal path count and confidence. The other widths change little.",
         "",
         "## Allen–Cahn notebook",
         "",
