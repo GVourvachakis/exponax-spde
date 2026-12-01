@@ -183,6 +183,13 @@ def test_constructor_matches_upstream(stepper, upstream):
     params = dict(inspect.signature(stepper).parameters)
     for name in ("sigma", "noise_alpha", "noise_spectrum", "noise_symmetry"):
         assert params.pop(name).kind is inspect.Parameter.KEYWORD_ONLY
+    if stepper in (
+        spde.StochasticBurgers,
+        spde.StochasticKuramotoSivashinskyConservative,
+    ):
+        scheme = params.pop("scheme")
+        assert scheme.kind is inspect.Parameter.KEYWORD_ONLY
+        assert scheme.default == "etdrk"
     mean_noise = params.pop("mean_noise")
     assert mean_noise.kind is inspect.Parameter.KEYWORD_ONLY
     assert mean_noise.default is (
