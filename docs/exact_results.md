@@ -65,3 +65,27 @@ a deterministic error of order $h$. The exact-path tests cover 1-D
 Burgers and conservative KS, check both convection forms, and check
 the decoupled mean in height-form KS.
 [Validation evidence](validation_evidence.csv)
+
+## Multiplicative heat flow with a spatially constant factor
+
+??? example "Exact periodic integrating factor"
+
+    For $dX=AX\,dt+sX\,d\beta$, scalar Brownian multiplication commutes with
+    the heat operator and each spectral mask. The Itô product rule gives
+
+    $$
+    X_T=e^{s\beta_T-s^2T/2}e^{TA}X_0.
+    $$
+
+    On the periodic grid of length $L$, `Modes([(0,)])` selects DC. The raw
+    constant Fourier coefficient of a real white draw has variance $N$.
+    The factor $\sqrt{h/dx}$ and inverse transform normalisation $1/N$ give
+    physical variance $h/(N\,dx)=h/L$. Thus $s=\sigma/\sqrt L$.
+    A spatially constant product preserves every Fourier mode, so it
+    creates no aliasing under any dealiasing mask.
+
+    This is the periodic counterpart of the scalar integrating factor in
+    Example 1 of von Hallern, Mißfeldt and Rößler. In the Dirichlet example,
+    the coefficient acts as a scalar multiplier on the sine modes.
+    [Example 1](https://arxiv.org/pdf/2412.08299#page=12) ·
+    [Exact reference tracking](https://github.com/GVourvachakis/exponax-spde/issues/120)
