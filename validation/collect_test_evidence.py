@@ -30,6 +30,7 @@ TEST_FILES = (
     "test_independent_order.py",
     "test_reaction_diffusion.py",
     "test_wagner_platen_order.py",
+    "test_galilean_reference.py",
 )
 DIAGNOSTICS = {
     "test_split_coupled_order_diagnostic",

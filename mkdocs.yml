@@ -98,6 +98,7 @@ nav:
   - Validation:
       - Allen–Cahn notebook: validation/validate_stochastic_allen_cahn.ipynb
       - Summary: validation_summary.md
+      - Exact pathwise references: exact_results.md
       - Capabilities: capabilities.md
   - Background:
       - Migration: migration-0.3.md
