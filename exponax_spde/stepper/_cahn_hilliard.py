@@ -1,15 +1,19 @@
 """Periodic stochastic Cahn–Hilliard solver."""
 
+from typing import Literal
+
 import jax
+from exponax import spectral
 from exponax.stepper.reaction import CahnHilliard
 
 from .._warnings import NoiseRegularityWarning, _warn_at_caller
 from ..noise import Spectrum, _resolve_spectrum
 from ..symmetry import Parity
-from ._base import _BaseStochasticStepper, _validate_noise_parameters
+from ._base import _validate_noise_parameters
+from ._taylor import _TaylorStepper
 
 
-class StochasticCahnHilliard(_BaseStochasticStepper, CahnHilliard):
+class StochasticCahnHilliard(_TaylorStepper, CahnHilliard):
     """Periodic Cahn–Hilliard with additive forcing and conserved mass.
 
     The deterministic parameters and drift follow exponax. The default
@@ -27,6 +31,7 @@ class StochasticCahnHilliard(_BaseStochasticStepper, CahnHilliard):
         first_order_coefficient: Linear coefficient in the chemical potential.
         third_order_coefficient: Cubic coefficient in the chemical potential.
         order: Order of the exponential integrator for the drift.
+        scheme: "etdrk" or additive, unreflected "etdrk_taylor" at orders 2–4.
         dealiasing_fraction: Fraction of spatial modes retained for the nonlinear
             evaluation.
         num_circle_points: Number of quadrature points for the ETDRK contour integral.
@@ -39,6 +44,7 @@ class StochasticCahnHilliard(_BaseStochasticStepper, CahnHilliard):
     """
 
     _noise_parities = ("even", "odd")
+    _trace_laplace: jax.Array | None
 
     def __init__(
         self,
@@ -59,7 +65,9 @@ class StochasticCahnHilliard(_BaseStochasticStepper, CahnHilliard):
         noise_alpha: float = 1.0,
         noise_spectrum: Spectrum | None = None,
         noise_symmetry: Parity | None = None,
+        scheme: Literal["etdrk", "etdrk_taylor"] = "etdrk",
     ):
+        self._set_taylor_scheme(scheme, order, noise_symmetry)
         if num_spatial_dims not in (1, 2, 3):
             raise ValueError("StochasticCahnHilliard requires 1–3 spatial dimensions.")
         concrete = _validate_noise_parameters(
@@ -99,3 +107,15 @@ class StochasticCahnHilliard(_BaseStochasticStepper, CahnHilliard):
         self._prepare_additive_noise(
             sigma, spectrum, mean_noise=False, noise_symmetry=noise_symmetry
         )
+        self._prepare_taylor()
+        self._trace_laplace = None
+        if scheme == "etdrk_taylor":
+            derivative = spectral.build_derivative_operator(
+                num_spatial_dims, domain_extent, num_points
+            )
+            self._trace_laplace = spectral.build_laplace_operator(derivative)
+
+    def _taylor_trace(self, nonlinear, u_hat, point_rate):
+        state = u_hat if nonlinear.dealiasing_mask is None else nonlinear.dealias(u_hat)
+        scale = 6 * self.diffusivity * self.third_order_coefficient
+        return (scale * point_rate) * self._trace_laplace * state

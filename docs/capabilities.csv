@@ -99,7 +99,7 @@ StochasticVectorBurgers,Feature,Taming,False
 StochasticVectorBurgers,Feature,Lie,False
 StochasticVectorBurgers,Feature,Strang,False
 StochasticVectorBurgers,Feature,Complex symbol,False
-StochasticVectorBurgers,Feature,ETDRK Taylor,False
+StochasticVectorBurgers,Feature,ETDRK Taylor,True
 StochasticVectorBurgers,Feature,Additive,True
 StochasticVectorBurgers,Feature,Multiplicative EM,False
 StochasticVectorBurgers,Feature,Milstein,False
@@ -122,7 +122,7 @@ StochasticKuramotoSivashinsky,Feature,Taming,False
 StochasticKuramotoSivashinsky,Feature,Lie,False
 StochasticKuramotoSivashinsky,Feature,Strang,False
 StochasticKuramotoSivashinsky,Feature,Complex symbol,False
-StochasticKuramotoSivashinsky,Feature,ETDRK Taylor,False
+StochasticKuramotoSivashinsky,Feature,ETDRK Taylor,True
 StochasticKuramotoSivashinsky,Feature,Additive,True
 StochasticKuramotoSivashinsky,Feature,Multiplicative EM,False
 StochasticKuramotoSivashinsky,Feature,Milstein,False
@@ -191,7 +191,7 @@ StochasticCahnHilliard,Feature,Taming,False
 StochasticCahnHilliard,Feature,Lie,False
 StochasticCahnHilliard,Feature,Strang,False
 StochasticCahnHilliard,Feature,Complex symbol,False
-StochasticCahnHilliard,Feature,ETDRK Taylor,False
+StochasticCahnHilliard,Feature,ETDRK Taylor,True
 StochasticCahnHilliard,Feature,Additive,True
 StochasticCahnHilliard,Feature,Multiplicative EM,False
 StochasticCahnHilliard,Feature,Milstein,False
@@ -214,7 +214,7 @@ StochasticSwiftHohenberg,Feature,Taming,False
 StochasticSwiftHohenberg,Feature,Lie,False
 StochasticSwiftHohenberg,Feature,Strang,False
 StochasticSwiftHohenberg,Feature,Complex symbol,False
-StochasticSwiftHohenberg,Feature,ETDRK Taylor,False
+StochasticSwiftHohenberg,Feature,ETDRK Taylor,True
 StochasticSwiftHohenberg,Feature,Additive,True
 StochasticSwiftHohenberg,Feature,Multiplicative EM,False
 StochasticSwiftHohenberg,Feature,Milstein,False
@@ -237,7 +237,7 @@ StochasticNavierStokesVorticity,Feature,Taming,False
 StochasticNavierStokesVorticity,Feature,Lie,False
 StochasticNavierStokesVorticity,Feature,Strang,False
 StochasticNavierStokesVorticity,Feature,Complex symbol,False
-StochasticNavierStokesVorticity,Feature,ETDRK Taylor,False
+StochasticNavierStokesVorticity,Feature,ETDRK Taylor,True
 StochasticNavierStokesVorticity,Feature,Additive,True
 StochasticNavierStokesVorticity,Feature,Multiplicative EM,False
 StochasticNavierStokesVorticity,Feature,Milstein,False
@@ -260,7 +260,7 @@ StochasticKolmogorovFlowVorticity,Feature,Taming,False
 StochasticKolmogorovFlowVorticity,Feature,Lie,False
 StochasticKolmogorovFlowVorticity,Feature,Strang,False
 StochasticKolmogorovFlowVorticity,Feature,Complex symbol,False
-StochasticKolmogorovFlowVorticity,Feature,ETDRK Taylor,False
+StochasticKolmogorovFlowVorticity,Feature,ETDRK Taylor,True
 StochasticKolmogorovFlowVorticity,Feature,Additive,True
 StochasticKolmogorovFlowVorticity,Feature,Multiplicative EM,False
 StochasticKolmogorovFlowVorticity,Feature,Milstein,False

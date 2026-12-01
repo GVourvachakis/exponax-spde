@@ -34,11 +34,19 @@ class _TaylorCorrection(eqx.Module):
     point_rate: jax.Array
     half_propagator: jax.Array
     regression: tuple[jax.Array, jax.Array, jax.Array]
+    gradient: jax.Array | None
 
 
 class _TaylorStepper(_BaseStochasticStepper):
     scheme: str = eqx.field(static=True)
     _taylor: _TaylorCorrection | None
+
+    def _set_taylor_scheme(self, scheme, order, noise_symmetry):
+        if scheme not in ("etdrk", "etdrk_taylor"):
+            raise ValueError("scheme must be 'etdrk' or 'etdrk_taylor'.")
+        if scheme == "etdrk_taylor":
+            _validate_taylor(order, noise_symmetry)
+        self.scheme = scheme
 
     def _prepare_taylor(self):
         self._taylor = None
@@ -47,12 +55,17 @@ class _TaylorStepper(_BaseStochasticStepper):
             derivative = spectral.build_derivative_operator(d, self.domain_extent, n)
             nonlinear = self._build_nonlinear_fun(derivative)
             amplitude = _wiener_amplitude(self, derivative)
+            gradient = None
+            if self._gradient_noise:
+                wavenumbers, mask = self._gradient_weights(derivative, n)
+                gradient = 1j * wavenumbers * mask
             self._taylor = _TaylorCorrection(
                 nonlinear,
                 amplitude,
                 _projected_point_rate(amplitude, nonlinear, d, n),
                 jnp.exp((h / 2) * self._linear_symbol),
                 _ou_weights(h * self._linear_symbol),
+                gradient,
             )
 
     def _increment_signature(self):
@@ -67,7 +80,7 @@ class _TaylorStepper(_BaseStochasticStepper):
             return super().sample_increment(key)
 
         _, taylor_key = jax.random.split(key)
-        return _sample_wiener(
+        increment = _sample_wiener(
             taylor_key,
             self.num_spatial_dims,
             self.num_points,
@@ -75,6 +88,10 @@ class _TaylorStepper(_BaseStochasticStepper):
             self._taylor.amplitude,
             self._taylor.regression,
         )
+        gradient = self._taylor.gradient
+        if gradient is not None:
+            return jax.tree.map(lambda value: gradient * value, increment)
+        return increment
 
     def coarsen_increments(self, increments):
         """Coarsen the fine increments along each leaf's time axis."""

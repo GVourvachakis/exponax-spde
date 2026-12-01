@@ -18,14 +18,14 @@
 | StochasticDiffusion | Exact linear | Reflected (even/odd), Bounded Neumann, Bounded Dirichlet | Switchable mean |
 | StochasticAdvectionDiffusion | Exact linear, complex symbol | — | Switchable mean |
 | StochasticBurgers | ETDRK 1–4, experimental ETDRK Taylor 2–4 | Reflected (odd) | Switchable mean |
-| StochasticVectorBurgers | ETDRK 1–4 | — | DC unforced, potential forcing |
-| StochasticKuramotoSivashinsky | ETDRK 1–4 | Reflected (even) | Switchable mean |
+| StochasticVectorBurgers | ETDRK 1–4, experimental ETDRK Taylor 2–4 | — | DC unforced, potential forcing |
+| StochasticKuramotoSivashinsky | ETDRK 1–4, experimental ETDRK Taylor 2–4 | Reflected (even) | Switchable mean |
 | StochasticKuramotoSivashinskyConservative | ETDRK 1–4, experimental ETDRK Taylor 2–4 | Reflected (odd) | Switchable mean |
 | StochasticReactionDiffusion | ETDRK 1–4, experimental EWP and EWP OU, experimental ETDRK Taylor 2–4 | — | Switchable mean |
-| StochasticCahnHilliard | ETDRK 1–4 | Reflected (even/odd), Bounded Neumann, Bounded Dirichlet | DC unforced |
-| StochasticSwiftHohenberg | ETDRK 1–4 | Reflected (even/odd), Bounded Neumann, Bounded Dirichlet | Switchable mean |
-| StochasticNavierStokesVorticity | ETDRK 1–4 | — | DC unforced |
-| StochasticKolmogorovFlowVorticity | ETDRK 1–4 | — | DC unforced |
+| StochasticCahnHilliard | ETDRK 1–4, experimental ETDRK Taylor 2–4 | Reflected (even/odd), Bounded Neumann, Bounded Dirichlet | DC unforced |
+| StochasticSwiftHohenberg | ETDRK 1–4, experimental ETDRK Taylor 2–4 | Reflected (even/odd), Bounded Neumann, Bounded Dirichlet | Switchable mean |
+| StochasticNavierStokesVorticity | ETDRK 1–4, experimental ETDRK Taylor 2–4 | — | DC unforced |
+| StochasticKolmogorovFlowVorticity | ETDRK 1–4, experimental ETDRK Taylor 2–4 | — | DC unforced |
 
 Reflection and bounded grids use additive noise. Bounded grids are cell-centred.
 Odd Swift–Hohenberg requires an odd polynomial. Allen–Cahn Lie and Strang

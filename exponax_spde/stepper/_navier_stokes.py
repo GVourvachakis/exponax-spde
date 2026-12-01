@@ -1,12 +1,15 @@
 """Periodic stochastic vorticity solvers."""
 
+from typing import Literal
+
 import jax
 from exponax.stepper import KolmogorovFlowVorticity, NavierStokesVorticity
 
 from .._warnings import NoiseRegularityWarning, _warn_at_caller
 from ..noise import Spectrum, _resolve_spectrum
 from ..symmetry import Parity
-from ._base import _BaseStochasticStepper, _validate_noise_parameters
+from ._base import _validate_noise_parameters
+from ._taylor import _TaylorStepper
 
 
 def _vorticity_spectrum(d, sigma, diffusivity, noise_alpha, noise_spectrum):
@@ -29,7 +32,7 @@ def _vorticity_spectrum(d, sigma, diffusivity, noise_alpha, noise_spectrum):
     return spectrum
 
 
-class StochasticNavierStokesVorticity(_BaseStochasticStepper, NavierStokesVorticity):
+class StochasticNavierStokesVorticity(_TaylorStepper, NavierStokesVorticity):
     """Periodic 2-D Navier–Stokes vorticity with additive Q-Wiener forcing.
 
     The deterministic drift follows exponax. The optional spectrum defaults
@@ -45,6 +48,7 @@ class StochasticNavierStokesVorticity(_BaseStochasticStepper, NavierStokesVortic
         vorticity_convection_scale: Coefficient of vorticity convection.
         drag: Linear vorticity coefficient. Negative values give damping.
         order: Order of the exponential integrator for the drift.
+        scheme: "etdrk" or additive, unreflected "etdrk_taylor" at orders 2–4.
         dealiasing_fraction: Fraction of spatial modes retained for the nonlinear
             evaluation.
         num_circle_points: Number of quadrature points for the ETDRK contour integral.
@@ -74,7 +78,9 @@ class StochasticNavierStokesVorticity(_BaseStochasticStepper, NavierStokesVortic
         noise_alpha: float = 1.0,
         noise_spectrum: Spectrum | None = None,
         noise_symmetry: Parity | None = None,
+        scheme: Literal["etdrk", "etdrk_taylor"] = "etdrk",
     ):
+        self._set_taylor_scheme(scheme, order, noise_symmetry)
         spectrum = _vorticity_spectrum(
             num_spatial_dims, sigma, diffusivity, noise_alpha, noise_spectrum
         )
@@ -94,11 +100,10 @@ class StochasticNavierStokesVorticity(_BaseStochasticStepper, NavierStokesVortic
         self._prepare_additive_noise(
             sigma, spectrum, mean_noise=False, noise_symmetry=noise_symmetry
         )
+        self._prepare_taylor()
 
 
-class StochasticKolmogorovFlowVorticity(
-    _BaseStochasticStepper, KolmogorovFlowVorticity
-):
+class StochasticKolmogorovFlowVorticity(_TaylorStepper, KolmogorovFlowVorticity):
     """Periodic 2-D Kolmogorov flow with additive Q-Wiener vorticity forcing.
 
     The deterministic sinusoidal drive and drift follow exponax. The
@@ -117,6 +122,7 @@ class StochasticKolmogorovFlowVorticity(
         injection_mode: Wavenumber of the deterministic sinusoidal drive.
         injection_scale: Amplitude coefficient of the deterministic sinusoidal drive.
         order: Order of the exponential integrator for the drift.
+        scheme: "etdrk" or additive, unreflected "etdrk_taylor" at orders 2–4.
         dealiasing_fraction: Fraction of spatial modes retained for the nonlinear
             evaluation.
         num_circle_points: Number of quadrature points for the ETDRK contour integral.
@@ -148,7 +154,9 @@ class StochasticKolmogorovFlowVorticity(
         noise_alpha: float = 1.0,
         noise_spectrum: Spectrum | None = None,
         noise_symmetry: Parity | None = None,
+        scheme: Literal["etdrk", "etdrk_taylor"] = "etdrk",
     ):
+        self._set_taylor_scheme(scheme, order, noise_symmetry)
         spectrum = _vorticity_spectrum(
             num_spatial_dims, sigma, diffusivity, noise_alpha, noise_spectrum
         )
@@ -170,3 +178,4 @@ class StochasticKolmogorovFlowVorticity(
         self._prepare_additive_noise(
             sigma, spectrum, mean_noise=False, noise_symmetry=noise_symmetry
         )
+        self._prepare_taylor()

@@ -8,11 +8,11 @@ from exponax.stepper import KuramotoSivashinsky, KuramotoSivashinskyConservative
 from .._warnings import NoiseRegularityWarning, _warn_at_caller
 from ..noise import Spectrum, _resolve_spectrum
 from ..symmetry import Parity
-from ._base import _BaseStochasticStepper, _validate_noise_parameters
+from ._base import _validate_noise_parameters
 from ._taylor import _TaylorStepper, _validate_taylor
 
 
-class StochasticKuramotoSivashinsky(_BaseStochasticStepper, KuramotoSivashinsky):
+class StochasticKuramotoSivashinsky(_TaylorStepper, KuramotoSivashinsky):
     """Periodic height-form Itô KS with additive Q-Wiener noise.
 
     `du = (−β₂ Δu − β₄ Σⱼ∂ⱼ⁴u − b|∇u|²/2 with zero DC) dt + σ dW_Q`.
@@ -38,6 +38,7 @@ class StochasticKuramotoSivashinsky(_BaseStochasticStepper, KuramotoSivashinsky)
         dealiasing_fraction: Fraction of spatial modes retained for the nonlinear
             evaluation.
         order: Order of the exponential integrator for the drift.
+        scheme: "etdrk" or additive, unreflected "etdrk_taylor" at orders 2–4.
         num_circle_points: Number of quadrature points for the ETDRK contour integral.
         circle_radius: Radius of the ETDRK contour integral.
         sigma: Physical noise intensity.
@@ -69,7 +70,9 @@ class StochasticKuramotoSivashinsky(_BaseStochasticStepper, KuramotoSivashinsky)
         noise_spectrum: Spectrum | None = None,
         noise_symmetry: Parity | None = None,
         mean_noise: bool = False,
+        scheme: Literal["etdrk", "etdrk_taylor"] = "etdrk",
     ):
+        self._set_taylor_scheme(scheme, order, noise_symmetry)
         if num_spatial_dims not in (1, 2, 3):
             raise ValueError("StochasticKuramotoSivashinsky supports 1-D, 2-D or 3-D.")
         concrete = _validate_noise_parameters(
@@ -105,6 +108,7 @@ class StochasticKuramotoSivashinsky(_BaseStochasticStepper, KuramotoSivashinsky)
         self._prepare_additive_noise(
             sigma, spectrum, mean_noise=mean_noise, noise_symmetry=noise_symmetry
         )
+        self._prepare_taylor()
 
 
 class StochasticKuramotoSivashinskyConservative(
