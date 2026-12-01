@@ -5,7 +5,7 @@
 | Area | PASS | DIAGNOSTIC | INCONCLUSIVE | FAIL |
 | --- | --- | --- | --- | --- |
 | Allen–Cahn notebook | 49 | 2 | 0 | 0 |
-| Frozen tests | 430 | 13 | 0 | 0 |
+| Frozen tests | 431 | 13 | 0 | 0 |
 
 **PASS** meets the gate. **DIAGNOSTIC** is descriptive. **INCONCLUSIVE** leaves the signal or resolution unresolved. **FAIL** misses the gate.
 
@@ -13,7 +13,7 @@
 
 The primary paired bootstrap resamples shared paths. See [Higham (2001)](https://doi.org/10.1137/S0036144500378302) and [Giles (2008)](https://doi.org/10.1287/opre.1070.0496) for discretisation and coupling. [physverify 0.10](https://github.com/rcgiri-physics/physverify/issues/120) cross-checks RMS and SE on independent levels, coupling each scheme to its reference.
 
-In round 41, coupling narrowed additive Allen–Cahn intervals about 3× per path. GBM Milstein and multiplicative Euler–Maruyama intervals changed little.
+The [three order rows in the CSV](validation_evidence.csv) show roughly 3× narrower additive Allen–Cahn intervals with coupling at equal path count and confidence. The other widths change little.
 
 ## Allen–Cahn notebook
 
@@ -135,7 +135,7 @@ In round 41, coupling narrowed additive Allen–Cahn intervals about 3× per pat
 
 ??? info "Test provenance"
 
-    Executed commit `1103a73ab464bf3c4fafee035c42e86afabf0434` · executed library tree `2807c0a9d22cf4253d606adfd9e332ba484e1f40` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.5.0.dev0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.
+    Executed commit `0e94cdd363e8f2eb9c8d14a4abb59b2c659cc8d0` · executed library tree `2807c0a9d22cf4253d606adfd9e332ba484e1f40` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.5.0.dev0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.
 
 ??? example "Frozen tests by module"
 
@@ -146,7 +146,7 @@ In round 41, coupling narrowed additive Allen–Cahn intervals about 3× per pat
     | test_kuramoto_sivashinsky | 12 | 0 | 0 | 0 |
     | test_complex_advection_diffusion | 24 | 0 | 0 | 0 |
     | test_exact_splitting | 32 | 2 | 0 | 0 |
-    | test_round25_followups | 10 | 2 | 0 | 0 |
+    | test_ks_and_allen_cahn_splitting | 10 | 2 | 0 | 0 |
     | test_noise_spectra | 18 | 0 | 0 | 0 |
     | test_stochastic_vorticity | 21 | 1 | 0 | 0 |
     | test_fourth_order_equations | 27 | 0 | 0 | 0 |
@@ -156,6 +156,6 @@ In round 41, coupling narrowed additive Allen–Cahn intervals about 3× per pat
     | test_bounded | 136 | 0 | 0 | 0 |
     | test_bounded_convergence | 1 | 1 | 0 | 0 |
     | test_vector_burgers | 20 | 0 | 0 | 0 |
-    | test_independent_order | 7 | 0 | 0 | 0 |
+    | test_independent_order | 8 | 0 | 0 | 0 |
 
 The CSV preserves each pytest node id. An em dash records empty output.
