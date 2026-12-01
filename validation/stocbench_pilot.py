@@ -194,7 +194,8 @@ def measures():
             jnp.where(keep, power, 0).ravel(), shells.ravel(), shell_count
         )
         field = ex.ifft(omega, num_spatial_dims=2, num_points=N)
-        return ezp, radial, jnp.max(jnp.abs(field))
+        peak = jnp.max(jnp.abs(field))
+        return ezp, radial, jnp.where(jnp.isfinite(omega).all(), peak, jnp.inf)
 
     def squared_error(omega, ref):
         return (2 * L**2 * enstrophy_weight * abs(omega[0] - ref[0]) ** 2).sum()
@@ -205,7 +206,7 @@ def measures():
 def check_formulae():
     """Check the public coarsener, direct OU moments, and an independent EM step."""
     nonlinear, radius2, _ = geometry()
-    _, radius2 = np.asarray(nonlinear.dealiasing_mask[0]), np.asarray(radius2)
+    radius2 = np.asarray(radius2)
     kx = np.fft.fftfreq(N, 1 / N)[:, None]
     ky = np.fft.rfftfreq(N, 1 / N)[None, :]
     keep = (abs(kx) <= int(N / 3 - 1)) & (abs(ky) <= int(N / 3 - 1))
