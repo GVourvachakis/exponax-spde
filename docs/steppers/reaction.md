@@ -61,7 +61,7 @@ step = spde.StochasticSwiftHohenberg(2, 12.56, 32, 0.01, reactivity=0.3)
 Experimental periodic reaction with a user-supplied elementwise function.
 
 $$
-du=[\nu\Delta u-r u+f(u)]\,dt+\sigma\,dW_Q
+du=[\nu\Delta u+c u+f(u)]\,dt+\sigma\,dW_Q
 $$
 
 [Scheme details and tests](../higher_order_additive.md).
