@@ -5,7 +5,7 @@
 | Area | PASS | DIAGNOSTIC | INCONCLUSIVE | FAIL |
 | --- | --- | --- | --- | --- |
 | Allen–Cahn notebook | 49 | 2 | 0 | 0 |
-| Frozen tests | 476 | 14 | 0 | 0 |
+| Frozen tests | 478 | 14 | 0 | 0 |
 
 **PASS** meets the gate. **DIAGNOSTIC** is descriptive. **INCONCLUSIVE** leaves the signal or resolution unresolved. **FAIL** misses the gate.
 
@@ -135,7 +135,7 @@ The [three order rows in the CSV](validation_evidence.csv) show roughly 3× narr
 
 ??? info "Test provenance"
 
-    Executed commit `fc406e46cf1fe8a3f69b91ce9f9cd445fb5f024c` · executed library tree `9c1152de8abb8f1007a460e0dd614c2ba2086a4c` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.5.0.dev0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.
+    Executed commit `4a6a53d6a5a868d7d351483377a420c2848172cf` · executed library tree `9c1152de8abb8f1007a460e0dd614c2ba2086a4c` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.5.0.dev0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.
 
 ??? example "Frozen tests by module"
 
@@ -157,7 +157,7 @@ The [three order rows in the CSV](validation_evidence.csv) show roughly 3× narr
     | test_bounded_convergence | 1 | 1 | 0 | 0 |
     | test_vector_burgers | 20 | 0 | 0 | 0 |
     | test_independent_order | 8 | 0 | 0 | 0 |
-    | test_reaction_diffusion | 42 | 0 | 0 | 0 |
+    | test_reaction_diffusion | 44 | 0 | 0 | 0 |
     | test_wagner_platen_order | 3 | 1 | 0 | 0 |
 
 The CSV preserves each pytest node id. An em dash records empty output.
