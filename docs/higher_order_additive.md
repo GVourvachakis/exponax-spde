@@ -176,3 +176,21 @@ At zero noise the update agrees bit for bit with ETDRK at the same order.
     | Smooth additive, corrected ETDRK on a fixed grid | $3/2$ under the smooth additive SDE assumptions |
     | White additive in the 1-D OU-sample setting above | One is the information ceiling for schemes using only grid-time OU samples |
     | Smooth commutative pointwise multiplicative | One with Milstein under its regularity assumptions. Order $3/2$ is [planned](https://github.com/GVourvachakis/exponax-spde/issues/136). |
+
+??? example "Frozen Taylor order estimates"
+
+    | Case | Scheme | Slope, paired 99% CI | Finest RMS |
+    | --- | --- | --- | ---: |
+    | A64 | Corrected ETDRK2 | 1.492 [1.473, 1.511] | 0.0001828 |
+    | A64 | Corrected ETDRK4 | 1.493 [1.474, 1.512] | 0.0001828 |
+    | A64 | ETDRK2 | 0.997 [0.982, 1.013] | 0.00596 |
+    | B64 | Corrected ETDRK2 | 1.549 [1.528, 1.570] | 0.0002061 |
+    | B64 | Corrected ETDRK4 | 1.537 [1.515, 1.560] | 0.0002008 |
+    | B64 | ETDRK2 | 1.001 [0.983, 1.019] | 0.005894 |
+    | burgers | Corrected ETDRK4 | 2.010 [2.000, 2.021] | 1.05e-05 |
+    | ks-flux | Corrected ETDRK4 | 2.000 [1.987, 2.013] | 7.403e-06 |
+
+    Independent levels passed the same order bands. The full estimates
+    and bootstrap diagnostics are in the [evidence CSV](validation_evidence.csv).
+
+[Measured CPU cost per step](performance.md#cpu-cost-of-the-additive-taylor-correction).
