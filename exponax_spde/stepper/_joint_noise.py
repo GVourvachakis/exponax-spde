@@ -88,10 +88,15 @@ def _coarsen_wiener(increments, h, propagator):
 
 
 def _wiener_amplitude(stepper, derivative):
-    q = stepper.noise_spectrum(-jnp.sum(derivative**2, axis=0, keepdims=True).real)
-    if not stepper.mean_noise:
-        q = q.at[(0,) * q.ndim].set(0)
-    return stepper.sigma * jnp.sqrt(q / stepper.dx**stepper.num_spatial_dims)
+    n = stepper.num_points
+    return stepper._additive_amplitude(
+        stepper._noise_weights(derivative, n),
+        stepper.dx**stepper.num_spatial_dims,
+        1,
+        derivative,
+        n,
+        potential=True,
+    )
 
 
 def _projected_point_rate(amplitude, nonlinear, d, n):
