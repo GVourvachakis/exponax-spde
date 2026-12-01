@@ -26,6 +26,7 @@ PAGE_WORD_BUDGETS = {
     "references/index.html": 350,
     "changelog/index.html": 1600,
     "higher_order_additive/index.html": 700,
+    "exact_results/index.html": 450,
 }
 
 
