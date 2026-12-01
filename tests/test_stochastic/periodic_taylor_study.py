@@ -1,7 +1,10 @@
 """Fixed-grid diagnostics with common reference paths and joint coarsening."""
 
+import csv
+import subprocess
 from argparse import ArgumentParser
 from functools import lru_cache
+from pathlib import Path
 
 import exponax as ex
 import jax
@@ -16,7 +19,7 @@ NAMES = (*CLASSES, "chen-stocbench")
 METHODS = ("Taylor2", "Taylor4", "ETDRK2")
 
 
-def _case(index):
+def _geometry(index):
     name = NAMES[index]
     d = (
         2
@@ -24,6 +27,13 @@ def _case(index):
         else 1
     )
     n, batch = (64, 8) if name == "chen-stocbench" else (16, 32)
+    sigma, amplitude = (1, 0) if name == "chen-stocbench" else (0.35, 0.1)
+    return d, n, batch, sigma, amplitude
+
+
+def _case(index):
+    name = NAMES[index]
+    d, n, batch, sigma, amplitude = _geometry(index)
     options = {
         "navier-stokes": {"diffusivity": 0.05, "drag": -0.1},
         "kolmogorov": {
@@ -51,7 +61,7 @@ def _case(index):
         spectrum = Modes(
             [(6, 0), (7, 0), (5, 5), (8, 8)], [LENGTH**2 / 2] * 4, reflect=False
         )
-    sigma, fraction = (1, 2 / 3) if name == "chen-stocbench" else (0.35, 0.5)
+    fraction = 2 / 3 if name == "chen-stocbench" else 0.5
     cls = CLASSES["navier-stokes" if name == "chen-stocbench" else name]
 
     def model(level, scheme="etdrk_taylor", order=4):
@@ -69,7 +79,7 @@ def _case(index):
         )
 
     x = jnp.arange(n) * (LENGTH / n)
-    parts = jnp.stack(jnp.meshgrid(*([0.1 * jnp.cos(x)] * d), indexing="ij"))
+    parts = jnp.stack(jnp.meshgrid(*([amplitude * jnp.cos(x)] * d), indexing="ij"))
     initial = parts if name == "vector-burgers" else parts.mean(axis=0, keepdims=True)
     if name == "chen-stocbench":
         initial = jnp.zeros_like(initial)
@@ -154,10 +164,12 @@ def extension_diagnostic(index):
     key = jax.random.fold_in(jax.random.key(4703), index)
     keys = jax.random.split(key, 1024).reshape(-1, batch)
     squared = np.concatenate([np.asarray(solve(chunk)) for chunk in keys], axis=-1)
-    report_diagnostic(index, squared)
+    return report_diagnostic(index, squared)
 
 
 def report_diagnostic(index, squared):
+    d, n, _, sigma, amplitude = _geometry(index)
+    rows = []
     for name, row in zip(METHODS, squared.transpose(1, 0, 2), strict=True):
         finite = np.isfinite(row).all(axis=1)
         if not finite.all():
@@ -166,17 +178,70 @@ def report_diagnostic(index, squared):
         rms, rse = statistics(row)
         slope = np.polyfit(np.log(HS), np.log(rms), 1)[0]
         fit, adjacent = bootstrap_slopes(row, seed=4704)
+        fitted_ci = np.quantile(fit, [0.005, 0.995])
         local = np.diff(np.log(rms)) / np.diff(np.log(HS))
         intervals = np.quantile(adjacent, [0.005, 0.995], axis=0).T
         print(
             f"{NAMES[index]} {name} DIAGNOSTIC p={slope:.9g} "
-            f"99% CI [{display(np.quantile(fit, [0.005, 0.995]))}]; "
+            f"99% CI [{display(fitted_ci)}]; "
             f"RMS [{display(rms)}]; RSE [{display(rse)}]; "
             f"local [{display(local)}] 99% intervals [{display(intervals)}]"
         )
+        for i, h in enumerate(HS):
+            rows.append(
+                {
+                    "case": NAMES[index],
+                    "method": name,
+                    "d": d,
+                    "N": n,
+                    "sigma": sigma,
+                    "initial_amplitude": amplitude,
+                    "trajectory_seed": 4703,
+                    "case_fold": index,
+                    "bootstrap_seed": 4704,
+                    "paths": row.shape[1],
+                    "h": float(h),
+                    "rms": float(rms[i]),
+                    "rse": float(rse[i]),
+                    "fitted_slope": float(slope),
+                    "fitted_ci_low": float(fitted_ci[0]),
+                    "fitted_ci_high": float(fitted_ci[1]),
+                    "local_slope_to_next": float(local[i]) if i < len(local) else "",
+                    "local_ci_low": float(intervals[i, 0]) if i < len(local) else "",
+                    "local_ci_high": float(intervals[i, 1]) if i < len(local) else "",
+                }
+            )
+    return rows
+
+
+def write_summary(path, case, rows):
+    if len(rows) != len(METHODS) * len(HS):
+        raise RuntimeError(f"Incomplete diagnostic for {case}; summary left intact.")
+    commit = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+    updated = [{"commit": commit, **row} for row in rows]
+    if path.exists():
+        with path.open(newline="") as stream:
+            updated.extend(row for row in csv.DictReader(stream) if row["case"] != case)
+    updated.sort(
+        key=lambda row: (
+            NAMES.index(row["case"]),
+            METHODS.index(row["method"]),
+            -float(row["h"]),
+        )
+    )
+    temporary = path.with_suffix(".tmp")
+    with temporary.open("w", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=updated[0], lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(updated)
+    temporary.replace(path)
 
 
 if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("case", choices=NAMES)
-    extension_diagnostic(NAMES.index(parser.parse_args().case))
+    parser.add_argument(
+        "--output", type=Path, default=Path("validation/periodic_taylor_study.csv")
+    )
+    args = parser.parse_args()
+    write_summary(args.output, args.case, extension_diagnostic(NAMES.index(args.case)))
