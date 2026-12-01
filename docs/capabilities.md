@@ -21,6 +21,7 @@
 | StochasticVectorBurgers | ETDRK 1–4 | — | DC unforced, potential forcing |
 | StochasticKuramotoSivashinsky | ETDRK 1–4 | Reflected (even) | Switchable mean |
 | StochasticKuramotoSivashinskyConservative | ETDRK 1–4 | Reflected (odd) | Switchable mean |
+| StochasticReactionDiffusion | ETDRK 1–4, experimental EWP and EWP OU | — | Switchable mean |
 | StochasticCahnHilliard | ETDRK 1–4 | Reflected (even/odd), Bounded Neumann, Bounded Dirichlet | DC unforced |
 | StochasticSwiftHohenberg | ETDRK 1–4 | Reflected (even/odd), Bounded Neumann, Bounded Dirichlet | Switchable mean |
 | StochasticNavierStokesVorticity | ETDRK 1–4 | — | DC unforced |

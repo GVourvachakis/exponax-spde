@@ -20,12 +20,17 @@ from validation.collect_capabilities import (
 )
 
 
+def _reaction_defaults(cls):
+    return {"f": jnp.sin} if cls is spde.StochasticReactionDiffusion else {}
+
+
 @pytest.mark.parametrize(
     ("cls", "d"), STEPPERS, ids=[cls.__name__ for cls, _ in STEPPERS]
 )
 @pytest.mark.parametrize("feature", FEATURES)
 def test_stepper_feature(cls, d, feature):
     supported, options = feature_case(cls, d, feature)
+    options = _reaction_defaults(cls) | options
     n = 8
     if not supported:
         match = (
@@ -33,6 +38,11 @@ def test_stepper_feature(cls, d, feature):
             if feature in ("Even", "Odd")
             else "unexpected keyword argument"
         )
+        if cls is spde.StochasticReactionDiffusion:
+            if feature in ("Lie", "Strang"):
+                match = "scheme must be"
+            elif feature == "Multiplicative EM":
+                match = "requires additive noise"
         with pytest.raises((TypeError, ValueError), match=match):
             cls(d, 2 * np.pi, n, 0.002, **options)
         return
@@ -63,12 +73,19 @@ def test_stepper_domain(cls, d, domain):
     if constructor is None:
         if domain == "Reflected":
             with pytest.raises(ValueError, match="noise_symmetry"):
-                cls(d, 2 * np.pi, 8, 0.002, noise_symmetry="even")
+                cls(
+                    d,
+                    2 * np.pi,
+                    8,
+                    0.002,
+                    noise_symmetry="even",
+                    **_reaction_defaults(cls),
+                )
         else:
             with pytest.raises(AttributeError, match=cls.__name__):
                 getattr(spde.bounded, cls.__name__)
         return
-    model = constructor(d, 2 * np.pi, 8, 0.002, **options)
+    model = constructor(d, 2 * np.pi, 8, 0.002, **(_reaction_defaults(cls) | options))
     if domain == "Reflected":
         initial = 0.1 * spde.symmetry.extend(
             jnp.full((1,) + (5,) * d, 0.5), options["noise_symmetry"]

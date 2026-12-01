@@ -45,6 +45,30 @@ float32 was 1.3–3.4× faster than float64 on the T4.
 
 [Benchmark conditions and numerical checks (#113)](https://github.com/GVourvachakis/exponax-spde/issues/113).
 
+## CPU work–precision for additive schemes
+
+The CPU run used AMD Ryzen 7 5800H with Radeon Graphics, 16 schedulable logical CPUs, JAX 0.12.1, float64. Each time is the median of seven
+synchronised 30-step samples with batches of 64 after JIT warm-up, including
+keyed draws. Errors use common Brownian paths.
+[Frozen cases and RMS errors](higher_order_additive.md#frozen-fixed-grid-results).
+
+??? example "Finest-step times"
+
+    | Case | Scheme | Median ms per batch step at h=2⁻⁷ |
+    | --- | --- | ---: |
+    | A64 | ewp | 0.1711 |
+    | A64 | ewp_ou | 0.2107 |
+    | A64 | etdrk1 | 0.0872 |
+    | A64 | etdrk2 | 0.1136 |
+    | A128 | ewp | 0.3152 |
+    | A128 | ewp_ou | 0.4324 |
+    | A128 | etdrk1 | 0.1658 |
+    | A128 | etdrk2 | 0.2471 |
+    | B64 | ewp | 0.1665 |
+    | B64 | ewp_ou | 0.2021 |
+    | B64 | etdrk1 | 0.0869 |
+    | B128 | ewp_ou | 0.4356 |
+
 ## Reduce working memory
 
 - `batch_size` limits how many paths a mapped kernel processes together in

@@ -153,6 +153,28 @@ StochasticKuramotoSivashinskyConservative,Domain,Periodic,True
 StochasticKuramotoSivashinskyConservative,Domain,Reflected,True
 StochasticKuramotoSivashinskyConservative,Domain,Bounded Neumann,False
 StochasticKuramotoSivashinskyConservative,Domain,Bounded Dirichlet,False
+StochasticReactionDiffusion,Feature,Order 1,True
+StochasticReactionDiffusion,Feature,Order 2,True
+StochasticReactionDiffusion,Feature,Order 3,True
+StochasticReactionDiffusion,Feature,Order 4,True
+StochasticReactionDiffusion,Feature,Taming,False
+StochasticReactionDiffusion,Feature,Lie,False
+StochasticReactionDiffusion,Feature,Strang,False
+StochasticReactionDiffusion,Feature,Complex symbol,False
+StochasticReactionDiffusion,Feature,Additive,True
+StochasticReactionDiffusion,Feature,Multiplicative EM,False
+StochasticReactionDiffusion,Feature,Milstein,False
+StochasticReactionDiffusion,Feature,Matérn,True
+StochasticReactionDiffusion,Feature,Band,True
+StochasticReactionDiffusion,Feature,Conservative,True
+StochasticReactionDiffusion,Feature,Modes,True
+StochasticReactionDiffusion,Feature,Mean switch,True
+StochasticReactionDiffusion,Feature,Even,False
+StochasticReactionDiffusion,Feature,Odd,False
+StochasticReactionDiffusion,Domain,Periodic,True
+StochasticReactionDiffusion,Domain,Reflected,False
+StochasticReactionDiffusion,Domain,Bounded Neumann,False
+StochasticReactionDiffusion,Domain,Bounded Dirichlet,False
 StochasticCahnHilliard,Feature,Order 1,True
 StochasticCahnHilliard,Feature,Order 2,True
 StochasticCahnHilliard,Feature,Order 3,True

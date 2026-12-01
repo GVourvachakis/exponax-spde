@@ -55,3 +55,15 @@ step = spde.StochasticSwiftHohenberg(2, 12.56, 32, 0.01, reactivity=0.3)
 **Validated by** [automated tests](../../tests/test_stochastic/test_fourth_order_equations.py) and the [notebook](../examples/swift_hohenberg_onset.ipynb).
 
 ::: exponax_spde.StochasticSwiftHohenberg
+
+## Additive reaction–diffusion
+
+Experimental periodic reaction with a user-supplied elementwise function.
+
+$$
+du=[\nu\Delta u-r u+f(u)]\,dt+\sigma\,dW_Q
+$$
+
+[Scheme details and tests](../higher_order_additive.md).
+
+::: exponax_spde.StochasticReactionDiffusion

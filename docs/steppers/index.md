@@ -19,6 +19,7 @@ and the gradient-norm term is centred.
 | [Navier–Stokes vorticity](nonlinear.md#navierstokes-vorticity) | $d\omega=(\nu\Delta\omega-\mu\omega-bv\cdot\nabla\omega)\,dt+\sigma\,dW_Q$ | 2 {: .stepper-dimension } | P | Additive |
 | [Kolmogorov flow vorticity](nonlinear.md#kolmogorov-flow-vorticity) | $d\omega=(\nu\Delta\omega-\mu\omega-bv\cdot\nabla\omega+f)\,dt+\sigma\,dW_Q$ | 2 {: .stepper-dimension } | P | Additive |
 | [Allen–Cahn](reaction.md#allencahn) | $du=[\nu\Delta u+\lambda(u-u^3)]\,dt+\sigma G(u)\,dW_Q$ | 1–3 {: .stepper-dimension } | P, R, B | Additive or multiplicative |
+| [Reaction–diffusion](reaction.md#additive-reactiondiffusion) | $du=[\nu\Delta u-r u+f(u)]\,dt+\sigma\,dW_Q$ | 1–3 {: .stepper-dimension } | P | Additive |
 | [Cahn–Hilliard](reaction.md#cahnhilliard) | $du=\nu\Delta(c_1 u+c_3 u^3-\gamma\Delta u)\,dt+\sigma\,dW_Q$ | 1–3 {: .stepper-dimension } | P, R, B | Additive |
 | [Swift–Hohenberg](reaction.md#swifthohenberg) | $du=[r u-(k_c+\Delta)^2u+P(u)]\,dt+\sigma\,dW_Q$ | 1–3 {: .stepper-dimension } | P, R, B | Additive |
 

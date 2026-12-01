@@ -14,6 +14,7 @@ STEPPERS = (
     (spde.StochasticVectorBurgers, 2),
     (spde.StochasticKuramotoSivashinsky, 1),
     (spde.StochasticKuramotoSivashinskyConservative, 1),
+    (spde.StochasticReactionDiffusion, 1),
     (spde.StochasticCahnHilliard, 1),
     (spde.StochasticSwiftHohenberg, 1),
     (spde.StochasticNavierStokesVorticity, 2),
@@ -150,6 +151,8 @@ def render():
         drift = "Exact linear" if cls in EXACT_LINEAR else "ETDRK 1–4"
         if cls is spde.StochasticAllenCahn:
             drift += ", taming, Lie and Strang"
+        if cls is spde.StochasticReactionDiffusion:
+            drift += ", experimental EWP and EWP OU"
         if "Complex symbol" in available:
             drift += ", complex symbol"
         domains = [domain for domain in DOMAINS[1:] if domain_case(cls, domain)[0]]

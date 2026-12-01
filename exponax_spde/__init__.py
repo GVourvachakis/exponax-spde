@@ -22,6 +22,7 @@ from .stepper import (
     StochasticKuramotoSivashinsky,
     StochasticKuramotoSivashinskyConservative,
     StochasticNavierStokesVorticity,
+    StochasticReactionDiffusion,
     StochasticSwiftHohenberg,
     StochasticVectorBurgers,
 )
@@ -38,6 +39,7 @@ __all__ = [
     "StochasticKuramotoSivashinsky",
     "StochasticKuramotoSivashinskyConservative",
     "StochasticNavierStokesVorticity",
+    "StochasticReactionDiffusion",
     "StochasticSwiftHohenberg",
     "StochasticVectorBurgers",
     "TamedPolynomialNonlinearFun",

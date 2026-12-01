@@ -1,0 +1,101 @@
+# Experimental higher-order additive schemes
+
+`StochasticReactionDiffusion` advances scalar periodic equations with drift
+$\nu\Delta u-r u+f(u)$ and additive noise. Use a pure elementwise JAX reaction.
+Select ETDRK for orders 1–4 of the deterministic drift. ETDRK1 samples the
+exact linear stochastic convolution. For space–time white driving, use
+ETDRK1 as the baseline. Proposition 2.9 gives a $M^{-1}$ RMS lower
+bound in a one-dimensional example for methods whose only stochastic inputs
+are the grid-time linear convolutions. [Djurdjevac, Gerencsér and Kremp](https://arxiv.org/pdf/2406.03058#page=7)
+
+## Wagner–Platen choices
+
+Let $A=\nu\Delta-r$, $S_h=\exp(hA)$ and $F$ be the masked reaction. The
+stage draws the raw Wiener increment $\Delta W$ and $I=\int_0^h(h-s)\,dW_s$,
+both including the spectral forcing amplitude. Its common correction is
+
+$$
+D=hF(Y)+DF(Y)\left[\frac{h^2}{2}(AY+F(Y))+I\right]
+    +\frac{h^2}{4}P[f''(PY)c].
+$$
+
+Here $P$ applies the dealiasing mask and $c$ is the per-unit-time point
+variance of the noise projected onto the nonlinear input. The masked Fourier
+transforms project each input to a nonlinear product and each output. The
+code differentiates the elementwise reaction by JAX automatic differentiation.
+
+- `ewp` uses $S_hY+S_{h/2}[D+\Delta W+A(I-h\Delta W/2)]$, the additive
+  reduction of Becker, Jentzen and Kloeden's Eq. (3).
+- `ewp_ou` uses $S_hY+S_{h/2}D+O$, with $O=\int_0^h S_{h-s}\,dW_s$.
+  The three increments share a Brownian path. The OU sampler uses orthogonal
+  Gaussian regression and a series for the small-argument residual variance.
+
+Replay accepts a two- or three-leaf increment. Coarsening sums the Wiener
+increments, adds the elapsed-time weights to the integrated Wiener increments,
+and propagates each OU contribution over the remaining fine steps. Both
+schemes require additive noise on a periodic grid without reflection.
+[BJK Eq. (3) and Lemma 3](https://doi.org/10.1137/15M1008762) · [Open text](https://arxiv.org/pdf/1309.4648)
+
+## Scope of the order claim
+
+BJK assumes a strictly negative linear operator, regular initial data, smooth
+globally Lipschitz coefficients on the needed Hilbert scales, and bounded
+moments. Thus $\nu|k|^2+r>0$ on every retained mode is needed for that theorem.
+With positive diffusivity and Matérn decay $q_k\sim |k|^{-2\alpha}$, the
+weighted Hilbert–Schmidt condition gives $\beta<(2\alpha-d)/4$. When
+$\alpha>1+d/2$, the resulting sufficient noise exponent is
+$\min(3/2,(2\alpha-d)/4+1/2)^-$ under the other assumptions. With nonzero noise, EWP warns below
+$\alpha=2+d/2$.
+
+Smoothness of an elementwise function does not alone give the required
+Fréchet derivatives of its superposition on $L^2$. At fixed resolution the
+problem is a finite-dimensional SDE. For a smooth Lipschitz reaction the
+stochastic Taylor calculation motivates order $3/2$ for the two EWP variants.
+The measurements below are fixed-grid checks. Uniform estimates as the grid
+is refined and strong rates under rough noise require separate analysis.
+[Clason §2.3](https://arxiv.org/pdf/1708.04180) · [Kloeden–Platen Ch. 10](https://doi.org/10.1007/978-3-662-12616-5)
+
+## Transform counts
+
+From a Fourier state, each ETDRK drift stage uses one inverse and one forward
+transform. Each EWP update uses two inverse and two forward transforms for
+the common correction. Keyed sampling adds one transform for ETDRK, two for
+EWP and three for EWP OU. Replay with supplied increments omits those sampling
+transforms.
+
+| Scheme | Keyed FFTs per Fourier step | Supplied increment FFTs |
+| --- | ---: | ---: |
+| ETDRK1 | 3 | 2 |
+| ETDRK2 | 5 | 4 |
+| ETDRK3 | 7 | 6 |
+| ETDRK4 | 9 | 8 |
+| EWP | 6 | 4 |
+| EWP OU | 7 | 4 |
+
+## Frozen fixed-grid results
+
+The periodic sine reaction uses $r=1$, noise intensity 2, the half rule,
+and time steps $2^{-3}$ through $2^{-7}$. Reference paths use the exact-OU
+Wagner–Platen variant at $2^{-11}$ with exact coarsening. Regime A has
+$\nu=0.05,\ \alpha=4$ and regime B has $\nu=2,\ \alpha=1.5$.
+
+| Regime, grid | Scheme | Order, paired 99% CI | Max RMS RSE | RMS at finest step | Verdict |
+| --- | --- | --- | ---: | ---: | --- |
+| A64 | ewp | 1.493 [1.471, 1.516] | 2.11% | 0.0001841 | PASS |
+| A64 | ewp_ou | 1.490 [1.467, 1.513] | 2.20% | 0.0001839 | PASS |
+| A64 | etdrk1 | 0.995 [0.978, 1.011] | 1.63% | 0.005985 | PASS |
+| A64 | etdrk2 | 0.994 [0.976, 1.010] | 1.66% | 0.005915 | DIAGNOSTIC |
+| A128 | ewp | 1.487 [1.463, 1.511] | 2.19% | 0.0001845 | PASS |
+| A128 | ewp_ou | 1.485 [1.460, 1.509] | 2.28% | 0.0001844 | PASS |
+| A128 | etdrk1 | 0.996 [0.980, 1.013] | 1.62% | 0.006069 | PASS |
+| A128 | etdrk2 | 0.995 [0.978, 1.012] | 1.64% | 0.005996 | DIAGNOSTIC |
+| B64 | ewp | 1.018 [1.014, 1.022] | 0.36% | 0.002635 | DIAGNOSTIC |
+| B64 | ewp_ou | 1.521 [1.509, 1.534] | 1.11% | 0.0001941 | PASS |
+| B64 | etdrk1 | 0.992 [0.983, 1.002] | 0.86% | 0.006219 | PASS |
+| B128 | ewp_ou | 1.510 [1.486, 1.533] | 1.93% | 0.0002014 | DIAGNOSTIC |
+
+All eight gated slopes also passed the independent-level 99% interval test.
+Their largest agreement z was 1.56 and their largest observed RMS RSE
+was 2.04%. The diagnostic ETDRK2 slopes stayed near one. The weaker tail
+decay in regime B reduced the original EWP slope at this grid.
+[Measured costs](performance.md#cpu-workprecision-for-additive-schemes).
