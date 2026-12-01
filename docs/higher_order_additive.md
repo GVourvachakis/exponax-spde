@@ -44,7 +44,7 @@ moments. Thus $\nu|k|^2+r>0$ on every retained mode is needed for that theorem.
 With positive diffusivity and Matérn decay $q_k\sim |k|^{-2\alpha}$, the
 weighted Hilbert–Schmidt condition gives $\beta<(2\alpha-d)/4$. When
 $\alpha>1+d/2$, the resulting sufficient noise exponent is
-$\min(3/2,(2\alpha-d)/4+1/2)^-$ under the other assumptions. EWP warns below
+$\min(3/2,(2\alpha-d)/4+1/2)^-$ under the other assumptions. With nonzero noise, EWP warns below
 $\alpha=2+d/2$.
 
 Smoothness of an elementwise function does not alone give the required
@@ -67,6 +67,8 @@ transforms.
 | --- | ---: | ---: |
 | ETDRK1 | 3 | 2 |
 | ETDRK2 | 5 | 4 |
+| ETDRK3 | 7 | 6 |
+| ETDRK4 | 9 | 8 |
 | EWP | 6 | 4 |
 | EWP OU | 7 | 4 |
 
