@@ -57,20 +57,22 @@ is refined and strong rates under rough noise require separate analysis.
 
 ## Transform counts
 
-From a Fourier state, each ETDRK drift stage uses one inverse and one forward
-transform. Each EWP update uses two inverse and two forward transforms for
-the common correction. Keyed sampling adds one transform for ETDRK, two for
-EWP and three for EWP OU. Replay with supplied increments omits those sampling
-transforms.
+??? example "FFT counts and how to count them"
 
-| Scheme | Keyed FFTs per Fourier step | Supplied increment FFTs |
-| --- | ---: | ---: |
-| ETDRK1 | 3 | 2 |
-| ETDRK2 | 5 | 4 |
-| ETDRK3 | 7 | 6 |
-| ETDRK4 | 9 | 8 |
-| EWP | 6 | 4 |
-| EWP OU | 7 | 4 |
+    From a Fourier state, each ETDRK drift stage uses one inverse and one forward
+    transform. Each EWP update uses two inverse and two forward transforms for
+    the common correction. Keyed sampling adds one transform for ETDRK, two for
+    EWP and three for EWP OU. Replay with supplied increments omits those sampling
+    transforms.
+
+    | Scheme | Keyed FFTs per Fourier step | Supplied increment FFTs |
+    | --- | ---: | ---: |
+    | ETDRK1 | 3 | 2 |
+    | ETDRK2 | 5 | 4 |
+    | ETDRK3 | 7 | 6 |
+    | ETDRK4 | 9 | 8 |
+    | EWP | 6 | 4 |
+    | EWP OU | 7 | 4 |
 
 ## Frozen fixed-grid results
 
