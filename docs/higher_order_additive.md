@@ -84,20 +84,22 @@ and time steps $2^{-3}$ through $2^{-7}$. Reference paths use the exact-OU
 Wagner–Platen variant at $2^{-11}$ with exact coarsening. Regime A has
 $\nu=0.05,\ \alpha=4$ and regime B has $\nu=2,\ \alpha=1.5$.
 
-| Regime, grid | Scheme | Order, paired 99% CI | Max RMS RSE | RMS at finest step | Verdict |
-| --- | --- | --- | ---: | ---: | --- |
-| A64 | ewp | 1.493 [1.471, 1.516] | 2.11% | 0.0001841 | PASS |
-| A64 | ewp_ou | 1.490 [1.467, 1.513] | 2.20% | 0.0001839 | PASS |
-| A64 | etdrk1 | 0.995 [0.978, 1.011] | 1.63% | 0.005985 | PASS |
-| A64 | etdrk2 | 0.994 [0.976, 1.010] | 1.66% | 0.005915 | DIAGNOSTIC |
-| A128 | ewp | 1.487 [1.463, 1.511] | 2.19% | 0.0001845 | PASS |
-| A128 | ewp_ou | 1.485 [1.460, 1.509] | 2.28% | 0.0001844 | PASS |
-| A128 | etdrk1 | 0.996 [0.980, 1.013] | 1.62% | 0.006069 | PASS |
-| A128 | etdrk2 | 0.995 [0.978, 1.012] | 1.64% | 0.005996 | DIAGNOSTIC |
-| B64 | ewp | 1.018 [1.014, 1.022] | 0.36% | 0.002635 | DIAGNOSTIC |
-| B64 | ewp_ou | 1.521 [1.509, 1.534] | 1.11% | 0.0001941 | PASS |
-| B64 | etdrk1 | 0.992 [0.983, 1.002] | 0.86% | 0.006219 | PASS |
-| B128 | ewp_ou | 1.510 [1.486, 1.533] | 1.93% | 0.0002014 | DIAGNOSTIC |
+??? example "Fixed-grid convergence and RMS"
+
+    | Regime, grid | Scheme | Order, paired 99% CI | Max RMS RSE | RMS at finest step | Verdict |
+    | --- | --- | --- | ---: | ---: | --- |
+    | A64 | ewp | 1.493 [1.471, 1.516] | 2.11% | 0.0001841 | PASS |
+    | A64 | ewp_ou | 1.490 [1.467, 1.513] | 2.20% | 0.0001839 | PASS |
+    | A64 | etdrk1 | 0.995 [0.978, 1.011] | 1.63% | 0.005985 | PASS |
+    | A64 | etdrk2 | 0.994 [0.976, 1.010] | 1.66% | 0.005915 | DIAGNOSTIC |
+    | A128 | ewp | 1.487 [1.463, 1.511] | 2.19% | 0.0001845 | PASS |
+    | A128 | ewp_ou | 1.485 [1.460, 1.509] | 2.28% | 0.0001844 | PASS |
+    | A128 | etdrk1 | 0.996 [0.980, 1.013] | 1.62% | 0.006069 | PASS |
+    | A128 | etdrk2 | 0.995 [0.978, 1.012] | 1.64% | 0.005996 | DIAGNOSTIC |
+    | B64 | ewp | 1.018 [1.014, 1.022] | 0.36% | 0.002635 | DIAGNOSTIC |
+    | B64 | ewp_ou | 1.521 [1.509, 1.534] | 1.11% | 0.0001941 | PASS |
+    | B64 | etdrk1 | 0.992 [0.983, 1.002] | 0.86% | 0.006219 | PASS |
+    | B128 | ewp_ou | 1.510 [1.486, 1.533] | 1.93% | 0.0002014 | DIAGNOSTIC |
 
 All eight gated slopes passed the independent-level 99% interval test.
 The [frozen evidence](validation_evidence.csv) lists the
