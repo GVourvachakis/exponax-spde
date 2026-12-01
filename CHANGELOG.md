@@ -7,6 +7,9 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Added directional Fourier forcing via `noise.Modes(..., reflect=False)` on
+  unreflected periodic grids, with independent sine and cosine forcing for
+  the Chen–StocBench vorticity configuration.
 - Added experimental `StochasticReactionDiffusion` with additive ETDRK,
   exponential Wagner–Platen and exact-convolution Wagner–Platen schemes.
   [#14](https://github.com/GVourvachakis/exponax-spde/issues/14)

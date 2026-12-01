@@ -92,6 +92,53 @@ step = spde.StochasticNavierStokesVorticity(2, 6.28, 32, 0.01, drag=-0.2, order=
 
 ::: exponax_spde.StochasticNavierStokesVorticity
 
+### Chen et al. / StocBench forcing
+
+Chen et al. (2024), Appendix C.2, Eq. (106), and StocBench (2026), §3.1,
+use independent sine and cosine Wiener processes for each of the
+directions $(6,0)$, $(7,0)$, $(5,5)$ and $(8,8)$ on $[0,2\pi]^2$.
+The squared $L^2$ norm of each real basis function is $\ell^2/2$ for a
+square of side $\ell$. Thus `Modes` needs weight $q_k=\ell^2/2$ on
+each signed pair at $\sigma=\epsilon$. The pointwise variance rate is
+$\epsilon^2$ per pair. Its contributions to the energy and enstrophy
+injection rates per unit area are $\epsilon^2/(2|k|^2)$ and
+$\epsilon^2/2$, respectively.
+
+```python
+from math import pi
+
+from exponax_spde import StochasticNavierStokesVorticity
+from exponax_spde.noise import Modes
+
+length = 2 * pi
+directions = [(6, 0), (7, 0), (5, 5), (8, 8)]
+spectrum = Modes(directions, [length**2 / 2] * len(directions), reflect=False)
+step = StochasticNavierStokesVorticity(
+    2,
+    length,
+    256,
+    1e-4,
+    diffusivity=1e-3,
+    drag=-0.1,
+    sigma=1.0,
+    dealiasing_fraction=2 / 3,
+    noise_spectrum=spectrum,
+)
+```
+
+StocBench uses a fully explicit Euler–Maruyama update with $h=10^{-4}$.
+The example uses ETDRK and exact linear OU forcing with the same physical
+spectrum. Its deterministic forcing is zero, so the vorticity stepper
+above represents the model they call stochastic Kolmogorov flow.
+
+The support meets Hairer and Mattingly's two geometric conditions.
+The lengths are distinct, and the nonzero pairwise determinants
+30, 35, 48 and 56 have greatest common divisor 1, so the directions span
+the integer lattice. Their theorem treats the equation without drag.
+[Chen et al. (2024)](https://proceedings.mlr.press/v235/chen24n.html) ·
+[StocBench (2026)](https://arxiv.org/abs/2608.22309) ·
+[Hairer and Mattingly (2006), Corollary 4.5](https://doi.org/10.4007/annals.2006.164.993)
+
 ## Kolmogorov flow vorticity
 
 Vorticity with a deterministic single-mode sinusoidal drive in addition to the noise. The velocity $v$ is recovered from vorticity and the drag argument is $-\mu$.

@@ -31,6 +31,7 @@ TEST_FILES = (
     "test_reaction_diffusion.py",
     "test_wagner_platen_order.py",
     "test_galilean_reference.py",
+    "test_directional_modes.py",
 )
 DIAGNOSTICS = {
     "test_split_coupled_order_diagnostic",
