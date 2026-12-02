@@ -137,7 +137,7 @@ At equal path count and confidence, coupling narrowed additive Allen–Cahn inte
 
 ??? info "Test provenance"
 
-    Executed commit `ab9c99dd4a67e81e6dac1ec6eaa4b1442ead9a8b` · executed library tree `7ef7cdc608f9f3cd379660033e25b874f236c3f5` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.5.0.dev0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.
+    Executed commit `abe2df454051c2edb61ac80c13fcd8fb6fc0a324` · executed library tree `2b0c4f6a5a07eb82cabbdad901dac151d6221d57` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.5.0.dev0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.
 
 ??? example "Frozen tests by module"
 
