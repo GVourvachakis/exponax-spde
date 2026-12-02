@@ -38,7 +38,9 @@ METHODS = {
 REFERENCE = ("Taylor4", FINE_M)
 BASELINE = ("EM", EM_M)
 LEVELS = tuple(range(2, 10))
+STAGES = ("spin", "strong", "stability", "timing", "budgets")
 PREREG = "ce86b4062a50157f1d323a3569131d53b668ed08094a55d0bf4c09ff2ff1bd6b"
+ARCHIVED_DRIVER = "68f08d7aa8d8ff0e52c39b23c8d4dee9164faa5d16eb0a9cd303545e07dda3fe"
 
 
 def step_size(level):
@@ -109,7 +111,7 @@ def fine_draw(level):
     scale = EPS * N**2 / 2 * np.sqrt(h)
 
     def one(key):
-        normals = jax.random.normal(key, (2**level, len(DIRECTIONS), 3, 2), jnp.float64)
+        normals = jax.random.normal(key, (2**level, len(DIRECTIONS), 3, 2), a.dtype)
         x, y, z = (normals[..., 0] + 1j * normals[..., 1]).transpose(2, 0, 1)
         return scale * jnp.stack(
             (x, h * (x + y / jnp.sqrt(3.0)) / 2, a * x + b * y + residual * z), axis=1
@@ -209,16 +211,17 @@ def check_formulae():
     radius2 = np.asarray(radius2)
     kx = np.fft.fftfreq(N, 1 / N)[:, None]
     ky = np.fft.rfftfreq(N, 1 / N)[None, :]
-    keep = (abs(kx) <= int(N / 3 - 1)) & (abs(ky) <= int(N / 3 - 1))
+    cutoff = int((2 / 3) * (N // 2) - 1)
+    keep = (abs(kx) <= cutoff) & (abs(ky) <= cutoff)
     np.testing.assert_array_equal(np.asarray(nonlinear.dealiasing_mask[0]), keep)
     rng = np.random.default_rng(4800)
     state = np.fft.rfft2(rng.normal(size=(1, N, N))) * keep
     stream = -state / np.where(radius2, radius2, 1)
     velocity_x, velocity_y = (
-        np.fft.irfft2(1j * ky * stream),
-        np.fft.irfft2(-1j * kx * stream),
+        np.fft.irfft2(1j * ky * stream, s=(N, N), axes=(-2, -1)),
+        np.fft.irfft2(-1j * kx * stream, s=(N, N), axes=(-2, -1)),
     )
-    dx, dy = np.fft.irfft2(1j * kx * state), np.fft.irfft2(1j * ky * state)
+    dx, dy = (np.fft.irfft2(1j * k * state, s=(N, N), axes=(-2, -1)) for k in (kx, ky))
     kick = expand(jnp.asarray(rng.normal(size=4) + 1j * rng.normal(size=4)))
     h = step_size(EM_M)
     oracle = (
@@ -274,7 +277,7 @@ def checkpoint(path, **values):
     temporary.replace(path)
 
 
-def spinup(root):
+def spinup(root, *, run=True):
     path = root / "spin.npz"
     state = np.zeros((PATHS, 1, N, N // 2 + 1), dtype=np.complex128)
     series = np.zeros((SPIN + 1, 3))
@@ -282,6 +285,10 @@ def spinup(root):
     if path.exists():
         with np.load(path) as saved:
             start, state, series = int(saved["frame"]), saved["state"], saved["series"]
+    if not run and start != SPIN:
+        raise ValueError("The selected stage needs a completed spin checkpoint.")
+    if start == SPIN:
+        return state, series
     frame = frame_solver("Taylor4", SPIN_M)
     stats, _ = measures()
     for i in range(start, SPIN):
@@ -306,13 +313,15 @@ def spinup(root):
     return state, series
 
 
-def one_frame(root, states):
+def one_frame(root, states, *, run=True):
     configs = [*((method, level) for method in METHODS for level in LEVELS), BASELINE]
     _, squared = measures()
     chunks = []
     for offset in range(0, PATHS, BATCH):
         path = root / f"strong-{offset}.npz"
         if not path.exists():
+            if not run:
+                raise ValueError(f"Timing requires the strong checkpoint {path.name}.")
             initial = states[offset : offset + BATCH]
             fine = fine_draw(FINE_M)(frame_keys(SEEDS["strong"], offset, 0))
             ref = frame_solver(*REFERENCE)(initial, fine)
@@ -328,7 +337,7 @@ def one_frame(root, states):
     return dict(zip(configs, np.concatenate(chunks, axis=1), strict=True))
 
 
-def stability(root, states, spin_peak, initial_peak):
+def stability(root, states, spin_peak, initial_peak, *, run=True):
     result = {}
     largest = {}
     stats, _ = measures()
@@ -343,7 +352,16 @@ def stability(root, states, spin_peak, initial_peak):
                         old["state"],
                         float(old["peak"]),
                     )
-            validate = frame_solver(method, level)
+            if (
+                not run
+                and start < STABILITY
+                and np.isfinite(peak)
+                and peak < 10 * spin_peak
+            ):
+                raise ValueError(f"The selected stage needs a completed {path.name}.")
+            validate = (
+                frame_solver(method, level) if run and start < STABILITY else None
+            )
             for i in range(start, STABILITY):
                 if not np.isfinite(peak) or peak >= 10 * spin_peak:
                     break
@@ -386,7 +404,7 @@ def timings(root, states, errors, largest):
             m: jax.block_until_ready(compact_coarsener(FINE_M, m)(fine))
             for m in sorted(set(m for _, m in configs))
         }
-        initial = states[:BATCH]
+        initial = states[:BATCH].astype(jnp.result_type(1j))
 
         def run(index):
             return jax.block_until_ready(
@@ -407,15 +425,24 @@ def timings(root, states, errors, largest):
         return dict(zip(configs, data["seconds"], strict=True))
 
 
-def budgets(root, states, largest):
-    configs = sorted(
+def budget_configs(largest, plan):
+    if plan == "trimmed":
+        if "Taylor4" not in largest:
+            raise ValueError("The trimmed plan needs a passing Taylor4 screen.")
+        return sorted({BASELINE, REFERENCE, ("Taylor4", largest["Taylor4"])})
+    return sorted(
         set(largest.items()) | {(name, EM_M) for name in (*METHODS, "EM")} | {REFERENCE}
     )
+
+
+def budgets(root, states, largest, plan="full"):
+    configs = budget_configs(largest, plan)
+    paths = min(PATHS, 8)
     stats, _ = measures()
     results = {}
     for method, level in configs:
         path = root / f"budget-{method}-{level}.npz"
-        start, state, series, spectra = 0, states[:BATCH], [], []
+        start, state, series, spectra = 0, states[:paths].copy(), [], []
         if path.exists():
             with np.load(path) as old:
                 start, state = int(old["frame"]), old["state"]
@@ -424,12 +451,20 @@ def budgets(root, states, largest):
             results[method, level] = np.asarray(series), np.asarray(spectra)
             continue
         for i in range(start, BUDGET):
-            fine = fine_draw(FINE_M)(frame_keys(SEEDS["budget"], 0, i))
-            kicks = fine if level == FINE_M else compact_coarsener(FINE_M, level)(fine)
-            state = frame_solver(method, level)(state, kicks)
-            values, shell, _ = jax.device_get(stats(state))
-            series.append(values)
-            spectra.append(shell)
+            values, shells = [], []
+            for offset in range(0, paths, BATCH):
+                take = slice(offset, offset + BATCH)
+                fine = fine_draw(FINE_M)(frame_keys(SEEDS["budget"], offset, i))
+                kicks = (
+                    fine if level == FINE_M else compact_coarsener(FINE_M, level)(fine)
+                )
+                next_state = frame_solver(method, level)(state[take], kicks)
+                value, shell, _ = jax.device_get(stats(next_state))
+                state[take] = np.asarray(next_state)
+                values.append(value)
+                shells.append(shell)
+            series.append(np.concatenate(values))
+            spectra.append(np.concatenate(shells))
             checkpoint(
                 path,
                 frame=i + 1,
@@ -439,7 +474,7 @@ def budgets(root, states, largest):
             )
             if (i + 1) % 20 == 0:
                 print(f"budget {method}/{level}: {i + 1}/{BUDGET}", flush=True)
-            if not np.isfinite(values).all():
+            if not np.isfinite(series[-1]).all():
                 print(
                     f"budget {method}/{level}: first nonfinite frame {i + 1}",
                     flush=True,
@@ -464,7 +499,16 @@ FIELDS = (
     "q1",
     "q3",
     "reference_ratio",
+    "reference_ratio_se",
 )
+
+
+def batch_means(values):
+    return values.reshape(10, 20, *values.shape[1:]).mean(axis=1)
+
+
+def batch_se(blocks):
+    return blocks.std(axis=(0, 1), ddof=1) / np.sqrt(np.prod(blocks.shape[:2]))
 
 
 def write_summary(path, spin, errors, stable, largest, seconds, stationary):
@@ -505,11 +549,15 @@ def write_summary(path, spin, errors, stable, largest, seconds, stationary):
     for (name, level), elapsed in seconds.items():
         q1, median, q3 = np.quantile(elapsed, (0.25, 0.5, 0.75))
         add("timing", name, level, BATCH, "seconds_per_frame", median, q1=q1, q3=q3)
-    ref = stationary[REFERENCE][1].mean(axis=(0, 1))
+    if stationary:
+        reference = stationary[REFERENCE][1]
+        ref = reference.mean(axis=(0, 1))
+        ref_blocks = batch_means(reference) if len(reference) == BUDGET else None
     input_e = EPS**2 / 2 * sum(1 / (x * x + y * y) for x, y in DIRECTIONS)
     input_z = EPS**2 * len(DIRECTIONS) / 2
     for (name, level), (series, spectrum) in stationary.items():
-        add("budget", name, level, BATCH, "completed_time", len(series) * FRAME)
+        paths = series.shape[1]
+        add("budget", name, level, paths, "completed_time", len(series) * FRAME)
         if len(series) != BUDGET or not np.isfinite(series).all():
             continue
         e, z, p = series.transpose(2, 0, 1)
@@ -520,27 +568,36 @@ def write_summary(path, spin, errors, stable, largest, seconds, stationary):
             ("energy_residual", 2 * ALPHA * e + 2 * NU * z - input_e),
             ("enstrophy_residual", 2 * ALPHA * z + 2 * NU * p - input_z),
         ):
-            block = values.reshape(10, 20, BATCH).mean(axis=1)
+            block = batch_means(values)
             add(
                 "budget",
                 name,
                 level,
-                BATCH,
+                paths,
                 metric,
                 values.mean(),
                 se=block.std(ddof=1) / np.sqrt(block.size),
             )
+        blocks = batch_means(spectrum)
+        uncertainty = batch_se(blocks)
         for j, value in enumerate(spectrum.mean(axis=(0, 1))):
-            if np.isfinite(ref[j]) and ref[j] > 0:
+            if ref_blocks is not None and np.isfinite(ref[j]) and ref[j] > 0:
+                ratio = value / ref[j]
+                # The same forcing keys pair the corresponding blocks.
+                ratio_se = (
+                    batch_se(blocks[..., j] - ratio * ref_blocks[..., j]) / ref[j]
+                )
                 add(
                     "spectrum",
                     name,
                     level,
-                    BATCH,
+                    paths,
                     "enstrophy",
                     value,
                     shell=j,
-                    reference_ratio=value / ref[j],
+                    se=uncertainty[j],
+                    reference_ratio=ratio,
+                    reference_ratio_se=ratio_se,
                 )
     temporary = path.with_suffix(".tmp")
     with temporary.open("w", newline="") as stream:
@@ -550,14 +607,85 @@ def write_summary(path, spin, errors, stable, largest, seconds, stationary):
     temporary.replace(path)
 
 
+def probe():
+    configs = [
+        *((method, level) for method in METHODS for level in LEVELS),
+        BASELINE,
+        REFERENCE,
+        *((name, EM_M) for name in METHODS),
+    ]
+    shape = (BATCH, 1, N, N // 2 + 1)
+    state = jnp.zeros(shape, dtype=jnp.result_type(1j))
+    cost = {}
+    for method, level in configs:
+        kick = jnp.zeros((BATCH, 2**level, 3, len(DIRECTIONS)), dtype=state.dtype)
+        frame = frame_solver(method, level)
+        jax.block_until_ready(frame(state, kick))
+        before = perf_counter()
+        jax.block_until_ready(frame(state, kick))
+        cost[method, level] = perf_counter() - before
+    cases = configs[: len(METHODS) * len(LEVELS) + 1]
+    per_frame = PATHS / BATCH
+    all_times = sum(cost[case] for case in cases)
+    screened = {name: max(cost[name, level] for level in LEVELS) for name in METHODS}
+    full_budget = sum(screened.values()) + sum(cost[name, EM_M] for name in METHODS)
+    budget_batch = BUDGET * min(PATHS, 8) / BATCH
+    stages = {
+        "spin": SPIN * per_frame * cost["Taylor4", SPIN_M],
+        "strong": per_frame * (all_times + cost[REFERENCE]),
+        "stability": STABILITY * per_frame * all_times,
+        "timing": (REPEATS + 1) * all_times,
+        "budgets": budget_batch * (full_budget + cost[BASELINE] + cost[REFERENCE]),
+    }
+    trimmed = budget_batch * (screened["Taylor4"] + cost[BASELINE] + cost[REFERENCE])
+    print(
+        json.dumps(
+            {
+                "N": N,
+                "paths": PATHS,
+                "batch": BATCH,
+                "frame_seconds": {
+                    f"{name}/{level}": seconds
+                    for (name, level), seconds in cost.items()
+                },
+                "projected_seconds": stages,
+                "projected_total_seconds": sum(stages.values()),
+                "projected_trimmed_seconds": sum(stages.values())
+                - stages["budgets"]
+                + trimmed,
+                "scope": "Replay projection excluding compilation, draws and I/O.",
+            },
+            indent=2,
+        ),
+        flush=True,
+    )
+
+
 def main():
+    global N, PATHS, BATCH
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("checkpoint_dir", type=Path)
     parser.add_argument(
         "--summary", type=Path, default=Path("validation/stocbench_pilot.csv")
     )
+    parser.add_argument("--n", type=int, default=N)
+    parser.add_argument("--paths", type=int, default=PATHS)
+    parser.add_argument("--batch", type=int, default=BATCH)
+    parser.add_argument("--stages", nargs="+", choices=STAGES, default=STAGES)
+    parser.add_argument("--budget-plan", choices=("full", "trimmed"), default="full")
+    parser.add_argument("--probe", action="store_true")
     args = parser.parse_args()
-    assert jax.config.x64_enabled, "Use JAX_ENABLE_X64=1."
+    N, PATHS, BATCH = args.n, args.paths, args.batch
+    if N < 28 or not 1 <= BATCH <= PATHS or PATHS % BATCH:
+        parser.error("Require n >= 28 and batch to divide the positive path count.")
+    selected = tuple(stage for stage in STAGES if stage in args.stages)
+    if (args.probe or "budgets" in selected) and min(PATHS, 8) % BATCH:
+        parser.error("For budgets and probe, batch must divide min(paths, 8).")
+    if not jax.config.x64_enabled and selected != ("timing",):
+        parser.error("Use JAX_ENABLE_X64=1 outside the timing-only pass.")
+    if args.probe:
+        probe()
+        return
     root = args.checkpoint_dir
     root.mkdir(exist_ok=True, parents=True)
     metadata = {
@@ -570,23 +698,57 @@ def main():
         "jaxlib": version("jaxlib"),
         "exponax": version("exponax"),
         "devices": [str(device) for device in jax.local_devices()],
-        "dtype": "float64",
+        "dtype": "float64" if jax.config.x64_enabled else "float32",
         "N": N,
+        "paths": PATHS,
+        "batch": BATCH,
+        "stages": list(selected),
     }
     manifest = root / "metadata.json"
     if manifest.exists():
-        if json.loads(manifest.read_text()) != metadata:
+        before = json.loads(manifest.read_text())
+        before.pop("stages", None)
+        comparable = {key: value for key, value in metadata.items() if key != "stages"}
+        if (N, PATHS, BATCH) == (64, 64, 8) and before.get(
+            "script_sha256"
+        ) == ARCHIVED_DRIVER:
+            before.update(
+                script_sha256=metadata["script_sha256"], paths=PATHS, batch=BATCH
+            )
+        if before != comparable:
             raise ValueError(f"Checkpoint configuration changed: {manifest}")
-    else:
+    elif jax.config.x64_enabled:
         check_formulae()
-        manifest.write_text(json.dumps(metadata, indent=2) + "\n")
+    manifest.write_text(json.dumps(metadata, indent=2) + "\n")
     print(json.dumps(metadata), flush=True)
-    states, spin = spinup(root)
-    errors = one_frame(root, states)
-    stable, largest = stability(root, states, spin[:, 2].max(), spin[-1, 2])
-    seconds = timings(root, states, errors, largest)
-    stationary = budgets(root, states, largest)
-    write_summary(args.summary, spin, errors, stable, largest, seconds, stationary)
+    states, spin = spinup(root, run="spin" in selected)
+    errors = (
+        one_frame(root, states, run="strong" in selected)
+        if {"strong", "timing"}.intersection(selected)
+        else {}
+    )
+    stable, largest = (
+        stability(
+            root, states, spin[:, 2].max(), spin[-1, 2], run="stability" in selected
+        )
+        if {"stability", "timing", "budgets"}.intersection(selected)
+        else ({}, {})
+    )
+    seconds = timings(root, states, errors, largest) if "timing" in selected else {}
+    stationary = (
+        budgets(root, states, largest, args.budget_plan)
+        if "budgets" in selected
+        else {}
+    )
+    write_summary(
+        args.summary,
+        spin if "spin" in selected else (),
+        errors if "strong" in selected else {},
+        stable if "stability" in selected else {},
+        largest if "stability" in selected else {},
+        seconds,
+        stationary,
+    )
 
 
 if __name__ == "__main__":

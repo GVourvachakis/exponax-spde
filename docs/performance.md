@@ -191,15 +191,32 @@ original buffer for another rollout.
 
     AMD Ryzen 7 5800H, JAX 0.12.1, eight logical CPU devices, float64.
     Median and IQR are for eight paths over one time interval of 0.5.
-    Every row uses its largest passing step in the 20-frame stability
-    screen. Timing covers replay of already prepared coupled kicks.
+    Each row uses the largest step passing the 20-frame screen. Errors differ
+    across rows. Timing covers replay of already prepared coupled kicks.
+    At these steps, the separate 100-unit runs first produced non-finite
+    frames at time 12 for ETDRK1 and 75.5 for ETDRK2.
 
     | Method | m | L² RMS | RSE | Median ms | IQR ms |
     | --- | --- | --- | --- | --- | --- |
     | ETDRK1 | 7 | 0.3114323 | 3.396% | 17.39 | 1.251 |
     | ETDRK2 | 4 | 0.4878275 | 3.052% | 5.1 | 0.3631 |
-    | Taylor2 | 4 | 0.2719203 | 4.434% | 8.661 | 0.2857 |
-    | Taylor4 | 3 | 0.1718602 | 4.091% | 7.105 | 0.2936 |
+    | Taylor2 | 4 | 0.2719203 | 4.434%* | 8.661 | 0.2857 |
+    | Taylor4 | 3 | 0.1718602 | 4.091%* | 7.105 | 0.2936 |
     | EM | 12 | 0.009233501 | 3.302% | 351.1 | 79.79 |
 
+    * marks RMS RSE above 4%.
+
     [Full settings and work–precision results](benchmarks/stocbench.md).
+
+??? example "64² vorticity times at equal RMS · DIAGNOSTIC"
+
+    Target RMS is 0.009233501. Log–log estimates use the adjacent measured
+    levels and the same CPU float64 eight-path replay timing scope.
+
+    | Method | Levels | Estimate | Step h | Median ms | EM time / time |
+    | --- | --- | --- | --- | --- | --- |
+    | ETDRK1 | 8–9 | Extrapolation | 0.00012497085 | 343.676 | 1.022× |
+    | ETDRK2 | 8–9 | Extrapolation | 0.00065697397 | 133.064 | 2.639× |
+    | Corrected ETDRK2 | 6–7 | Interpolation | 0.0058258562 | 42.138 | 8.333× |
+    | Corrected ETDRK4 | 5–6 | Interpolation | 0.014171308 | 28.662 | 12.251× |
+    | Euler–Maruyama | 12 | Measured | 0.00012207031 | 351.147 | 1.000× |
