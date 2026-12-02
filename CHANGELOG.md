@@ -7,6 +7,9 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Added finite-time Cahn–Hilliard–Cook and Gaussian absolute-equilibrium
+  checks against their modal laws.
+
 - Added the optional increment trace for multiplicative Wagner–Platen,
   with FFT-scale work and no extra random draw.
 

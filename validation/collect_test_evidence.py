@@ -39,6 +39,7 @@ TEST_FILES = (
     "test_exact_multiplicative_reference.py",
     "test_multiplicative_wagner_platen.py",
     "test_multiplicative_erkm.py",
+    "test_gaussian_laws.py",
     "test_increment_trace.py",
 )
 DIAGNOSTICS = {
