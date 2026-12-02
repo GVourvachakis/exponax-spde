@@ -562,3 +562,119 @@ diagnostics, not simultaneous statistical gates.
     | 26 | 0.01105212 | 0.0002757 | 1 | 0 |
     | 27 | 0.005636852 | 0.0001547 | 1 | 0 |
     | 28 | 0.005519435 | 0.0001753 | 1 | 0 |
+
+## 256² Chen–StocBench · DIAGNOSTIC
+
+The ten-unit stability screen did not guarantee stability at 100 time
+units. At its screened step of 1/64, corrected ETDRK4 first became
+non-finite at frame 75, time 37.5. The 256² fine-reference stationary
+statistics were not run to completion or used.
+
+The measured Euler–Maruyama RMS target was 0.009558. The coarsest
+tested qualifying points were corrected ETDRK2 at m=7 (0.007025)
+and corrected ETDRK4 at m=6 (0.003784). This selection is not an
+interpolated equal-accuracy timing estimate.
+
+??? example "Strong, stability, timing and budget tables"
+
+    The strong comparison uses 64 paths, in batches of eight, and the
+    archived corrected ETDRK4 m=13 one-frame reference. The long
+    stationary comparison has no such fine reference.
+
+    Screening and replay timings use an NVIDIA T4 GPU in float64
+    with driver 580.82.07.
+    JAX and jaxlib are 0.12.1. New budget runs use an AMD Ryzen 7 5800H
+    in float64. Paired batch means compare eight trajectories against
+    Euler–Maruyama m=12, not a fine reference. Cached budget wall times
+    were not supplied. CPU durations exclude time suspended for tests.
+
+    | Method | m | Strong RMS or finite paths | RSE | Median ms [Q1, Q3] |
+    | --- | ---: | ---: | ---: | ---: |
+    | ETDRK1 | 2 | 162.556 | 33.804%* | — |
+    | ETDRK1 | 3 | 1.0207e+11 | 50.000%* | — |
+    | ETDRK1 | 4 | 63/64 finite | — | — |
+    | ETDRK1 | 5 | 38/64 finite | — | — |
+    | ETDRK1 | 6 | 49/64 finite | — | — |
+    | ETDRK1 | 7 | 62/64 finite | — | — |
+    | ETDRK1 | 8 | 0.189537 | 10.574%* | — |
+    | ETDRK1 | 9 | 0.0790688 | 3.484% | 1079.7 [1075.6, 1080] |
+    | ETDRK2 | 2 | 2.14525e+20 | 50.000%* | — |
+    | ETDRK2 | 3 | 57/64 finite | — | — |
+    | ETDRK2 | 4 | 3/64 finite | — | — |
+    | ETDRK2 | 5 | 34/64 finite | — | — |
+    | ETDRK2 | 6 | 2.70545e+85 | inf%* | — |
+    | ETDRK2 | 7 | 0.0535304 | 2.810% | 529.74 [526.25, 530.3] |
+    | ETDRK2 | 8 | 0.0264288 | 3.022% | 1058.7 [1048.7, 1059.6] |
+    | ETDRK2 | 9 | 0.0136913 | 2.747% | 2109 [2097.4, 2115.5] |
+    | Taylor2 | 2 | 1.59943e+20 | 50.000%* | — |
+    | Taylor2 | 3 | 57/64 finite | — | — |
+    | Taylor2 | 4 | 3/64 finite | — | — |
+    | Taylor2 | 5 | 34/64 finite | — | — |
+    | Taylor2 | 6 | 63/64 finite | — | — |
+    | Taylor2 | 7 | 0.00702523 | 5.201%* | 998.07 [990.66, 999.76] |
+    | Taylor2 | 8 | 0.0017595 | 5.152%* | 1994.1 [1982.9, 1998.7] |
+    | Taylor2 | 9 | 0.000442447 | 5.097%* | 3991 [3963, 3994.2] |
+    | Taylor4 | 2 | 15/64 finite | — | — |
+    | Taylor4 | 3 | 0/64 finite | — | — |
+    | Taylor4 | 4 | 20/64 finite | — | — |
+    | Taylor4 | 5 | 0.0145832 | 3.412% | 385.73 [383.45, 386.02] |
+    | Taylor4 | 6 | 0.00378372 | 2.889% | 770.06 [765.82, 771.66] |
+    | Taylor4 | 7 | 0.00099924 | 2.711% | 1539.7 [1529.7, 1540.1] |
+    | Taylor4 | 8 | 0.00028485 | 2.641% | 3078.9 [3059.5, 3080.5] |
+    | Taylor4 | 9 | 8.63956e-05 | 2.557% | 6155.1 [6120, 6158] |
+    | EM | 12 | 0.00955788 | 3.364% | 8617 [8576.6, 8620.5] |
+
+    * marks an RMS RSE above 4%. Timing is device-dependent and excludes random draws.
+
+    | Method | m | Screened time | Peak | Screen |
+    | --- | ---: | ---: | ---: | --- |
+    | ETDRK1 | 2 | 0.5 | 10384.5 | fail |
+    | ETDRK1 | 3 | 0.5 | 3.69188e+12 | fail |
+    | ETDRK1 | 4 | 0.5 | 2.91372e+256 | fail |
+    | ETDRK1 | 5 | 0.5 | inf | fail |
+    | ETDRK1 | 6 | 0.5 | inf | fail |
+    | ETDRK1 | 7 | 0.5 | inf | fail |
+    | ETDRK1 | 8 | 1.0 | inf | fail |
+    | ETDRK1 | 9 | 10.0 | 42.2497 | pass |
+    | ETDRK2 | 2 | 0.5 | 6.22407e+21 | fail |
+    | ETDRK2 | 3 | 0.5 | inf | fail |
+    | ETDRK2 | 4 | 0.5 | inf | fail |
+    | ETDRK2 | 5 | 0.5 | inf | fail |
+    | ETDRK2 | 6 | 0.5 | inf | fail |
+    | ETDRK2 | 7 | 10.0 | 17.9058 | pass |
+    | Taylor2 | 2 | 0.5 | 8.07195e+21 | fail |
+    | Taylor2 | 3 | 0.5 | inf | fail |
+    | Taylor2 | 4 | 0.5 | inf | fail |
+    | Taylor2 | 5 | 0.5 | inf | fail |
+    | Taylor2 | 6 | 0.5 | inf | fail |
+    | Taylor2 | 7 | 10.0 | 17.9038 | pass |
+    | Taylor4 | 2 | 0.5 | inf | fail |
+    | Taylor4 | 3 | 0.5 | inf | fail |
+    | Taylor4 | 4 | 0.5 | inf | fail |
+    | Taylor4 | 5 | 10.0 | 17.9059 | pass |
+    | EM | 12 | 10.0 | 17.9047 | pass |
+
+    | Method | m | Device | End time | Timed CPU seconds |
+    | --- | ---: | --- | ---: | ---: |
+    | EM | 12 | NVIDIA T4 GPU | 100 | — |
+    | Taylor4 | 5 | NVIDIA T4 GPU | 37.5 | — |
+    | Taylor2 | 7 | CPU | 100 | 1579.52 |
+    | Taylor4 | 6 | CPU | 100 | 1232.56 |
+
+    | Method | m | Energy residual ± SE | Enstrophy residual ± SE |
+    | --- | ---: | ---: | ---: |
+    | EM | 12 | 0.000707034 ± 0.000734401 | 0.0544033 ± 0.0375319 |
+    | Taylor2 | 7 | 0.000320549 ± 0.000742351 | 0.0374753 ± 0.0385378 |
+    | Taylor4 | 6 | 0.000598378 ± 0.000759463 | 0.0495252 ± 0.0383123 |
+
+    | Method | m | Energy ± SE | Enstrophy ± SE | Palinstrophy ± SE |
+    | --- | ---: | ---: | ---: | ---: |
+    | EM | 12 | 0.144639 ± 0.00287331 | 4.88926 ± 0.083269 | 538.275 ± 10.6219 |
+    | Taylor2 | 7 | 0.142977 ± 0.00288058 | 4.86223 ± 0.0864833 | 532.514 ± 10.7788 |
+    | Taylor4 | 6 | 0.14409 ± 0.00296498 | 4.88976 ± 0.086489 | 535.786 ± 10.7024 |
+
+    EM at m=12: no shells beyond three paired SEs from Euler–Maruyama.
+
+    Taylor2 at m=7: no shells beyond three paired SEs from Euler–Maruyama.
+
+    Taylor4 at m=6: no shells beyond three paired SEs from Euler–Maruyama.

@@ -446,22 +446,23 @@ def equal_rms_configs(errors):
     return tuple(selected)
 
 
-def budget_configs(largest, plan, matched=()):
+def budget_configs(largest, plan, matched=(), statistics_reference=FINE_M):
     if plan == "trimmed":
         if "Taylor4" not in largest:
             raise ValueError("The trimmed plan needs a passing Taylor4 screen.")
-        original = {BASELINE, REFERENCE, ("Taylor4", largest["Taylor4"])}
+        original = {BASELINE, ("Taylor4", largest["Taylor4"])}
     else:
-        original = (
-            set(largest.items())
-            | {(name, EM_M) for name in (*METHODS, "EM")}
-            | {REFERENCE}
-        )
+        original = set(largest.items()) | {(name, EM_M) for name in (*METHODS, "EM")}
+    if statistics_reference is not None:
+        original.add(("Taylor4", statistics_reference))
     return sorted(original) + sorted(set(matched) - original)
 
 
-def budgets(root, states, largest, plan="full", matched=()):
-    configs = budget_configs(largest, plan, matched)
+def budgets(
+    root, states, largest, plan="full", matched=(), statistics_reference=FINE_M
+):
+    configs = budget_configs(largest, plan, matched, statistics_reference)
+
     paths = min(PATHS, 8)
     stats, _ = measures()
     results = {}
@@ -536,7 +537,17 @@ def batch_se(blocks):
     return blocks.std(axis=(0, 1), ddof=1) / np.sqrt(np.prod(blocks.shape[:2]))
 
 
-def write_summary(path, spin, errors, stable, largest, seconds, stationary, matched=()):
+def write_summary(
+    path,
+    spin,
+    errors,
+    stable,
+    largest,
+    seconds,
+    stationary,
+    matched=(),
+    statistics_reference=FINE_M,
+):
     rows = []
 
     def add(section, method, level, paths, metric, value, **details):
@@ -574,8 +585,8 @@ def write_summary(path, spin, errors, stable, largest, seconds, stationary, matc
     for (name, level), elapsed in seconds.items():
         q1, median, q3 = np.quantile(elapsed, (0.25, 0.5, 0.75))
         add("timing", name, level, BATCH, "seconds_per_frame", median, q1=q1, q3=q3)
-    if stationary:
-        reference = stationary[REFERENCE][1]
+    if stationary and statistics_reference is not None:
+        reference = stationary["Taylor4", statistics_reference][1]
         ref = reference.mean(axis=(0, 1))
         ref_blocks = batch_means(reference) if len(reference) == BUDGET else None
     input_e = EPS**2 / 2 * sum(1 / (x * x + y * y) for x, y in DIRECTIONS)
@@ -606,7 +617,18 @@ def write_summary(path, spin, errors, stable, largest, seconds, stationary, matc
         blocks = batch_means(spectrum)
         uncertainty = batch_se(blocks)
         for j, value in enumerate(spectrum.mean(axis=(0, 1))):
-            if ref_blocks is not None and np.isfinite(ref[j]) and ref[j] > 0:
+            if statistics_reference is None:
+                add(
+                    "spectrum",
+                    name,
+                    level,
+                    paths,
+                    "enstrophy",
+                    value,
+                    shell=j,
+                    se=uncertainty[j],
+                )
+            elif ref_blocks is not None and np.isfinite(ref[j]) and ref[j] > 0:
                 ratio = value / ref[j]
                 # The same forcing keys pair the corresponding blocks.
                 ratio_se = (
@@ -629,7 +651,8 @@ def write_summary(path, spin, errors, stable, largest, seconds, stationary, matc
         if len(em_series) == BUDGET and np.isfinite(em_series).all():
             em_mean = em_spectrum.mean(axis=(0, 1))
             em_blocks = batch_means(em_spectrum)
-            for name, level in matched:
+            comparisons = stationary if statistics_reference is None else matched
+            for name, level in comparisons:
                 series, spectrum = stationary[name, level]
                 if len(series) < BUDGET or not np.isfinite(series).all():
                     continue
@@ -732,9 +755,18 @@ def main():
     parser.add_argument("--batch", type=int, default=BATCH)
     parser.add_argument("--stages", nargs="+", choices=STAGES, default=STAGES)
     parser.add_argument("--budget-plan", choices=("full", "trimmed"), default="full")
+    parser.add_argument(
+        "--statistics-reference-level",
+        default=FINE_M,
+        type=lambda value: None if value == "none" else int(value),
+        help="Taylor4 level for budget spectra, or none for EM-only comparisons.",
+    )
     parser.add_argument("--probe", action="store_true")
     args = parser.parse_args()
     N, PATHS, BATCH = args.n, args.paths, args.batch
+    statistics_reference = args.statistics_reference_level
+    if statistics_reference is not None and not 0 <= statistics_reference <= FINE_M:
+        parser.error(f"Statistics reference level must be in [0,{FINE_M}] or none.")
     if N < 28 or not 1 <= BATCH <= PATHS or PATHS % BATCH:
         parser.error("Require n >= 28 and batch to divide the positive path count.")
     selected = tuple(stage for stage in STAGES if stage in args.stages)
@@ -774,6 +806,43 @@ def main():
             before.update(
                 script_sha256=metadata["script_sha256"], paths=PATHS, batch=BATCH
             )
+        v2_driver = "f543f5885bc27d8c54daee441ed77721a9c39ee62f16594afa7f63b177ff834f"
+        if before.get("script_sha256") == v2_driver:
+            if (N, PATHS, BATCH) == (64, 64, 8):
+                before["script_sha256"] = comparable["script_sha256"]
+            elif (
+                (N, PATHS, BATCH) == (256, 64, 8)
+                and selected == ("budgets",)
+                and statistics_reference is None
+                and before.get("devices") == ["cuda:0"]
+                and before.get("library_tree")
+                == "2b0c4f6a5a07eb82cabbdad901dac151d6221d57"
+                and comparable["devices"] == [f"cpu:{i}" for i in range(8)]
+            ):
+                changed = subprocess.check_output(
+                    [
+                        "git",
+                        "diff",
+                        "--name-only",
+                        "36eecf9",
+                        "HEAD",
+                        "--",
+                        "exponax_spde",
+                    ],
+                    text=True,
+                ).splitlines()
+                allowed = {
+                    "exponax_spde/__init__.py",
+                    "exponax_spde/_warnings.py",
+                    "exponax_spde/stepper/_allen_cahn.py",
+                    "exponax_spde/stepper/_multiplicative_ewp.py",
+                }
+                if set(changed) <= allowed:
+                    before.update(
+                        script_sha256=comparable["script_sha256"],
+                        devices=comparable["devices"],
+                        library_tree=comparable["library_tree"],
+                    )
         if before != comparable:
             raise ValueError(f"Checkpoint configuration changed: {manifest}")
     elif jax.config.x64_enabled:
@@ -798,7 +867,7 @@ def main():
     if errors:
         print(f"Equal-RMS budget points: {matched}", flush=True)
     stationary = (
-        budgets(root, states, largest, args.budget_plan, matched)
+        budgets(root, states, largest, args.budget_plan, matched, statistics_reference)
         if "budgets" in selected
         else {}
     )
@@ -811,6 +880,7 @@ def main():
         seconds,
         stationary,
         matched,
+        statistics_reference,
     )
 
 

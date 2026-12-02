@@ -1,0 +1,167 @@
+{
+  "source_progress": {
+    "configuration": {
+      "commit": "36eecf9d45d19e5d1943301e2b4181466bc84b52",
+      "library_tree": "2b0c4f6a5a07eb82cabbdad901dac151d6221d57",
+      "N": 256,
+      "paths": 64,
+      "batch": 8,
+      "runner_sha256": "469ee32d60b6474b6cfd3b55f5811ad41226658565e4499c362ea4ff93149b15",
+      "jax_version": "0.12.1",
+      "exponax_version": "0.2.1",
+      "precision": "float64 except optional float32 timing-only pass"
+    },
+    "completed": [
+      "spin",
+      "strong",
+      "stability",
+      "timing"
+    ],
+    "budget_plan": "trimmed"
+  },
+  "source_metadata": {
+    "script_sha256": "f543f5885bc27d8c54daee441ed77721a9c39ee62f16594afa7f63b177ff834f",
+    "preregistration_sha256": "ce86b4062a50157f1d323a3569131d53b668ed08094a55d0bf4c09ff2ff1bd6b",
+    "library_tree": "2b0c4f6a5a07eb82cabbdad901dac151d6221d57",
+    "jax": "0.12.1",
+    "jaxlib": "0.12.1",
+    "exponax": "0.2.1",
+    "devices": [
+      "cuda:0"
+    ],
+    "dtype": "float64",
+    "N": 256,
+    "paths": 64,
+    "batch": 8,
+    "stages": [
+      "budgets"
+    ]
+  },
+  "source_sha256": {
+    "checkpoints/budget-EM-12.npz": "1a2556464cb2502540097ba3d0046551a88480d4b8c6f354237665e17349d498",
+    "checkpoints/budget-Taylor4-13.npz": "8e6f3fa400a7a2155b610dec00af4baa26ff1ca5baed4ef2ba876d8aa8c511a4",
+    "checkpoints/budget-Taylor4-5.npz": "52f84be7cad277d36cffbdd7777bfba06fa446c1ee193822d3ff15b6feb34706",
+    "checkpoints/metadata.json": "5be7da3d46dbf81e51a9ac98302837e58c549f8408fca1152f305bffed769553",
+    "checkpoints/spin.npz": "d080e9b170fe254d3a3d1ecd0804eba8f71dc95e665a2f14c70a670c37e95436",
+    "checkpoints/stability-EM-12.npz": "4876c6d0961adaea15dec3ddcfa6eeb84c65e14dc1b843344f427719e6225a1d",
+    "checkpoints/stability-ETDRK1-2.npz": "0efbb75f9fe5466fe08a396efced811802656ee8ea8616d7c26f77bb946f570f",
+    "checkpoints/stability-ETDRK1-3.npz": "d456e23ef5e6ff27be14995c2ae8f042904b19876245f7881dc29f8fbcc48290",
+    "checkpoints/stability-ETDRK1-4.npz": "14ebf00674dcce94b7cad732ce9a784d8164578b9529d594bf1f1e9cb0e5d2ea",
+    "checkpoints/stability-ETDRK1-5.npz": "0787c9c2677894b06827519923ec2607f2dc99eae2f83e1d615ef497733bc521",
+    "checkpoints/stability-ETDRK1-6.npz": "98ffa08564316b554d62e829cf649b58faa0be13b50488e81f28923719cb6b12",
+    "checkpoints/stability-ETDRK1-7.npz": "ba8d3b4972216085f91f40210a4ebdec6e06e12ae32da1321ab99f59fd08c06c",
+    "checkpoints/stability-ETDRK1-8.npz": "857f0b13e31a9757bcffad1ce8dbf646cf662ba12f20d1eecee7203c7288d18e",
+    "checkpoints/stability-ETDRK1-9.npz": "60c406a74039448249edbfd00b6ce7d2e5227aae16393f61989eeb1094313d9f",
+    "checkpoints/stability-ETDRK2-2.npz": "61a7728b0d592d43efc5cec3011e092386f4f3ec7c866e06d98a81fd3022c88a",
+    "checkpoints/stability-ETDRK2-3.npz": "6e9e8993311e5953e9f023b65961cdc9ae31bfcaafe295352d76a59e40591f0f",
+    "checkpoints/stability-ETDRK2-4.npz": "6ade920e0967ce3625875636396fab3063dddd4b9b96e14510551112656d4110",
+    "checkpoints/stability-ETDRK2-5.npz": "fd89ac741dd1191efce4f9c357412a4cdbc9f0f19f8d06580696f9b9ec16a7d3",
+    "checkpoints/stability-ETDRK2-6.npz": "3abcee1522237afdef3db6e99597160dad28c74452b5dab0121e67746e99d9b6",
+    "checkpoints/stability-ETDRK2-7.npz": "32aa818d41c0462c3f7d3b10d143d1ee3be617facb9904317b138bb4c85c6917",
+    "checkpoints/stability-Taylor2-2.npz": "4043a5050ae845947e345611cd6daecdd726940baf9d7a3ed4fb6556679c62da",
+    "checkpoints/stability-Taylor2-3.npz": "ec8a416493ec539bec93c17502f6c6cf6e855b30e8454076d0756bd3a6fd8dd7",
+    "checkpoints/stability-Taylor2-4.npz": "024a8d3cba29e95db938fb05e8f0b4e8c634c0a7768ada4594c0252df88850fc",
+    "checkpoints/stability-Taylor2-5.npz": "64215027ce635e9bbfea452ef06c0b8332839c64b9657dfa27f4cc9c5bc95864",
+    "checkpoints/stability-Taylor2-6.npz": "16a30a974d0cedb1b9486356b6a6fd034ae37bb24d1ba1b6a7935047836a5af8",
+    "checkpoints/stability-Taylor2-7.npz": "b0a322c3468adeb440a52aa21c7812f40c8c736a4fcbb336ea1d7560fcabb886",
+    "checkpoints/stability-Taylor4-2.npz": "011b76d89978055408aa7b481ea0d1b0a8769a2137aaeff0d0ef62ba81951495",
+    "checkpoints/stability-Taylor4-3.npz": "1880f70a2c45094e1433cb9b5a8cad500825b6abda3d91268404de257679de4a",
+    "checkpoints/stability-Taylor4-4.npz": "195632e950b20cfb95258b76a6752a17f0309775ee6e03c1cc4e7576c8e1cdbb",
+    "checkpoints/stability-Taylor4-5.npz": "15f9450b7c2844bde85f5ed02246c419f8470b2228622acfbe32c26caae83d77",
+    "checkpoints/strong-0.npz": "3597a6ed786e187e18bf87ad9ff639f72b0852ba6f3e97eb71808c700b2fa78a",
+    "checkpoints/strong-16.npz": "e5c6e8238a685538a71a6f68f00a27f17df075a64612fadd6e029015b6ad1a2b",
+    "checkpoints/strong-24.npz": "c61cf7ba9dc0e5191c83e009dfe5c4cd01b8e4ed543ca632c261d81e511330cd",
+    "checkpoints/strong-32.npz": "46e99f497c1b68e0a18fd0c714706dc0813d4c96621843e7ad932fb903e13224",
+    "checkpoints/strong-40.npz": "52d8a0620d6ca9264c66d8a5ea0f9c278c3fb564ec6ed8a46802dcf05880b72f",
+    "checkpoints/strong-48.npz": "5e76abda83f24e903b0b1df798fcaaf3ad4c1ddfa68ff0c48bc8f66e869106fe",
+    "checkpoints/strong-56.npz": "a76ba6aac902752ecd962a164cc6f0186b51c41577ea767b316f10e0cf92891b",
+    "checkpoints/strong-8.npz": "b6acf8bc34af65d710d52796963747f3071fc3b75eab740d0430d2da75691e7c",
+    "checkpoints/timings.npz": "1ba7f4ed410f99269c4c797e6f821151eead264428b2c84ccf50b07c95f42d5e",
+    "logs/budgets.log": "db374f8ae2a1079ecb0b09403b6146809058501456976c5678c2cb0f4d708a36",
+    "logs/hardware-20261202T181736Z.json": "c4c6862363341361bd3e8588e517b8927489b91b1d069b2fb9ba4cda9859d2c9",
+    "logs/hardware-20261202T185925Z.json": "1966ab6a345b2523b30b16a055a3b084e221448ebc3ec03f6a709f6f438d882b",
+    "logs/nvidia-smi-20261202T181736Z.log": "ad9e098e49b7149d34262ee730987578f8548954494c32fa6524be878895d36b",
+    "logs/nvidia-smi-20261202T185925Z.log": "c9892e4b88ad7b5844ee02f1d940b3021766d6a50202b4718b761ce976f9bde7",
+    "logs/setup.log": "8544de28ed0846f0488ba8d636b46aba1124820504a82bbfb4f7709552fbe145",
+    "logs/spin.log": "f84e3bf447e94e65533d754d64c34f0db8c29dd4a5e9e1e458a674fbdc7dc5a3",
+    "logs/stability.log": "3cd341b242a8648dd04303da65533f537063da1d7c428fe6ae19f85d9b0ccb2b",
+    "logs/strong.log": "c739a8fbce51e8cb4e5fd1d7d398e700f8be87cc4da48ba15fc3b7cffa78a3e4",
+    "logs/timing.log": "ed482c518b2609e45a7d9ec9616ead2581930df4e4737877f8cd5aebc1942a2a",
+    "probe.json": "657ea48fcc430370c90d904d53c4a7e5ac834da25d3e292e3410a9cbc21283b5",
+    "progress.json": "e507ca33725a695bfa4237b8ba3b4de980d3ebf40b459a7c68648efdd4a3baed",
+    "spin.csv": "caaea198a3cb71819659ff7d8451c05347cd876fce8432b63ddb786a20abe6ec",
+    "stability.csv": "f75940213a04b3c410a04147520d905d6dc54054725014815672a9b226cf933f",
+    "strong.csv": "e184c9a640cdd005cfc7075a69f0bda2b558d9193717b38f441fa74ca274464c",
+    "timing.csv": "c5fdbee9d2ed20cd8cb3dcd873d4896a7083d777fd9574507b4df910d5e46613"
+  },
+  "strong_stability_timing_device": "NVIDIA T4 GPU, float64, driver 580.82.07",
+  "budget_plan": "trimmed, statistics reference none",
+  "budget_comparator": "Euler–Maruyama m=12, paired batch means",
+  "budget_cpu": "AMD Ryzen 7 5800H, float64, eight logical CPU devices",
+  "budget_cpu_library_tree": "2b0c4f6a5a07eb82cabbdad901dac151d6221d57",
+  "budget_cpu_driver_sha256": "feb5f2268869dc790efecb9e85fdc5c067a40481bd25c57b91853ed200ca5947",
+  "budget_timings": {
+    "EM/12": [
+      {
+        "device": "T4 archived",
+        "devices": [
+          "cuda:0"
+        ],
+        "first_frame": 200,
+        "end_frame": 200,
+        "cache_read_seconds": 0.009905496997816954
+      }
+    ],
+    "Taylor4/5": [
+      {
+        "device": "T4 archived",
+        "devices": [
+          "cuda:0"
+        ],
+        "first_frame": 75,
+        "end_frame": 75,
+        "cache_read_seconds": 0.007617989998834673
+      }
+    ],
+    "Taylor2/7": [
+      {
+        "device": "CPU",
+        "devices": [
+          "cpu:0",
+          "cpu:1",
+          "cpu:2",
+          "cpu:3",
+          "cpu:4",
+          "cpu:5",
+          "cpu:6",
+          "cpu:7"
+        ],
+        "first_frame": 0,
+        "end_frame": 200,
+        "wall_seconds": 1713.691887121
+      }
+    ],
+    "Taylor4/6": [
+      {
+        "device": "CPU",
+        "devices": [
+          "cpu:0",
+          "cpu:1",
+          "cpu:2",
+          "cpu:3",
+          "cpu:4",
+          "cpu:5",
+          "cpu:6",
+          "cpu:7"
+        ],
+        "first_frame": 0,
+        "end_frame": 200,
+        "wall_seconds": 1232.5550188990019
+      }
+    ]
+  },
+  "budget_local_gate_pause_seconds": {
+    "Taylor2/7": 134.16733312606812
+  },
+  "fine_reference_budget_used": false
+}
