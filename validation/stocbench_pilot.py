@@ -425,18 +425,43 @@ def timings(root, states, errors, largest):
         return dict(zip(configs, data["seconds"], strict=True))
 
 
-def budget_configs(largest, plan):
+def equal_rms_configs(errors):
+    """Select the coarsest measured level with RMS no greater than EM."""
+
+    def rms(values):
+        return np.sqrt(values.mean()) if np.isfinite(values).all() else np.inf
+
+    target = rms(errors[BASELINE])
+    if not np.isfinite(target):
+        return ()
+    selected = []
+    for name in METHODS:
+        eligible = [
+            level
+            for (method, level), values in errors.items()
+            if method == name and rms(values) <= target
+        ]
+        if eligible:
+            selected.append((name, min(eligible)))
+    return tuple(selected)
+
+
+def budget_configs(largest, plan, matched=()):
     if plan == "trimmed":
         if "Taylor4" not in largest:
             raise ValueError("The trimmed plan needs a passing Taylor4 screen.")
-        return sorted({BASELINE, REFERENCE, ("Taylor4", largest["Taylor4"])})
-    return sorted(
-        set(largest.items()) | {(name, EM_M) for name in (*METHODS, "EM")} | {REFERENCE}
-    )
+        original = {BASELINE, REFERENCE, ("Taylor4", largest["Taylor4"])}
+    else:
+        original = (
+            set(largest.items())
+            | {(name, EM_M) for name in (*METHODS, "EM")}
+            | {REFERENCE}
+        )
+    return sorted(original) + sorted(set(matched) - original)
 
 
-def budgets(root, states, largest, plan="full"):
-    configs = budget_configs(largest, plan)
+def budgets(root, states, largest, plan="full", matched=()):
+    configs = budget_configs(largest, plan, matched)
     paths = min(PATHS, 8)
     stats, _ = measures()
     results = {}
@@ -511,7 +536,7 @@ def batch_se(blocks):
     return blocks.std(axis=(0, 1), ddof=1) / np.sqrt(np.prod(blocks.shape[:2]))
 
 
-def write_summary(path, spin, errors, stable, largest, seconds, stationary):
+def write_summary(path, spin, errors, stable, largest, seconds, stationary, matched=()):
     rows = []
 
     def add(section, method, level, paths, metric, value, **details):
@@ -599,6 +624,33 @@ def write_summary(path, spin, errors, stable, largest, seconds, stationary):
                     reference_ratio=ratio,
                     reference_ratio_se=ratio_se,
                 )
+    if stationary:
+        em_series, em_spectrum = stationary[BASELINE]
+        if len(em_series) == BUDGET and np.isfinite(em_series).all():
+            em_mean = em_spectrum.mean(axis=(0, 1))
+            em_blocks = batch_means(em_spectrum)
+            for name, level in matched:
+                series, spectrum = stationary[name, level]
+                if len(series) < BUDGET or not np.isfinite(series).all():
+                    continue
+                mean = spectrum.mean(axis=(0, 1))
+                blocks = batch_means(spectrum)
+                for j in np.flatnonzero(em_mean[1:] > 0) + 1:
+                    ratio = mean[j] / em_mean[j]
+                    se = (
+                        batch_se(blocks[..., j] - ratio * em_blocks[..., j])
+                        / em_mean[j]
+                    )
+                    add(
+                        "spectrum",
+                        name,
+                        level,
+                        series.shape[1],
+                        "ratio_to_em",
+                        ratio,
+                        shell=j,
+                        se=se,
+                    )
     temporary = path.with_suffix(".tmp")
     with temporary.open("w", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=FIELDS, lineterminator="\n")
@@ -630,14 +682,20 @@ def probe():
     screened = {name: max(cost[name, level] for level in LEVELS) for name in METHODS}
     full_budget = sum(screened.values()) + sum(cost[name, EM_M] for name in METHODS)
     budget_batch = BUDGET * min(PATHS, 8) / BATCH
+    # Until strong errors exist, reserve at most one qualifying level per method.
+    matched_budget = budget_batch * sum(screened.values())
     stages = {
         "spin": SPIN * per_frame * cost["Taylor4", SPIN_M],
         "strong": per_frame * (all_times + cost[REFERENCE]),
         "stability": STABILITY * per_frame * all_times,
         "timing": (REPEATS + 1) * all_times,
-        "budgets": budget_batch * (full_budget + cost[BASELINE] + cost[REFERENCE]),
+        "budgets": budget_batch * (full_budget + cost[BASELINE] + cost[REFERENCE])
+        + matched_budget,
     }
-    trimmed = budget_batch * (screened["Taylor4"] + cost[BASELINE] + cost[REFERENCE])
+    trimmed = (
+        budget_batch * (screened["Taylor4"] + cost[BASELINE] + cost[REFERENCE])
+        + matched_budget
+    )
     print(
         json.dumps(
             {
@@ -650,6 +708,7 @@ def probe():
                 },
                 "projected_seconds": stages,
                 "projected_total_seconds": sum(stages.values()),
+                "equal_rms_budget_upper_seconds": matched_budget,
                 "projected_trimmed_seconds": sum(stages.values())
                 - stages["budgets"]
                 + trimmed,
@@ -724,7 +783,7 @@ def main():
     states, spin = spinup(root, run="spin" in selected)
     errors = (
         one_frame(root, states, run="strong" in selected)
-        if {"strong", "timing"}.intersection(selected)
+        if {"strong", "timing", "budgets"}.intersection(selected)
         else {}
     )
     stable, largest = (
@@ -735,8 +794,11 @@ def main():
         else ({}, {})
     )
     seconds = timings(root, states, errors, largest) if "timing" in selected else {}
+    matched = equal_rms_configs(errors) if errors else ()
+    if errors:
+        print(f"Equal-RMS budget points: {matched}", flush=True)
     stationary = (
-        budgets(root, states, largest, args.budget_plan)
+        budgets(root, states, largest, args.budget_plan, matched)
         if "budgets" in selected
         else {}
     )
@@ -748,6 +810,7 @@ def main():
         largest if "stability" in selected else {},
         seconds,
         stationary,
+        matched,
     )
 
 
