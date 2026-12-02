@@ -151,6 +151,8 @@ class StochasticAllenCahn(_TaylorStepper):
             ``"ewp"`` selects the fixed Wagner–Platen stages with ``order=1``
             and requires untamed, unreflected multiplicative noise. Its replay
             takes intensity-scaled Wiener and integrated Wiener Fourier arrays.
+        ewp_trace: EWP-only trace setting. None defaults to "exact".
+            "increment" reuses the Wiener kick for an unbiased contraction.
             ERKM1.5 accepts the same options and increments and instead uses
             fixed derivative-free stages. Order 1.5 requires a pointwise
             reaction or mean-only noise, subject to regularity. A mask
@@ -198,6 +200,7 @@ class StochasticAllenCahn(_TaylorStepper):
     use_taming: bool
     _dealiasing_fraction_stoch: float
     _ewp: _MultiplicativeEWP | None
+    _increment_trace: bool = eqx.field(static=True)
 
     _noise_parities = ("even", "odd")
 
@@ -223,7 +226,13 @@ class StochasticAllenCahn(_TaylorStepper):
             "etdrk", "lie", "strang", "etdrk_taylor", "ewp", "erkm15"
         ] = "etdrk",
         mean_noise: bool = True,
+        ewp_trace: Literal["exact", "increment"] | None = None,
     ) -> None:
+        if ewp_trace is not None and scheme != "ewp":
+            raise ValueError("ewp_trace is available only with scheme='ewp'.")
+        if ewp_trace not in (None, "exact", "increment"):
+            raise ValueError("ewp_trace must be 'exact' or 'increment'.")
+        self._increment_trace = ewp_trace == "increment"
         if scheme not in ("etdrk", "lie", "strang", "etdrk_taylor", "ewp", "erkm15"):
             raise ValueError(
                 "scheme must be 'etdrk', 'lie', 'strang', 'etdrk_taylor', "
@@ -361,8 +370,9 @@ class StochasticAllenCahn(_TaylorStepper):
                     "lose order 1.5. Use dealiasing_fraction=None or scheme='ewp'.",
                     SchemeScopeWarning,
                 )
-            modes = _sparse_modes(amplitude, num_points) if scheme == "ewp" else None
-            if scheme == "ewp" and num_points**num_spatial_dims > 64:
+            exact = scheme == "ewp" and not self._increment_trace
+            modes = _sparse_modes(amplitude, num_points) if exact else None
+            if exact and num_points**num_spatial_dims > 64:
                 detail = (
                     "the dense cubic trace loops over every white-noise direction"
                     if modes is None
@@ -370,7 +380,7 @@ class StochasticAllenCahn(_TaylorStepper):
                 )
                 _warn_at_caller(
                     f"ewp on more than 64 grid points has a grid-dependent cost: "
-                    f"{detail}.",
+                    f"{detail}. Set ewp_trace='increment' to skip the basis sum.",
                     RuntimeWarning,
                 )
             self._ewp = _MultiplicativeEWP(
@@ -488,6 +498,7 @@ class StochasticAllenCahn(_TaylorStepper):
                 self.dt,
                 self.num_spatial_dims,
                 self.num_points,
+                increment_trace=self._increment_trace,
             )
         if self.scheme in ("etdrk", "etdrk_taylor"):
             return super().step_with_increment(u_hat, increment)

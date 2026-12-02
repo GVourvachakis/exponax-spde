@@ -70,14 +70,15 @@ class _MultiplicativeEWP(eqx.Module):
 
         return jax.lax.fori_loop(0, n**d, add_direction, jnp.zeros_like(u))
 
-    def trace(self, u_hat, u, d, n):
-        """Contract the projected cubic Hessian with B(u) Q B(u)*."""
+    def trace(self, u_hat, u, d, n, *, w=None):
+        """Contract the projected cubic Hessian with the selected covariance."""
         nonlinear = self.nonlinear
-        variance = (
-            self._impulse_variance(u, d, n)
-            if self.modes is None
-            else self._fourier_variance(u, d, n)
-        )
+        if w is not None:
+            variance = nonlinear.ifft(fft(u * w, num_spatial_dims=d)) ** 2
+        elif self.modes is None:
+            variance = self._impulse_variance(u, d, n)
+        else:
+            variance = self._fourier_variance(u, d, n)
         projected_u = nonlinear.ifft(u_hat)
 
         def cubic(value):
@@ -89,7 +90,9 @@ class _MultiplicativeEWP(eqx.Module):
         second = jax.jvp(first, (projected_u,), (variance,))[1]
         return nonlinear.fft(second)
 
-    def advance(self, u_hat, increment, heat, linear, h, d, n):
+    def advance(
+        self, u_hat, increment, heat, linear, h, d, n, *, increment_trace=False
+    ):
         """Evaluate every nonzero term of BJK Eq. (3)."""
 
         def to_physical(value):
@@ -108,7 +111,12 @@ class _MultiplicativeEWP(eqx.Module):
             drift = drift + reaction
             direction = (h**2 / 2) * drift + to_fourier(u * integral)
             tangent = jax.jvp(self.nonlinear, (u_hat,), (direction,))[1]
-            bracket = h * reaction + tangent + (h**2 / 4) * self.trace(u_hat, u, d, n)
+            trace = (
+                (h / 4) * self.trace(u_hat, u, d, n, w=w)
+                if increment_trace
+                else (h**2 / 4) * self.trace(u_hat, u, d, n)
+            )
+            bracket = h * reaction + tangent + trace
 
         hermite = w + (w**2 - h * rate) / 2 + w * (w**2 - 3 * h * rate) / 6
         mixed = to_physical(drift) * (h * w - integral)
