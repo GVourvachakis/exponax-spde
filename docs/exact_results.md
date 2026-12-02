@@ -92,9 +92,10 @@ the decoupled mean in height-form KS.
 
 ??? example "Measured strong order at the exact reference"
 
-    Mean-only forcing with intensity 0.4 on a 16-point grid. Each fit used
-    9,600 paths over steps from 1/8 to 1/128. Both designs passed the
-    predeclared order bands.
+    Mean-only forcing used intensity 0.4 on a 16-point grid with steps
+    from 1/8 to 1/128. The first study used 9,600 paths per level.
+    ERKM1.5 used 7,104 paths per level with separate keys. Both designs
+    passed the predeclared order bands.
 
     | Method | Paired slope, 99% interval | Independent slope, 99% interval |
     | --- | --- | --- |
@@ -109,4 +110,5 @@ the decoupled mean in height-form KS.
     **DIAGNOSTIC**. The cubic is not globally Lipschitz.
 
     See the [frozen evidence CSV](validation_evidence.csv) for the
-    `test_multiplicative_ewp_exact_order` and spatial-cubic rows.
+    `test_multiplicative_ewp_exact_order`, `test_erkm15_exact_order`
+    and spatial-cubic rows.
