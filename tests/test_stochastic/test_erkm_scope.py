@@ -16,6 +16,7 @@ from exponax_spde.noise import Modes
         ({"noise_spectrum": Modes([(0,)])}, False),
         ({"dealiasing_fraction": None}, False),
         ({"dealiasing_fraction": 1.25}, False),
+        ({"lambda_": 0.0}, False),
     ],
 )
 def test_erkm_scope_warning(options, expected):

@@ -73,7 +73,8 @@ mean-only noise. With spatial noise and a non-identity mask, the
 difference from EWP falls toward order one. Use `dealiasing_fraction=None`
 or choose `scheme="ewp"` for higher order. Even a fraction of 1.0 drops
 Nyquist. A fraction that retains every mode is also an identity mask.
-It has no Hessian or direction sum and costs $O(N^d\log N)$ per step.
+Concrete masked-cubic configurations with non-mean noise warn at
+construction. It has no Hessian or direction sum and costs $O(N^d\log N)$ per step.
 
 ??? example "Stages and scope"
 

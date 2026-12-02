@@ -218,7 +218,7 @@ class StochasticAllenCahn(_TaylorStepper):
         use_taming: bool | None = None,
         use_milstein: bool = False,
         order: int = 1,
-        dealiasing_fraction: float = 2.0 / 3.0,
+        dealiasing_fraction: float | None = 2.0 / 3.0,
         scheme: Literal[
             "etdrk", "lie", "strang", "etdrk_taylor", "ewp", "erkm15"
         ] = "etdrk",
@@ -349,6 +349,7 @@ class StochasticAllenCahn(_TaylorStepper):
             mask = nonlinear.dealiasing_mask
             if (
                 scheme == "erkm15"
+                and lambda_ != 0
                 and mask is not None
                 and not isinstance(mask, jax.core.Tracer)
                 and not isinstance(amplitude, jax.core.Tracer)

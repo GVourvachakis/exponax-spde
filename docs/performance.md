@@ -242,6 +242,6 @@ original buffer for another rollout.
 
     On 32² points, dense EWP took about 80 times the ERKM1.5 replay
     time. These are replay costs, not equal-accuracy timings. The
-    masked, spatial-noise ERKM1.5 case does not share the EWP order. The
+    masked, spatial-noise diagnostics showed lower comparison slopes. The
     exact order gate uses a constant noise factor and zero cubic.
     [Evidence and limitations](schemes.md#multiplicative-erkm15)
