@@ -112,3 +112,51 @@ the decoupled mean in height-form KS.
     See the [frozen evidence CSV](validation_evidence.csv) for the
     `test_multiplicative_ewp_exact_order`, `test_erkm15_exact_order`
     and spatial-cubic rows.
+
+
+## Gaussian absolute equilibria with matched noise
+
+??? example "Burgers–Hopf and 2-D vorticity"
+
+    Retained real Fourier coordinates are orthonormal in physical volume
+    $V=L^d$. For a conjugate pair, a raw forward-transform coefficient is
+    $N^d(y_c-i y_s)/\sqrt{2V}$. Self-conjugate DC and Nyquist coefficients
+    are $N^d y/\sqrt{V}$ without a sine partner. The tests omit these
+    special modes for the mean-zero absolute equilibria.
+
+    The alias-free Galerkin drift preserves phase volume and energy for
+    Burgers–Hopf, and also enstrophy for vorticity. Independent coordinate
+    variances are $C_j=1/(2\beta)$ and
+    $C_j=(a/|k_j|^2+b)^{-1}$ respectively. Damping $d_j$ and variance
+    rate $2d_j C_j$ preserve this same Gaussian under the linear
+    Ornstein–Uhlenbeck update. The continuous-time nonlinear and linear
+    generators therefore also preserve it in combination. This does
+    not imply exact invariance of the numerical nonlinear time step.
+
+    The tests start in the target law, with no burn-in, and use an
+    alias-free two-thirds mask. They check the nonlinear conservation
+    rates, Jacobian divergence and finest-step moments. Coarse-step
+    deviations are diagnostics. [Majda–Timofeyev](https://doi.org/10.1073/pnas.230433997)
+    · [Kraichnan–Montgomery](https://doi.org/10.1088/0034-4885/43/5/001)
+    · [Frozen tests](validation_evidence.csv)
+
+## Linearised thermal Cahn–Hilliard–Cook
+
+??? example "Finite-time modal power"
+
+    For mobility $M$, free-energy curvature $f''$ and
+    $\kappa=|k|^2$, put $a_k=-M\kappa(f''+\gamma\kappa)$ and
+    $r_k=2Mk_BT\kappa$. In the real coordinates above,
+
+    $$
+    S_k(t)=e^{2a_kt}S_k(0) + r_k\frac{e^{2a_kt}-1}{2a_k}.
+    $$
+
+    At $a_k=0$ the noise term is $r_kt$. DC is unchanged. Stable modes
+    have a stationary power while growing spinodal modes do not. The
+    regression test uses the exact linear Gaussian transition at a
+    coarse step, tests both curvature signs at two times, and includes
+    Nyquist powers. The continuum point-variance warning in 2-D does
+    not invalidate the finite-grid Gaussian law.
+    [Grant et al., Eqs. (2.6)–(2.10)](https://doi.org/10.1103/PhysRevB.31.3027)
+    · [Frozen tests](validation_evidence.csv)
