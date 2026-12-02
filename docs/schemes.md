@@ -61,6 +61,43 @@ but the nonlinear deterministic Taylor stages are different.
     [Exact reference and measured order](exact_results.md#multiplicative-heat-flow-with-a-spatially-constant-factor) ·
     [Frozen EWP evidence](validation_evidence.csv)
 
+
+## Multiplicative ERKM1.5
+
+For smooth noise on untamed, unreflected periodic Allen–Cahn, set
+`scheme="erkm15"` and `noise_type="multiplicative"`. It uses the same
+replay pair as Wagner–Platen, with an independent keyed stream. Its fixed
+stages require `order=1`. It has no Hessian or direction sum and costs
+$O(N^d\log N)$ per step.
+
+??? example "Stages and scope"
+
+    Use equations (4)–(5) and the all-ones variant of Table 1, which
+    the authors use as V1. For $b(Y)=Y$, the six diffusion stages reduce
+    algebraically to pointwise expressions in $\Delta W$, $I$ and $c$.
+    The code evaluates the masked drift at all five active drift stages.
+    At zero noise these reduce to two deterministic drift evaluations
+    with midpoint semigroup placement. This is not an ETDRK update
+    with nonlinear drift. For pure heat it agrees bit for bit.
+
+    The exact constant-factor reference gave order 1.499 [1.482, 1.517]
+    by paired bootstrap, and 1.514 [1.494, 1.533] independently. The
+    cubic measurements are **DIAGNOSTIC**. The spatial EWP–ERKM
+    difference fitted 1.044 at $N=8$ and 1.427 at $N=16$, below 1.5.
+    The ERKM1.5 self-reference at $N=64$ fitted 1.805.
+
+    A masked spectral drift is nonlocal. The stochastic stage contrast
+    applies the integrated noise after the drift evaluation, while
+    Wagner–Platen applies the drift derivative to the noise-weighted
+    state. These need not agree, because the mask does not commute with
+    spatial multiplication. The measured rates therefore do not
+    establish order 1.5 for general spatial noise and masked cubic drift.
+
+    [von Hallern, Mißfeldt and Rößler, Eqs. (4)–(5), Table 1 and Theorem 2.2](https://arxiv.org/abs/2412.08299) ·
+    [Exact reference](exact_results.md#multiplicative-heat-flow-with-a-spatially-constant-factor) ·
+    [Frozen evidence](validation_evidence.csv) ·
+    [Replay costs](performance.md#multiplicative-replay-cost)
+
 ::: exponax_spde.TamedPolynomialNonlinearFun
 ::: exponax_spde.TamingOrderWarning
 

@@ -99,6 +99,7 @@ the decoupled mean in height-form KS.
     | Method | Paired slope, 99% interval | Independent slope, 99% interval |
     | --- | --- | --- |
     | Wagner–Platen | 1.500 [1.483, 1.517] | 1.492 [1.478, 1.506] |
+    | ERKM1.5 (independent study, 7,104 paths per level) | 1.499 [1.482, 1.517] | 1.514 [1.494, 1.533] |
     | Milstein | 0.994 [0.973, 1.016] | 0.988 [0.969, 1.007] |
     | Euler–Maruyama | 0.506 [0.489, 0.523] | 0.490 [0.475, 0.505] |
 
