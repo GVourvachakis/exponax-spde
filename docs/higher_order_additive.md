@@ -207,7 +207,7 @@ At zero noise the update agrees bit for bit with ETDRK at the same order.
 | White or rough additive forcing | ETDRK1. In the white-noise example above, order one is optimal given only grid-time OU samples. |
 | Smooth additive, stochastic error dominates | Corrected ETDRK2. EWP OU costs less for the tested reaction–diffusion problem. |
 | Smooth additive, deterministic error dominates | Corrected ETDRK4. |
-| Multiplicative forcing | Milstein (order one); [Wagner–Platen](schemes.md#multiplicative-wagnerplaten) for small grids with an exact projected trace; [ERKM1.5](schemes.md#multiplicative-erkm15) avoids the trace. ERKM1.5 requires a pointwise drift or mean-only noise for order 1.5. A non-identity mask with spatial noise can reduce it to order one. |
+| Multiplicative forcing | Milstein (order one); [exact EWP](schemes.md#multiplicative-wagnerplaten) for small grids or sparse spectra; [increment EWP](schemes.md#increment-trace) (measured order 1.5, FFT cost); [ERKM1.5](schemes.md#multiplicative-erkm15) for pointwise reaction or mean-only noise. A non-identity mask with spatial noise can reduce ERKM to order one. |
 | Expectations | Richardson extrapolation. [Multilevel Monte Carlo follow-up](https://github.com/GVourvachakis/exponax-spde/issues/137) |
 
 ??? example "Resolution, diagnostic slopes and equal-accuracy extrapolation"

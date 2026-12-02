@@ -151,14 +151,14 @@ class StochasticAllenCahn(_TaylorStepper):
             ``"ewp"`` selects the fixed Wagner–Platen stages with ``order=1``
             and requires untamed, unreflected multiplicative noise. Its replay
             takes intensity-scaled Wiener and integrated Wiener Fourier arrays.
-        ewp_trace: EWP-only trace setting. None defaults to "exact".
-            "increment" reuses the Wiener kick for an unbiased contraction.
             ERKM1.5 accepts the same options and increments and instead uses
             fixed derivative-free stages. Order 1.5 requires a pointwise
             reaction or mean-only noise, subject to regularity. A mask
             changes the mixed drift derivative and the projected trace.
             Use ``dealiasing_fraction=None`` or ``scheme="ewp"`` for
             spatially varying noise when higher order is needed.
+        ewp_trace: EWP-only trace setting. None defaults to "exact".
+            "increment" reuses the Wiener kick for an unbiased contraction.
         mean_noise: Include the constant mode in the forcing and Milstein centring.
             Reaction can change the spatial mean even when the noise does not force it.
         dealiasing_fraction: Fraction of modes retained by the ETDRK nonlinear

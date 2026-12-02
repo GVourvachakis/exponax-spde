@@ -7,6 +7,9 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Added the optional increment trace for multiplicative Wagner–Platen,
+  with FFT-scale work and no extra random draw.
+
 - Added experimental `scheme="erkm15"` for derivative-free stepping with
   smooth multiplicative noise on untamed periodic Allen–Cahn. Its order
   1.5 applies to pointwise reaction or mean-only noise. A scope warning
