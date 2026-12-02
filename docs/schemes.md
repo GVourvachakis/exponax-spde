@@ -63,6 +63,28 @@ but the nonlinear deterministic Taylor stages are different.
     [Frozen EWP evidence](validation_evidence.csv)
 
 
+### Increment trace
+
+Set `ewp_trace="increment"` to reuse the physical Wiener kick $w$.
+The default `"exact"` retains the dense or sparse projected trace.
+
+??? example "Why the estimator preserves the measured order"
+
+    Write $t=\sum_j(P(Yg_j))^2$ for the exact pointwise contraction.
+    Given the current state, $P(Yw)$ is Gaussian with pointwise
+    variance $ht$. The incremental variant substitutes
+    $(h/4)P[f''(PY)(P(Yw))^2]$ for $(h^2/4)P[f''(PY)t]$.
+    The local difference is centred with RMS $O(h^2)$.
+    Under stability and moment bounds this is consistent with strong
+    order $3/2$. No new random draw or basis loop is needed.
+    The work per step is $O(N^d\log N)$ on supported periodic grids.
+
+    On the masked $N=16$ test, the coupled variant difference fitted
+    1.556 [1.526, 1.583] in the paired design and 1.525 [1.474, 1.577]
+    independently. The six conditional unbiasedness checks also passed.
+    [Frozen evidence](validation_evidence.csv) ·
+    [Replay costs](performance.md#multiplicative-replay-cost)
+
 ## Multiplicative ERKM1.5
 
 For smooth noise on untamed, unreflected periodic Allen–Cahn, set

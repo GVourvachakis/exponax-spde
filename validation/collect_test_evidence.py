@@ -39,6 +39,7 @@ TEST_FILES = (
     "test_exact_multiplicative_reference.py",
     "test_multiplicative_wagner_platen.py",
     "test_multiplicative_erkm.py",
+    "test_increment_trace.py",
 )
 DIAGNOSTICS = {
     "test_split_coupled_order_diagnostic",
@@ -51,6 +52,7 @@ DIAGNOSTICS = {
     "test_taylor_smooth_noise_diagnostic",
     "test_multiplicative_ewp_spatial_cubic_diagnostic",
     "test_erkm15_cubic_diagnostic",
+    "test_increment_trace_diagnostic",
 }
 
 
