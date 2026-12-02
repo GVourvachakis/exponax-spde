@@ -220,3 +220,27 @@ original buffer for another rollout.
     | Corrected ETDRK2 | 6–7 | Interpolation | 0.0058258562 | 42.138 | 8.333× |
     | Corrected ETDRK4 | 5–6 | Interpolation | 0.014171308 | 28.662 | 12.251× |
     | Euler–Maruyama | 12 | Measured | 0.00012207031 | 351.147 | 1.000× |
+
+## Multiplicative replay cost
+
+??? example "Warm JIT on CPU, float64"
+
+    AMD Ryzen 7 5800H, JAX 0.12.1. Each sample synchronises 30 supplied
+    increment steps for one state. Seven repetitions interleave all
+    three methods. Entries are median [Q1, Q3] ms per step. The smooth
+    cubic comparison uses Matérn exponent 4, intensity 0.4 and step 1/128.
+
+    | Grid | Milstein | EWP (dense trace) | ERKM1.5 |
+    | --- | ---: | ---: | ---: |
+    | 8 (1-D) | 0.01793 [0.01788, 0.02041] | 0.03727 [0.03639, 0.03909] | 0.02817 [0.0281, 0.029] |
+    | 16 (1-D) | 0.0191 [0.01832, 0.02155] | 0.05319 [0.05192, 0.05453] | 0.02947 [0.0293, 0.0315] |
+    | 32 (1-D) | 0.02118 [0.0209, 0.02321] | 0.09847 [0.09825, 0.09924] | 0.03493 [0.0346, 0.03573] |
+    | 64 (1-D) | 0.02477 [0.0241, 0.0264] | 0.2029 [0.1981, 0.2038] | 0.0412 [0.03996, 0.04162] |
+    | 8² | 0.02714 [0.02617, 0.02795] | 0.2649 [0.2604, 0.2707] | 0.05202 [0.04897, 0.05458] |
+    | 16² | 0.03591 [0.03379, 0.03704] | 1.335 [1.322, 1.36] | 0.07164 [0.07145, 0.07495] |
+    | 32² | 0.05342 [0.04972, 0.05966] | 9.298 [9.24, 9.402] | 0.1163 [0.1103, 0.1337] |
+
+    On 32² points, dense EWP took about 80 times the ERKM1.5 replay
+    time. This is a per-step comparison, not equal accuracy. The
+    exact order gate uses a constant noise factor and zero cubic.
+    [Evidence and limitations](schemes.md#multiplicative-erkm15)

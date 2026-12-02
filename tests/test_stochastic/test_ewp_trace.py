@@ -64,3 +64,16 @@ def test_large_ewp_grid_warns():
         StochasticAllenCahn(
             2, 2 * np.pi, 16, 1 / 32, scheme="ewp", noise_type="multiplicative"
         )
+
+
+def test_large_sparse_ewp_warning_describes_sparse_cost():
+    with pytest.warns(RuntimeWarning, match="sparse Fourier trace"):
+        StochasticAllenCahn(
+            2,
+            2 * np.pi,
+            16,
+            1 / 32,
+            scheme="ewp",
+            noise_type="multiplicative",
+            noise_spectrum=Modes([(0, 0)]),
+        )

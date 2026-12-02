@@ -74,6 +74,7 @@ from ._joint_noise import (
     _wiener_amplitude,
     _WienerPair,
 )
+from ._multiplicative_erkm import _erkm15_step
 from ._multiplicative_ewp import _MultiplicativeEWP, _sparse_modes
 from ._taylor import _TaylorStepper, _validate_taylor
 
@@ -150,6 +151,8 @@ class StochasticAllenCahn(_TaylorStepper):
             ``"ewp"`` selects the fixed Wagner–Platen stages with ``order=1``
             and requires untamed, unreflected multiplicative noise. Its replay
             takes intensity-scaled Wiener and integrated Wiener Fourier arrays.
+            ERKM1.5 accepts the same options and increments and instead uses
+            fixed derivative-free stages.
         mean_noise: Include the constant mode in the forcing and Milstein centring.
             Reaction can change the spatial mean even when the noise does not force it.
         dealiasing_fraction: Fraction of modes retained by the ETDRK nonlinear
@@ -212,12 +215,15 @@ class StochasticAllenCahn(_TaylorStepper):
         use_milstein: bool = False,
         order: int = 1,
         dealiasing_fraction: float = 2.0 / 3.0,
-        scheme: Literal["etdrk", "lie", "strang", "etdrk_taylor", "ewp"] = "etdrk",
+        scheme: Literal[
+            "etdrk", "lie", "strang", "etdrk_taylor", "ewp", "erkm15"
+        ] = "etdrk",
         mean_noise: bool = True,
     ) -> None:
-        if scheme not in ("etdrk", "lie", "strang", "etdrk_taylor", "ewp"):
+        if scheme not in ("etdrk", "lie", "strang", "etdrk_taylor", "ewp", "erkm15"):
             raise ValueError(
-                "scheme must be 'etdrk', 'lie', 'strang', 'etdrk_taylor' or 'ewp'."
+                "scheme must be 'etdrk', 'lie', 'strang', 'etdrk_taylor', "
+                "'ewp' or 'erkm15'."
             )
         if use_taming is None:
             use_taming = scheme == "etdrk"
@@ -225,16 +231,19 @@ class StochasticAllenCahn(_TaylorStepper):
             _validate_taylor(order, noise_symmetry)
             if noise_type != "additive" or use_milstein or use_taming:
                 raise ValueError("etdrk_taylor requires additive noise and no taming.")
-        if scheme == "ewp":
+        if scheme in ("ewp", "erkm15"):
             if noise_type != "multiplicative" or use_taming or use_milstein:
                 raise ValueError(
-                    "ewp requires multiplicative noise without taming or Milstein."
+                    f"{scheme} requires multiplicative noise "
+                    "without taming or Milstein."
                 )
             if noise_symmetry is not None:
-                raise ValueError("ewp requires noise_symmetry=None.")
+                raise ValueError(f"{scheme} requires noise_symmetry=None.")
             if order != 1:
                 raise ValueError(
-                    "ewp has fixed Wagner–Platen stages and requires order=1."
+                    f"{scheme} has fixed stages and requires order=1."
+                    if scheme == "erkm15"
+                    else "ewp has fixed Wagner–Platen stages and requires order=1."
                 )
         if scheme in ("lie", "strang"):
             if noise_type != "additive" or use_milstein:
@@ -325,19 +334,25 @@ class StochasticAllenCahn(_TaylorStepper):
             num_points=num_points,
             dt=dt,
             num_channels=1,
-            order=0 if scheme in ("lie", "strang", "ewp") else order,
+            order=0 if scheme in ("lie", "strang", "ewp", "erkm15") else order,
         )
 
         self._prepare_taylor()
         self._ewp = None
-        if scheme == "ewp":
-            if num_points**num_spatial_dims > 64:
+        if scheme in ("ewp", "erkm15"):
+            amplitude = _wiener_amplitude(self, deriv_op)
+            modes = _sparse_modes(amplitude, num_points) if scheme == "ewp" else None
+            if scheme == "ewp" and num_points**num_spatial_dims > 64:
+                detail = (
+                    "the dense cubic trace loops over every white-noise direction"
+                    if modes is None
+                    else f"the sparse Fourier trace uses {len(modes)} active directions"
+                )
                 _warn_at_caller(
-                    "ewp on more than 64 grid points may be slow: the dense cubic "
-                    "trace loops over every white-noise direction.",
+                    f"ewp on more than 64 grid points has a grid-dependent cost: "
+                    f"{detail}.",
                     RuntimeWarning,
                 )
-            amplitude = _wiener_amplitude(self, deriv_op)
             self._ewp = _MultiplicativeEWP(
                 self._build_nonlinear_fun(deriv_op),
                 amplitude,
@@ -345,7 +360,7 @@ class StochasticAllenCahn(_TaylorStepper):
                     amplitude, num_spatial_dims=num_spatial_dims, num_points=num_points
                 ),
                 jnp.exp((dt / 2) * self._linear_symbol),
-                _sparse_modes(amplitude, num_points),
+                modes,
             )
 
     # ── Abstract methods required by BaseStepper ──────────────────────
@@ -404,9 +419,9 @@ class StochasticAllenCahn(_TaylorStepper):
         """Draw a Fourier kick or the selected scheme's joint increment."""
         if self._ewp is None:
             return super().sample_increment(key)
-        _, _, ewp_key = jax.random.split(key, 3)
+        pair_key = jax.random.split(key, 4 if self.scheme == "erkm15" else 3)[-1]
         return _sample_wiener(
-            ewp_key,
+            pair_key,
             self.num_spatial_dims,
             self.num_points,
             self.dt,
@@ -430,10 +445,21 @@ class StochasticAllenCahn(_TaylorStepper):
         """Apply the drift and a supplied increment.
 
         The corrected scheme takes a joint triple of Fourier arrays.
-        EWP takes a Wiener pair. The other schemes take one Fourier array.
+        EWP and ERKM1.5 take a Wiener pair. The other schemes take one Fourier array.
         """
         if self._ewp is not None:
             _validate_increment(increment, self._increment_signature())
+            if self.scheme == "erkm15":
+                return _erkm15_step(
+                    u_hat,
+                    increment,
+                    self._drift_step(u_hat),
+                    self._linear_symbol,
+                    self.dt,
+                    self.num_spatial_dims,
+                    self.num_points,
+                    self._ewp,
+                )
             return self._ewp.advance(
                 u_hat,
                 increment,
