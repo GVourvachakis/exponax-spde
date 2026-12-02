@@ -58,6 +58,7 @@ from exponax import fft, ifft, spectral
 from exponax.nonlin_fun import ZeroNonlinearFun
 from jaxtyping import Array, Complex
 
+from .._increments import _validate_increment
 from ..noise import Spectrum, _resolve_spectrum
 from ..nonlin_fun import TamedPolynomialNonlinearFun
 from ..symmetry import Parity
@@ -66,6 +67,13 @@ from ._base import (
     _warn_for_rough_noise,
     _warn_for_taming,
 )
+from ._joint_noise import (
+    _coarsen_wiener,
+    _sample_wiener,
+    _wiener_amplitude,
+    _WienerPair,
+)
+from ._multiplicative_ewp import _MultiplicativeEWP
 from ._taylor import _TaylorStepper, _validate_taylor
 
 
@@ -138,6 +146,9 @@ class StochasticAllenCahn(_TaylorStepper):
             requires order 2–4 and untamed, unreflected additive noise.
             Splitting requires order 1, additive noise and
             taming off. The reaction flow is pointwise and has no dealiasing.
+            ``"ewp"`` selects the fixed Wagner–Platen stages with ``order=1``
+            and requires untamed, unreflected multiplicative noise. Its replay
+            takes intensity-scaled Wiener and integrated Wiener Fourier arrays.
         mean_noise: Include the constant mode in the forcing and Milstein centring.
             Reaction can change the spatial mean even when the noise does not force it.
         dealiasing_fraction: Fraction of modes retained by the ETDRK nonlinear
@@ -178,6 +189,7 @@ class StochasticAllenCahn(_TaylorStepper):
     lambda_: float
     use_taming: bool
     _dealiasing_fraction_stoch: float
+    _ewp: _MultiplicativeEWP | None
 
     _noise_parities = ("even", "odd")
 
@@ -199,12 +211,12 @@ class StochasticAllenCahn(_TaylorStepper):
         use_milstein: bool = False,
         order: int = 1,
         dealiasing_fraction: float = 2.0 / 3.0,
-        scheme: Literal["etdrk", "lie", "strang", "etdrk_taylor"] = "etdrk",
+        scheme: Literal["etdrk", "lie", "strang", "etdrk_taylor", "ewp"] = "etdrk",
         mean_noise: bool = True,
     ) -> None:
-        if scheme not in ("etdrk", "lie", "strang", "etdrk_taylor"):
+        if scheme not in ("etdrk", "lie", "strang", "etdrk_taylor", "ewp"):
             raise ValueError(
-                "scheme must be 'etdrk', 'lie', 'strang' or 'etdrk_taylor'."
+                "scheme must be 'etdrk', 'lie', 'strang', 'etdrk_taylor' or 'ewp'."
             )
         if use_taming is None:
             use_taming = scheme == "etdrk"
@@ -212,6 +224,17 @@ class StochasticAllenCahn(_TaylorStepper):
             _validate_taylor(order, noise_symmetry)
             if noise_type != "additive" or use_milstein or use_taming:
                 raise ValueError("etdrk_taylor requires additive noise and no taming.")
+        if scheme == "ewp":
+            if noise_type != "multiplicative" or use_taming or use_milstein:
+                raise ValueError(
+                    "ewp requires multiplicative noise without taming or Milstein."
+                )
+            if noise_symmetry is not None:
+                raise ValueError("ewp requires noise_symmetry=None.")
+            if order != 1:
+                raise ValueError(
+                    "ewp has fixed Wagner–Platen stages and requires order=1."
+                )
         if scheme in ("lie", "strang"):
             if noise_type != "additive" or use_milstein:
                 raise ValueError("Splitting requires additive noise without Milstein.")
@@ -301,10 +324,21 @@ class StochasticAllenCahn(_TaylorStepper):
             num_points=num_points,
             dt=dt,
             num_channels=1,
-            order=0 if scheme in ("lie", "strang") else order,
+            order=0 if scheme in ("lie", "strang", "ewp") else order,
         )
 
         self._prepare_taylor()
+        self._ewp = None
+        if scheme == "ewp":
+            amplitude = _wiener_amplitude(self, deriv_op)
+            self._ewp = _MultiplicativeEWP(
+                self._build_nonlinear_fun(deriv_op),
+                amplitude,
+                ifft(
+                    amplitude, num_spatial_dims=num_spatial_dims, num_points=num_points
+                ),
+                jnp.exp((dt / 2) * self._linear_symbol),
+            )
 
     # ── Abstract methods required by BaseStepper ──────────────────────
 
@@ -354,16 +388,53 @@ class StochasticAllenCahn(_TaylorStepper):
         state = u_hat if nonlinear.dealiasing_mask is None else nonlinear.dealias(u_hat)
         return (-6 * self.lambda_ * point_rate) * state
 
+    def _increment_signature(self):
+        leaf = super()._increment_signature()
+        return _WienerPair(leaf, leaf) if self._ewp is not None else leaf
+
+    def sample_increment(self, key):
+        """Draw a Fourier kick or the selected scheme's joint increment."""
+        if self._ewp is None:
+            return super().sample_increment(key)
+        _, _, ewp_key = jax.random.split(key, 3)
+        return _sample_wiener(
+            ewp_key,
+            self.num_spatial_dims,
+            self.num_points,
+            self.dt,
+            self._ewp.amplitude,
+        )
+
+    def coarsen_increments(self, increments):
+        """Coarsen the selected scheme's increments along the leading axis."""
+        if self._ewp is None:
+            return super().coarsen_increments(increments)
+        _validate_increment(increments, self._increment_signature(), stacked=True)
+        return _coarsen_wiener(increments, self.dt, self._propagator)
+
     def step_with_increment(
         self,
         u_hat: Complex[Array, "1 ... (N//2)+1"],
-        increment: Complex[Array, "1 ... (N//2)+1"] | tuple[Array, Array, Array],
+        increment: Complex[Array, "1 ... (N//2)+1"]
+        | tuple[Array, Array, Array]
+        | _WienerPair,
     ) -> Complex[Array, "1 ... (N//2)+1"]:
         """Apply the drift and a supplied increment.
 
         The corrected scheme takes a joint triple of Fourier arrays.
-        The other schemes take one Fourier array.
+        EWP takes a Wiener pair. The other schemes take one Fourier array.
         """
+        if self._ewp is not None:
+            _validate_increment(increment, self._increment_signature())
+            return self._ewp.advance(
+                u_hat,
+                increment,
+                self._drift_step(u_hat),
+                self._linear_symbol,
+                self.dt,
+                self.num_spatial_dims,
+                self.num_points,
+            )
         if self.scheme in ("etdrk", "etdrk_taylor"):
             return super().step_with_increment(u_hat, increment)
 
