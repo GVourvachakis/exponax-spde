@@ -264,3 +264,67 @@ def test_multiplicative_ewp_exact_order():
                 f"{name} independent {fit.status}, RSE={rse_max:.3g}, z={z:.3g}"
             )
     assert not failures, ", ".join(failures)
+
+
+@pytest.mark.slow
+def test_multiplicative_ewp_spatial_cubic_diagnostic():
+    """Couple coarse EWP and Milstein to a fine EWP reference."""
+    N, FINE, PATHS = 8, 11, 1024
+    fine = solver(1, N, 2.0**-FINE, lambda_=1)
+    methods = tuple(
+        (
+            solver(1, N, h, lambda_=1),
+            solver(
+                1,
+                N,
+                h,
+                lambda_=1,
+                scheme="etdrk",
+                order=2,
+                use_taming=False,
+                use_milstein=True,
+            ),
+        )
+        for h in HS
+    )
+    x = LENGTH / N * jnp.arange(N)
+    state = jnp.fft.rfft((0.3 + 0.6 * jnp.cos(x) - 0.1 * jnp.sin(3 * x))[None])
+    weights = (LENGTH / N**2) * jnp.full((N // 2 + 1,), 2).at[0].set(1).at[-1].set(1)
+
+    def one_path(key):
+        pairs = jax.vmap(fine.sample_increment)(jax.random.split(key, 2**FINE))
+        target = roll(fine, state, pairs)
+        results = []
+        for level, (wagner, milstein) in zip(LEVELS, methods, strict=True):
+            groups = jax.tree.map(
+                lambda jump, level=level: jump.reshape(2**level, -1, *state.shape),
+                pairs,
+            )
+            kicks = jax.vmap(fine.coarsen_increments)(groups)
+            errors = (
+                roll(wagner, state, kicks) - target,
+                roll(milstein, state, kicks[0] / SIGMA) - target,
+            )
+            results.append(
+                jnp.asarray([jnp.sum(weights * abs(error) ** 2) for error in errors])
+            )
+        return jnp.stack(results)
+
+    evaluate = jax.jit(jax.vmap(one_path))
+    samples = []
+    for keys in jax.random.split(jax.random.key(4915), PATHS).reshape(-1, BATCH):
+        samples.append(np.asarray(evaluate(keys)))
+    full = np.concatenate(samples).transpose(2, 1, 0)
+    for name, squared in zip(("EWP", "Milstein"), full, strict=True):
+        rms, rse = statistics(squared)
+        log_step = np.log(HS)
+        slope = np.polyfit(log_step, np.log(rms), 1)[0]
+        local = np.diff(np.log(rms)) / np.diff(log_step)
+        slopes, local_slopes = bootstrap_slopes(squared, seed=4914)
+        ci = np.quantile(slopes, [0.005, 0.995])
+        local_ci = np.quantile(local_slopes, [0.005, 0.995], axis=0).T
+        print(
+            f"{name} DIAGNOSTIC: slope={slope:.9g}; 99% CI [{display(ci)}]; "
+            f"RMS [{display(rms)}]; RSE [{display(rse)}]; "
+            f"local [{display(local)}] 99% intervals [{display(local_ci)}]"
+        )

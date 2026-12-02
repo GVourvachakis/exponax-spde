@@ -106,3 +106,6 @@ the decoupled mean in height-form KS.
     slopes were 1.598 [1.565, 1.631] for Wagner–Platen and 1.046 [1.031,
     1.059] for Milstein against a fine Wagner–Platen reference. These are
     **DIAGNOSTIC**. The cubic is not globally Lipschitz.
+
+    See the [frozen evidence CSV](validation_evidence.csv) for the
+    `test_multiplicative_ewp_exact_order` and spatial-cubic rows.

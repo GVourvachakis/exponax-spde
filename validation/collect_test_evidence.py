@@ -37,6 +37,7 @@ TEST_FILES = (
     "test_additive_amplitudes.py",
     "test_taylor_extension.py",
     "test_exact_multiplicative_reference.py",
+    "test_multiplicative_wagner_platen.py",
 )
 DIAGNOSTICS = {
     "test_split_coupled_order_diagnostic",
@@ -47,6 +48,7 @@ DIAGNOSTICS = {
     "test_additive_wagner_platen_order[B128]",
     "test_taylor_spatial_resolution_diagnostic",
     "test_taylor_smooth_noise_diagnostic",
+    "test_multiplicative_ewp_spatial_cubic_diagnostic",
 }
 
 
