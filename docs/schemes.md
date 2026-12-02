@@ -49,7 +49,8 @@ but the nonlinear deterministic Taylor stages are different.
     switches to the Fourier basis and uses one inverse FFT per active mode.
     This sums the same covariance, with no truncation of nonzero modes.
 
-    Construction warns above 64 grid points: the dense replay median was
+    Above 64 grid points the construction warning distinguishes dense and
+    sparse costs. The dense replay median was
     0.289 ms on 8² points, 1.345 ms on 16² and 9.136 ms on 32² in the
     float64 CPU cost check. The exact order gates set the cubic drift
     coefficient to zero. Cubic terms are checked by the independent

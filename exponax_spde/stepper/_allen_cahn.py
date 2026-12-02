@@ -340,13 +340,19 @@ class StochasticAllenCahn(_TaylorStepper):
         self._prepare_taylor()
         self._ewp = None
         if scheme in ("ewp", "erkm15"):
+            amplitude = _wiener_amplitude(self, deriv_op)
+            modes = _sparse_modes(amplitude, num_points) if scheme == "ewp" else None
             if scheme == "ewp" and num_points**num_spatial_dims > 64:
+                detail = (
+                    "the dense cubic trace loops over every white-noise direction"
+                    if modes is None
+                    else f"the sparse Fourier trace uses {len(modes)} active directions"
+                )
                 _warn_at_caller(
-                    "ewp on more than 64 grid points may be slow: the dense cubic "
-                    "trace loops over every white-noise direction.",
+                    f"ewp on more than 64 grid points has a grid-dependent cost: "
+                    f"{detail}.",
                     RuntimeWarning,
                 )
-            amplitude = _wiener_amplitude(self, deriv_op)
             self._ewp = _MultiplicativeEWP(
                 self._build_nonlinear_fun(deriv_op),
                 amplitude,
@@ -354,7 +360,7 @@ class StochasticAllenCahn(_TaylorStepper):
                     amplitude, num_spatial_dims=num_spatial_dims, num_points=num_points
                 ),
                 jnp.exp((dt / 2) * self._linear_symbol),
-                _sparse_modes(amplitude, num_points) if scheme == "ewp" else None,
+                modes,
             )
 
     # ── Abstract methods required by BaseStepper ──────────────────────

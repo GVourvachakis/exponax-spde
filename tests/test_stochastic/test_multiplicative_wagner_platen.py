@@ -269,7 +269,7 @@ def test_multiplicative_ewp_exact_order():
 @pytest.mark.slow
 def test_multiplicative_ewp_spatial_cubic_diagnostic():
     """Couple coarse EWP and Milstein to a fine EWP reference."""
-    N, FINE, PATHS = 8, 11, 1024
+    N, FINE, DIAGNOSTIC_PATHS = 8, 11, 1024
     fine = solver(1, N, 2.0**-FINE, lambda_=1)
     methods = tuple(
         (
@@ -312,7 +312,9 @@ def test_multiplicative_ewp_spatial_cubic_diagnostic():
 
     evaluate = jax.jit(jax.vmap(one_path))
     samples = []
-    for keys in jax.random.split(jax.random.key(4915), PATHS).reshape(-1, BATCH):
+    for keys in jax.random.split(jax.random.key(4915), DIAGNOSTIC_PATHS).reshape(
+        -1, BATCH
+    ):
         samples.append(np.asarray(evaluate(keys)))
     full = np.concatenate(samples).transpose(2, 1, 0)
     for name, squared in zip(("EWP", "Milstein"), full, strict=True):
