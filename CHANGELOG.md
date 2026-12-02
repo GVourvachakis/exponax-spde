@@ -7,6 +7,10 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Added the 256² Chen–StocBench strong-error and stability results, and
+  equal-accuracy stationary comparisons against Euler–Maruyama.
+  [#131](https://github.com/GVourvachakis/exponax-spde/issues/131)
+
 - Added finite-time Cahn–Hilliard–Cook and Gaussian absolute-equilibrium
   checks against their modal laws.
 
