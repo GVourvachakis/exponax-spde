@@ -8,7 +8,9 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - Added experimental `scheme="erkm15"` for derivative-free stepping with
-  smooth multiplicative noise on untamed periodic Allen–Cahn.
+  smooth multiplicative noise on untamed periodic Allen–Cahn. Its order
+  1.5 applies to pointwise reaction or mean-only noise. A scope warning
+  flags possible order loss for masked drift with spatial noise.
   [#136](https://github.com/GVourvachakis/exponax-spde/issues/136)
 
 - Added experimental `scheme="ewp"` for untamed periodic Allen–Cahn with

@@ -10,7 +10,7 @@ from ._diagnostics import (
 )
 from ._rollout import stochastic_ensemble_rollout, stochastic_rollout
 from ._splitting import strang_split_step
-from ._warnings import NoiseRegularityWarning, TamingOrderWarning
+from ._warnings import NoiseRegularityWarning, SchemeScopeWarning, TamingOrderWarning
 from .nonlin_fun import TamedPolynomialNonlinearFun
 from .stepper import (
     StochasticAdvectionDiffusion,
@@ -45,6 +45,7 @@ __all__ = [
     "TamedPolynomialNonlinearFun",
     "NoiseRegularityWarning",
     "TamingOrderWarning",
+    "SchemeScopeWarning",
     "stochastic_rollout",
     "stochastic_ensemble_rollout",
     "structure_factor",

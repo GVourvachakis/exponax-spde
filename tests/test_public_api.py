@@ -22,6 +22,7 @@ ROOT_API = [
     "TamedPolynomialNonlinearFun",
     "NoiseRegularityWarning",
     "TamingOrderWarning",
+    "SchemeScopeWarning",
     "stochastic_rollout",
     "stochastic_ensemble_rollout",
     "structure_factor",
