@@ -59,7 +59,7 @@ from exponax.nonlin_fun import ZeroNonlinearFun
 from jaxtyping import Array, Complex
 
 from .._increments import _validate_increment
-from .._warnings import _warn_at_caller
+from .._warnings import SchemeScopeWarning, _warn_at_caller
 from ..noise import Spectrum, _resolve_spectrum
 from ..nonlin_fun import TamedPolynomialNonlinearFun
 from ..symmetry import Parity
@@ -152,7 +152,11 @@ class StochasticAllenCahn(_TaylorStepper):
             and requires untamed, unreflected multiplicative noise. Its replay
             takes intensity-scaled Wiener and integrated Wiener Fourier arrays.
             ERKM1.5 accepts the same options and increments and instead uses
-            fixed derivative-free stages.
+            fixed derivative-free stages. Order 1.5 requires a pointwise
+            reaction or mean-only noise, subject to regularity. A mask
+            changes the mixed drift derivative and the projected trace.
+            Use ``dealiasing_fraction=None`` or ``scheme="ewp"`` for
+            spatially varying noise when higher order is needed.
         mean_noise: Include the constant mode in the forcing and Milstein centring.
             Reaction can change the spatial mean even when the noise does not force it.
         dealiasing_fraction: Fraction of modes retained by the ETDRK nonlinear
@@ -214,7 +218,7 @@ class StochasticAllenCahn(_TaylorStepper):
         use_taming: bool | None = None,
         use_milstein: bool = False,
         order: int = 1,
-        dealiasing_fraction: float = 2.0 / 3.0,
+        dealiasing_fraction: float | None = 2.0 / 3.0,
         scheme: Literal[
             "etdrk", "lie", "strang", "etdrk_taylor", "ewp", "erkm15"
         ] = "etdrk",
@@ -341,6 +345,22 @@ class StochasticAllenCahn(_TaylorStepper):
         self._ewp = None
         if scheme in ("ewp", "erkm15"):
             amplitude = _wiener_amplitude(self, deriv_op)
+            nonlinear = self._build_nonlinear_fun(deriv_op)
+            mask = nonlinear.dealiasing_mask
+            if (
+                scheme == "erkm15"
+                and lambda_ != 0
+                and mask is not None
+                and not isinstance(mask, jax.core.Tracer)
+                and not isinstance(amplitude, jax.core.Tracer)
+                and not bool(jnp.all(mask))
+                and bool(jnp.any(amplitude.at[(0,) * amplitude.ndim].set(0) != 0))
+            ):
+                _warn_at_caller(
+                    "erkm15 with spatial noise and a non-identity drift mask may "
+                    "lose order 1.5. Use dealiasing_fraction=None or scheme='ewp'.",
+                    SchemeScopeWarning,
+                )
             modes = _sparse_modes(amplitude, num_points) if scheme == "ewp" else None
             if scheme == "ewp" and num_points**num_spatial_dims > 64:
                 detail = (
@@ -354,7 +374,7 @@ class StochasticAllenCahn(_TaylorStepper):
                     RuntimeWarning,
                 )
             self._ewp = _MultiplicativeEWP(
-                self._build_nonlinear_fun(deriv_op),
+                nonlinear,
                 amplitude,
                 ifft(
                     amplitude, num_spatial_dims=num_spatial_dims, num_points=num_points

@@ -68,8 +68,13 @@ but the nonlinear deterministic Taylor stages are different.
 For smooth noise on untamed, unreflected periodic Allen–Cahn, set
 `scheme="erkm15"` and `noise_type="multiplicative"`. It uses the same
 replay pair as Wagner–Platen, with an independent keyed stream. Its fixed
-stages require `order=1`. It has no Hessian or direction sum and costs
-$O(N^d\log N)$ per step.
+stages require `order=1`. Order 1.5 requires a pointwise reaction or
+mean-only noise. With spatial noise and a non-identity mask, the
+difference from EWP falls toward order one. Use `dealiasing_fraction=None`
+or choose `scheme="ewp"` for higher order. Even a fraction of 1.0 drops
+Nyquist. A fraction that retains every mode is also an identity mask.
+Concrete masked-cubic configurations with non-mean noise warn at
+construction. It has no Hessian or direction sum and costs $O(N^d\log N)$ per step.
 
 ??? example "Stages and scope"
 
@@ -87,7 +92,14 @@ $O(N^d\log N)$ per step.
     difference fitted 1.044 at $N=8$ and 1.427 at $N=16$, below 1.5.
     The ERKM1.5 self-reference at $N=64$ fitted 1.805.
 
-    A masked spectral drift is nonlocal. The stochastic stage contrast
+    Without masking, the EWP–ERKM difference slopes were 2.061 and 2.042
+    at $N=8$ and $N=16$. ERKM slopes against fine EWP were 1.795 and 1.796.
+    These are fixed-grid diagnostics for the cubic.
+
+    A masked spectral drift is nonlocal. The mixed stage contrast gives
+    $I F'(Y)[Y]$ instead of $F'(Y)[Y I]$. The trace contrast uses the local
+    $cY^2$ inside the pointwise expansion, whereas the required
+    contraction sums $(P(Yg_j))^2$ over the noise directions. The stochastic stage contrast
     applies the integrated noise after the drift evaluation, while
     Wagner–Platen applies the drift derivative to the noise-weighted
     state. These need not agree, because the mask does not commute with
@@ -103,3 +115,5 @@ $O(N^d\log N)$ per step.
 ::: exponax_spde.TamingOrderWarning
 
 ::: exponax_spde.stepper.phi1
+
+::: exponax_spde.SchemeScopeWarning

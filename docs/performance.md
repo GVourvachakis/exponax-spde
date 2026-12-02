@@ -241,6 +241,7 @@ original buffer for another rollout.
     | 32² | 0.05342 [0.04972, 0.05966] | 9.298 [9.24, 9.402] | 0.1163 [0.1103, 0.1337] |
 
     On 32² points, dense EWP took about 80 times the ERKM1.5 replay
-    time. This is a per-step comparison, not equal accuracy. The
+    time. These are replay costs, not equal-accuracy timings. The
+    masked, spatial-noise diagnostics showed lower comparison slopes. The
     exact order gate uses a constant noise factor and zero cubic.
     [Evidence and limitations](schemes.md#multiplicative-erkm15)

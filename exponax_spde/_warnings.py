@@ -12,6 +12,10 @@ class TamingOrderWarning(UserWarning):
     """Taming limits convergence to first order against the untamed model."""
 
 
+class SchemeScopeWarning(UserWarning):
+    """The selected scheme's higher-order assumptions do not hold."""
+
+
 def _warn_at_caller(message: str, category: type[Warning]) -> None:
     # Equinox wraps construction in a version-dependent number of frames.
     frame = sys._getframe()
