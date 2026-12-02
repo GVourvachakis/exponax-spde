@@ -179,7 +179,7 @@ At zero noise the update agrees bit for bit with ETDRK at the same order.
     | --- | --- |
     | Smooth additive, corrected ETDRK on a fixed grid | $3/2$ under the smooth additive SDE assumptions |
     | White additive in the 1-D OU-sample setting above | One is the information ceiling for schemes using only grid-time OU samples |
-    | Smooth commutative pointwise multiplicative | One with Milstein under its regularity assumptions. Order $3/2$ is [planned](https://github.com/GVourvachakis/exponax-spde/issues/136). |
+    | Smooth commutative pointwise multiplicative | One with Milstein. Wagner–Platen gave $3/2$ on the [exact constant-factor reference](exact_results.md#multiplicative-heat-flow-with-a-spatially-constant-factor). |
 
 ??? example "Frozen Taylor order estimates"
 
@@ -207,7 +207,7 @@ At zero noise the update agrees bit for bit with ETDRK at the same order.
 | White or rough additive forcing | ETDRK1. In the white-noise example above, order one is optimal given only grid-time OU samples. |
 | Smooth additive, stochastic error dominates | Corrected ETDRK2. EWP OU costs less for the tested reaction–diffusion problem. |
 | Smooth additive, deterministic error dominates | Corrected ETDRK4. |
-| Multiplicative forcing | Milstein under its regularity assumptions. [Order 1.5 follow-up](https://github.com/GVourvachakis/exponax-spde/issues/136) |
+| Multiplicative forcing | Milstein under its regularity assumptions. Try [experimental Wagner–Platen](schemes.md#multiplicative-wagnerplaten) for smooth noise on untamed periodic Allen–Cahn. |
 | Expectations | Richardson extrapolation. [Multilevel Monte Carlo follow-up](https://github.com/GVourvachakis/exponax-spde/issues/137) |
 
 ??? example "Resolution, diagnostic slopes and equal-accuracy extrapolation"

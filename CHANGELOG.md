@@ -7,6 +7,10 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Added experimental `scheme="ewp"` for untamed periodic Allen–Cahn with
+  smooth multiplicative noise and joint Wiener increments.
+  [#136](https://github.com/GVourvachakis/exponax-spde/issues/136)
+
 - Extended additive stochastic Taylor correction to periodic vorticity,
   Cahn–Hilliard, Swift–Hohenberg, vector Burgers and height-form
   Kuramoto–Sivashinsky. [#14](https://github.com/GVourvachakis/exponax-spde/issues/14)

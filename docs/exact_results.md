@@ -89,3 +89,20 @@ the decoupled mean in height-form KS.
     the coefficient acts as a scalar multiplier on the sine modes.
     [Example 1](https://arxiv.org/pdf/2412.08299#page=12) ·
     [Exact reference tracking](https://github.com/GVourvachakis/exponax-spde/issues/120)
+
+??? example "Measured strong order at the exact reference"
+
+    Mean-only forcing with intensity 0.4 on a 16-point grid. Each fit used
+    9,600 paths over steps from 1/8 to 1/128. Both designs passed the
+    predeclared order bands.
+
+    | Method | Paired slope, 99% interval | Independent slope, 99% interval |
+    | --- | --- | --- |
+    | Wagner–Platen | 1.500 [1.483, 1.517] | 1.492 [1.478, 1.506] |
+    | Milstein | 0.994 [0.973, 1.016] | 0.988 [0.969, 1.007] |
+    | Euler–Maruyama | 0.506 [0.489, 0.523] | 0.490 [0.475, 0.505] |
+
+    With a nonzero cubic drift and smooth spatial Matérn noise, the paired
+    slopes were 1.598 [1.565, 1.631] for Wagner–Platen and 1.046 [1.031,
+    1.059] for Milstein against a fine Wagner–Platen reference. These are
+    **DIAGNOSTIC**. The cubic is not globally Lipschitz.
