@@ -3,9 +3,29 @@
 import equinox as eqx
 import jax
 import jax.numpy as jnp
+import numpy as np
 from exponax import fft, ifft
 
 from ..nonlin_fun import TamedPolynomialNonlinearFun
+
+
+def _signed_indices(shape):
+    grid = np.indices(shape, sparse=True)
+    conjugate = grid[-1] > shape[-1] // 2
+    return tuple(
+        np.where(conjugate, -i % n, i) for i, n in zip(grid, shape, strict=True)
+    )
+
+
+def _sparse_modes(amplitude, n):
+    if isinstance(amplitude, jax.core.Tracer):
+        return None
+    shape = (n,) * (amplitude.ndim - 1)
+    if np.count_nonzero(np.asarray(amplitude)) * 4 >= n ** len(shape):
+        return None
+    signed = np.asarray(amplitude)[(0, *_signed_indices(shape))]
+    modes = tuple(tuple(map(int, k)) for k in zip(*np.nonzero(signed), strict=True))
+    return modes if len(modes) * 4 < n ** len(shape) else None
 
 
 class _MultiplicativeEWP(eqx.Module):
@@ -13,9 +33,32 @@ class _MultiplicativeEWP(eqx.Module):
     amplitude: jax.Array
     kernel: jax.Array
     half_propagator: jax.Array
+    modes: tuple[tuple[int, ...], ...] | None = eqx.field(static=True)
 
-    def trace(self, u_hat, u, d, n):
-        """Contract the projected cubic Hessian with B(u) Q B(u)*."""
+    def _fourier_variance(self, u, d, n):
+        axes = tuple(range(1, d + 1))
+        signed = _signed_indices((n,) * d)
+        amplitudes = self.amplitude[(slice(None), *signed)]
+        mask = self.nonlinear.dealiasing_mask
+        if mask is not None:
+            mask = mask[(slice(None), *signed)]
+        u_full = jnp.fft.fftn(u, axes=axes)
+        modes = jnp.asarray(self.modes)
+
+        def add_direction(index, variance):
+            k = tuple(modes[index])
+            shifted = jnp.roll(u_full, k, axis=axes)
+            if mask is not None:
+                shifted = mask * shifted
+            projected = jnp.fft.ifftn(shifted, axes=axes)
+            weight = amplitudes[(slice(None), *k)] ** 2 / n**d
+            return variance + weight.reshape(1, *([1] * d)) * abs(projected) ** 2
+
+        if not self.modes:
+            return jnp.zeros_like(u)
+        return jax.lax.fori_loop(0, len(self.modes), add_direction, jnp.zeros_like(u))
+
+    def _impulse_variance(self, u, d, n):
         nonlinear = self.nonlinear
         axes = tuple(range(1, d + 1))
 
@@ -25,7 +68,16 @@ class _MultiplicativeEWP(eqx.Module):
             projected = nonlinear.ifft(fft(direction, num_spatial_dims=d))
             return variance + projected**2
 
-        variance = jax.lax.fori_loop(0, n**d, add_direction, jnp.zeros_like(u))
+        return jax.lax.fori_loop(0, n**d, add_direction, jnp.zeros_like(u))
+
+    def trace(self, u_hat, u, d, n):
+        """Contract the projected cubic Hessian with B(u) Q B(u)*."""
+        nonlinear = self.nonlinear
+        variance = (
+            self._impulse_variance(u, d, n)
+            if self.modes is None
+            else self._fourier_variance(u, d, n)
+        )
         projected_u = nonlinear.ifft(u_hat)
 
         def cubic(value):

@@ -41,12 +41,25 @@ but the nonlinear deterministic Taylor stages are different.
     the pointwise fields commute. Automatic differentiation computes the
     drift derivatives. In the Hessian term the mask acts on each
     $Yg_j$ before summation. A direct sum over the filtered grid basis
-    avoids materialising all directions but is expensive on large grids.
+    avoids materialising all directions but costs $O(N^{2d}\log N)$ per
+    step, with $N^d$ directions. The masked contraction
+    $W(p,p')=\sum_m a_m^2 P_{p+m}P_{p'+m}$ generally depends on more than
+    $p-p'$, so there is no general shortcut as a single FFT convolution.
+    If fewer than $N^d/4$ signed modes have nonzero amplitude, the code
+    switches to the Fourier basis and uses one inverse FFT per active mode.
+    This sums the same covariance, with no truncation of nonzero modes.
+
+    Construction warns above 64 grid points: the dense replay median was
+    0.289 ms on 8² points, 1.345 ms on 16² and 9.136 ms on 32² in the
+    float64 CPU cost check. The exact order gates set the cubic drift
+    coefficient to zero. Cubic terms are checked by the independent
+    one-step oracle and the spatial-noise diagnostic.
 
     Replay takes a pair of raw Fourier arrays. Coarsening sums the kicks
     and adds the remaining time times each kick to the integrated leaf.
     [BJK Eq. (3)](https://arxiv.org/pdf/1309.4648) ·
-    [Exact reference and measured order](exact_results.md#multiplicative-heat-flow-with-a-spatially-constant-factor)
+    [Exact reference and measured order](exact_results.md#multiplicative-heat-flow-with-a-spatially-constant-factor) ·
+    [Frozen EWP evidence](validation_evidence.csv)
 
 ::: exponax_spde.TamedPolynomialNonlinearFun
 ::: exponax_spde.TamingOrderWarning

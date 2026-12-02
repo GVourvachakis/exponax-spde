@@ -59,6 +59,7 @@ from exponax.nonlin_fun import ZeroNonlinearFun
 from jaxtyping import Array, Complex
 
 from .._increments import _validate_increment
+from .._warnings import _warn_at_caller
 from ..noise import Spectrum, _resolve_spectrum
 from ..nonlin_fun import TamedPolynomialNonlinearFun
 from ..symmetry import Parity
@@ -73,7 +74,7 @@ from ._joint_noise import (
     _wiener_amplitude,
     _WienerPair,
 )
-from ._multiplicative_ewp import _MultiplicativeEWP
+from ._multiplicative_ewp import _MultiplicativeEWP, _sparse_modes
 from ._taylor import _TaylorStepper, _validate_taylor
 
 
@@ -330,6 +331,12 @@ class StochasticAllenCahn(_TaylorStepper):
         self._prepare_taylor()
         self._ewp = None
         if scheme == "ewp":
+            if num_points**num_spatial_dims > 64:
+                _warn_at_caller(
+                    "ewp on more than 64 grid points may be slow: the dense cubic "
+                    "trace loops over every white-noise direction.",
+                    RuntimeWarning,
+                )
             amplitude = _wiener_amplitude(self, deriv_op)
             self._ewp = _MultiplicativeEWP(
                 self._build_nonlinear_fun(deriv_op),
@@ -338,6 +345,7 @@ class StochasticAllenCahn(_TaylorStepper):
                     amplitude, num_spatial_dims=num_spatial_dims, num_points=num_points
                 ),
                 jnp.exp((dt / 2) * self._linear_symbol),
+                _sparse_modes(amplitude, num_points),
             )
 
     # ── Abstract methods required by BaseStepper ──────────────────────
