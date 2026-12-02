@@ -89,7 +89,7 @@ def oracle(d, noise=True):
         w,
         integral / H,
         rate - w * w / H,
-        integral * rate / H - w**3 / 3,
+        (integral * rate - w**3 / 3) / H,
         w * rate - w**3 / (3 * H),
     )
     bracket = sum(
