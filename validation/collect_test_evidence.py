@@ -41,6 +41,7 @@ TEST_FILES = (
     "test_multiplicative_erkm.py",
     "test_gaussian_laws.py",
     "test_increment_trace.py",
+    "test_gaussian_mixing.py",
     "test_allen_cahn_gibbs.py",
     "test_gibbs_families.py",
 )

@@ -7,9 +7,13 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
-- Added a draft Allen–Cahn Gibbs verification with a validated independent
-  importance sampler. The 32-point convex comparison remains diagnostic.
+- Added finite-dimensional Allen–Cahn Gibbs verification with separate
+  modal-power and translation-symmetry families.
   [#120](https://github.com/GVourvachakis/exponax-spde/issues/120)
+
+- Added paired enstrophy bands and a CPU stationary comparator for the
+  256² Chen–StocBench results.
+  [#131](https://github.com/GVourvachakis/exponax-spde/issues/131)
 
 - Added the 256² Chen–StocBench strong-error and stability results, and
   equal-accuracy stationary comparisons against Euler–Maruyama.

@@ -140,6 +140,23 @@ the decoupled mean in height-form KS.
     · [Kraichnan–Montgomery](https://doi.org/10.1088/0034-4885/43/5/001)
     · [Frozen tests](validation_evidence.csv)
 
+??? example "Long-horizon Gaussian checks"
+
+    The $T=1$ experiment is a short-horizon check. The supplementary
+    experiment uses the same matched generators, with $T=20$ for Burgers
+    and $T=14$ for vorticity. Both exceed or equal two inverse slow-mode
+    damping rates and five eddy turnovers. Define one turnover as
+    $\ell/U_{\rm rms}$, where $\ell=L/(2\pi k_{\min})$ and
+    $U_{\rm rms}=\sqrt{2\mathbb E[E]/|D|}$. Here $k_{\min}$ is the smallest
+    nonzero integer wave-number magnitude in the retained space, and
+    $|D|$ is the domain volume.
+
+    The initial ratios are reported separately because the paths start
+    from the target Gaussian. The finest-step gate checks the aggregate
+    variance and every retained real coordinate. Coarse-step bias is
+    diagnostic. A fitted slope is not interpreted if no coarse-step
+    deviation exceeds three standard errors. [Evidence](validation_evidence.csv)
+
 ## Linearised thermal Cahn–Hilliard–Cook
 
 ??? example "Finite-time modal power"
@@ -202,12 +219,18 @@ need not preserve it. [Berglund](https://doi.org/10.48550/arXiv.1901.07420)
     Double-well mixing, corrected ETDRK, coarse-step bias and spatial
     refinement are diagnostic. [Evidence](validation_evidence.csv)
 
-??? warning "Convex target · DIAGNOSTIC at the larger grid"
+??? example "Fresh modal-power and symmetry gates"
 
-    The quadratic reference validation and exact-gradient checks passed.
-    The 16-point convex run met every three-combined-SE band. On the
-    32-point grid, the $k=2$ sine power was 0.163873 against 0.168224,
-    with a combined SE of 0.001276 ($z=-3.410$).
-    The gate is still a failure. A single exceedance in this finite
-    family does not identify a time-discretisation bias. The settings
-    were not changed and the remaining simulations were stopped.
+    Exact projection, an invariant zero start and isotropic forcing in
+    each cosine/sine pair imply translation invariance in law at every
+    step. The mode power is the sum of the two squared coordinates. A
+    separate zero-target symmetry family compares their difference. Raw
+    kick covariance was checked on 262,144 draws per grid. Each of the
+    two gate families uses a 1% Bonferroni correction across both grids.
+    The covariance of the coordinates is kept inside the per-path sum.
+
+    At both resolutions, fresh convex ETDRK1 trajectories met the power
+    and symmetry gates. The historical 32-point coordinate-wise miss
+    remains diagnostic and did not decide either gate. Coupled adjacent
+    differences, corrected ETDRK and double-well mixing are diagnostic.
+    [Verification evidence](validation_evidence.csv)

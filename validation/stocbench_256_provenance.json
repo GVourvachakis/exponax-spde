@@ -163,5 +163,48 @@
   "budget_local_gate_pause_seconds": {
     "Taylor2/7": 134.16733312606812
   },
-  "fine_reference_budget_used": false
+  "fine_reference_budget_used": false,
+  "reference_extension": {
+    "N": 256,
+    "method": "Taylor4",
+    "m": 9,
+    "h": 0.0009765625,
+    "frames": 200,
+    "paths": 8,
+    "device": "CPU, AMD Ryzen 7 5800H",
+    "metadata": {
+      "script_sha256": "4d3765e041a1321bf5695282b827d6a0ec66fe0ff5c0326f497d4aa84c9efb47",
+      "preregistration_sha256": "ce86b4062a50157f1d323a3569131d53b668ed08094a55d0bf4c09ff2ff1bd6b",
+      "library_tree": "d7d2186a222ba040bda95aba486e105e8dae7656",
+      "jax": "0.12.1",
+      "jaxlib": "0.12.1",
+      "exponax": "0.2.1",
+      "devices": [
+        "cpu:0",
+        "cpu:1",
+        "cpu:2",
+        "cpu:3",
+        "cpu:4",
+        "cpu:5",
+        "cpu:6",
+        "cpu:7"
+      ],
+      "dtype": "float64",
+      "N": 256,
+      "paths": 64,
+      "batch": 8,
+      "stages": [
+        "budgets"
+      ]
+    },
+    "stage": "budgets",
+    "published_driver_sha256": "1520458ced2fa127385647679b18b017059385219b72f5de2c8242298856bb8d",
+    "wall_elapsed_seconds": 10539.0,
+    "pause_seconds": 210.88316130638123,
+    "active_wall_seconds": 10328.116838693619,
+    "reference_checkpoint_sha256": "bb86e5e9793321e430e6822afbdd97415a496336c536a741de7932db5616bdad",
+    "fine_reference_budget_used": false,
+    "analysis_preregistration_sha256": "79b67466643f1534f407ff7a03ff3f007d78c365b757012e47695917e3bb9cb7",
+    "preregistration_scope": "The nested driver metadata retains the archived benchmark protocol digest. The analysis digest covers this CPU reference level and the paired band comparisons."
+  }
 }
