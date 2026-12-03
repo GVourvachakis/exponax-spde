@@ -241,3 +241,17 @@ need not preserve it. [Berglund](https://doi.org/10.48550/arXiv.1901.07420)
     remains diagnostic and did not decide either gate. Coupled adjacent
     differences, corrected ETDRK and double-well mixing are diagnostic.
     [Verification evidence](validation_evidence.csv)
+
+
+## Invariant-law time-step bias
+
+??? example "Gibbs law and Burgers–Hopf · DIAGNOSTIC"
+
+    Adjacent-step differences on shared paths reduce the sampling variance
+    of the weak-bias fits. Coarse corrected ETDRK introduced larger bias
+    than plain ETDRK in the Gibbs study, despite smaller resolved changes
+    on finer levels and higher fitted weak orders. The four-mode
+    Burgers–Hopf study showed smaller differences with corrected ETDRK4.
+    Neither result determines the bias of another stationary observable.
+    [Frozen evidence](validation_evidence.csv) ·
+    [Scheme guidance](higher_order_additive.md#choosing-a-scheme)
