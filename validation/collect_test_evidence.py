@@ -42,6 +42,7 @@ TEST_FILES = (
     "test_gaussian_laws.py",
     "test_increment_trace.py",
     "test_gaussian_mixing.py",
+    "test_mlmc.py",
 )
 DIAGNOSTICS = {
     "test_split_coupled_order_diagnostic",
