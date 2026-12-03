@@ -25,7 +25,9 @@ def test_mlmc_exact_linear_correction(case):
 
 @pytest.mark.slow
 @pytest.mark.xfail(
-    reason="Historical pilot-sized variance precision miss", strict=False
+    reason="Historical pilot-sized variance precision miss",
+    raises=AssertionError,
+    strict=False,
 )
 @pytest.mark.parametrize("case,band", [(0, (0.8, 1.2)), (1, (1.7, 2.3))])
 def test_mlmc_geometric_variance_decay(case, band):
