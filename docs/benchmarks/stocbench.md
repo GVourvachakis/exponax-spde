@@ -709,7 +709,10 @@ in most bands. No equal-accuracy band differs from the CPU reference by more tha
     The [64² band CSV](https://github.com/GVourvachakis/exponax-spde/blob/main/validation/stocbench_bands.csv)
     includes every complete budget against both comparators. The
     [256² CSV](https://github.com/GVourvachakis/exponax-spde/blob/main/validation/stocbench_256.csv)
-    includes all per-shell CPU-reference ratios, paired SEs and z values.
+    records the shell ratio and its paired SE in `ratio_to_cpu_Taylor4_m9`
+    metric rows. The z values are separate `z_vs_cpu_Taylor4_m9` metric rows.
+    The provenance distinguishes the archived driver protocol digest from
+    the analysis digest fixing the CPU reference level and these bands.
 
     | Method | m | Comparator | Shell band | Ratio ± paired SE | z |
     | --- | ---: | --- | --- | ---: | ---: |
