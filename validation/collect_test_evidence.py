@@ -41,6 +41,7 @@ TEST_FILES = (
     "test_multiplicative_erkm.py",
     "test_gaussian_laws.py",
     "test_increment_trace.py",
+    "test_gaussian_mixing.py",
 )
 DIAGNOSTICS = {
     "test_split_coupled_order_diagnostic",
