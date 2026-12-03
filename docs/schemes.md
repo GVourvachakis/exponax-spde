@@ -166,8 +166,8 @@ for both array and joint increments.
     every level. Estimator cost and complexity are not inferred from the
     correction slope alone. [Historical evidence](validation_evidence.csv)
 
-    At 1,048,576 paths per level, geometric EM gave $eta=0.972$ (99%
-    interval 0.958–0.986), and Milstein gave $eta=2.037$ (2.015–2.059).
+    At 1,048,576 paths per level, geometric EM gave $\beta=0.972$ (99%
+    interval 0.958–0.986), and Milstein gave $\beta=2.037$ (2.015–2.059).
     The maximum variance RSE was 1.71%. Across all 12 case/target
     combinations, the largest one-sided 95% upper limit on the repeated
     MSE divided by the squared target RMSE was 0.479, below 1.5.
