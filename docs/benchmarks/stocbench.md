@@ -700,6 +700,10 @@ in most bands. No equal-accuracy band differs from the CPU reference by more tha
     The m=13 stationary reference was not run. The earlier per-shell results
     against Euler–Maruyama are unchanged.
 
+    Corrected ETDRK4 m=6 is within 0.4% of the CPU reference in all four
+    bands ($|z|\leq 0.1$). Euler–Maruyama is 1.3% and 3.0% above it in the
+    two upper bands. Corrected ETDRK2 m=7 is between 0.5% and 2.7% below it.
+
     The upper EM band ratios against the CPU reference were 1.013210 ± 0.011183 on shells 60–110 (z=+1.181) and 1.029849 ± 0.039644 on shells 111–119 (z=+0.753). For the two equal-accuracy points, the largest absolute departure from the CPU reference among the lower three bands was 1.22%.
 
     No equal-accuracy band differs from the CPU reference by more than three paired standard errors.

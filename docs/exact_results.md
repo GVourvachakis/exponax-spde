@@ -157,6 +157,13 @@ the decoupled mean in height-form KS.
     diagnostic. A fitted slope is not interpreted if no coarse-step
     deviation exceeds three standard errors. [Evidence](validation_evidence.csv)
 
+    A Burgers–Hopf supplement couples six levels at the longer horizon,
+    including two corrected orders. The common path reduces sampling noise
+    in adjacent-level differences. The ordinary coarse relative deficit
+    recedes as the step is refined. Signed biases and fitted weak slopes
+    are diagnostic, while the cosine–sine symmetry family is gated across
+    all levels and methods. [Evidence](validation_evidence.csv)
+
 ## Linearised thermal Cahn–Hilliard–Cook
 
 ??? example "Finite-time modal power"
