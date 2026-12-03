@@ -140,6 +140,23 @@ the decoupled mean in height-form KS.
     · [Kraichnan–Montgomery](https://doi.org/10.1088/0034-4885/43/5/001)
     · [Frozen tests](validation_evidence.csv)
 
+??? example "Long-horizon Gaussian checks"
+
+    The $T=1$ experiment is a short-horizon check. The supplementary
+    experiment uses the same matched generators, with $T=20$ for Burgers
+    and $T=14$ for vorticity. Both exceed or equal two inverse slow-mode
+    damping rates and five eddy turnovers. Define one turnover as
+    $\ell/U_{\rm rms}$, where $\ell=L/(2\pi k_{\min})$ and
+    $U_{\rm rms}=\sqrt{2\mathbb E[E]/|D|}$. Here $k_{\min}$ is the smallest
+    nonzero integer wave-number magnitude in the retained space, and
+    $|D|$ is the domain volume.
+
+    The initial ratios are reported separately because the paths start
+    from the target Gaussian. The finest-step gate checks the aggregate
+    variance and every retained real coordinate. Coarse-step bias is
+    diagnostic. A fitted slope is not interpreted if no coarse-step
+    deviation exceeds three standard errors. [Evidence](validation_evidence.csv)
+
 ## Linearised thermal Cahn–Hilliard–Cook
 
 ??? example "Finite-time modal power"
