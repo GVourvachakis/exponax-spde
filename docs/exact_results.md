@@ -160,3 +160,54 @@ the decoupled mean in height-form KS.
     not invalidate the finite-grid Gaussian law.
     [Grant et al., Eqs. (2.6)–(2.10)](https://doi.org/10.1103/PhysRevB.31.3027)
     · [Frozen tests](validation_evidence.csv)
+
+## The one-dimensional Allen–Cahn Gibbs law
+
+The periodic Galerkin equation has reversible density proportional to
+$\exp(-E/\varepsilon)$ in real orthonormal coordinates. A time integrator
+need not preserve it. [Berglund](https://doi.org/10.48550/arXiv.1901.07420)
+
+??? example "Projection, noise and the independent reference"
+
+    This is the finite-dimensional counterpart of the Gibbs law relative
+    to the massive Gaussian free field in Berglund's Theorems 2.5.5–2.5.6
+    and Eqs. (2.5.4)–(2.5.7).
+
+    The energy integrated over the periodic interval is
+
+    $$
+    E(u)=\int_0^L\left(\frac\nu2 |u_x|^2+\frac a2 u^2+\frac g4 u^4\right)dx.
+    $$
+
+    The cubic gradient in the retained space is $gP[(Pu)^3]$.
+    The half-rule has $K=3$ at $N=16$ and $K=7$ at $N=32$. Since
+    $4K<N$, the mesh quadrature integrates the quartic and every
+    retained-mode cubic test product exactly. The drift is recovered
+    from a deterministic first-order ETDRK step and checked against
+    the gradient of an independently evaluated energy.
+
+    In the raw Fourier transform, the constant coordinate is scaled
+    by $N/\sqrt L$ and the cosine/sine pair by $N/\sqrt{2L}$.
+    The package's white-grid factor $1/\sqrt{dx}$ therefore makes
+    each of the retained real coordinates a standard Brownian motion
+    before multiplying by $\sqrt{2\varepsilon}$. The noise and initial
+    field have no unretained components.
+
+    The reference integrates with independent Gaussian draws, reweighted
+    by the exponential of the energy difference divided by
+    $-\varepsilon$. It reports effective sample size and a ratio SE,
+    and is checked against the exact quadratic Gaussian case. The
+    convex test uses an independent negative linear reaction and the
+    stock masked quartic. It checks ordinary ETDRK against this reference.
+    Double-well mixing, corrected ETDRK, coarse-step bias and spatial
+    refinement are diagnostic. [Evidence](validation_evidence.csv)
+
+??? warning "Convex target · DIAGNOSTIC at the larger grid"
+
+    The quadratic reference validation and exact-gradient checks passed.
+    The 16-point convex run met every three-combined-SE band. On the
+    32-point grid, the $k=2$ sine power was 0.163873 against 0.168224,
+    with a combined SE of 0.001276 ($z=-3.410$).
+    The gate is still a failure. A single exceedance in this finite
+    family does not identify a time-discretisation bias. The settings
+    were not changed and the remaining simulations were stopped.

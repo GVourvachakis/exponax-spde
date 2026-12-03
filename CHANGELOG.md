@@ -7,6 +7,10 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Added a draft Allen–Cahn Gibbs verification with a validated independent
+  importance sampler. The 32-point convex comparison remains diagnostic.
+  [#120](https://github.com/GVourvachakis/exponax-spde/issues/120)
+
 - Added the 256² Chen–StocBench strong-error and stability results, and
   equal-accuracy stationary comparisons against Euler–Maruyama.
   [#131](https://github.com/GVourvachakis/exponax-spde/issues/131)
