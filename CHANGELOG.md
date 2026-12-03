@@ -6,6 +6,10 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+
+- Added validation of state-based dyadic adaptive stepping for additive
+  and multiplicative Allen–Cahn without a new public API.
+  [#33](https://github.com/GVourvachakis/exponax-spde/issues/33)
 - Added fixed-grid multilevel Monte Carlo verification for geometric and linear
   reaction–diffusion problems, with public increment replay and coarsening.
   [#137](https://github.com/GVourvachakis/exponax-spde/issues/137)

@@ -173,3 +173,35 @@ for both array and joint increments.
     MSE divided by the squared target RMSE was 0.479, below 1.5.
     The finite-target work comparison is diagnostic.
     [Full measurements and allocations](https://github.com/GVourvachakis/exponax-spde/blob/main/validation/mlmc_phase_one_results.json)
+
+## Adaptive stepping (validation)
+
+A state-based dyadic controller for periodic Allen–Cahn selects from fixed
+ETDRK1 steppers before drawing the next noise block. It uses the ratio of
+the state norm to the projected cubic-drift norm, limits growth to one
+level at a time, and respects grid alignment and output times. A tamed
+finest step acts as the backstop. This adapts the state criteria of
+[Kelly and Lord](https://doi.org/10.1093/imanum/drx036) and
+[Campbell and Lord](https://arxiv.org/abs/1812.09036).
+[Chen, Dang and Hong](https://doi.org/10.1093/imanum/drae009) analyse
+adaptive additive stochastic Allen–Cahn. Those results do not prove
+convergence for this dyadic implementation.
+
+Coarsening exact additive convolutions or summing multiplicative Wiener
+increments lets fixed and adaptive runs share the same Brownian path.
+The forced coarse and fine ladders test the coupling, while changing
+the unseen suffix tests that it does not affect the current decision.
+The output times lie on the largest-step grid and are hit exactly.
+
+Batched paths can have unequal step counts. The ratio of useful steps
+to executed loop lanes measures this imbalance, but does not include
+the cost of selecting among several compiled branches. Strong errors
+and cost comparisons are diagnostic. [Verification rows](validation_evidence.csv)
+· [Error-controlled rejection follow-up](https://github.com/GVourvachakis/exponax-spde/issues/90)
+
+In the large-initial-data experiment, the coarsest three untamed fixed
+levels became non-finite on every path for both noise laws. Adaptive
+paths stayed finite, using a mean of four backstop steps per path. Tamed fixed
+stepping also stayed finite, but its coarser levels incurred larger
+errors. These are diagnostics for the tested finite grid, not a
+stability guarantee. See the [complete comparison](https://github.com/GVourvachakis/exponax-spde/blob/main/validation/adaptive_study_results.jsonl).

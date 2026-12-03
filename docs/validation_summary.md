@@ -5,7 +5,7 @@
 | Area | PASS | DIAGNOSTIC | INCONCLUSIVE | FAIL |
 | --- | --- | --- | --- | --- |
 | Allen–Cahn notebook | 49 | 2 | 0 | 0 |
-| Frozen tests | 684 | 51 | 0 | 0 |
+| Frozen tests | 688 | 51 | 0 | 0 |
 
 **PASS** meets the gate. **DIAGNOSTIC** is descriptive. **INCONCLUSIVE** leaves the signal or resolution unresolved. **FAIL** misses the gate.
 
@@ -137,7 +137,7 @@ At equal path count and confidence, coupling narrowed additive Allen–Cahn inte
 
 ??? info "Test provenance"
 
-    Executed commit `861f7bc3c8bf65e316da4b397ca6886d4a7b5bba` · executed library tree `d7d2186a222ba040bda95aba486e105e8dae7656` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.5.0.dev0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.
+    Executed commit `48e62d1586b3557af135f9426b22bdbe29e139ad` · executed library tree `d7d2186a222ba040bda95aba486e105e8dae7656` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.5.0.dev0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.
 
 ??? example "Frozen tests by module"
 
@@ -177,5 +177,6 @@ At equal path count and confidence, coupling narrowed additive Allen–Cahn inte
     | test_gibbs_families | 4 | 13 | 0 | 0 |
     | test_burgers_stationary_bias | 0 | 3 | 0 | 0 |
     | test_mlmc | 2 | 2 | 0 | 0 |
+    | test_adaptive | 4 | 0 | 0 | 0 |
 
 The CSV preserves each pytest node id. An em dash records empty output.
