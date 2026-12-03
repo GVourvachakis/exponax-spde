@@ -104,7 +104,7 @@ def test_matched_gaussian_mixing_horizon(d):
     assert horizon >= max(2 / damping.min(), 5 * turnover)
     expected = [1, expected_e] if d == 1 else [1, expected_e, covariance.sum() / 2]
     ratios = moments.mean(axis=0) / expected
-    se = moments.std(axis=0, ddof=1) / (np.sqrt(paths) * expected)
+    se = moments.std(axis=0, ddof=1) / np.sqrt(paths) / expected
     zs = (ratios - 1) / se
     mode_ratio = square.mean(axis=0) / covariance
     mode_se = square.std(axis=0, ddof=1) / (np.sqrt(paths) * covariance)
