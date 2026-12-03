@@ -6,6 +6,9 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- Added fixed-grid multilevel Monte Carlo verification for geometric and linear
+  reaction–diffusion problems, with public increment replay and coarsening.
+  [#137](https://github.com/GVourvachakis/exponax-spde/issues/137)
 
 - Added finite-dimensional Allen–Cahn Gibbs verification with separate
   modal-power and translation-symmetry families.

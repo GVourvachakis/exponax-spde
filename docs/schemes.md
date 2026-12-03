@@ -139,3 +139,29 @@ construction. It has no Hessian or direction sum and costs $O(N^d\log N)$ per st
 ::: exponax_spde.stepper.phi1
 
 ::: exponax_spde.SchemeScopeWarning
+
+## Multilevel Monte Carlo (validation)
+
+The estimator sums a coarsest-level mean and independent means of
+fine-minus-coarse payoffs. Each difference shares its Brownian path
+through increment coarsening. For sampling variance budget $v$, the
+allocation is proportional to the square root of correction variance
+divided by measured cost. Separate pilots estimate variance and bias.
+[Giles (2015), §§1.3, 2.1 and 3.1](https://doi.org/10.1017/S096249291500001X)
+
+The fixed-grid geometric-mode problem has an exact second moment. The
+linear reaction–diffusion problem also has an exact Gaussian target,
+but explicit reaction gives a non-exact finite-step transition. Moving
+the reaction into the analytic symbol instead gives the exact
+Ornstein–Uhlenbeck update: the coupled corrections vanish to round-off
+for both array and joint increments.
+
+??? example "Why the variance study uses a fixed sample count"
+
+    The original geometric correction-variance intervals met their rate
+    bands, but the variance estimates missed the precision ceiling. The
+    fourth moments were poorly resolved by the pilots. The fixed-count
+    rerun keeps the rate bands and the 4% standard-error ceiling, using
+    fresh keys, whole-pair resampling in groups, and a sample kurtosis for
+    every level. Estimator cost and complexity are not inferred from the
+    correction slope alone. [Historical evidence](validation_evidence.csv)
