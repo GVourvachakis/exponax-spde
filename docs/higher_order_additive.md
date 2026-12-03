@@ -208,7 +208,24 @@ At zero noise the update agrees bit for bit with ETDRK at the same order.
 | Smooth additive, stochastic error dominates | Corrected ETDRK2. EWP OU costs less for the tested reaction–diffusion problem. |
 | Smooth additive, deterministic error dominates | Corrected ETDRK4. |
 | Multiplicative forcing | Milstein (order one); [exact EWP](schemes.md#multiplicative-wagnerplaten) for small grids or sparse spectra; [increment EWP](schemes.md#increment-trace) (measured order 1.5, FFT cost); [ERKM1.5](schemes.md#multiplicative-erkm15) for pointwise reaction or mean-only noise. A non-identity mask with spatial noise can reduce ERKM to order one. |
+| Long-run statistics, many forced modes and coarse steps | Start with plain ETDRK and check stationary observables at the chosen step. See the diagnostic below. |
 | Expectations | Richardson extrapolation. [Multilevel Monte Carlo follow-up](https://github.com/GVourvachakis/exponax-spde/issues/137) |
+
+??? example "Invariant-law bias at coarse steps · DIAGNOSTIC"
+
+    With white noise on retained modes, plain ETDRK1 had smaller Gibbs-law
+    bias at $h\geq 1/32$ in the stiff convex and double-well Allen–Cahn
+    tests. In the 32-point double well, the fourth-moment bias at $h=1/8$
+    was $-22.3\%$ for corrected ETDRK2 and $-21.1\%$ for corrected ETDRK4,
+    against $+5.0\%$ for ETDRK1. All three were within about 1% at $h=1/64$.
+    The corrected schemes' resolved weak fits were about 1.3–1.9, against
+    about 1.0–1.15 for ETDRK1.
+
+    With only four forced mode pairs in Burgers–Hopf, corrected ETDRK4
+    had a fitted aggregate order of about 2 and a 36× smaller adjacent-level
+    change than plain ETDRK4 from $h=1/64$ to $h=1/128$. Strong order
+    does not rank stationary bias. Check long-run statistics at the step
+    you intend to use. [Evidence and scope](exact_results.md#invariant-law-time-step-bias)
 
 ??? example "Resolution, diagnostic slopes and equal-accuracy extrapolation"
 

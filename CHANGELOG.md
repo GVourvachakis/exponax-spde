@@ -53,6 +53,10 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- Documented when plain ETDRK had smaller coarse-step invariant-law bias
+  than corrected ETDRK, and the contrasting few-mode Burgers–Hopf result.
+  [#14](https://github.com/GVourvachakis/exponax-spde/issues/14)
+
 - Renamed the experimental `StochasticReactionDiffusion` arguments to
   `reaction` and `first_order_coefficient`. The latter follows exponax’s
   sign convention and defaults to −1, preserving the default drift.
