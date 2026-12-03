@@ -155,9 +155,8 @@ the decoupled mean in height-form KS.
 
     Exact linear Ornstein–Uhlenbeck controls give zero corrections to
     round-off for both array and joint increments. Explicit linear reaction
-    gives a non-exact finite-step transition, independently checked against
-    the Gaussian target at the level of its definition. This is a fixed-grid
-    time study, not a spatial MLMC implementation.
+    gives a non-exact finite-step transition with a known Gaussian target.
+    This is a fixed-grid time study, not a spatial MLMC implementation.
     [Barth, Lang and Schwab](https://doi.org/10.1007/s10543-012-0401-5)
 
     Both geometric variance-rate intervals fit their preregistered bands,
