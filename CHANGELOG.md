@@ -7,6 +7,10 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Added finite-dimensional Allen–Cahn Gibbs verification with separate
+  modal-power and translation-symmetry families.
+  [#120](https://github.com/GVourvachakis/exponax-spde/issues/120)
+
 - Added paired enstrophy bands and a CPU stationary comparator for the
   256² Chen–StocBench results.
   [#131](https://github.com/GVourvachakis/exponax-spde/issues/131)
