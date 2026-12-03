@@ -178,31 +178,33 @@ def round_count(n):
 
 
 @cache
-def pilot(case, level):
-    x = sample(case, level, key(530306, case, level), 8192)
+def pilot(case, level, seed=530306):
+    x = sample(case, level, key(seed, case, level), 8192)
     variances = x.var(axis=0, ddof=1)
     return float(x[:, 0].mean()), float(variances[0]), float(variances[1])
 
 
 @cache
-def measured_cost(case, level, coupled):
+def measured_cost(case, level, coupled, seed=530307):
     f = kernel(case, level, coupled)
     jax.block_until_ready(
-        f(jax.random.split(key(530307, case, level, 0, int(coupled)), BATCH))
+        f(jax.random.split(key(seed, case, level, 0, int(coupled)), BATCH))
     )
     times = []
     for rep in range(1, 8):
-        keys = jax.random.split(key(530307, case, level, rep, int(coupled)), BATCH)
+        keys = jax.random.split(key(seed, case, level, rep, int(coupled)), BATCH)
         start = perf_counter()
         jax.block_until_ready(f(keys))
         times.append((perf_counter() - start) / BATCH)
     return float(np.median(times))
 
 
-def allocation(case, eps):
+def allocation(case, eps, seed_offset=0):
     """Giles's last-three weak test and cost-optimal allocation, with margins."""
     for level in range(2, 10):
-        values = np.asarray([pilot(case, j) for j in range(level + 1)])
+        values = np.asarray(
+            [pilot(case, j, 530306 + seed_offset) for j in range(level + 1)]
+        )
         first = max(1, level - 2)
         corrections = values[first:]
         bound = np.max(
@@ -215,7 +217,9 @@ def allocation(case, eps):
         raise RuntimeError(
             "INCONCLUSIVE: weak convergence above target through level 9"
         )
-    costs = np.asarray([measured_cost(case, j, True) for j in range(level + 1)])
+    costs = np.asarray(
+        [measured_cost(case, j, True, 530307 + seed_offset) for j in range(level + 1)]
+    )
     vl = values[:, 1]
     budget = eps**2 / 4
     counts = [
@@ -242,16 +246,20 @@ def mse(estimates, target, eps):
     )
 
 
-def accuracy_study(case, index):
+def accuracy_study(case, index, seed_offset=0):
     eps = EPS[index]
-    level, counts, single, bound, costs, pilot_values = allocation(case, eps)
-    single_cost = measured_cost(case, level, False)
+    level, counts, single, bound, costs, pilot_values = allocation(
+        case, eps, seed_offset
+    )
+    single_cost = measured_cost(case, level, False, 530307 + seed_offset)
     # All kernels, including the single-level one, are already warmed up.
     start = perf_counter()
     multi = np.array(
         [
             sum(
-                sample(case, j, key(530308, case, index, rep, j), count)[:, 0].mean()
+                sample(case, j, key(530308 + seed_offset, case, index, rep, j), count)[
+                    :, 0
+                ].mean()
                 for j, count in enumerate(counts)
             )
             for rep in range(32)
@@ -261,9 +269,13 @@ def accuracy_study(case, index):
     start = perf_counter()
     plain = np.array(
         [
-            sample(case, level, key(530309, case, index, rep, level), single, False)[
-                :, 0
-            ].mean()
+            sample(
+                case,
+                level,
+                key(530309 + seed_offset, case, index, rep, level),
+                single,
+                False,
+            )[:, 0].mean()
             for rep in range(32)
         ]
     )

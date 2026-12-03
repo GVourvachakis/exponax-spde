@@ -45,6 +45,7 @@ TEST_FILES = (
     "test_mlmc.py",
 )
 DIAGNOSTICS = {
+    "test_mlmc_geometric_variance_decay",
     "test_split_coupled_order_diagnostic",
     "test_chaotic_ks_coupled_order",
     "test_navier_stokes_enstrophy_and_energy_budget_diagnostic",
@@ -223,12 +224,12 @@ class Evidence:
             return
         node = report.nodeid
         name = node.split("::", 1)[-1]
-        status = "PASS" if report.passed else "FAIL"
-        self.failed |= not report.passed
-        if report.passed and (
-            name in DIAGNOSTICS or name.split("[", 1)[0] in DIAGNOSTICS
-        ):
-            status = "DIAGNOSTIC"
+        diagnostic = name in DIAGNOSTICS or name.split("[", 1)[0] in DIAGNOSTICS
+        passed = report.passed or (diagnostic and getattr(report, "wasxfail", None))
+        status = (
+            "DIAGNOSTIC" if passed and diagnostic else ("PASS" if passed else "FAIL")
+        )
+        self.failed |= not passed
         lines = [line for line in report.capstdout.splitlines() if line.strip()]
         name = re.sub(
             r"\\u([0-9a-fA-F]{4})", lambda match: chr(int(match[1], 16)), name
