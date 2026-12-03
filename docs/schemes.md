@@ -167,7 +167,7 @@ and cost comparisons are diagnostic. [Verification rows](validation_evidence.csv
 
 In the large-initial-data experiment, the coarsest three untamed fixed
 levels became non-finite on every path for both noise laws. Adaptive
-paths stayed finite, using four backstop steps per path. Tamed fixed
+paths stayed finite, using a mean of four backstop steps per path. Tamed fixed
 stepping also stayed finite, but its coarser levels incurred larger
 errors. These are diagnostics for the tested finite grid, not a
 stability guarantee. See the [complete comparison](https://github.com/GVourvachakis/exponax-spde/blob/main/validation/adaptive_study_results.jsonl).
