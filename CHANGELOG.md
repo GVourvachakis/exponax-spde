@@ -7,6 +7,10 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Added paired enstrophy bands and a CPU stationary comparator for the
+  256² Chen–StocBench results.
+  [#131](https://github.com/GVourvachakis/exponax-spde/issues/131)
+
 - Added the 256² Chen–StocBench strong-error and stability results, and
   equal-accuracy stationary comparisons against Euler–Maruyama.
   [#131](https://github.com/GVourvachakis/exponax-spde/issues/131)

@@ -813,7 +813,12 @@ def main():
             elif (
                 (N, PATHS, BATCH) == (256, 64, 8)
                 and selected == ("budgets",)
-                and statistics_reference is None
+                and (
+                    statistics_reference is None
+                    or (
+                        args.budget_plan == "trimmed" and statistics_reference in (8, 9)
+                    )
+                )
                 and before.get("devices") == ["cuda:0"]
                 and before.get("library_tree")
                 == "2b0c4f6a5a07eb82cabbdad901dac151d6221d57"

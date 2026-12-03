@@ -678,3 +678,57 @@ interpolated equal-accuracy timing estimate.
     Taylor2 at m=7: no shells beyond three paired SEs from Euler–Maruyama.
 
     Taylor4 at m=6: no shells beyond three paired SEs from Euler–Maruyama.
+
+## Stationary band attribution · DIAGNOSTIC
+
+At 64², Euler–Maruyama lies above the fine reference at small scales.
+At 256², the equal-accuracy band ratios are closer to the m=9 CPU reference
+in most bands. No equal-accuracy band differs from the CPU reference by more than three paired standard errors.
+
+??? example "Paired band estimates and CPU reference"
+
+    The paired comparisons sum shell enstrophy before forming ratios.
+    At each resolution the four bands cover (0, 0.12], (0.12, 0.5], (0.5, 0.93]
+    and (0.93, 1] of the largest non-DC shell. The SE uses ten paired 20-frame
+    batch means on each of eight trajectories. These measurements do not
+    establish equality or a stationary discretisation order.
+
+    At 64², Euler–Maruyama lies above the fine reference in every shell from 13 to 28 (mean shell ratio 1.014). Its weighted band ratios to the fine reference were 1.013727 ± 0.007622 on shells 15–26 (z=+1.801) and 1.014837 ± 0.014512 on shells 27–28 (z=+1.022).
+
+    At 256² the stationary comparator is corrected ETDRK4 m=9, run for 100
+    time units on CPU (AMD Ryzen 7 5800H, float64, 10328.1 active wall seconds).
+    The m=13 stationary reference was not run. The earlier per-shell results
+    against Euler–Maruyama are unchanged.
+
+    The upper EM band ratios against the CPU reference were 1.013210 ± 0.011183 on shells 60–110 (z=+1.181) and 1.029849 ± 0.039644 on shells 111–119 (z=+0.753). For the two equal-accuracy points, the largest absolute departure from the CPU reference among the lower three bands was 1.22%.
+
+    No equal-accuracy band differs from the CPU reference by more than three paired standard errors.
+
+    Changing the comparator from EM to the finer ETDRK4 reference reduces the absolute offset in 3 of four corrected ETDRK2 bands and 4 of four corrected ETDRK4 bands. The remaining departures cannot all be assigned to EM without resolving the finite-step reference error.
+
+    The [64² band CSV](https://github.com/GVourvachakis/exponax-spde/blob/main/validation/stocbench_bands.csv)
+    includes every complete budget against both comparators. The
+    [256² CSV](https://github.com/GVourvachakis/exponax-spde/blob/main/validation/stocbench_256.csv)
+    records the shell ratio and its paired SE in `ratio_to_cpu_Taylor4_m9`
+    metric rows. The z values are separate `z_vs_cpu_Taylor4_m9` metric rows.
+    The provenance distinguishes the archived driver protocol digest from
+    the analysis digest fixing the CPU reference level and these bands.
+
+    | Method | m | Comparator | Shell band | Ratio ± paired SE | z |
+    | --- | ---: | --- | --- | ---: | ---: |
+    | EM | 12 | Taylor4 m=9 | 1–14 | 0.9993431 ± 0.005197 | -0.12639 |
+    | EM | 12 | Taylor4 m=9 | 15–59 | 1.007802 ± 0.0067629 | 1.1537 |
+    | EM | 12 | Taylor4 m=9 | 60–110 | 1.01321 ± 0.011183 | 1.1813 |
+    | EM | 12 | Taylor4 m=9 | 111–119 | 1.029849 ± 0.039644 | 0.75293 |
+    | Taylor2 | 7 | Taylor4 m=9 | 1–14 | 0.9948309 ± 0.0045138 | -1.1452 |
+    | Taylor2 | 7 | Taylor4 m=9 | 15–59 | 0.9933333 ± 0.0056922 | -1.1712 |
+    | Taylor2 | 7 | Taylor4 m=9 | 60–110 | 0.9878077 ± 0.010813 | -1.1275 |
+    | Taylor2 | 7 | Taylor4 m=9 | 111–119 | 0.9729468 ± 0.03936 | -0.68734 |
+    | Taylor4 | 6 | Taylor4 m=9 | 1–14 | 1.000394 ± 0.0046705 | 0.084386 |
+    | Taylor4 | 6 | Taylor4 m=9 | 15–59 | 0.9995302 ± 0.0064253 | -0.073123 |
+    | Taylor4 | 6 | Taylor4 m=9 | 60–110 | 1.001247 ± 0.01261 | 0.098875 |
+    | Taylor4 | 6 | Taylor4 m=9 | 111–119 | 0.9966015 ± 0.036003 | -0.094393 |
+    | Taylor4 | 9 | Taylor4 m=9 | 1–14 | 1 ± 0 | 0 |
+    | Taylor4 | 9 | Taylor4 m=9 | 15–59 | 1 ± 0 | 0 |
+    | Taylor4 | 9 | Taylor4 m=9 | 60–110 | 1 ± 0 | 0 |
+    | Taylor4 | 9 | Taylor4 m=9 | 111–119 | 1 ± 0 | 0 |
