@@ -140,6 +140,31 @@ the decoupled mean in height-form KS.
     · [Kraichnan–Montgomery](https://doi.org/10.1088/0034-4885/43/5/001)
     · [Frozen tests](validation_evidence.csv)
 
+## Multilevel Monte Carlo (validation)
+
+??? example "Telescoping verification on a fixed spatial grid"
+
+    The multilevel estimate sums an average at the coarsest level and
+    independent averages of each fine-minus-coarse payoff. Fine and coarse
+    paths within a difference share noise through public coarsening. For
+    target sampling variance $v$, the allocation is proportional to the
+    square root of the correction variance divided by the measured sample
+    cost, with a normalisation that gives variance at most $v$.
+    [Giles (2008)](https://doi.org/10.1287/opre.1070.0496) ·
+    [Giles (2015), §3.1](https://doi.org/10.1017/S096249291500001X)
+
+    Exact linear Ornstein–Uhlenbeck controls give zero corrections to
+    round-off for both array and joint increments. Explicit linear reaction
+    gives a non-exact finite-step transition, independently checked against
+    the Gaussian target at the level of its definition. This is a fixed-grid
+    time study, not a spatial MLMC implementation.
+    [Barth, Lang and Schwab](https://doi.org/10.1007/s10543-012-0401-5)
+
+    Both geometric variance-rate intervals fit their preregistered bands,
+    but both missed the 4% variance-SE ceiling. These rows remain diagnostic.
+    Repeated accuracy and work measurements were not run after the stop.
+    [Evidence](validation_evidence.csv)
+
 ??? example "Long-horizon Gaussian checks"
 
     The $T=1$ experiment is a short-horizon check. The supplementary
