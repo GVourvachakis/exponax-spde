@@ -225,7 +225,12 @@ At zero noise the update agrees bit for bit with ETDRK at the same order.
     had a fitted aggregate order of about 2 and a 36× smaller adjacent-level
     change than plain ETDRK4 from $h=1/64$ to $h=1/128$. Strong order
     does not rank stationary bias. Check long-run statistics at the step
-    you intend to use. [Evidence and scope](exact_results.md#invariant-law-time-step-bias)
+    you intend to use. The Burgers numbers use aggregate stationary
+    variance in the [frozen weak-bias rows](validation_evidence.csv)
+    `test_burgers_coupled_bias_and_symmetry[etdrk-4]` and
+    `test_burgers_coupled_bias_and_symmetry[etdrk_taylor-4]`.
+    They are not pathwise strong-order results.
+    [Evidence and scope](exact_results.md#invariant-law-time-step-bias)
 
 ??? example "Resolution, diagnostic slopes and equal-accuracy extrapolation"
 
