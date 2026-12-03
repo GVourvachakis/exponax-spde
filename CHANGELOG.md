@@ -10,6 +10,9 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Added validation of state-based dyadic adaptive stepping for additive
   and multiplicative Allen–Cahn without a new public API.
   [#33](https://github.com/GVourvachakis/exponax-spde/issues/33)
+- Added fixed-grid multilevel Monte Carlo verification for geometric and linear
+  reaction–diffusion problems, with public increment replay and coarsening.
+  [#137](https://github.com/GVourvachakis/exponax-spde/issues/137)
 
 - Added finite-dimensional Allen–Cahn Gibbs verification with separate
   modal-power and translation-symmetry families.
@@ -56,6 +59,10 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Added Python 3.14 support. [#104](https://github.com/GVourvachakis/exponax-spde/issues/104)
 
 ### Changed
+
+- Documented when plain ETDRK had smaller coarse-step invariant-law bias
+  than corrected ETDRK, and the contrasting few-mode Burgers–Hopf result.
+  [#14](https://github.com/GVourvachakis/exponax-spde/issues/14)
 
 - Renamed the experimental `StochasticReactionDiffusion` arguments to
   `reaction` and `first_order_coefficient`. The latter follows exponax’s

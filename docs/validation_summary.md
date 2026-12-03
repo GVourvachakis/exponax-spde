@@ -5,7 +5,7 @@
 | Area | PASS | DIAGNOSTIC | INCONCLUSIVE | FAIL |
 | --- | --- | --- | --- | --- |
 | Allen–Cahn notebook | 49 | 2 | 0 | 0 |
-| Frozen tests | 686 | 49 | 0 | 0 |
+| Frozen tests | 688 | 51 | 0 | 0 |
 
 **PASS** meets the gate. **DIAGNOSTIC** is descriptive. **INCONCLUSIVE** leaves the signal or resolution unresolved. **FAIL** misses the gate.
 
@@ -176,6 +176,7 @@ At equal path count and confidence, coupling narrowed additive Allen–Cahn inte
     | test_allen_cahn_gibbs | 7 | 1 | 0 | 0 |
     | test_gibbs_families | 4 | 13 | 0 | 0 |
     | test_burgers_stationary_bias | 0 | 3 | 0 | 0 |
+    | test_mlmc | 2 | 2 | 0 | 0 |
     | test_adaptive | 4 | 0 | 0 | 0 |
 
 The CSV preserves each pytest node id. An em dash records empty output.
