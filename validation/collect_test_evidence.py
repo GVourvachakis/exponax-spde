@@ -45,6 +45,7 @@ TEST_FILES = (
     "test_burgers_stationary_bias.py",
     "test_allen_cahn_gibbs.py",
     "test_gibbs_families.py",
+    "test_adaptive.py",
 )
 DIAGNOSTICS = {
     "test_split_coupled_order_diagnostic",

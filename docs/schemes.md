@@ -139,3 +139,28 @@ construction. It has no Hessian or direction sum and costs $O(N^d\log N)$ per st
 ::: exponax_spde.stepper.phi1
 
 ::: exponax_spde.SchemeScopeWarning
+
+## Adaptive stepping (validation)
+
+A state-based dyadic controller for periodic Allen–Cahn selects from fixed
+ETDRK1 steppers before drawing the next noise block. It uses the ratio of
+the state norm to the projected cubic-drift norm, limits growth to one
+level at a time, and respects grid alignment and output times. A tamed
+finest step acts as the backstop. This adapts the state criteria of
+[Kelly and Lord](https://doi.org/10.1093/imanum/drx036) and
+[Campbell and Lord](https://arxiv.org/abs/1812.09036).
+[Chen, Dang and Hong](https://doi.org/10.1093/imanum/drae009) analyse
+adaptive additive stochastic Allen–Cahn. Those results do not prove
+convergence for this dyadic implementation.
+
+Coarsening exact additive convolutions or summing multiplicative Wiener
+increments lets fixed and adaptive runs share the same Brownian path.
+The forced coarse and fine ladders test the coupling, while changing
+the unseen suffix tests that it does not affect the current decision.
+The output times lie on the largest-step grid and are hit exactly.
+
+Batched paths can have unequal step counts. The ratio of useful steps
+to executed loop lanes measures this imbalance, but does not include
+the cost of selecting among several compiled branches. Strong errors
+and cost comparisons are diagnostic. [Verification rows](validation_evidence.csv)
+· [Error-controlled rejection follow-up](https://github.com/GVourvachakis/exponax-spde/issues/90)
