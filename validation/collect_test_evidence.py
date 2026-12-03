@@ -42,6 +42,9 @@ TEST_FILES = (
     "test_gaussian_laws.py",
     "test_increment_trace.py",
     "test_gaussian_mixing.py",
+    "test_burgers_stationary_bias.py",
+    "test_allen_cahn_gibbs.py",
+    "test_gibbs_families.py",
     "test_mlmc.py",
 )
 DIAGNOSTICS = {
@@ -57,6 +60,10 @@ DIAGNOSTICS = {
     "test_multiplicative_ewp_spatial_cubic_diagnostic",
     "test_erkm15_cubic_diagnostic",
     "test_increment_trace_diagnostic",
+    "test_burgers_coupled_bias_and_symmetry",
+    "test_convex_gibbs_invariant_law[32]",
+    "test_gibbs_historical_pair_diagnostic",
+    "test_gibbs_coupled_bias_diagnostic",
 }
 
 

@@ -7,9 +7,9 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
-- Added draft multilevel Monte Carlo verification for coupled array and
-  joint increments. The geometric variance precision gates remain open.
-  [#137](https://github.com/GVourvachakis/exponax-spde/issues/137)
+- Added finite-dimensional Allen–Cahn Gibbs verification with separate
+  modal-power and translation-symmetry families.
+  [#120](https://github.com/GVourvachakis/exponax-spde/issues/120)
 
 - Added paired enstrophy bands and a CPU stationary comparator for the
   256² Chen–StocBench results.
