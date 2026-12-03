@@ -41,6 +41,7 @@ TEST_FILES = (
     "test_multiplicative_erkm.py",
     "test_gaussian_laws.py",
     "test_increment_trace.py",
+    "test_allen_cahn_gibbs.py",
 )
 DIAGNOSTICS = {
     "test_split_coupled_order_diagnostic",
@@ -54,6 +55,7 @@ DIAGNOSTICS = {
     "test_multiplicative_ewp_spatial_cubic_diagnostic",
     "test_erkm15_cubic_diagnostic",
     "test_increment_trace_diagnostic",
+    "test_gibbs_weak_bias_diagnostic",
 }
 
 
