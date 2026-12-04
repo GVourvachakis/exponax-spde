@@ -47,6 +47,7 @@ TEST_FILES = (
     "test_gibbs_families.py",
     "test_mlmc.py",
     "test_adaptive.py",
+    "test_adaptive_gather.py",
 )
 DIAGNOSTICS = {
     "test_mlmc_geometric_variance_decay",

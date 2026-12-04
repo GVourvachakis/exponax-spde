@@ -227,3 +227,27 @@ different claimed order. [Frozen diagnostic rows](https://github.com/GVourvachak
 allocation and weak-tail heuristic. [Barth, Lang and Schwab](https://doi.org/10.1007/s10543-012-0401-5)
 study multilevel discretisation of parabolic SPDEs, not these fixed-grid
 payoff rates.
+
+
+### Gathered adaptive replay (validation)
+
+A single ETDRK1 update gathers the propagator and cubic coefficient
+for the selected level. The controller's cubic spectrum is reused by
+the untamed step. For each largest-step slab, public increment sampling
+and coarsening prepare a table of aligned dyadic kicks with the correct
+covariance. The selected kick is gathered from that table. The bank
+does not grow with the total rollout horizon. Preparing it before the
+updates does not affect predictability because the step selector never
+reads the bank.
+
+The earlier switch and the gathered kernel replay the same noise.
+The four original noise and initial-data cases retained their
+controller decisions and matched to within $10^{-14}$ in the raw
+Fourier outputs. The remaining differences are round-off under
+different batched operation grouping. The fixed-step backstop still
+tames the cubic in physical space. [Exact verification](validation_evidence.csv)
+
+The replay measurements distinguish executed branch updates from
+active lane counts, and time the full coupled rollout separately from
+a step with an already supplied kick. Speed and stability results are
+diagnostic. No new public interface or rejection protocol is provided.
