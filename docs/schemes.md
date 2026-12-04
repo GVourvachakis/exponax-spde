@@ -174,6 +174,50 @@ for both array and joint increments.
     The finite-target work comparison is diagnostic.
     [Full measurements and allocations](https://github.com/GVourvachakis/exponax-spde/blob/main/validation/mlmc_phase_one_results.json)
 
+### Nonlinear Allen–Cahn · DIAGNOSTIC
+
+At fixed spatial resolution, the coupled payoff is the spatial mean of
+the squared state. The fourth moment is diagnostic. The expected
+correction-variance slopes are two for ordinary ETDRK1 and three for
+corrected ETDRK2 when leading stochastic strong errors dominate and the
+payoff retains their leading variation. Smooth forcing alone does not
+guarantee that the tested steps are in that range.
+
+At 64 points, ETDRK1 fit 2.149 (99% interval 2.135–2.163). Corrected
+ETDRK2 fit 3.508 (3.490–3.524), wholly above its predeclared upper
+bound of 3.35. Its adjacent slopes decreased under refinement.
+Both methods cleared the variance-precision ceiling. The study stopped
+at the rate miss, before the independent reference, allocations and
+repeated-accuracy checks. This is not a validated work comparison or a
+different claimed order. [Frozen diagnostic rows](https://github.com/GVourvachakis/exponax-spde/blob/main/validation/mlmc_nonlinear_diagnostic.jsonl)
+
+[Giles](https://doi.org/10.1017/S096249291500001X) supplies the work
+allocation and weak-tail heuristic. [Barth, Lang and Schwab](https://doi.org/10.1007/s10543-012-0401-5)
+study multilevel discretisation of parabolic SPDEs, not these fixed-grid
+payoff rates.
+
+### Finer nonlinear Allen–Cahn levels
+
+On fresh keys, the adjacent slopes on levels 8–9 were 2.003
+(99% interval 1.938–2.069) for ETDRK1 and 3.114 (3.054–3.172) for
+corrected ETDRK2. The maximum variance relative standard error was 1.31%.
+The full-range fit and a weighted two-term variance fit were diagnostic.
+The latter was consistent with a positive stochastic leading term plus a
+higher-order contribution. These are fixed-grid measurements, not an
+order result for the continuum equation.
+[Variance and fit results](https://github.com/GVourvachakis/exponax-spde/blob/main/validation/mlmc_fine_variance.jsonl)
+
+The independent single-level reference at level 7 met the weak-tail
+and sampling-precision checks. All eight 32-repetition accuracy checks
+passed. The largest reference-adjusted 95% upper limit on the ratio of
+MSE to squared target was 1.452 against the limit of 1.5.
+
+At the tightest tested target, corrected ETDRK2 took about 6.3 times
+less wall time with MLMC than with single-level sampling. MLMC with
+ETDRK1 was slower throughout the tested range. This comparison is
+diagnostic and matches the accuracy target, not the realised error.
+[Allocations, errors and work](https://github.com/GVourvachakis/exponax-spde/blob/main/validation/mlmc_fine_accuracy.jsonl)
+
 ## Adaptive stepping (validation)
 
 A state-based dyadic controller for periodic Allen–Cahn selects from fixed

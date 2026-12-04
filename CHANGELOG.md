@@ -7,6 +7,15 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Verified nonlinear Allen–Cahn multilevel variance rates on a finer
+  ladder and checked repeated accuracy against an independent reference.
+  [#137](https://github.com/GVourvachakis/exponax-spde/issues/137)
+
+- Recorded the first nonlinear Allen–Cahn multilevel variance diagnostic
+  and its predeclared stop before the work comparison.
+  [#137](https://github.com/GVourvachakis/exponax-spde/issues/137)
+
+
 - Added branch-free dyadic adaptive replay validation with coefficient
   and interval-noise gathers and a shared controller cubic.
   [#33](https://github.com/GVourvachakis/exponax-spde/issues/33)
