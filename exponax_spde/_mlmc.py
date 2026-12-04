@@ -184,21 +184,21 @@ def mlmc(
     weak-tail estimate is a first-order heuristic, not an error guarantee.
 
     Args:
-        make_stepper: Factory taking a step size. Steppers must share their
+        make_stepper (Callable): Factory taking a step size. Steppers must share their
             spatial grid and implement the public increment API.
-        sample_initial: JAX-compatible sampler taking a key and returning a
+        sample_initial (Callable): JAX-compatible sampler taking a key and returning a
             field in physical coordinates.
-        payoff: JAX-compatible scalar function of the terminal physical field.
-        t_final: Positive integer multiple of h0.
-        h0: Positive step size on level zero. Level l uses h0 / 2**l.
-        target_rmse: Positive target used for the pilot budgets.
-        key: JAX random key.
-        coarsest_level: Fixed base level, or select via pilot-predicted work.
-        finest_level: Fixed finest level, or test weak tails up to level nine.
-        pilot_paths: Number of paths per pilot.
-        batch: Size of each JIT batch.
-        max_paths: Maximum allocated paths per level.
-        measured_costs: Use warmed median timings instead of step counts.
+        payoff (Callable): Scalar function of the terminal physical field.
+        t_final (float): Positive integer multiple of h0.
+        h0 (float): Positive step size on level zero. Level l uses h0 / 2**l.
+        target_rmse (float): Positive target used for the pilot budgets.
+        key (jax.Array): JAX random key.
+        coarsest_level (int | None): Fixed base level, or select by predicted work.
+        finest_level (int | None): Fixed finest level, or test weak tails up to nine.
+        pilot_paths (int): Number of paths per pilot.
+        batch (int): Size of each JIT batch.
+        max_paths (int): Maximum allocated paths per level.
+        measured_costs (bool): Use warmed median timings instead of step counts.
             Timings can change the selection and allocation between runs.
 
     Returns:
