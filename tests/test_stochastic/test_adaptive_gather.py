@@ -32,6 +32,7 @@ def test_gather_switch_replay(noise, stiff):
         for name, x, y in zip(a._fields, a, b, strict=True):
             x, y = np.asarray(x), np.asarray(y)
             if name in ("state", "outputs", "after_decision"):
+                assert np.all(np.isfinite(x)) and np.all(np.isfinite(y)), name
                 delta = max(delta, float(np.max(np.abs(x - y))))
                 bitwise &= x.tobytes() == y.tobytes()
             else:
