@@ -218,6 +218,32 @@ ETDRK1 was slower throughout the tested range. This comparison is
 diagnostic and matches the accuracy target, not the realised error.
 [Allocations, errors and work](https://github.com/GVourvachakis/exponax-spde/blob/main/validation/mlmc_fine_accuracy.jsonl)
 
+### Choosing the coarsest level
+
+In the same Allen–Cahn case, starting ETDRK1 at level zero gave a
+high-variance payoff and a high-variance first correction. The rounded
+allocations imply variances about 0.34–0.38 and 0.29–0.31, compared with
+about 0.023–0.029 for the finest payoff. Levels zero and one used
+68–73% of the earlier MLMC work. A separate pilot measured both
+single-payoff variance and coupled-correction variance for each level.
+
+The new study chose the coarsest level from the pilot while holding the
+finest level fixed. It replaces the level-zero base payoff by the
+uncoupled payoff at the chosen level and keeps the remaining coupled
+differences. [Giles](https://doi.org/10.1017/S096249291500001X) gives
+the allocation criterion. [Haji-Ali et al.](https://doi.org/10.1007/s40072-015-0049-7)
+discuss fixing the coarsest mesh when larger meshes are not usable.
+
+The pilot chose level three for ETDRK1 and level one for corrected
+ETDRK2 at the four tested targets. At the two tightest targets, ETDRK1
+used 8.3–9.6% of the level-zero estimated work and ran faster than
+single-level sampling. Corrected ETDRK2 used 83–97% of the
+level-zero estimated work. All eight selected-hierarchy accuracy
+checks passed against the independent level-seven reference. These
+are diagnostic equal-target comparisons,
+not equal-achieved-error or general speed claims.
+[Full pilot, allocations and accuracy](https://github.com/GVourvachakis/exponax-spde/blob/main/validation/mlmc_coarsest_results.jsonl)
+
 ## Adaptive stepping (validation)
 
 A state-based dyadic controller for periodic Allen–Cahn selects from fixed
