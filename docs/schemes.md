@@ -213,7 +213,9 @@ for the selected level. The controller's cubic spectrum is reused by
 the untamed step. For each largest-step slab, public increment sampling
 and coarsening prepare a table of aligned dyadic kicks with the correct
 covariance. The selected kick is gathered from that table. The bank
-does not grow with the total rollout horizon.
+does not grow with the total rollout horizon. Preparing it before the
+updates does not affect predictability because the step selector never
+reads the bank.
 
 The earlier switch and the gathered kernel replay the same noise.
 The four original noise and initial-data cases retained their
