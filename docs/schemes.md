@@ -298,3 +298,49 @@ The replay measurements distinguish executed branch updates from
 active lane counts, and time the full coupled rollout separately from
 a step with an already supplied kick. Speed and stability results are
 diagnostic. No new public interface or rejection protocol is provided.
+
+### Adaptive direct draws (validation)
+
+The controller selects the width before sampling its increment. Direct
+draws replace the replay bank with one fresh exact OU or Wiener draw per
+step. The linear propagator, projected cubic coefficient and kick
+amplitude can be gathered from level tables or computed from the chosen
+width. Both coefficient paths agree with a high-precision reference.
+The update comparison scales by the sum of the term magnitudes because
+the propagated field and cubic term can nearly cancel. The gathered
+update matches the public ETDRK1 step exactly.
+[Exact verification](validation_evidence.csv)
+
+For the linear controls, the additive modal Gaussian law and the
+mean-mode geometric law apply at each output time for predictable
+widths. Those controls isolate the draw and time selection from
+nonlinear discretisation error. The parameter `delta` selects widths.
+It does not estimate or control error. Rejection and conditioned OU
+bridges remain a [separate follow-up](https://github.com/GVourvachakis/exponax-spde/issues/90).
+
+**Endpoint bias (diagnostic).** Each adaptive route was below the fine
+fixed reference for mean square field in seven of eight cases. Six
+cases were below it for both the direct and coupled routes. In ordinary
+cases the coupled estimates were 3.3–4.2% low, including −2.95 combined
+standard errors for the additive $64^2$ grid. Direct and coupled
+estimates agreed within 1.4 combined standard errors. The shared
+direction points to weak time-step bias, not to the direct draws.
+[Endpoint estimates](https://github.com/GVourvachakis/exponax-spde/blob/main/validation/adaptive_direct_results.jsonl)
+
+The separate all-level gate scrambles proposals using the current
+Fourier mode, then aligns the step to the output grid. All four law and
+coefficient-strategy combinations passed the 1% family-wise gate on
+8,192 fresh paths each. The least-used width accounted for 10.66% of
+steps, above the 5% gate.
+
+**Matched-RMS timing (diagnostic).** Time the two bracketing fixed levels
+and interpolate in log time against log archived RMS. Selecting only the
+finer endpoint had compared ordinary adaptive runs with untamed fixed
+runs at 52–57% of their RMS. With the bracket, direct adaptive was
+0.69–0.92× as fast as untamed fixed in the ordinary cases, and
+2.05–2.45× and 3.19–3.68× as fast as tamed fixed in the stiff 1-D and
+2-D cases, respectively. Speed is matched comparator time divided by
+direct time. The stiff untamed brackets cross a sharp change in RMS and
+the next wider archived levels were non-finite. Do not extrapolate these
+timings to a stability or error-control claim.
+[Timing and bracket rows](https://github.com/GVourvachakis/exponax-spde/blob/main/validation/adaptive_direct_brackets.jsonl)
