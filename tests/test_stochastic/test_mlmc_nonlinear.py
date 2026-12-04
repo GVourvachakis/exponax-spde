@@ -26,3 +26,15 @@ def test_nonlinear_mlmc_pair(method):
     diff, payoff = kernel(method, 1, True)(key[None])
     np.testing.assert_allclose(payoff[0], expected, rtol=0, atol=1e-14)
     np.testing.assert_allclose(diff[0], correction, rtol=0, atol=1e-14)
+
+
+def test_fine_bootstrap_variance_uses_whole_paths():
+    """Resample the same path indices for two affine-related payoffs."""
+    from validation.mlmc_fine import RESAMPLES, resample
+
+    values = np.asarray([0.0, 1.0, 2.0, 5.0])
+    data = np.column_stack((values, 2 * values + 1))
+    result = resample(data, 561200)
+    indices = np.random.default_rng(561200).integers(4, size=(RESAMPLES, 4))
+    np.testing.assert_array_equal(result[:, 0], np.var(values[indices], axis=1, ddof=1))
+    np.testing.assert_array_equal(result[:, 1], 4 * result[:, 0])

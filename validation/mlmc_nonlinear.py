@@ -139,17 +139,19 @@ def variance(method):
 
 
 @cache
-def pilot(method, level):
-    paths = sample(method, level, key(552200, method, level), PILOT)[..., 0]
+def pilot(method, level, *, namespace=0):
+    paths = sample(method, level, key(552200 + namespace, method, level), PILOT)[..., 0]
     means = paths.mean(0)
     variances = paths.var(0, ddof=1)
     return float(means[0]), float(variances[0]), float(variances[1])
 
 
-def weak_level(method, start, tolerance, *, strict=False):
+def weak_level(method, start, tolerance, *, strict=False, namespace=0):
     for level in range(start, 10):
         first = max(1, level - 2)
-        values = np.asarray([pilot(method, j) for j in range(first, level + 1)])
+        values = np.asarray(
+            [pilot(method, j, namespace=namespace) for j in range(first, level + 1)]
+        )
         bound = np.max(
             (abs(values[:, 0]) + 2 * np.sqrt(values[:, 1] / PILOT))
             * 2.0 ** (np.arange(first, level + 1) - level)
@@ -159,10 +161,10 @@ def weak_level(method, start, tolerance, *, strict=False):
     raise RuntimeError(f"INCONCLUSIVE weak bias through level 9: {bound:.6g}")
 
 
-def reference():
-    level, bound = weak_level(1, 4, min(EPS) / 10, strict=True)
+def reference(*, namespace=0):
+    level, bound = weak_level(1, 4, min(EPS) / 10, strict=True, namespace=namespace)
     count = 131072
-    values = sample(1, level, key(552201, level), count, False)[:, 1]
+    values = sample(1, level, key(552201 + namespace, level), count, False)[:, 1]
     se = values.std(0, ddof=1) / np.sqrt(count)
     radius = student_t.ppf(0.9875, count - 1) * se[0] + bound
     return dict(
@@ -178,10 +180,12 @@ def reference():
 
 
 @cache
-def cost(method, level, coupled):
+def cost(method, level, coupled, *, namespace=0):
     run = kernel(method, level, coupled)
     keys = [
-        jax.random.split(key(552202, method, level, int(coupled), rep), BATCH)
+        jax.random.split(
+            key(552202 + namespace, method, level, int(coupled), rep), BATCH
+        )
         for rep in range(8)
     ]
     jax.block_until_ready(run(keys[0]))
@@ -214,24 +218,32 @@ def score(estimates, ref, eps):
     )
 
 
-def accuracy(method, index, ref):
+def accuracy(method, index, ref, *, namespace=0):
     eps = EPS[index]
-    level, bound = weak_level(method, 2, eps / 2)
-    variances = np.asarray([pilot(method, j)[1] for j in range(level + 1)])
-    costs = np.asarray([cost(method, j, True) for j in range(level + 1)])
-    single_cost = cost(method, level, False)
+    level, bound = weak_level(method, 2, eps / 2, namespace=namespace)
+    variances = np.asarray(
+        [pilot(method, j, namespace=namespace)[1] for j in range(level + 1)]
+    )
+    costs = np.asarray(
+        [cost(method, j, True, namespace=namespace) for j in range(level + 1)]
+    )
+    single_cost = cost(method, level, False, namespace=namespace)
     v = eps**2 / 4
     counts = BATCH * np.ceil(
         np.sqrt(variances / costs) * np.sqrt(variances * costs).sum() / (v * BATCH)
     ).astype(int)
-    single = BATCH * int(np.ceil(pilot(method, level)[2] / (v * BATCH)))
+    single = BATCH * int(
+        np.ceil(pilot(method, level, namespace=namespace)[2] / (v * BATCH))
+    )
     if max(*counts, single) > 2**20:
         raise RuntimeError("INCONCLUSIVE: above 2^20 paths at one level")
     start = perf_counter()
     multi = np.array(
         [
             sum(
-                sample(method, j, key(552203, method, index, rep, j), n)[:, 0].mean(0)
+                sample(method, j, key(552203 + namespace, method, index, rep, j), n)[
+                    :, 0
+                ].mean(0)
                 for j, n in enumerate(counts)
             )
             for rep in range(32)
@@ -242,7 +254,11 @@ def accuracy(method, index, ref):
     plain = np.array(
         [
             sample(
-                method, level, key(552204, method, index, rep, level), single, False
+                method,
+                level,
+                key(552204 + namespace, method, index, rep, level),
+                single,
+                False,
             )[:, 1].mean(0)
             for rep in range(32)
         ]
