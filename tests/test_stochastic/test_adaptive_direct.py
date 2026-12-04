@@ -156,7 +156,7 @@ def test_direct_step_coefficients(d, n, noise):
         assert row["delta"] <= 1e-14 * row["scale"], row
 
 
-def run_linear(noise, computed, seed, *, stiff=False, geometric=False):
+def run_linear(noise, computed, seed, *, stiff=False, geometric=False, scrambled=False):
     fn = jax.jit(
         jax.vmap(
             direct(
@@ -166,12 +166,16 @@ def run_linear(noise, computed, seed, *, stiff=False, geometric=False):
                 linear=True,
                 mean_only=noise == "multiplicative",
                 geometric=geometric,
+                scrambled=scrambled,
             )
         )
     )
-    keys = jax.vmap(lambda i: jax.random.fold_in(jax.random.key(seed), i))(
-        jnp.arange(PATHS)
-    ).reshape(-1, BATCH)
+    root = jax.random.key(seed)
+    if scrambled:
+        root = jax.random.fold_in(root, int(noise == "multiplicative"))
+    keys = jax.vmap(lambda i: jax.random.fold_in(root, i))(jnp.arange(PATHS)).reshape(
+        -1, BATCH
+    )
     outputs, levels = [], np.zeros(J + 1, dtype=int)
     first = None
     for keys_batch in keys:
@@ -219,9 +223,13 @@ def test_direct_heat_law(computed):
     check_heat(computed)
 
 
-def check_heat(computed, *, stiff=False):
+def check_heat(computed, *, stiff=False, scrambled=False):
     hat, levels, first = run_linear(
-        "additive", computed, 572200 if stiff else 562200, stiff=stiff
+        "additive",
+        computed,
+        582500 if scrambled else 572200 if stiff else 562200,
+        stiff=stiff,
+        scrambled=scrambled,
     )
     values = real_coordinates(hat)
     k = np.r_[0, np.arange(1, 8), np.arange(1, 8), 8]
@@ -254,11 +262,12 @@ def check_heat(computed, *, stiff=False):
             )
         )
     )
-    if stiff:
+    if stiff or scrambled:
         assert_bonferroni(mean_z, variance_z)
     else:
         assert np.max(abs(mean_z)) <= threshold
         assert np.max(abs(variance_z)) <= threshold
+    return levels
 
 
 @pytest.mark.slow
@@ -309,7 +318,17 @@ def test_direct_stiff_heat_law(computed):
 @pytest.mark.parametrize("computed", [False, True], ids=("gather", "compute"))
 def test_direct_exact_geometric_law(computed):
     """The log multiplier is normal with mean -s²t/2 and variance s²t."""
-    hat, levels, first = run_linear("multiplicative", computed, 572201, geometric=True)
+    check_geometric(computed)
+
+
+def check_geometric(computed, *, scrambled=False):
+    hat, levels, first = run_linear(
+        "multiplicative",
+        computed,
+        582500 if scrambled else 572201,
+        geometric=True,
+        scrambled=scrambled,
+    )
     scalar = hat[..., 0].real / np.asarray(initial(False)[0, 0].real)
     assert np.all(np.isfinite(scalar) & (scalar > 0))
     values = np.log(scalar)
@@ -332,3 +351,4 @@ def test_direct_exact_geometric_law(computed):
         )
     )
     assert_bonferroni(mean_z, variance_z)
+    return levels
