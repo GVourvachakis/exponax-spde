@@ -7,6 +7,10 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Recorded the first nonlinear Allen–Cahn multilevel variance diagnostic
+  and its predeclared stop before the work comparison.
+  [#137](https://github.com/GVourvachakis/exponax-spde/issues/137)
+
 - Added validation of state-based dyadic adaptive stepping for additive
   and multiplicative Allen–Cahn without a new public API.
   [#33](https://github.com/GVourvachakis/exponax-spde/issues/33)

@@ -205,3 +205,25 @@ paths stayed finite, using a mean of four backstop steps per path. Tamed fixed
 stepping also stayed finite, but its coarser levels incurred larger
 errors. These are diagnostics for the tested finite grid, not a
 stability guarantee. See the [complete comparison](https://github.com/GVourvachakis/exponax-spde/blob/main/validation/adaptive_study_results.jsonl).
+
+### Nonlinear Allen–Cahn · DIAGNOSTIC
+
+At fixed spatial resolution, the coupled payoff is the spatial mean of
+the squared state. The fourth moment is diagnostic. The expected
+correction-variance slopes are two for ordinary ETDRK1 and three for
+corrected ETDRK2 when leading stochastic strong errors dominate and the
+payoff retains their leading variation. Smooth forcing alone does not
+guarantee that the tested steps are in that range.
+
+At 64 points, ETDRK1 fit 2.149 (99% interval 2.135–2.163). Corrected
+ETDRK2 fit 3.508 (3.490–3.524), wholly above its predeclared upper
+bound of 3.35. Its adjacent slopes decreased under refinement.
+Both methods cleared the variance-precision ceiling. The study stopped
+at the rate miss, before the independent reference, allocations and
+repeated-accuracy checks. This is not a validated work comparison or a
+different claimed order. [Frozen diagnostic rows](https://github.com/GVourvachakis/exponax-spde/blob/test/nonlinear-mlmc/validation/mlmc_nonlinear_diagnostic.jsonl)
+
+[Giles](https://doi.org/10.1017/S096249291500001X) supplies the work
+allocation and weak-tail heuristic. [Barth, Lang and Schwab](https://doi.org/10.1007/s10543-012-0401-5)
+study multilevel discretisation of parabolic SPDEs, not these fixed-grid
+payoff rates.
