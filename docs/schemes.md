@@ -244,6 +244,10 @@ are diagnostic equal-target comparisons,
 not equal-achieved-error or general speed claims.
 [Full pilot, allocations and accuracy](https://github.com/GVourvachakis/exponax-spde/blob/main/validation/mlmc_coarsest_results.jsonl)
 
+The [experimental MLMC API](experimental.md#multilevel-monte-carlo)
+provides the same coupled increment and selection protocol with a
+deterministic step-count cost by default.
+
 ## Adaptive stepping (validation)
 
 A state-based dyadic controller for periodic Allen–Cahn selects from fixed

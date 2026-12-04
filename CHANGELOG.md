@@ -31,6 +31,10 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   reaction–diffusion problems, with public increment replay and coarsening.
   [#137](https://github.com/GVourvachakis/exponax-spde/issues/137)
 
+- Added the experimental `exponax_spde.experimental.mlmc` estimator with
+  dyadic coupling, pilot-based level selection and reproducible default costs.
+  [#137](https://github.com/GVourvachakis/exponax-spde/issues/137)
+
 - Added finite-dimensional Allen–Cahn Gibbs verification with separate
   modal-power and translation-symmetry families.
   [#120](https://github.com/GVourvachakis/exponax-spde/issues/120)
