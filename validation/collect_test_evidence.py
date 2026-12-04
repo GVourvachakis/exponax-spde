@@ -48,8 +48,11 @@ TEST_FILES = (
     "test_mlmc.py",
     "test_adaptive.py",
     "test_adaptive_gather.py",
+    "test_adaptive_direct.py",
 )
 DIAGNOSTICS = {
+    "test_direct_geometric_control",
+    "test_direct_historical_output_normalisation",
     "test_mlmc_geometric_variance_decay",
     "test_split_coupled_order_diagnostic",
     "test_chaotic_ks_coupled_order",

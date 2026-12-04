@@ -72,7 +72,7 @@ def draw_increment(key, amplitude, d, n):
     return amplitude * fft(white, num_spatial_dims=d)
 
 
-def apply_direct(
+def update_terms(
     state,
     increment,
     coeff,
@@ -85,7 +85,8 @@ def apply_direct(
     *,
     linear=False,
 ):
-    drift = coeff.propagate * state
+    propagated = coeff.propagate * state
+    reaction = jnp.zeros_like(state)
     if not linear:
         mask = spectral.low_pass_filter_mask(d, n, cutoff=n // 4 - 1)
         tamed = (
@@ -95,17 +96,69 @@ def apply_direct(
             )
             * mask
         )
-        drift += coeff.cubic * jnp.where(backstop, tamed, cubic)
+        reaction = coeff.cubic * jnp.where(backstop, tamed, cubic)
     if noise == "additive":
-        return drift + increment
+        return propagated, reaction, increment
     u = ifft(state, num_spatial_dims=d, num_points=n)
     dw = ifft(increment, num_spatial_dims=d, num_points=n)
-    return drift + coeff.propagate.real * fft(SIGMA * u * dw, num_spatial_dims=d)
+    kick = coeff.propagate.real * fft(SIGMA * u * dw, num_spatial_dims=d)
+    return propagated, reaction, kick
+
+
+def apply_direct(
+    state,
+    increment,
+    coeff,
+    backstop,
+    physical_cubic,
+    cubic,
+    d,
+    n,
+    noise,
+    *,
+    linear=False,
+    geometric=False,
+):
+    if geometric:
+        # A mean-only Wiener kick has point variance h/L^d, with no sigma.
+        mean_dw = increment[(0,) * increment.ndim].real / n**d
+        return (
+            coeff.propagate
+            * state
+            * jnp.exp(SIGMA * mean_dw - SIGMA**2 * coeff.dt / (2 * LENGTH**d))
+        )
+    propagated, reaction, kick = update_terms(
+        state,
+        increment,
+        coeff,
+        backstop,
+        physical_cubic,
+        cubic,
+        d,
+        n,
+        noise,
+        linear=linear,
+    )
+    return (propagated if linear else propagated + reaction) + kick
 
 
 @cache
-def direct(noise, stiff, *, computed, d=1, n=N, linear=False, mean_only=False):
+def direct(
+    noise,
+    stiff,
+    *,
+    computed,
+    d=1,
+    n=N,
+    linear=False,
+    mean_only=False,
+    geometric=False,
+):
     """Build a one-path rollout with one draw per accepted step, no noise bank."""
+    if geometric and not (linear and mean_only and noise == "multiplicative"):
+        raise ValueError(
+            "The geometric control requires mean-only multiplicative heat."
+        )
     at = coefficient_map(
         noise, stiff, d, n, computed=computed, linear=linear, mean_only=mean_only
     )
@@ -122,7 +175,17 @@ def direct(noise, stiff, *, computed, d=1, n=N, linear=False, mean_only=False):
                 jax.random.fold_in(key, r.steps), coeff.amplitude, d, n
             )
             new = apply_direct(
-                r.state, increment, coeff, backstop, p, f, d, n, noise, linear=linear
+                r.state,
+                increment,
+                coeff,
+                backstop,
+                p,
+                f,
+                d,
+                n,
+                noise,
+                linear=linear,
+                geometric=geometric,
             )
             return record(r, new, level, backstop, 0), counts.at[level].add(1)
 

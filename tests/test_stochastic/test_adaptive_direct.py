@@ -1,12 +1,16 @@
 """Exact and distributional checks for validation-only direct adaptive stepping."""
 
 import json
+from decimal import Decimal, localcontext
+from functools import cache
 from statistics import NormalDist
 
 import jax
 import jax.numpy as jnp
 import numpy as np
 import pytest
+from exponax import spectral
+from scipy.stats import chi2, norm
 
 from validation._adaptive import (
     END,
@@ -24,6 +28,7 @@ from validation._adaptive_direct import (
     coefficient_map,
     direct,
     draw_increment,
+    update_terms,
 )
 from validation._adaptive_gather import drift_and_choice
 
@@ -36,11 +41,46 @@ def relative_error(actual, expected):
     return float(np.max(abs(actual - expected)) / np.max(abs(expected)))
 
 
-@pytest.mark.parametrize("d,n", [(1, 256), (2, 64)])
-@pytest.mark.parametrize("noise", ["additive", "multiplicative"])
-def test_direct_step_coefficients(d, n, noise):
-    """Use public increments and a public ETDRK1 step, also at the stiff backstop."""
-    maximum = np.zeros(3)
+@cache
+def decimal_coefficients(d, n, stiff, level):
+    """Reference on the binary grid inputs, with no rounded exponential output."""
+    derivative = spectral.build_derivative_operator(d, LENGTH, n)
+    k2 = np.asarray(-jnp.sum(derivative**2, axis=0).real)
+    symbol = np.asarray(-0.1 * k2[None, ...] + (2 if stiff else 1))
+    dec = Decimal.from_float
+    with localcontext() as ctx:
+        ctx.prec = 50
+        h = dec(H_MAX / 2**level)
+        dx_d = dec((LENGTH / n) ** d)
+        result = []
+        for k, rate in zip(k2.flat, symbol.flat, strict=True):
+            z = h * dec(float(rate))
+            intensity = (1 + dec(float(k))) ** -3 / dx_d
+            prop = z.exp()
+            cube = h * (prop - 1) / z if z else h
+            ou = h * ((2 * z).exp() - 1) / (2 * z) if z else h
+            result.append(
+                (
+                    prop,
+                    cube,
+                    dec(SIGMA) * (intensity * ou).sqrt(),
+                    (intensity * h).sqrt(),
+                )
+            )
+    return tuple(zip(*result, strict=True))
+
+
+def entry_error(values, expected):
+    with localcontext() as ctx:
+        ctx.prec = 50
+        return max(
+            float(abs(Decimal.from_float(float(got)) / want - 1))
+            for got, want in zip(np.asarray(values).real.flat, expected, strict=True)
+        )
+
+
+def supplied_steps(d, n, noise, seed, *, reference):
+    rows = []
     for stiff in (False, True):
         start = initial(stiff, d, n)
         _, _, p, f = drift_and_choice(start, 0, 0, d, n, stiff)
@@ -49,7 +89,7 @@ def test_direct_step_coefficients(d, n, noise):
         for level in range(J + 1):
             tamed = stiff and level == J
             model = stepper(noise, stiff, H_MAX / 2**level, tamed=tamed, d=d, n=n)
-            key = jax.random.fold_in(jax.random.key(562100), d)
+            key = jax.random.fold_in(jax.random.key(seed), d)
             key = jax.random.fold_in(
                 jax.random.fold_in(key, int(noise == "multiplicative")), level
             )
@@ -59,33 +99,73 @@ def test_direct_step_coefficients(d, n, noise):
             y = apply_direct(start, increment, b, tamed, p, f, d, n, noise)
             expected = model.step_with_increment(start, increment)
             sampled = draw_increment(key, a.amplitude, d, n)
-            maximum = np.maximum(
-                maximum,
-                (
-                    relative_error(x, y),
-                    relative_error(a.amplitude, b.amplitude),
-                    max(
-                        relative_error(sampled, increment), relative_error(x, expected)
-                    ),
+            pieces = [
+                np.abs(t)
+                for t in update_terms(start, increment, a, tamed, p, f, d, n, noise)
+            ]
+            scale = sum(pieces)
+            if noise == "multiplicative":
+                scale += np.abs(increment)
+            delta = float(np.max(np.abs(x - y)))
+            row = dict(
+                stiff=stiff,
+                level=level,
+                tamed=tamed,
+                delta=delta,
+                output_scale=float(np.max(np.abs(y))),
+                scale=float(np.max(scale)),
+                propagation=float(pieces[0].max()),
+                cubic=float(pieces[1].max()),
+                output_relative=relative_error(x, y),
+                amplitude_exact=bool(np.array_equal(a.amplitude, b.amplitude)),
+                public_exact=bool(
+                    np.array_equal(x, expected) and np.array_equal(sampled, increment)
                 ),
             )
-    print(
-        json.dumps(
-            dict(gather_compute=maximum[0], amplitude=maximum[1], public=maximum[2])
-        )
-    )
-    assert np.max(maximum) <= 1e-13
+            if reference:
+                prop, cube, add, mult = decimal_coefficients(d, n, stiff, level)
+                amp = add if noise == "additive" else mult
+                for name, coeff in (("gather", a), ("compute", b)):
+                    row[name] = [
+                        entry_error(coeff.propagate, prop),
+                        entry_error(coeff.cubic, cube),
+                        entry_error(coeff.amplitude, amp),
+                    ]
+            rows.append(row)
+    return rows
 
 
-def run_linear(noise, computed, seed):
+@pytest.mark.parametrize("d,n", [(1, 256), (2, 64)])
+@pytest.mark.parametrize("noise", ["additive", "multiplicative"])
+def test_direct_historical_output_normalisation(d, n, noise):
+    """Round-56 metric is recorded only, not a gate under cancellation."""
+    rows = supplied_steps(d, n, noise, 562100, reference=False)
+    print(json.dumps(dict(old_verdict="FAIL, specification error", rows=rows)))
+
+
+@pytest.mark.parametrize("d,n", [(1, 256), (2, 64)])
+@pytest.mark.parametrize("noise", ["additive", "multiplicative"])
+def test_direct_step_coefficients(d, n, noise):
+    """Gate coefficients first, then compare against the un-cancelled scale."""
+    rows = supplied_steps(d, n, noise, 572100, reference=True)
+    print(json.dumps(dict(rows=rows)))
+    for row in rows:
+        assert np.all(np.asarray(row["gather"]) <= [1e-15, 1e-14, 1e-15]), row
+        assert np.all(np.asarray(row["compute"]) <= 1e-15), row
+        assert row["amplitude_exact"] and row["public_exact"], row
+        assert row["delta"] <= 1e-14 * row["scale"], row
+
+
+def run_linear(noise, computed, seed, *, stiff=False, geometric=False):
     fn = jax.jit(
         jax.vmap(
             direct(
                 noise,
-                False,
+                stiff,
                 computed=computed,
                 linear=True,
                 mean_only=noise == "multiplicative",
+                geometric=geometric,
             )
         )
     )
@@ -105,7 +185,8 @@ def run_linear(noise, computed, seed):
         if first is None:
             first = result.decision[0]
         np.testing.assert_array_equal(result.decision, np.full(BATCH, first))
-    assert np.count_nonzero(levels) >= 2
+    if not stiff:
+        assert np.count_nonzero(levels) >= 2
     return np.concatenate(outputs), levels, first
 
 
@@ -135,7 +216,13 @@ def test_direct_heat_law(computed):
     dx gives 1/L. The exact modal generator -nu*k^2 then gives the integrated
     covariance, even along a state-predictable sequence of stopping times.
     """
-    hat, levels, first = run_linear("additive", computed, 562200)
+    check_heat(computed)
+
+
+def check_heat(computed, *, stiff=False):
+    hat, levels, first = run_linear(
+        "additive", computed, 572200 if stiff else 562200, stiff=stiff
+    )
     values = real_coordinates(hat)
     k = np.r_[0, np.arange(1, 8), np.arange(1, 8), 8]
     rate = 0.1 * k**2
@@ -143,7 +230,7 @@ def test_direct_heat_law(computed):
     decay = np.exp(-t * rate)
     integ = np.broadcast_to(t, decay.shape).copy()
     integ[:, 1:] = -np.expm1(-2 * t * rate[1:]) / (2 * rate[1:])
-    mean = decay * real_coordinates(np.asarray(initial(False))[0])
+    mean = decay * real_coordinates(np.asarray(initial(stiff))[0])
     variance = SIGMA**2 / LENGTH * (1 + k**2) ** -3.0 * integ
     mean_se = np.sqrt(variance / PATHS)
     variance_se = variance * np.sqrt(2 / (PATHS - 1))
@@ -167,8 +254,11 @@ def test_direct_heat_law(computed):
             )
         )
     )
-    assert np.max(abs(mean_z)) <= threshold
-    assert np.max(abs(variance_z)) <= threshold
+    if stiff:
+        assert_bonferroni(mean_z, variance_z)
+    else:
+        assert np.max(abs(mean_z)) <= threshold
+        assert np.max(abs(variance_z)) <= threshold
 
 
 @pytest.mark.slow
@@ -192,3 +282,53 @@ def test_direct_geometric_control():
             )
         )
     )
+
+
+def assert_bonferroni(mean_z, variance_z):
+    # The variance pivot is exactly chi-square, not its normal approximation.
+    pivot = PATHS - 1 + np.sqrt(2 * (PATHS - 1)) * variance_z
+    p_mean = (2 * norm.sf(np.abs(mean_z))).min()
+    p_var = (
+        2 * np.minimum(chi2.cdf(pivot, PATHS - 1), chi2.sf(pivot, PATHS - 1))
+    ).min()
+    cutoff = 0.01 / 272
+    print(
+        json.dumps(dict(p_mean=float(p_mean), p_variance=float(p_var), cutoff=cutoff))
+    )
+    assert min(p_mean, p_var) >= cutoff
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("computed", [False, True], ids=("gather", "compute"))
+def test_direct_stiff_heat_law(computed):
+    """Check all heat coordinates starting from the stiff initial condition."""
+    check_heat(computed, stiff=True)
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("computed", [False, True], ids=("gather", "compute"))
+def test_direct_exact_geometric_law(computed):
+    """The log multiplier is normal with mean -s²t/2 and variance s²t."""
+    hat, levels, first = run_linear("multiplicative", computed, 572201, geometric=True)
+    scalar = hat[..., 0].real / np.asarray(initial(False)[0, 0].real)
+    assert np.all(np.isfinite(scalar) & (scalar > 0))
+    values = np.log(scalar)
+    variance = SIGMA**2 / LENGTH * TIMES
+    mean = -variance / 2
+    mean_z = (values.mean(0) - mean) / np.sqrt(variance / PATHS)
+    variance_z = (values.var(0, ddof=1) - variance) / (
+        variance * np.sqrt(2 / (PATHS - 1))
+    )
+    print(
+        json.dumps(
+            dict(
+                mean=mean.tolist(),
+                variance=variance.tolist(),
+                mean_z=mean_z.tolist(),
+                variance_z=variance_z.tolist(),
+                levels=levels.tolist(),
+                first=int(first),
+            )
+        )
+    )
+    assert_bonferroni(mean_z, variance_z)

@@ -80,7 +80,8 @@ def study(d, n, noise, stiff, archive):
     archived = [
         row
         for line in archive.read_text().splitlines()
-        if (row := json.loads(line)).get("d") == d
+        if (row := json.loads(line)).get("kind") == "rollout"
+        and row["d"] == d
         and row["noise"] == noise
         and row["stiff"] == stiff
     ]
@@ -109,7 +110,7 @@ def study(d, n, noise, stiff, archive):
             )
         )
         methods[name] = lambda batch, run=run: (run(batch), None)
-    batches = keys(562300, d, noise, stiff)
+    batches = keys(572300, d, noise, stiff)
     outputs = {
         name: jax.block_until_ready([run(batch) for batch in batches])
         for name, run in methods.items()
@@ -144,7 +145,7 @@ def study(d, n, noise, stiff, archive):
 
     coupled = jax.jit(jax.vmap(gathered(noise, stiff, refinement=REFINEMENT, d=d, n=n)))
     fine = jax.jit(jax.vmap(fixed(noise, stiff, 1, REFINEMENT, d=d, n=n)))
-    ref_keys = keys(562301, d, noise, stiff)
+    ref_keys = keys(572301, d, noise, stiff)
     replay = [
         coupled(batch, batch, jnp.full((BATCH,), END + 1), jnp.full((BATCH,), -1))[0]
         for batch in ref_keys

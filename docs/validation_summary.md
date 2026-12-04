@@ -5,7 +5,7 @@
 | Area | PASS | DIAGNOSTIC | INCONCLUSIVE | FAIL |
 | --- | --- | --- | --- | --- |
 | Allen–Cahn notebook | 49 | 2 | 0 | 0 |
-| Frozen tests | 696 | 51 | 0 | 0 |
+| Frozen tests | 706 | 56 | 0 | 0 |
 
 **PASS** meets the gate. **DIAGNOSTIC** is descriptive. **INCONCLUSIVE** leaves the signal or resolution unresolved. **FAIL** misses the gate.
 
@@ -137,7 +137,7 @@ At equal path count and confidence, coupling narrowed additive Allen–Cahn inte
 
 ??? info "Test provenance"
 
-    Executed commit `534686c57e6efd27e50baa367f1743bdfd9234dd` · executed library tree `d7d2186a222ba040bda95aba486e105e8dae7656` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.5.0.dev0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.
+    Executed commit `1103a73ab464bf3c4fafee035c42e86afabf0434` · executed library tree `2807c0a9d22cf4253d606adfd9e332ba484e1f40` · library clean · notebook source commit `1103a73ab464bf3c4fafee035c42e86afabf0434` · 2026-11-30 · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.5.0.dev0 · CPU float64. Direct-draw tests reused this library tree in the locked CPU float64 environment.
 
 ??? example "Frozen tests by module"
 
@@ -179,5 +179,6 @@ At equal path count and confidence, coupling narrowed additive Allen–Cahn inte
     | test_mlmc | 2 | 2 | 0 | 0 |
     | test_adaptive | 4 | 0 | 0 | 0 |
     | test_adaptive_gather | 8 | 0 | 0 | 0 |
+    | test_adaptive_direct | 10 | 5 | 0 | 0 |
 
 The CSV preserves each pytest node id. An em dash records empty output.

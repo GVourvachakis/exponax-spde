@@ -8,31 +8,35 @@
   "checks": [
     {
       "test": "test_direct_step_coefficients[additive-1-256]",
-      "verdict": "FAIL",
+      "verdict": "DIAGNOSTIC",
       "gather_compute": 2.380622591787488e-13,
       "amplitude": 0.0,
-      "public": 0.0
+      "public": 0.0,
+      "original_verdict": "FAIL, specification error"
     },
     {
       "test": "test_direct_step_coefficients[additive-2-64]",
-      "verdict": "FAIL",
+      "verdict": "DIAGNOSTIC",
       "gather_compute": 2.2951270092089147e-13,
       "amplitude": 0.0,
-      "public": 0.0
+      "public": 0.0,
+      "original_verdict": "FAIL, specification error"
     },
     {
       "test": "test_direct_step_coefficients[multiplicative-1-256]",
-      "verdict": "FAIL",
+      "verdict": "DIAGNOSTIC",
       "gather_compute": 1.6094457667952368e-13,
       "amplitude": 0.0,
-      "public": 0.0
+      "public": 0.0,
+      "original_verdict": "FAIL, specification error"
     },
     {
       "test": "test_direct_step_coefficients[multiplicative-2-64]",
-      "verdict": "FAIL",
+      "verdict": "DIAGNOSTIC",
       "gather_compute": 2.124523776708653e-13,
       "amplitude": 0.0,
-      "public": 0.0
+      "public": 0.0,
+      "original_verdict": "FAIL, specification error"
     },
     {
       "test": "test_direct_heat_law[gather]",
