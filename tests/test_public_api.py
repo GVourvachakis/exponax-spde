@@ -35,6 +35,7 @@ ROOT_API = [
     "functionals",
     "symmetry",
     "bounded",
+    "experimental",
     "__version__",
 ]
 
@@ -61,6 +62,7 @@ ROOT_API = [
                 "phi1",
             ],
         ),
+        (spde.experimental, ["MLMCResult", "mlmc"]),
         (spde.nonlin_fun, ["TamedPolynomialNonlinearFun"]),
     ],
 )
