@@ -12,6 +12,9 @@ from validation._adaptive import (
     END,
     H_MAX,
     LENGTH,
+    LEVELS,
+    OUTPUT_TICKS,
+    WIDTHS,
     J,
     N,
     initial,
@@ -142,6 +145,16 @@ def apply_direct(
     return (propagated if linear else propagated + reaction) + kick
 
 
+def scrambled_level(state, tick, n):
+    """Propose from a current Fourier mode and take an aligned no-wider step."""
+    coefficient = jnp.abs(state[0, 1]) / n
+    digit = jnp.floor(2**24 * coefficient).astype(jnp.int32) % 10
+    proposal = jnp.maximum(0, digit - 4)
+    remaining = OUTPUT_TICKS - tick % OUTPUT_TICKS
+    allowed = (proposal <= LEVELS) & (tick % WIDTHS == 0) & (remaining >= WIDTHS)
+    return jnp.min(jnp.where(allowed, LEVELS, J))
+
+
 @cache
 def direct(
     noise,
@@ -153,8 +166,11 @@ def direct(
     linear=False,
     mean_only=False,
     geometric=False,
+    scrambled=False,
 ):
     """Build a one-path rollout with one draw per accepted step, no noise bank."""
+    if scrambled and not (linear and d == 1):
+        raise ValueError("The scrambled controller is a 1-D linear law control.")
     if geometric and not (linear and mean_only and noise == "multiplicative"):
         raise ValueError(
             "The geometric control requires mean-only multiplicative heat."
@@ -167,9 +183,13 @@ def direct(
     def run(key):
         def advance(carry):
             r, counts = carry
-            level, backstop, p, f = drift_and_choice(
-                r.state, r.tick, r.level, d, n, stiff
-            )
+            if scrambled:
+                level, backstop = scrambled_level(r.state, r.tick, n), False
+                p = f = None
+            else:
+                level, backstop, p, f = drift_and_choice(
+                    r.state, r.tick, r.level, d, n, stiff
+                )
             coeff = at(level)
             increment = draw_increment(
                 jax.random.fold_in(key, r.steps), coeff.amplitude, d, n
