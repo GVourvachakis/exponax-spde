@@ -50,6 +50,9 @@ TEST_FILES = (
     "test_adaptive_gather.py",
     "test_adaptive_direct.py",
     "test_allen_cahn_norm_taming.py",
+    "test_generic_linear.py",
+    "test_generic_polynomial.py",
+    "test_cole_hopf.py",
 )
 DIAGNOSTICS = {
     "test_direct_geometric_control",
@@ -70,6 +73,7 @@ DIAGNOSTICS = {
     "test_convex_gibbs_invariant_law[32]",
     "test_gibbs_historical_pair_diagnostic",
     "test_gibbs_coupled_bias_diagnostic",
+    "test_polynomial_coupled_strong_diagnostic",
 }
 
 

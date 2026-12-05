@@ -114,6 +114,27 @@ the decoupled mean in height-form KS.
     and spatial-cubic rows.
 
 
+??? example "Cole–Hopf"
+
+    Start from $Z_0=1+\eta\cos(kx)$ with $0<\eta<1$. Heat flow gives
+    $Z=1+\eta e^{-\nu k^2t}\cos(kx)$. Compare the centred $H=\log Z$ and
+    $u=-2\nu\partial_x H$ to the height KS and conservative Burgers solvers.
+    For centred KPZ use `second_order_scale=-nu`, `fourth_order_scale=0`
+    and `gradient_norm_scale=-2*nu`. The Cole–Hopf fields are not
+    bandlimited. Their errors decrease under separate space and time
+    refinements, not by exact equality at a fixed spectral truncation.
+
+    Mean-mode-only Itô noise multiplies the heat field by
+    $\exp(s\beta_t-s^2t/2)$, where $s^2=\sigma^2 q_0/L$ in 1-D. Its
+    logarithm adds only a spatial constant. Centred height and the
+    velocity computed with the same discrete derivative therefore agree
+    to round-off with the deterministic heat transform. The log-moment
+    gate tests the exact diagonal control, not a time-discrete EM or
+    Milstein step. Spatially varying noise is a separate comparison.
+    [Verification rows](validation_evidence.csv) ·
+    [Hopf](https://doi.org/10.1002/cpa.3160030302) ·
+    [Cole](https://doi.org/10.1090/qam/42889)
+
 ## Gaussian absolute equilibria with matched noise
 
 ??? example "Burgers–Hopf and 2-D vorticity"
