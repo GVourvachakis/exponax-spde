@@ -7,6 +7,8 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Added opt-in physical-L² norm taming for periodic additive Allen–Cahn ETDRK1,
+  without changing the pointwise default. [#77](https://github.com/GVourvachakis/exponax-spde/issues/77)
 - Verified cancellation-safe direct-draw dyadic adaptive stepping and
   its exact linear laws. [#164](https://github.com/GVourvachakis/exponax-spde/pull/164)
 - Verified pilot-based selection of the coarsest nonlinear multilevel

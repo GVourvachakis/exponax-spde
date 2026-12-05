@@ -9,6 +9,22 @@
 - [Lie and Strang splitting](noise_model.md#exact-flow-allencahn-splitting)
   for Allen–Cahn use an exact reaction flow with additive noise.
 
+## Allen–Cahn norm taming
+
+Periodic, unreflected additive ETDRK1 accepts `taming="norm"`. The default
+is `taming="pointwise"`, and `use_taming=False` still disables taming.
+The norm option uses the post-dealiased cubic $N(u)=-\lambda P[(Pu)^3]$ and
+updates the drift by $h\phi_1(hA)N(u)/(1+h\|N(u)\|_{L^2,h})$.
+Here $\|v\|_{L^2,h}^2=\Delta x^d\sum_i|v_i|^2$. The cell volume makes the
+norm independent of sampling density for a resolved field. The linear map
+and exact additive stochastic convolution are unchanged.
+
+[Hutzenthaler, Jentzen and Kloeden, Eq. (8)](https://doi.org/10.1214/11-AAP803)
+use the Euclidean norm of the **whole** drift in Euler–Maruyama. This
+option instead tames the projected cubic with the physical L² norm and
+advances the linear operator exponentially. Their strong convergence
+result is not a theorem for this ETD variant.
+
 ## Multiplicative Wagner–Platen
 
 For smooth noise on periodic Allen–Cahn, set `scheme="ewp"` and
