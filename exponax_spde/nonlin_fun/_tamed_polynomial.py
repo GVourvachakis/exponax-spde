@@ -71,3 +71,21 @@ class TamedPolynomialNonlinearFun(BaseNonlinearFun):
 
         # forward transform and post-dealias
         return self.fft(nonlin)
+
+
+class _NormTamedPolynomialNonlinearFun(TamedPolynomialNonlinearFun):
+    """Rescale the post-dealiased drift by its physical grid norm."""
+
+    cell_volume: float
+
+    def __init__(self, *args, cell_volume, **kwargs):
+        super().__init__(*args, use_taming=False, **kwargs)
+        self.cell_volume = cell_volume
+
+    def __call__(self, u_hat):
+        projected = super().__call__(u_hat)
+        drift = self.ifft(projected)
+        square = self.cell_volume * jnp.sum(drift**2)
+        # Avoid the singular derivative of sqrt at zero drift.
+        norm = jnp.where(square == 0, 0, jnp.sqrt(jnp.where(square == 0, 1, square)))
+        return projected / (1 + self.dt * norm)

@@ -62,6 +62,7 @@ from .._increments import _validate_increment
 from .._warnings import SchemeScopeWarning, _warn_at_caller
 from ..noise import Spectrum, _resolve_spectrum
 from ..nonlin_fun import TamedPolynomialNonlinearFun
+from ..nonlin_fun._tamed_polynomial import _NormTamedPolynomialNonlinearFun
 from ..symmetry import Parity
 from ._base import (
     _validate_noise_parameters,
@@ -139,6 +140,10 @@ class StochasticAllenCahn(_TaylorStepper):
         noise_symmetry: Even or odd reflection for additive noise, or None.
         use_taming: Apply $\mathcal N(u)/(1+h|\mathcal N(u)|)$ to the cubic drift.
             None enables taming for ETDRK and disables it for the split schemes.
+        taming: ``"pointwise"`` preserves the default. ``"norm"`` divides the
+            projected cubic by one plus the time step times its physical grid
+            L² norm. Available only for unreflected additive ETDRK1 with
+            taming enabled.
         use_milstein: Add the multiplicative Milstein term. This needs trace-class
             noise. For a Matérn spectrum the threshold is $\alpha>d/2$.
         order: Order 1–4 of the exponential drift integrator. The noise treatment
@@ -198,6 +203,7 @@ class StochasticAllenCahn(_TaylorStepper):
     diffusivity: float
     lambda_: float
     use_taming: bool
+    taming: Literal["pointwise", "norm"] = eqx.field(static=True)
     _dealiasing_fraction_stoch: float
     _ewp: _MultiplicativeEWP | None
     _increment_trace: bool = eqx.field(static=True)
@@ -227,6 +233,7 @@ class StochasticAllenCahn(_TaylorStepper):
         ] = "etdrk",
         mean_noise: bool = True,
         ewp_trace: Literal["exact", "increment"] | None = None,
+        taming: Literal["pointwise", "norm"] = "pointwise",
     ) -> None:
         if ewp_trace is not None and scheme != "ewp":
             raise ValueError("ewp_trace is available only with scheme='ewp'.")
@@ -240,6 +247,19 @@ class StochasticAllenCahn(_TaylorStepper):
             )
         if use_taming is None:
             use_taming = scheme == "etdrk"
+        if taming not in ("pointwise", "norm"):
+            raise ValueError("taming must be 'pointwise' or 'norm'.")
+        if taming == "norm" and (
+            not use_taming
+            or scheme != "etdrk"
+            or order != 1
+            or noise_type != "additive"
+            or noise_symmetry is not None
+            or use_milstein
+        ):
+            raise ValueError(
+                "taming='norm' requires taming enabled and unreflected additive ETDRK1."
+            )
         if scheme == "etdrk_taylor":
             _validate_taylor(order, noise_symmetry)
             if noise_type != "additive" or use_milstein or use_taming:
@@ -310,6 +330,7 @@ class StochasticAllenCahn(_TaylorStepper):
         self.sigma = sigma
         self._set_noise_spectrum(spectrum)
         self.use_taming = use_taming
+        self.taming = taming
         self.scheme = scheme
         self.use_milstein = use_milstein
         self._dealiasing_fraction_stoch = dealiasing_fraction
@@ -428,6 +449,16 @@ class StochasticAllenCahn(_TaylorStepper):
             return ZeroNonlinearFun(self.num_spatial_dims, self.num_points)
         # Polynomial coefficients for -λ u³
         coeffs = [0.0, 0.0, 0.0, -float(self.lambda_)]
+        if self.taming == "norm":
+            return _NormTamedPolynomialNonlinearFun(
+                self.num_spatial_dims,
+                self.num_points,
+                dt=self.dt,
+                coefficients=coeffs,
+                dealiasing_fraction=self._dealiasing_fraction_stoch,
+                cell_volume=(self.domain_extent / self.num_points)
+                ** self.num_spatial_dims,
+            )
         return TamedPolynomialNonlinearFun(
             self.num_spatial_dims,
             self.num_points,
