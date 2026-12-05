@@ -45,6 +45,11 @@ def compare(actual, expected, tolerance=1e-13):
 def test_generic_symbol_all_modes(d, n):
     coefficients = (-0.2, 0.3 if n % 2 else 0.0, 0.1)
     deterministic = GeneralLinearStepper(d, L, n, H, linear_coefficients=coefficients)
+    check_symbol(deterministic, coefficients)
+
+
+def check_symbol(deterministic, coefficients):
+    d, n = deterministic.num_spatial_dims, deterministic.num_points
     wrapper = wrap_additive(deterministic, sigma=SIGMA, mean_noise=True)
     symbol = independent_symbol(d, n, coefficients)
     shape = symbol.shape
@@ -303,6 +308,10 @@ def test_generic_exact_modal_laws(case):
     at DC and Nyquist, and sqrt(2 L^d)/M on a conjugate pair. Their variance is
     then sigma² q times the same integral, including the zero-symbol limit.
     """
+    check_modal_laws(case, GeneralLinearStepper, 641100)
+
+
+def check_modal_laws(case, make_stepper, namespace):
     d, n, coefficients, modes, weights, dc, reflect = LAW_CASES[case]
     initial, allowed, indices, component, scale, q = law_coordinates(
         d, n, modes, weights, dc
@@ -311,7 +320,7 @@ def test_generic_exact_modal_laws(case):
     spectrum = Modes(modes, weights, reflect=reflect)
     fine, wide = (
         wrap_additive(
-            GeneralLinearStepper(d, L, n, m * H, linear_coefficients=coefficients),
+            make_stepper(d, L, n, m * H, linear_coefficients=coefficients),
             sigma=SIGMA,
             mean_noise=dc,
             noise_spectrum=spectrum,
@@ -319,7 +328,7 @@ def test_generic_exact_modal_laws(case):
         for m in (1, 4)
     )
     initial_jax = jnp.asarray(initial)
-    root = jax.random.fold_in(jax.random.key(641100), case)
+    root = jax.random.fold_in(jax.random.key(namespace), case)
 
     def trial(i):
         key = jax.random.fold_in(root, i)

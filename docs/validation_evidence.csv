@@ -1008,3 +1008,112 @@ Frozen tests,test_unsupported_norm_taming[overrides1],PASS,—,tests/test_stocha
 Frozen tests,test_unsupported_norm_taming[overrides2],PASS,—,tests/test_stochastic/test_allen_cahn_norm_taming.py::test_unsupported_norm_taming[overrides2]
 Frozen tests,test_unsupported_norm_taming[overrides3],PASS,—,tests/test_stochastic/test_allen_cahn_norm_taming.py::test_unsupported_norm_taming[overrides3]
 Frozen tests,test_unsupported_norm_taming[overrides4],PASS,—,tests/test_stochastic/test_allen_cahn_norm_taming.py::test_unsupported_norm_taming[overrides4]
+Frozen tests,test_generic_symbol_all_modes[6-1],PASS,"symbol d=1 n=6: stock=0.00000000e+00, wrapper=0.00000000e+00, agreement=0.00000000e+00",tests/test_stochastic/test_generic_linear.py::test_generic_symbol_all_modes[6-1]
+Frozen tests,test_generic_symbol_all_modes[6-2],PASS,"symbol d=2 n=6: stock=1.37308622e-16, wrapper=1.37308622e-16, agreement=0.00000000e+00",tests/test_stochastic/test_generic_linear.py::test_generic_symbol_all_modes[6-2]
+Frozen tests,test_generic_symbol_all_modes[6-3],PASS,"symbol d=3 n=6: stock=1.67709129e-16, wrapper=1.67709129e-16, agreement=0.00000000e+00",tests/test_stochastic/test_generic_linear.py::test_generic_symbol_all_modes[6-3]
+Frozen tests,test_generic_symbol_all_modes[7-1],PASS,"symbol d=1 n=7: stock=0.00000000e+00, wrapper=0.00000000e+00, agreement=0.00000000e+00",tests/test_stochastic/test_generic_linear.py::test_generic_symbol_all_modes[7-1]
+Frozen tests,test_generic_symbol_all_modes[7-2],PASS,"symbol d=2 n=7: stock=1.41534487e-16, wrapper=1.41534487e-16, agreement=0.00000000e+00",tests/test_stochastic/test_generic_linear.py::test_generic_symbol_all_modes[7-2]
+Frozen tests,test_generic_symbol_all_modes[7-3],PASS,"symbol d=3 n=7: stock=1.72870613e-16, wrapper=1.72870613e-16, agreement=0.00000000e+00",tests/test_stochastic/test_generic_linear.py::test_generic_symbol_all_modes[7-3]
+Frozen tests,test_generic_zero_symbol_propagator,PASS,—,tests/test_stochastic/test_generic_linear.py::test_generic_zero_symbol_propagator
+Frozen tests,test_generic_replay_and_coarsening,PASS,"coarsen m=2: kick=7.76143207e-17, endpoint=3.26698403e-16
+coarsen m=4: kick=1.65253785e-16, endpoint=5.71156442e-16",tests/test_stochastic/test_generic_linear.py::test_generic_replay_and_coarsening
+Frozen tests,test_generic_zero_noise_is_same_path[float32],PASS,—,tests/test_stochastic/test_generic_linear.py::test_generic_zero_noise_is_same_path[float32]
+Frozen tests,test_generic_zero_noise_is_same_path[float64],PASS,—,tests/test_stochastic/test_generic_linear.py::test_generic_zero_noise_is_same_path[float64]
+Frozen tests,test_generic_rejected_configurations_and_explicit_symbol,PASS,—,tests/test_stochastic/test_generic_linear.py::test_generic_rejected_configurations_and_explicit_symbol
+Frozen tests,test_generic_float32_kick_and_1d_directional_support,PASS,—,tests/test_stochastic/test_generic_linear.py::test_generic_float32_kick_and_1d_directional_support
+Frozen tests,test_generic_exact_modal_laws[damped],PASS,"case 0, m=1 coordinate 0: expected variance=0.040800957, variance ratio=0.98622513, mean z=0.966817, power z=-0.623379, RSE=2.26695%
+case 0, m=1 coordinate 1: expected variance=0.074849473, variance ratio=1.0185543, mean z=0.509779, power z=0.83967, RSE=2.19733%
+case 0, m=1 coordinate 2: expected variance=0.074849473, variance ratio=0.997398, mean z=-0.249771, power z=-0.117753, RSE=2.22686%
+case 0, m=1 coordinate 3: expected variance=0.057522214, variance ratio=1.0288579, mean z=-0.55025, power z=1.30596, RSE=2.22980%
+case 0, m=1 coordinate 4: expected variance=0.046511626, variance ratio=0.99414252, mean z=2.34598, power z=-0.265079, RSE=2.24470%
+case 0, m=1 coordinate 5: expected variance=0.046511626, variance ratio=0.98358106, mean z=1.03243, power z=-0.743037, RSE=2.25267%
+case 0, m=1 cross z=[ 0.105338  1.782769  0.695182  1.463558  0.627921  0.466487  1.165006
+ -0.447578 -0.281577 -1.069158  1.190394 -0.077813  0.952337  1.574419
+  0.342624]; min p=0.018977045
+case 0, m=4 coordinate 0: expected variance=0.14135028, variance ratio=0.983999, mean z=-0.438091, power z=-0.724123, RSE=2.17660%
+case 0, m=4 coordinate 1: expected variance=0.25063997, variance ratio=0.99826403, mean z=0.148766, power z=-0.0785609, RSE=2.18550%
+case 0, m=4 coordinate 2: expected variance=0.25063997, variance ratio=0.99780035, mean z=-0.999631, power z=-0.099545, RSE=2.14126%
+case 0, m=4 coordinate 3: expected variance=0.15080976, variance ratio=1.0190886, mean z=0.163577, power z=0.86385, RSE=2.19452%
+case 0, m=4 coordinate 4: expected variance=0.11866098, variance ratio=0.97386254, mean z=0.0514255, power z=-1.18285, RSE=2.20513%
+case 0, m=4 coordinate 5: expected variance=0.11866098, variance ratio=0.98733524, mean z=1.35578, power z=-0.573142, RSE=2.23688%
+case 0, m=4 cross z=[-1.047383 -1.23729  -0.029424 -0.096662  1.324836  0.380062 -0.075594
+ -1.680937 -0.183096 -0.198437 -0.041908  0.323267  0.082901 -0.091432
+  0.349096]; min p=0.09277514",tests/test_stochastic/test_generic_linear.py::test_generic_exact_modal_laws[damped]
+Frozen tests,test_generic_exact_modal_laws[zero],PASS,"case 1, m=1 coordinate 0: expected variance=0.079625, variance ratio=0.96315672, mean z=0.544984, power z=-1.66734, RSE=2.21391%
+case 1, m=1 coordinate 1: expected variance=0.079625, variance ratio=0.97831428, mean z=0.162167, power z=-0.981384, RSE=2.18959%
+case 1, m=1 cross z=[0.082669]; min p=0.092786911
+case 1, m=4 coordinate 0: expected variance=0.3185, variance ratio=1.0199238, mean z=-0.0463117, power z=0.901647, RSE=2.27171%
+case 1, m=4 coordinate 1: expected variance=0.3185, variance ratio=0.97921044, mean z=0.3639, power z=-0.940828, RSE=2.24115%
+case 1, m=4 cross z=[1.173181]; min p=0.24072338",tests/test_stochastic/test_generic_linear.py::test_generic_exact_modal_laws[zero]
+Frozen tests,test_generic_exact_modal_laws[rotating],PASS,"case 2, m=1 coordinate 0: expected variance=0.038393854, variance ratio=0.97445898, mean z=0.180773, power z=-1.15585, RSE=2.30817%
+case 2, m=1 coordinate 1: expected variance=0.038393854, variance ratio=1.0242376, mean z=-1.72526, power z=1.09687, RSE=2.20575%
+case 2, m=1 coordinate 2: expected variance=0.072167819, variance ratio=1.0001765, mean z=0.0206936, power z=0.00798831, RSE=2.24776%
+case 2, m=1 coordinate 3: expected variance=0.072167819, variance ratio=0.98627165, mean z=1.08391, power z=-0.621274, RSE=2.24471%
+case 2, m=1 cross z=[ 0.502601  0.950504 -0.265429 -0.043259 -0.546753  1.487985]; min p=0.08448018
+case 2, m=4 coordinate 0: expected variance=0.11308145, variance ratio=0.97423216, mean z=0.35385, power z=-1.16612, RSE=2.19587%
+case 2, m=4 coordinate 1: expected variance=0.11308145, variance ratio=0.96787372, mean z=-0.607074, power z=-1.45387, RSE=2.24667%
+case 2, m=4 coordinate 2: expected variance=0.21923591, variance ratio=0.99495919, mean z=-1.23683, power z=-0.228121, RSE=2.21769%
+case 2, m=4 coordinate 3: expected variance=0.21923591, variance ratio=1.0078231, mean z=0.419307, power z=0.354033, RSE=2.19137%
+case 2, m=4 cross z=[-0.272429  0.852075  1.906163  0.042298  1.297226 -0.681893]; min p=0.056629095",tests/test_stochastic/test_generic_linear.py::test_generic_exact_modal_laws[rotating]
+Frozen tests,test_polynomial_linear_symbol[6-1],PASS,"symbol d=1 n=6: stock=0.00000000e+00, wrapper=0.00000000e+00, agreement=0.00000000e+00",tests/test_stochastic/test_generic_polynomial.py::test_polynomial_linear_symbol[6-1]
+Frozen tests,test_polynomial_linear_symbol[6-2],PASS,"symbol d=2 n=6: stock=1.37308622e-16, wrapper=1.37308622e-16, agreement=0.00000000e+00",tests/test_stochastic/test_generic_polynomial.py::test_polynomial_linear_symbol[6-2]
+Frozen tests,test_polynomial_linear_symbol[6-3],PASS,"symbol d=3 n=6: stock=1.67709129e-16, wrapper=1.67709129e-16, agreement=0.00000000e+00",tests/test_stochastic/test_generic_polynomial.py::test_polynomial_linear_symbol[6-3]
+Frozen tests,test_polynomial_linear_symbol[7-1],PASS,"symbol d=1 n=7: stock=0.00000000e+00, wrapper=0.00000000e+00, agreement=0.00000000e+00",tests/test_stochastic/test_generic_polynomial.py::test_polynomial_linear_symbol[7-1]
+Frozen tests,test_polynomial_linear_symbol[7-2],PASS,"symbol d=2 n=7: stock=1.41534487e-16, wrapper=1.41534487e-16, agreement=0.00000000e+00",tests/test_stochastic/test_generic_polynomial.py::test_polynomial_linear_symbol[7-2]
+Frozen tests,test_polynomial_linear_symbol[7-3],PASS,"symbol d=3 n=7: stock=1.72870613e-16, wrapper=1.72870613e-16, agreement=0.00000000e+00",tests/test_stochastic/test_generic_polynomial.py::test_polynomial_linear_symbol[7-3]
+Frozen tests,test_polynomial_linear_law[damped],PASS,"case 0, m=1 coordinate 0: expected variance=0.040800957, variance ratio=1.0267507, mean z=-1.7318, power z=1.2106, RSE=2.18354%
+case 0, m=1 coordinate 1: expected variance=0.074849473, variance ratio=1.0053681, mean z=-0.828665, power z=0.24293, RSE=2.12394%
+case 0, m=1 coordinate 2: expected variance=0.074849473, variance ratio=0.9985344, mean z=-1.2622, power z=-0.0663255, RSE=2.18560%
+case 0, m=1 coordinate 3: expected variance=0.057522214, variance ratio=0.94194246, mean z=-0.14795, power z=-2.62738, RSE=2.28186%
+case 0, m=1 coordinate 4: expected variance=0.046511626, variance ratio=0.99603499, mean z=-0.0995188, power z=-0.179436, RSE=2.21795%
+case 0, m=1 coordinate 5: expected variance=0.046511626, variance ratio=0.99358462, mean z=0.494141, power z=-0.290327, RSE=2.27493%
+case 0, m=1 cross z=[-1.098575  0.187174  1.298309  0.619976  0.954505 -0.407449  0.491327
+ -1.252536  0.868785  0.131395 -0.122472 -0.299338  0.165089 -1.200533
+  0.258756]; min p=0.0075260719
+case 0, m=4 coordinate 0: expected variance=0.14135028, variance ratio=0.96349196, mean z=0.164039, power z=-1.65217, RSE=2.14911%
+case 0, m=4 coordinate 1: expected variance=0.25063997, variance ratio=1.0191943, mean z=0.755664, power z=0.868634, RSE=2.14490%
+case 0, m=4 coordinate 2: expected variance=0.25063997, variance ratio=0.97097035, mean z=-0.256298, power z=-1.31373, RSE=2.19668%
+case 0, m=4 coordinate 3: expected variance=0.15080976, variance ratio=0.97973382, mean z=-1.34003, power z=-0.917143, RSE=2.25817%
+case 0, m=4 coordinate 4: expected variance=0.11866098, variance ratio=1.0073194, mean z=-0.637354, power z=0.331239, RSE=2.20475%
+case 0, m=4 coordinate 5: expected variance=0.11866098, variance ratio=0.96497411, mean z=-0.661365, power z=-1.58509, RSE=2.24016%
+case 0, m=4 cross z=[ 0.823198  1.400162 -1.081227  1.304911 -0.567549 -0.560105 -0.156249
+ -0.925448  0.610667 -0.380537  1.822153 -0.14447   0.17162  -0.182198
+ -0.445445]; min p=0.06843181",tests/test_stochastic/test_generic_polynomial.py::test_polynomial_linear_law[damped]
+Frozen tests,test_polynomial_linear_law[zero],PASS,"case 1, m=1 coordinate 0: expected variance=0.079625, variance ratio=1.0421025, mean z=-1.28602, power z=1.90534, RSE=2.21527%
+case 1, m=1 coordinate 1: expected variance=0.079625, variance ratio=0.99967118, mean z=-2.11894, power z=-0.0148808, RSE=2.20310%
+case 1, m=1 cross z=[0.930148]; min p=0.034095367
+case 1, m=4 coordinate 0: expected variance=0.3185, variance ratio=1.0341747, mean z=-1.55505, power z=1.54657, RSE=2.22271%
+case 1, m=4 coordinate 1: expected variance=0.3185, variance ratio=0.99531884, mean z=0.172434, power z=-0.211845, RSE=2.28001%
+case 1, m=4 cross z=[1.429951]; min p=0.11993408",tests/test_stochastic/test_generic_polynomial.py::test_polynomial_linear_law[zero]
+Frozen tests,test_polynomial_linear_law[rotating],PASS,"case 2, m=1 coordinate 0: expected variance=0.038393854, variance ratio=1.0237048, mean z=1.33896, power z=1.07276, RSE=2.21682%
+case 2, m=1 coordinate 1: expected variance=0.038393854, variance ratio=0.95639395, mean z=1.4583, power z=-1.97338, RSE=2.22158%
+case 2, m=1 coordinate 2: expected variance=0.072167819, variance ratio=1.0053705, mean z=0.802157, power z=0.24304, RSE=2.18981%
+case 2, m=1 coordinate 3: expected variance=0.072167819, variance ratio=0.96339055, mean z=1.2129, power z=-1.65675, RSE=2.23084%
+case 2, m=1 cross z=[-0.921063  0.639622 -0.844261  0.076762  0.512357 -0.616845]; min p=0.045996237
+case 2, m=4 coordinate 0: expected variance=0.11308145, variance ratio=1.0087578, mean z=1.87053, power z=0.396333, RSE=2.32985%
+case 2, m=4 coordinate 1: expected variance=0.11308145, variance ratio=1.0173407, mean z=1.97376, power z=0.784752, RSE=2.21785%
+case 2, m=4 coordinate 2: expected variance=0.21923591, variance ratio=1.0171456, mean z=-1.81555, power z=0.775922, RSE=2.23287%
+case 2, m=4 coordinate 3: expected variance=0.21923591, variance ratio=0.98289828, mean z=1.34036, power z=-0.773936, RSE=2.25083%
+case 2, m=4 cross z=[-1.210641  0.137295 -0.607106  0.012512  0.341765  0.943316]; min p=0.048408931",tests/test_stochastic/test_generic_polynomial.py::test_polynomial_linear_law[rotating]
+Frozen tests,test_polynomial_zero_intensity_uses_stock_path[1],PASS,—,tests/test_stochastic/test_generic_polynomial.py::test_polynomial_zero_intensity_uses_stock_path[1]
+Frozen tests,test_polynomial_zero_intensity_uses_stock_path[2],PASS,—,tests/test_stochastic/test_generic_polynomial.py::test_polynomial_zero_intensity_uses_stock_path[2]
+Frozen tests,test_generic_1d_directional_amplitude_against_diffusion[15],PASS,directional amplitude N=15: max relative error=1.45494677e-16,tests/test_stochastic/test_generic_polynomial.py::test_generic_1d_directional_amplitude_against_diffusion[15]
+Frozen tests,test_generic_1d_directional_amplitude_against_diffusion[16],PASS,directional amplitude N=16: max relative error=5.69421582e-17,tests/test_stochastic/test_generic_polynomial.py::test_generic_1d_directional_amplitude_against_diffusion[16]
+Frozen tests,test_polynomial_supplied_increment_numpy_oracle[1],PASS,"supplied oracle d=1: relative=1.82477765e-16, stock plus kick=1.82477765e-16",tests/test_stochastic/test_generic_polynomial.py::test_polynomial_supplied_increment_numpy_oracle[1]
+Frozen tests,test_polynomial_supplied_increment_numpy_oracle[2],PASS,"supplied oracle d=2: relative=1.79008477e-16, stock plus kick=1.79008477e-16",tests/test_stochastic/test_generic_polynomial.py::test_polynomial_supplied_increment_numpy_oracle[2]
+Frozen tests,test_polynomial_deterministic_logistic_order,PASS,"logistic relative errors: [4.28531742e-04 1.04820773e-04 2.59221270e-05 6.44551397e-06
+ 1.60702393e-06]
+logistic order=2.01412191",tests/test_stochastic/test_generic_polynomial.py::test_polynomial_deterministic_logistic_order
+Frozen tests,test_polynomial_coupled_strong_diagnostic,DIAGNOSTIC,"strong DIAGNOSTIC, pilot CV upper=[0.9730256 0.9820011 1.0286318 1.0503559], paths=1024
+RMS=[0.0026352 0.0011962 0.0005521 0.0002466], RSE=[0.0132299 0.0143539 0.0144814 0.0145455], slope=1.1368875 95% CI [1.1242873, 1.1499641]",tests/test_stochastic/test_generic_polynomial.py::test_polynomial_coupled_strong_diagnostic
+Frozen tests,test_cole_hopf_exact_heat[18],PASS,heat N=18: max relative error=1.44921178e-16,tests/test_stochastic/test_cole_hopf.py::test_cole_hopf_exact_heat[18]
+Frozen tests,test_cole_hopf_exact_heat[30],PASS,heat N=30: max relative error=2.89842357e-16,tests/test_stochastic/test_cole_hopf.py::test_cole_hopf_exact_heat[30]
+Frozen tests,test_cole_hopf_exact_heat[48],PASS,heat N=48: max relative error=2.17381768e-16,tests/test_stochastic/test_cole_hopf.py::test_cole_hopf_exact_heat[48]
+Frozen tests,test_cole_hopf_time_and_space_refinement[height],PASS,"height: time relative L2=[2.20795281e-05 5.55558837e-06 1.39347429e-06 3.48947874e-07], slope=1.99459153
+height: space relative L2=[3.47803276e-04 1.41213573e-06 5.48361633e-09], ratios=[0.00406016 0.00388321]",tests/test_stochastic/test_cole_hopf.py::test_cole_hopf_time_and_space_refinement[height]
+Frozen tests,test_cole_hopf_time_and_space_refinement[burgers],PASS,"burgers: time relative L2=[3.46274641e-05 8.72626239e-06 2.19050643e-06 5.48760850e-07], slope=1.99328855
+burgers: space relative L2=[2.01998859e-03 1.37595552e-05 1.16452493e-08], ratios=[0.0068117  0.00084634]",tests/test_stochastic/test_cole_hopf.py::test_cole_hopf_time_and_space_refinement[burgers]
+Frozen tests,test_cole_hopf_exact_diagonal_noise_control,PASS,"exact multiplicative: paths=4096, min Z=0.00212989569, height=2.93935079e-15, velocity=1.48004935e-14
+log factor mean=-1.00550299, known-mean power=2.04943737
+mean z=-0.249036878, p=0.803332255, RSE=0.0222486568
+power z=1.11863988, p=0.264035305, RSE=0.0224584312",tests/test_stochastic/test_cole_hopf.py::test_cole_hopf_exact_diagonal_noise_control

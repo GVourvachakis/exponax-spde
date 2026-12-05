@@ -5,7 +5,7 @@
 | Area | PASS | DIAGNOSTIC | INCONCLUSIVE | FAIL |
 | --- | --- | --- | --- | --- |
 | Allen–Cahn notebook | 49 | 2 | 0 | 0 |
-| Frozen tests | 723 | 56 | 0 | 0 |
+| Frozen tests | 760 | 57 | 0 | 0 |
 
 **PASS** meets the gate. **DIAGNOSTIC** is descriptive. **INCONCLUSIVE** leaves the signal or resolution unresolved. **FAIL** misses the gate.
 
@@ -151,6 +151,10 @@ At equal path count and confidence, coupling narrowed additive Allen–Cahn inte
 
     Executed commit `3a45826855e024b4e03d4f746bf23cf1c816aa7e` · executed library tree `d97a001fd0ce6e3a45a3c25386f844a3338cea64` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.5.0.dev0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.
 
+    The appended generic-wrapper and Cole–Hopf rows were executed separately.
+
+    Executed commit `a1346392282bebac16e5508883ebf13a2b295147` · executed library tree `7af5be3b3795ea9cbf0f0263ac892a5bd9dd41bf` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.5.0.dev0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.
+
 ??? example "Frozen tests by module"
 
     | Module | PASS | DIAGNOSTIC | INCONCLUSIVE | FAIL |
@@ -193,5 +197,8 @@ At equal path count and confidence, coupling narrowed additive Allen–Cahn inte
     | test_adaptive_gather | 8 | 0 | 0 | 0 |
     | test_adaptive_direct | 10 | 5 | 0 | 0 |
     | test_allen_cahn_norm_taming | 17 | 0 | 0 | 0 |
+    | test_generic_linear | 15 | 0 | 0 | 0 |
+    | test_generic_polynomial | 16 | 1 | 0 | 0 |
+    | test_cole_hopf | 6 | 0 | 0 | 0 |
 
 The CSV preserves each pytest node id. An em dash records empty output.
