@@ -3,111 +3,58 @@
 All notable changes to this project are documented in this file. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [0.5.0] - Unreleased
 
 ### Added
 
-- Extended the experimental additive wrapper to exponax's periodic scalar
-  polynomial stepper. [#78](https://github.com/GVourvachakis/exponax-spde/issues/78)
-- Added an experimental additive-noise wrapper for exponax's periodic scalar
-  generic linear stepper. [#78](https://github.com/GVourvachakis/exponax-spde/issues/78)
-- Added an experimental adaptive rollout for periodic Allen–Cahn.
+- Added directional Fourier forcing with `noise.Modes(..., reflect=False)` on
+  unreflected periodic grids, without changing the default reflection policy.
+- Added opt-in physical-L² norm taming to periodic additive Allen–Cahn ETDRK1.
+  Pointwise taming remains the default and is preferred in the tested stiff
+  cases. [#77](https://github.com/GVourvachakis/exponax-spde/issues/77)
+- Added experimental `mlmc` (dyadic replay, pilot-based level selection and
+  reproducible default costs) and `adaptive_rollout` (direct-draw dyadic ETDRK1
+  for supported periodic Allen–Cahn configurations).
+  [#137](https://github.com/GVourvachakis/exponax-spde/issues/137) ·
   [#33](https://github.com/GVourvachakis/exponax-spde/issues/33)
-- Added opt-in physical-L² norm taming for periodic additive Allen–Cahn ETDRK1,
-  without changing the pointwise default. [#77](https://github.com/GVourvachakis/exponax-spde/issues/77)
-- Verified cancellation-safe direct-draw dyadic adaptive stepping and
-  its exact linear laws. [#164](https://github.com/GVourvachakis/exponax-spde/pull/164)
-- Verified pilot-based selection of the coarsest nonlinear multilevel
-  Monte Carlo level. [#165](https://github.com/GVourvachakis/exponax-spde/pull/165)
-
-- Verified nonlinear Allen–Cahn multilevel variance rates on a finer
-  ladder and checked repeated accuracy against an independent reference.
-  [#137](https://github.com/GVourvachakis/exponax-spde/issues/137)
-
-- Recorded the first nonlinear Allen–Cahn multilevel variance diagnostic
-  and its predeclared stop before the work comparison.
-  [#137](https://github.com/GVourvachakis/exponax-spde/issues/137)
-
-- Added branch-free dyadic adaptive replay validation with coefficient
-  and interval-noise gathers and a shared controller cubic.
-  [#33](https://github.com/GVourvachakis/exponax-spde/issues/33)
-
-- Added validation of state-based dyadic adaptive stepping for additive
-  and multiplicative Allen–Cahn without a new public API.
-  [#33](https://github.com/GVourvachakis/exponax-spde/issues/33)
-- Added fixed-grid multilevel Monte Carlo verification for geometric and linear
-  reaction–diffusion problems, with public increment replay and coarsening.
-  [#137](https://github.com/GVourvachakis/exponax-spde/issues/137)
-
-- Added the experimental `exponax_spde.experimental.mlmc` estimator with
-  dyadic coupling, pilot-based level selection and reproducible default costs.
-  [#137](https://github.com/GVourvachakis/exponax-spde/issues/137)
-
-- Added finite-dimensional Allen–Cahn Gibbs verification with separate
-  modal-power and translation-symmetry families.
-  [#120](https://github.com/GVourvachakis/exponax-spde/issues/120)
-
-- Added paired enstrophy bands and a CPU stationary comparator for the
-  256² Chen–StocBench results.
-  [#131](https://github.com/GVourvachakis/exponax-spde/issues/131)
-
-- Added the 256² Chen–StocBench strong-error and stability results, and
-  equal-accuracy stationary comparisons against Euler–Maruyama.
-  [#131](https://github.com/GVourvachakis/exponax-spde/issues/131)
-
-- Added finite-time Cahn–Hilliard–Cook and Gaussian absolute-equilibrium
-  checks against their modal laws.
-
-- Added the optional increment trace for multiplicative Wagner–Platen,
-  with FFT-scale work and no extra random draw.
-
-- Added experimental `scheme="erkm15"` for derivative-free stepping with
-  smooth multiplicative noise on untamed periodic Allen–Cahn. Its order
-  1.5 applies to pointwise reaction or mean-only noise. A scope warning
-  flags the concrete masked-cubic, spatial-noise case at construction.
-  [#136](https://github.com/GVourvachakis/exponax-spde/issues/136)
-
-- Added experimental `scheme="ewp"` for untamed periodic Allen–Cahn with
-  smooth multiplicative noise and joint Wiener increments.
-  [#136](https://github.com/GVourvachakis/exponax-spde/issues/136)
-
-- Extended additive stochastic Taylor correction to periodic vorticity,
-  Cahn–Hilliard, Swift–Hohenberg, vector Burgers and height-form
-  Kuramoto–Sivashinsky. [#14](https://github.com/GVourvachakis/exponax-spde/issues/14)
-
-- Added experimental `scheme="etdrk_taylor"` at drift orders 2–4 for periodic
-  additive reaction–diffusion, untamed Allen–Cahn, scalar Burgers and conservative
-  Kuramoto–Sivashinsky. [#14](https://github.com/GVourvachakis/exponax-spde/issues/14)
-
-- Added directional Fourier forcing via `noise.Modes(..., reflect=False)` on
-  unreflected periodic grids, with independent sine and cosine forcing for
-  the Chen–StocBench vorticity configuration.
-- Added experimental `StochasticReactionDiffusion` with additive ETDRK,
-  exponential Wagner–Platen and exact-convolution Wagner–Platen schemes.
+- Added experimental `wrap_additive` for stock scalar periodic linear and
+  polynomial exponax steppers. The linear transition is exact. The polynomial
+  path appends an exact linear convolution to the deterministic ETDRK step.
+  [#78](https://github.com/GVourvachakis/exponax-spde/issues/78)
+- Added experimental `StochasticReactionDiffusion` with additive ETDRK and
+  two Wagner–Platen variants. Added experimental `scheme="etdrk_taylor"`
+  at drift orders 2–4 for supported periodic additive steppers.
   [#14](https://github.com/GVourvachakis/exponax-spde/issues/14)
+- Added experimental `scheme="ewp"` and `scheme="erkm15"` for untamed
+  periodic Allen–Cahn with smooth multiplicative noise. EWP supports exact
+  and increment trace options. ERKM order 1.5 applies to pointwise reaction
+  or mean-only noise. `SchemeScopeWarning` flags masked spatial-noise cases.
+  [#136](https://github.com/GVourvachakis/exponax-spde/issues/136)
 - Added Python 3.14 support. [#104](https://github.com/GVourvachakis/exponax-spde/issues/104)
 
 ### Changed
 
-- Compute the Allen–Cahn norm-taming factor from the projected spectrum.
-- Documented when plain ETDRK had smaller coarse-step invariant-law bias
-  than corrected ETDRK, and the contrasting few-mode Burgers–Hopf result.
-  [#14](https://github.com/GVourvachakis/exponax-spde/issues/14)
-
-- Renamed the experimental `StochasticReactionDiffusion` arguments to
-  `reaction` and `first_order_coefficient`. The latter follows exponax’s
-  sign convention and defaults to −1, preserving the default drift.
-- Raised the minimum pytest version for the test extra to 9.0.3, which fixes
-  [GHSA-6w46-j5rx-g56g](https://github.com/advisories/GHSA-6w46-j5rx-g56g).
-- Updated the test extra to physverify 0.10 and added independent-level strong-order
-  cross-checks alongside the paired bootstrap. [#47](https://github.com/GVourvachakis/exponax-spde/issues/47)
+- Generalised increment replay and coarsening to pytrees, including coupled
+  Richardson extrapolation. Existing single-array streams are unchanged.
+  [#126](https://github.com/GVourvachakis/exponax-spde/pull/126)
+- Added verification for finite-grid Allen–Cahn Gibbs, linear
+  Cahn–Hilliard–Cook and Gaussian absolute equilibria, and deterministic and
+  mean-mode Cole–Hopf controls. Documented time-step bias for stationary laws
+  separately from convergence on coupled paths.
+  [#120](https://github.com/GVourvachakis/exponax-spde/issues/120) ·
+  [#96](https://github.com/GVourvachakis/exponax-spde/issues/96)
+- Recorded 64² and 256² Chen–StocBench work–precision, stability and
+  stationary statistics. The benchmark distinguishes equal-accuracy
+  comparisons from largest screened step sizes.
+  [#131](https://github.com/GVourvachakis/exponax-spde/issues/131)
+- Raised the test-extra minimum pytest to 9.0.3 and upgraded physverify to 0.10.
+  Independent-level order tests complement the paired bootstrap.
+  [#47](https://github.com/GVourvachakis/exponax-spde/issues/47)
 
 ### Removed
 
-- Raised the minimum Python version to 3.12. Python 3.10 reached end of life
-  on 2026-10-01, and patched Pillow, filelock, tornado and soupsieve releases
-  require Python 3.11 or newer. JAX 0.11.0 and later require Python 3.12 or
-  newer, so this release also drops Python 3.11.
+- Dropped Python 3.10 and 3.11. Python 3.10 is end-of-life and JAX 0.11.0
+  and later require Python 3.12 or newer.
 
 ## [0.4.0] - 2026-11-30
 
@@ -344,7 +291,7 @@ removed deterministic names. Default stochastic paths stayed identical.
   [#7](https://github.com/GVourvachakis/exponax-spde/issues/7),
   [PR #23](https://github.com/GVourvachakis/exponax-spde/pull/23).
 
-[Unreleased]: https://github.com/GVourvachakis/exponax-spde/compare/v0.4.0...HEAD
+[0.5.0]: https://github.com/GVourvachakis/exponax-spde/compare/v0.4.0...HEAD
 [0.4.0]: https://github.com/GVourvachakis/exponax-spde/releases/tag/v0.4.0
 [0.3.0]: https://github.com/GVourvachakis/exponax-spde/releases/tag/v0.3.0
 [0.2.0]: https://github.com/GVourvachakis/exponax-spde/releases/tag/v0.2.0
