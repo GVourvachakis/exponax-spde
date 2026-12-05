@@ -15,9 +15,15 @@ Periodic, unreflected additive ETDRK1 accepts `taming="norm"`. The default
 is `taming="pointwise"`, and `use_taming=False` still disables taming.
 The norm option uses the post-dealiased cubic $N(u)=-\lambda P[(Pu)^3]$ and
 updates the drift by $h\phi_1(hA)N(u)/(1+h\|N(u)\|_{L^2,h})$.
-Here $\|v\|_{L^2,h}^2=\Delta x^d\sum_i|v_i|^2$. The cell volume makes the
-norm independent of sampling density for a resolved field. The linear map
-and exact additive stochastic convolution are unchanged.
+Here $\|v\|_{L^2,h}^2=\Delta x^d\sum_i|v_i|^2$. For a domain of side $L$,
+$\|N\|_{L^2,h}=L^{d/2}\operatorname{RMS}(N)$, so norm taming grows with
+physical domain size at fixed RMS. At $L=2\pi$ the factors are about 2.507
+in one dimension and 6.283 in two. At the oracle side length 3.25 they
+are about 1.803 and 3.25. At fixed domain size the cell volume
+makes the norm independent of sampling density for a resolved field.
+The implementation uses Parseval on the projected rFFT, with unit weight
+on the final-axis zero and even Nyquist planes and double weight elsewhere.
+The linear map and exact additive stochastic convolution are unchanged.
 
 [Hutzenthaler, Jentzen and Kloeden, Eq. (8)](https://doi.org/10.1214/11-AAP803)
 use the Euclidean norm of the **whole** drift in Euler–Maruyama. This
