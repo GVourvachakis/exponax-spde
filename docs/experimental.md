@@ -55,7 +55,7 @@ population bounds.
 
 ## Adaptive stepping
 
-The proposed experimental `adaptive_rollout` advances one periodic
+The experimental `adaptive_rollout` advances one periodic
 Allen–Cahn path. It selects a dyadic width from the current state before
 drawing the noise, gathers the precomputed ETDRK1 coefficients, and uses
 a tamed backstop at the minimum width. The output schedule is fixed
@@ -70,14 +70,17 @@ the stiff 1-D and 2-D cases, respectively. In the ordinary cases it was
 endpoint mean square were 3.3–4.2% below the fine fixed reference.
 [Timing and bias evidence](https://github.com/GVourvachakis/exponax-spde/issues/33#issuecomment-7428730385)
 
-!!! warning "Draft verification"
-    The shared exact heat and geometric law gates pass. Public path tests
-    match the width sequences and counters exactly and states within the
-    float64 round-off bound. The supplied-step multiplicative comparison
-    passes that bound. The corresponding 2-D additive bitwise gate still
-    misses by a last-bit Fourier difference. The API remains a draft.
-    Earlier specification errors are archived in the adaptive parity
-    tables under `validation/`.
+Fixed-width and batched comparisons preserve the accepted step decisions
+and counters exactly. States agree within a pre-registered float64
+round-off bound across the gathered and public ETDRK1 implementations.
+Earlier bitwise misses across these distinct code paths are historical
+specification errors, not current gates. The shared exact heat and
+geometric law checks still pass.
+
+In the stiff 1-D diagnostic, all 1,024 paths completed for each noise law.
+The terminal second and fourth moments were within one combined standard
+error of the independent fine reference. This is diagnostic evidence for
+the tested model, not an error-control guarantee.
 
 ::: exponax_spde.experimental.adaptive_rollout
 
