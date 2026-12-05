@@ -15,6 +15,52 @@ def stepper(d, n, length, h, **overrides):
 
 
 @pytest.mark.parametrize("d", [1, 2])
+@pytest.mark.parametrize("n", [8, 9, 16])
+def test_norm_taming_parseval_agrees_with_physical(d, n):
+    """Infer the implemented norm from the drift ratio, without private hooks."""
+    length, h, reaction = 3.25, 0.125, 1.75
+    shape = (n,) * d
+    axes = tuple(range(-d, 0))
+    rng = np.random.default_rng(np.random.SeedSequence([622200, d, n]))
+    phase = 2 * np.pi * np.arange(n) / n
+    # Nonzero mean and final-axis high-frequency content, including Nyquist.
+    field = 1.2 + 0.35 * np.cos((n // 2) * phase) + 0.15 * rng.normal(size=shape)
+    modes = np.meshgrid(
+        *([np.fft.fftfreq(n) * n] * (d - 1)), np.fft.rfftfreq(n) * n, indexing="ij"
+    )
+    symbol = reaction - 0.1 * (2 * np.pi / length) ** 2 * sum(k**2 for k in modes)
+    state = np.fft.rfftn(field[None], axes=axes)
+    propagated = state * np.exp(h * symbol)
+    errors = []
+    for mask_fraction in (0.5, None):
+        mask = (
+            True
+            if mask_fraction is None
+            else np.logical_and.reduce([np.abs(k) <= n // 4 - 1 for k in modes])
+        )
+        retained = np.fft.irfftn(state * mask, s=shape, axes=axes)
+        cube = np.fft.rfftn(-reaction * retained**3, axes=axes) * mask
+        cubic_grid = np.fft.irfftn(cube, s=shape, axes=axes)
+        expected = np.sqrt((length / n) ** d * np.sum(cubic_grid**2))
+        options = dict(sigma=0.0, dealiasing_fraction=mask_fraction)
+        norm = stepper(d, n, length, h, taming="norm", **options)
+        plain = stepper(d, n, length, h, use_taming=False, **options)
+
+        @jax.jit
+        def advance(x):
+            kick = jnp.zeros_like(x)
+            return norm.step_with_increment(x, kick), plain.step_with_increment(x, kick)  # noqa: B023
+
+        tamed, untamed = (np.asarray(x) - propagated for x in advance(state))
+        # The scalar applied to the cubic is the same at every retained mode.
+        ratio = (np.vdot(untamed, tamed) / np.vdot(untamed, untamed)).real
+        inferred = (1 / ratio - 1) / h
+        errors.append(float(abs(inferred - expected) / expected))
+    print(dict(d=d, n=n, masked=errors[0], unmasked=errors[1]))
+    assert max(errors) <= 1e-13
+
+
+@pytest.mark.parametrize("d", [1, 2])
 @pytest.mark.parametrize("n", [8, 16])
 def test_norm_tamed_update_against_numpy(d, n):
     """Pre/post project the cubic, use cell volume in its L² norm, then add OU."""
@@ -22,7 +68,7 @@ def test_norm_tamed_update_against_numpy(d, n):
     dx = length / n
     shape = (n,) * d
     axes = tuple(range(-d, 0))
-    rng = np.random.default_rng(np.random.SeedSequence([612200, d, n]))
+    rng = np.random.default_rng(np.random.SeedSequence([622201, d, n]))
     mesh = np.meshgrid(*(np.arange(n) * 2 * np.pi / n for _ in range(d)), indexing="ij")
     u = 0.55 + sum(0.13 * np.cos(x) + 0.18 * np.sin(n // 4 * x) for x in mesh)
     u += 0.02 * rng.normal(size=shape)
@@ -49,7 +95,7 @@ def test_norm_tamed_update_against_numpy(d, n):
 
     linear = stepper(d, n, length, h, lambda_=0.0, taming="norm")
     plain = stepper(d, n, length, h, lambda_=0.0, use_taming=False)
-    key = jax.random.fold_in(jax.random.fold_in(jax.random.key(612200), d), n)
+    key = jax.random.fold_in(jax.random.fold_in(jax.random.key(622201), d), n)
     np.testing.assert_array_equal(
         linear.sample_increment(key), plain.sample_increment(key)
     )
