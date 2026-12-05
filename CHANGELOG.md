@@ -7,6 +7,8 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Extended the experimental additive wrapper to exponax's periodic scalar
+  polynomial stepper. [#78](https://github.com/GVourvachakis/exponax-spde/issues/78)
 - Added an experimental additive-noise wrapper for exponax's periodic scalar
   generic linear stepper. [#78](https://github.com/GVourvachakis/exponax-spde/issues/78)
 - Added an experimental adaptive rollout for periodic Allen–Cahn.

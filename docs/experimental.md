@@ -86,10 +86,11 @@ the tested model, not an error-control guarantee.
 
 ::: exponax_spde.experimental.AdaptiveRolloutResult
 
-## Generic linear additive wrapper
+## Generic additive wrapper
 
 `wrap_additive(stepper, sigma=..., mean_noise=...)` accepts exponax's scalar,
-periodic `GeneralLinearStepper`. Specify whether to force the mean explicitly.
+periodic `GeneralLinearStepper` or `GeneralPolynomialStepper`. Specify whether
+to force the mean explicitly.
 Use `noise_spectrum` to choose spectral weights. The default is Matérn with
 exponent 1. This is a finite-grid update. Its exact law does not guarantee
 a well-defined continuum field for rough spectra.
@@ -103,16 +104,21 @@ coefficient **$d$ times**, so the DC eigenvalue is $d a_0$. An explicit
 Nyquist planes must have conjugate symmetry. Use odd grids for odd derivatives
 when the even-grid symbol is incompatible.
 
+On a 1-D grid `Modes(reflect=False)` stores the pair $k,-k$ once, at
+$|k|$, with the same power used by `StochasticDiffusion`. Interior bins
+have two real coordinates and DC and even Nyquist have one.
+
 The result has keyed physical and Fourier steps. Replay with a supplied
 raw rFFT increment, or coarsen consecutive kicks with the modal propagator
 for their remaining time. At zero intensity the keyed upper-level calls
 use the original deterministic step directly.
 
-This transition is exact **for the linear system**. A later nonlinear wrapper
-would combine a deterministic ETDRK step with an exact linear convolution,
-following the convolution idea of exponential Euler. This alone does not
-give the nonlinear update higher stochastic order. Corrections belong to
-[#14](https://github.com/GVourvachakis/exponax-spde/issues/14).
+The transition is exact **for the linear system**. The polynomial wrapper
+uses the stock deterministic ETDRK step plus exact stochastic convolution,
+following the convolution idea of exponential Euler. It does not add
+stochastic order to the nonlinear update. The logistic order verification
+is deterministic, and the smooth-noise coupled refinement is diagnostic.
+No stochastic rate is established for this wrapper.
 [Da Prato and Zabczyk, ch. 5](https://doi.org/10.1017/CBO9781107295513) ·
 [Lord, Powell and Shardlow, ch. 10](https://doi.org/10.1017/CBO9781139017329) ·
 [Jentzen and Kloeden (2009)](https://doi.org/10.1098/rspa.2008.0325)

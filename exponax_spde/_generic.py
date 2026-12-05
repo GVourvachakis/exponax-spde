@@ -1,4 +1,4 @@
-"""Additive noise around the public exponax generic linear step."""
+"""Additive noise around public scalar exponax generic steppers."""
 
 from __future__ import annotations
 
@@ -7,11 +7,11 @@ import jax
 import jax.numpy as jnp
 import numpy as np
 from exponax import fft, ifft, spectral
-from exponax.stepper.generic import GeneralLinearStepper
+from exponax.stepper.generic import GeneralLinearStepper, GeneralPolynomialStepper
 from jaxtyping import Array, PRNGKeyArray
 
 from ._increments import _validate_increment
-from .noise import Modes, Spectrum, _resolve_spectrum
+from .noise import Spectrum, _resolve_spectrum
 from .stepper._base import _coarsen_additive, phi1
 
 
@@ -30,14 +30,14 @@ def _check_symbol(symbol, n):
 
 
 class StochasticGenericStepper(eqx.Module):
-    """Experimental periodic scalar linear stepper with an exact Gaussian kick.
+    """Experimental scalar periodic stepper with an exact linear Gaussian kick.
 
     Construct with [wrap_additive][exponax_spde.experimental.wrap_additive].
     The keyed physical and Fourier methods call the original deterministic step
     directly at zero intensity. Supplied-increment replay always uses its input.
     """
 
-    _stepper: GeneralLinearStepper
+    _stepper: GeneralLinearStepper | GeneralPolynomialStepper
     _linear_symbol: Array
     _propagator: Array
     _amplitude: Array
@@ -51,15 +51,18 @@ class StochasticGenericStepper(eqx.Module):
 
     def __init__(
         self,
-        stepper: GeneralLinearStepper,
+        stepper: GeneralLinearStepper | GeneralPolynomialStepper,
         *,
         sigma: float,
         mean_noise: bool,
         noise_spectrum: Spectrum | None = None,
         linear_symbol: Array | None = None,
     ):
-        if type(stepper) is not GeneralLinearStepper:
-            raise ValueError("stepper must be an exponax GeneralLinearStepper.")
+        if type(stepper) not in (GeneralLinearStepper, GeneralPolynomialStepper):
+            raise ValueError(
+                "stepper must be a stock exponax GeneralLinearStepper "
+                "or GeneralPolynomialStepper."
+            )
         if stepper.num_channels != 1:
             raise ValueError("stepper must have one channel.")
         if not np.isfinite(sigma) or sigma < 0:
@@ -117,9 +120,6 @@ class StochasticGenericStepper(eqx.Module):
         self._linear_symbol = symbol
         self._propagator = jnp.exp(self.dt * symbol)
         spectrum = _resolve_spectrum(1.0, noise_spectrum)
-        if d == 1 and isinstance(spectrum, Modes) and not spectrum.reflect:
-            # There is only one conjugate pair per index in a 1-D rFFT.
-            spectrum = Modes(spectrum.indices, spectrum.weights)
         q = spectrum(-jnp.sum(derivative**2, axis=0, keepdims=True).real)
         if not mean_noise:
             q = q.at[(0,) * q.ndim].set(0)
@@ -188,21 +188,21 @@ class StochasticGenericStepper(eqx.Module):
 
 
 def wrap_additive(
-    stepper: GeneralLinearStepper,
+    stepper: GeneralLinearStepper | GeneralPolynomialStepper,
     *,
     sigma: float,
     mean_noise: bool,
     noise_spectrum: Spectrum | None = None,
     linear_symbol: Array | None = None,
 ) -> StochasticGenericStepper:
-    """Wrap a stock periodic scalar linear step with exact additive noise.
+    """Wrap a stock periodic scalar step with an exact additive convolution.
 
     Construct outside JAX transformations. The returned step and increment
     methods support JIT and batching. In d dimensions exponax counts the
     constant coefficient d times. Odd derivatives generally need odd grids.
 
     Args:
-        stepper: The stock exponax GeneralLinearStepper to wrap.
+        stepper: A stock exponax GeneralLinearStepper or GeneralPolynomialStepper.
         sigma: Finite non-negative noise amplitude.
         mean_noise: Whether the spectrum may force the constant mode.
         noise_spectrum: Spectral power weights. Defaults to Matérn with alpha 1.
@@ -210,7 +210,7 @@ def wrap_additive(
             match the geometry, precision and coefficients of the stock step.
 
     Returns:
-        A linear stepper with keyed physical and Fourier steps and raw rFFT replay.
+        A stepper with keyed physical and Fourier steps and raw rFFT replay.
     """
     return StochasticGenericStepper(
         stepper,
