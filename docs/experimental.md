@@ -42,7 +42,7 @@ The bias and variance budgets are respectively half the target and one
 quarter of its square. If the population errors meet both budgets, their
 combined RMSE is at most the target divided by the square root of two.
 The weak-tail test assumes first-order weak convergence. It scales
-correction means from level $j$ to level $\\ell$ by $2^{j-\\ell}$.
+correction means from level $j$ to level $\ell$ by $2^{j-\ell}$.
 This is conservative when corrections decay faster asymptotically.
 In the nonlinear Allen–Cahn accuracy study, corrected ETDRK2 achieved
 RMSE divided by target of about 0.29–0.56. Pilot estimates do not guarantee
