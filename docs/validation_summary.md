@@ -145,15 +145,7 @@ At equal path count and confidence, coupling narrowed additive Allen–Cahn inte
 
 ??? info "Test provenance"
 
-    Executed commit `d7c6f048b0edb0653ef47738c08d9d8e332ba511` · executed library tree `d7d2186a222ba040bda95aba486e105e8dae7656` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.5.0.dev0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.
-
-    The appended Allen–Cahn norm-taming rows were executed separately.
-
-    Executed commit `3a45826855e024b4e03d4f746bf23cf1c816aa7e` · executed library tree `d97a001fd0ce6e3a45a3c25386f844a3338cea64` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.5.0.dev0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.
-
-    The appended generic-wrapper and Cole–Hopf rows were executed separately.
-
-    Executed commit `a1346392282bebac16e5508883ebf13a2b295147` · executed library tree `7af5be3b3795ea9cbf0f0263ac892a5bd9dd41bf` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.5.0.dev0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.
+    Executed commit `008ba144d9ddfe34807e47f631e88c9ab6d24060` · executed library tree `7af5be3b3795ea9cbf0f0263ac892a5bd9dd41bf` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.5.0rc1, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.
 
 ??? example "Frozen tests by module"
 
