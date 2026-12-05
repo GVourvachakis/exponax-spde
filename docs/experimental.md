@@ -71,13 +71,13 @@ endpoint mean square were 3.3–4.2% below the fine fixed reference.
 [Timing and bias evidence](https://github.com/GVourvachakis/exponax-spde/issues/33#issuecomment-7428730385)
 
 !!! warning "Draft verification"
-    The shared exact heat and geometric law gates pass. Re-registered
-    path-level tests match the width sequences and counters exactly and
-    the states to float64 round-off. The exact one-step test inside one
-    compiled function still fails for multiplicative noise. The API
-    remains a draft. The original cross-compilation exact-equality misses
-    are recorded as diagnostic specification errors in
-    `validation/adaptive_rollout_r60_parity.csv`.
+    The shared exact heat and geometric law gates pass. Public path tests
+    match the width sequences and counters exactly and states within the
+    float64 round-off bound. The supplied-step multiplicative comparison
+    passes that bound. The corresponding 2-D additive bitwise gate still
+    misses by a last-bit Fourier difference. The API remains a draft.
+    Earlier specification errors are archived in the adaptive parity
+    tables under `validation/`.
 
 ::: exponax_spde.experimental.adaptive_rollout
 
