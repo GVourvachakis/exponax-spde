@@ -181,7 +181,17 @@ def mlmc(
     allocation loop. Bias and variance budgets are inferred from independent
     pilots. If the population bias and variance meet the respective budgets
     of target/2 and target^2/4, the RMSE is at most target/sqrt(2). The
-    weak-tail estimate is a first-order heuristic, not an error guarantee.
+    weak-tail test scales correction means from level j to level l by
+    2**(j - l), assuming first-order weak convergence. It is conservative
+    for faster asymptotic decay, not a general error guarantee. Corrected
+    ETDRK2 achieved RMSE/target of roughly 0.29–0.56 in the verified nonlinear
+    Allen–Cahn cases.
+
+    Up to 64 compiled path kernels are cached across calls. For ordinary
+    functions the cache uses the identities of make_stepper, sample_initial
+    and payoff, along with the time-grid and coupling parameters. These
+    callables must be pure. If a global value they read changes, pass new
+    function objects that capture the new configuration.
 
     Args:
         make_stepper (Callable): Factory taking a step size. Steppers must share their
