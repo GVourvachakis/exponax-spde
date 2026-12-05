@@ -1,5 +1,8 @@
 # Experimental
 
+`mlmc`, `adaptive_rollout`, `wrap_additive` and their result types are
+experimental. Their signatures and behaviour may change without deprecation.
+
 !!! warning "Hybrid SSA–SPDE scaffold"
     The SSA half-steps call Python. Each hybrid step returns to the host and
     the full time loop cannot be JIT-compiled. The spectral substep can be

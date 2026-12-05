@@ -2,7 +2,11 @@
 
 import re
 import runpy
+import subprocess
+import sys
 from pathlib import Path
+
+import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 rewrite = runpy.run_path(str(ROOT / ".github/scripts/absolutize_readme.py"))["rewrite"]
@@ -61,3 +65,37 @@ def test_readme_citation_versions_match_project():
             r'^\s*version\s*=\s*(\{[^}]+\}|"[^"]+"|[^,\s]+)', citation, re.M | re.I
         )
         assert all(version.strip('{}"') == current for version in versions)
+
+
+@pytest.mark.parametrize(
+    ("tag", "heading", "expected"),
+    [
+        ("v0.5.0rc1", "[0.5.0] - Unreleased", True),
+        ("v0.5.0rc1", "[0.5.0] - 2026-12-05", False),
+        ("v0.5.0", "[0.5.0] - 2026-12-05", True),
+    ],
+)
+def test_release_renderer_accepts_unreleased_candidate_notes(
+    tmp_path, monkeypatch, tag, heading, expected
+):
+    note = "A change from the matching notes."
+    (tmp_path / "CHANGELOG.md").write_text(f"## {heading}\n\n- {note}\n")
+    (tmp_path / "SECURITY.md").write_text(
+        (ROOT / "SECURITY.md").read_text(encoding="utf-8"), encoding="utf-8"
+    )
+    monkeypatch.setenv("GITHUB_REF_NAME", tag)
+    monkeypatch.setenv("GITHUB_SHA", REF)
+    rendered = subprocess.run(
+        [sys.executable, str(ROOT / ".github/scripts/render_release_notes.py")],
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if expected:
+        assert rendered.returncode == 0
+        assert note in rendered.stdout
+        assert f"pip install exponax-spde=={tag[1:]}" in rendered.stdout
+    else:
+        assert rendered.returncode != 0
+        assert "needs a populated CHANGELOG section" in rendered.stderr
