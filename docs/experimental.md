@@ -85,3 +85,38 @@ the tested model, not an error-control guarantee.
 ::: exponax_spde.experimental.adaptive_rollout
 
 ::: exponax_spde.experimental.AdaptiveRolloutResult
+
+## Generic linear additive wrapper
+
+`wrap_additive(stepper, sigma=..., mean_noise=...)` accepts exponax's scalar,
+periodic `GeneralLinearStepper`. Specify whether to force the mean explicitly.
+Use `noise_spectrum` to choose spectral weights. The default is Matérn with
+exponent 1. This is a finite-grid update. Its exact law does not guarantee
+a well-defined continuum field for rough spectra.
+
+The wrapper advances the deterministic field and adds an exact Gaussian
+Ornstein–Uhlenbeck convolution. With symbol $A_k$, its raw rFFT increment
+has power $N^d\sigma^2 q_k h\varphi_1(2h\mathrm{Re}\,A_k)/\Delta x^d$.
+Self-conjugate bins are real. In $d$ dimensions exponax counts the constant
+coefficient **$d$ times**, so the DC eigenvalue is $d a_0$. An explicit
+`linear_symbol` must match the stock stepper. Its DC and, on even grids,
+Nyquist planes must have conjugate symmetry. Use odd grids for odd derivatives
+when the even-grid symbol is incompatible.
+
+The result has keyed physical and Fourier steps. Replay with a supplied
+raw rFFT increment, or coarsen consecutive kicks with the modal propagator
+for their remaining time. At zero intensity the keyed upper-level calls
+use the original deterministic step directly.
+
+This transition is exact **for the linear system**. A later nonlinear wrapper
+would combine a deterministic ETDRK step with an exact linear convolution,
+following the convolution idea of exponential Euler. This alone does not
+give the nonlinear update higher stochastic order. Corrections belong to
+[#14](https://github.com/GVourvachakis/exponax-spde/issues/14).
+[Da Prato and Zabczyk, ch. 5](https://doi.org/10.1017/CBO9781107295513) ·
+[Lord, Powell and Shardlow, ch. 10](https://doi.org/10.1017/CBO9781139017329) ·
+[Jentzen and Kloeden (2009)](https://doi.org/10.1098/rspa.2008.0325)
+
+::: exponax_spde.experimental.wrap_additive
+
+::: exponax_spde.experimental.StochasticGenericStepper
