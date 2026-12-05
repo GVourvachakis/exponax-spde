@@ -5,8 +5,9 @@ from typing import NamedTuple
 
 import jax
 import jax.numpy as jnp
-from exponax import etdrk, fft, ifft, spectral
+from exponax import fft, ifft, spectral
 
+from exponax_spde._adaptive import _cubic_drift, _etdrk1_drift_coefficients
 from validation._adaptive import (
     END,
     H_MAX,
@@ -32,24 +33,16 @@ class Coefficients(NamedTuple):
 def coefficients(stiff, d, n):
     derivative = spectral.build_derivative_operator(d, LENGTH, n)
     symbol = 0.1 * jnp.sum(derivative**2, axis=0, keepdims=True) + (2 if stiff else 1)
-    zero = jnp.zeros_like(symbol)
-    one = jnp.ones_like(symbol)
     per_level = []
     for level in range(J + 1):
         dt = H_MAX / 2**level
-        # Probe the public ETD map rather than reading a contour coefficient.
-        etd = etdrk.ETDRK1(dt, symbol, lambda _: one)
-        per_level.append(
-            Coefficients(jnp.exp(dt * symbol), etd.step_fourier(zero).real, dt)
-        )
+        per_level.append(Coefficients(*_etdrk1_drift_coefficients(symbol, dt), dt))
     return jax.tree.map(lambda *leaves: jnp.stack(leaves), *per_level)
 
 
 def drift_and_choice(state, tick, prior, d, n, stiff):
     mask = spectral.low_pass_filter_mask(d, n, cutoff=n // 4 - 1)
-    u = ifft(state * mask, num_spatial_dims=d, num_points=n)
-    physical_cubic = -(2 if stiff else 1) * u**3
-    cubic = fft(physical_cubic, num_spatial_dims=d) * mask
+    physical_cubic, cubic = _cubic_drift(state, mask, 2 if stiff else 1, d, n)
     level, backstop = select_level(state, cubic, tick, prior, n)
     return level, backstop, physical_cubic, cubic
 

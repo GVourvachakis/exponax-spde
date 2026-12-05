@@ -42,7 +42,7 @@ The bias and variance budgets are respectively half the target and one
 quarter of its square. If the population errors meet both budgets, their
 combined RMSE is at most the target divided by the square root of two.
 The weak-tail test assumes first-order weak convergence. It scales
-correction means from level $j$ to level $\\ell$ by $2^{j-\\ell}$.
+correction means from level $j$ to level $\ell$ by $2^{j-\ell}$.
 This is conservative when corrections decay faster asymptotically.
 In the nonlinear Allen–Cahn accuracy study, corrected ETDRK2 achieved
 RMSE divided by target of about 0.29–0.56. Pilot estimates do not guarantee
@@ -52,3 +52,30 @@ population bounds.
 ::: exponax_spde.experimental.mlmc
 
 ::: exponax_spde.experimental.MLMCResult
+
+## Adaptive stepping
+
+The proposed experimental `adaptive_rollout` advances one periodic
+Allen–Cahn path. It selects a dyadic width from the current state before
+drawing the noise, gathers the precomputed ETDRK1 coefficients, and uses
+a tamed backstop at the minimum width. The output schedule is fixed
+before compilation. Use `jax.vmap` over initial fields and keys for
+ensembles. The parameter `delta` selects widths. It is not an error
+tolerance, and no rejected-step resampling is provided.
+
+The earlier matched-error timing was diagnostic. Direct adaptive
+stepping was 2.05–2.45× and 3.19–3.68× as fast as tamed fixed stepping in
+the stiff 1-D and 2-D cases, respectively. In the ordinary cases it was
+0.69–0.92× as fast as untamed fixed. The ordinary coupled means of the
+endpoint mean square were 3.3–4.2% below the fine fixed reference.
+[Timing and bias evidence](https://github.com/GVourvachakis/exponax-spde/issues/33#issuecomment-7428730385)
+
+!!! warning "Draft verification"
+    The shared exact heat and geometric law gates pass. Public
+    bit-for-bit parity gates missed at float64 round-off. The API stays
+    in draft pending resolution. The timings above do not establish
+    bitwise parity of this implementation.
+
+::: exponax_spde.experimental.adaptive_rollout
+
+::: exponax_spde.experimental.AdaptiveRolloutResult

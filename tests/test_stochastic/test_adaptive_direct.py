@@ -12,6 +12,7 @@ import pytest
 from exponax import spectral
 from scipy.stats import chi2, norm
 
+from exponax_spde._adaptive import _draw_increment as draw_increment
 from validation._adaptive import (
     END,
     H_MAX,
@@ -27,7 +28,6 @@ from validation._adaptive_direct import (
     apply_direct,
     coefficient_map,
     direct,
-    draw_increment,
     update_terms,
 )
 from validation._adaptive_gather import drift_and_choice
@@ -223,11 +223,13 @@ def test_direct_heat_law(computed):
     check_heat(computed)
 
 
-def check_heat(computed, *, stiff=False, scrambled=False):
+def check_heat(computed, *, stiff=False, scrambled=False, seed=None):
     hat, levels, first = run_linear(
         "additive",
         computed,
-        582500 if scrambled else 572200 if stiff else 562200,
+        seed
+        if seed is not None
+        else (582500 if scrambled else 572200 if stiff else 562200),
         stiff=stiff,
         scrambled=scrambled,
     )
@@ -321,11 +323,11 @@ def test_direct_exact_geometric_law(computed):
     check_geometric(computed)
 
 
-def check_geometric(computed, *, scrambled=False):
+def check_geometric(computed, *, scrambled=False, seed=None):
     hat, levels, first = run_linear(
         "multiplicative",
         computed,
-        582500 if scrambled else 572201,
+        seed if seed is not None else (582500 if scrambled else 572201),
         geometric=True,
         scrambled=scrambled,
     )

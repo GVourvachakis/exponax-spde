@@ -1,12 +1,19 @@
 """Validation-only ETDRK1 with predictable, directly sampled dyadic steps."""
 
 from functools import cache
-from typing import NamedTuple
 
 import jax
 import jax.numpy as jnp
-from exponax import fft, ifft, spectral
+from exponax import spectral
 
+from exponax_spde._adaptive import (
+    _apply_direct,
+    _direct_loop,
+    _update_terms,
+)
+from exponax_spde._adaptive import (
+    _Coefficients as DirectCoefficients,
+)
 from exponax_spde.noise import Matern
 from validation._adaptive import (
     END,
@@ -24,13 +31,6 @@ from validation._adaptive import (
 from validation._adaptive_gather import coefficients, drift_and_choice
 
 SIGMA = 0.35
-
-
-class DirectCoefficients(NamedTuple):
-    propagate: jax.Array
-    cubic: jax.Array
-    dt: jax.Array
-    amplitude: jax.Array
 
 
 def phi1(z):
@@ -70,42 +70,22 @@ def coefficient_map(noise, stiff, d, n, *, computed, linear=False, mean_only=Fal
     return lambda level: jax.tree.map(lambda x: x[level], stack)
 
 
-def draw_increment(key, amplitude, d, n):
-    white = jax.random.normal(key, (1,) + (n,) * d, dtype=amplitude.dtype)
-    return amplitude * fft(white, num_spatial_dims=d)
-
-
-def update_terms(
-    state,
-    increment,
-    coeff,
-    backstop,
-    physical_cubic,
-    cubic,
-    d,
-    n,
-    noise,
-    *,
-    linear=False,
-):
-    propagated = coeff.propagate * state
-    reaction = jnp.zeros_like(state)
-    if not linear:
-        mask = spectral.low_pass_filter_mask(d, n, cutoff=n // 4 - 1)
-        tamed = (
-            fft(
-                physical_cubic / (1 + coeff.dt * abs(physical_cubic)),
-                num_spatial_dims=d,
-            )
-            * mask
-        )
-        reaction = coeff.cubic * jnp.where(backstop, tamed, cubic)
-    if noise == "additive":
-        return propagated, reaction, increment
-    u = ifft(state, num_spatial_dims=d, num_points=n)
-    dw = ifft(increment, num_spatial_dims=d, num_points=n)
-    kick = coeff.propagate.real * fft(SIGMA * u * dw, num_spatial_dims=d)
-    return propagated, reaction, kick
+def update_terms(state, increment, coeff, backstop, p, f, d, n, noise, *, linear=False):
+    mask = spectral.low_pass_filter_mask(d, n, cutoff=n // 4 - 1)
+    return _update_terms(
+        state,
+        increment,
+        coeff,
+        backstop,
+        p,
+        f,
+        d,
+        n,
+        noise,
+        sigma=SIGMA,
+        mask=mask,
+        linear=linear,
+    )
 
 
 def apply_direct(
@@ -113,8 +93,8 @@ def apply_direct(
     increment,
     coeff,
     backstop,
-    physical_cubic,
-    cubic,
+    p,
+    f,
     d,
     n,
     noise,
@@ -122,27 +102,23 @@ def apply_direct(
     linear=False,
     geometric=False,
 ):
-    if geometric:
-        # A mean-only Wiener kick has point variance h/L^d, with no sigma.
-        mean_dw = increment[(0,) * increment.ndim].real / n**d
-        return (
-            coeff.propagate
-            * state
-            * jnp.exp(SIGMA * mean_dw - SIGMA**2 * coeff.dt / (2 * LENGTH**d))
-        )
-    propagated, reaction, kick = update_terms(
+    mask = spectral.low_pass_filter_mask(d, n, cutoff=n // 4 - 1)
+    return _apply_direct(
         state,
         increment,
         coeff,
         backstop,
-        physical_cubic,
-        cubic,
+        p,
+        f,
         d,
         n,
         noise,
+        sigma=SIGMA,
+        length=LENGTH,
+        mask=mask,
         linear=linear,
+        geometric=geometric,
     )
-    return (propagated if linear else propagated + reaction) + kick
 
 
 def scrambled_level(state, tick, n):
@@ -180,39 +156,41 @@ def direct(
     )
     state = initial(stiff, d, n)
 
-    def run(key):
-        def advance(carry):
-            r, counts = carry
-            if scrambled:
-                level, backstop = scrambled_level(r.state, r.tick, n), False
-                p = f = None
-            else:
-                level, backstop, p, f = drift_and_choice(
-                    r.state, r.tick, r.level, d, n, stiff
-                )
-            coeff = at(level)
-            increment = draw_increment(
-                jax.random.fold_in(key, r.steps), coeff.amplitude, d, n
-            )
-            new = apply_direct(
-                r.state,
-                increment,
-                coeff,
-                backstop,
-                p,
-                f,
-                d,
-                n,
-                noise,
-                linear=linear,
-                geometric=geometric,
-            )
-            return record(r, new, level, backstop, 0), counts.at[level].add(1)
+    def choose(r):
+        if scrambled:
+            return scrambled_level(r.state, r.tick, n), False, None, None
+        return drift_and_choice(r.state, r.tick, r.level, d, n, stiff)
 
-        return jax.lax.while_loop(
-            lambda carry: (carry[0].tick < END) & jnp.all(jnp.isfinite(carry[0].state)),
-            advance,
-            (start_replay(state), jnp.zeros(J + 1, dtype=int)),
+    def apply(state, kick, coeff, backstop, p, f):
+        return apply_direct(
+            state,
+            kick,
+            coeff,
+            backstop,
+            p,
+            f,
+            d,
+            n,
+            noise,
+            linear=linear,
+            geometric=geometric,
+        )
+
+    def save(r, new, level, backstop):
+        return record(r, new, level, backstop, 0), True
+
+    def run(key):
+        return _direct_loop(
+            start_replay(state),
+            jnp.zeros(J + 1, dtype=int),
+            key,
+            END,
+            choose,
+            at,
+            apply,
+            save,
+            d,
+            n,
         )
 
     return run
