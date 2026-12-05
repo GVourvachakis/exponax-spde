@@ -17,3 +17,14 @@ def test_direct_all_levels(law, computed):
     occupancy = levels / levels.sum()
     print(json.dumps(dict(law=law, computed=computed, occupancy=occupancy.tolist())))
     assert np.all(occupancy >= 0.05)
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("law", ["heat", "geometric"])
+def test_shared_all_level_law(law):
+    """Gate the public rollout's direct-draw kernel on disjoint paths."""
+    check = check_heat if law == "heat" else check_geometric
+    levels = check(False, scrambled=True, seed=602500)
+    occupancy = levels / levels.sum()
+    print(json.dumps(dict(law=law, occupancy=occupancy.tolist())))
+    assert np.all(occupancy >= 0.05)

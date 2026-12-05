@@ -203,6 +203,7 @@ class StochasticAllenCahn(_TaylorStepper):
     diffusivity: float
     lambda_: float
     use_taming: bool
+    _adaptive_order: int = eqx.field(static=True)
     taming: Literal["pointwise", "norm"] = eqx.field(static=True)
     _dealiasing_fraction_stoch: float
     _ewp: _MultiplicativeEWP | None
@@ -330,6 +331,7 @@ class StochasticAllenCahn(_TaylorStepper):
         self.sigma = sigma
         self._set_noise_spectrum(spectrum)
         self.use_taming = use_taming
+        self._adaptive_order = order
         self.taming = taming
         self.scheme = scheme
         self.use_milstein = use_milstein

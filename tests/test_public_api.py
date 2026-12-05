@@ -62,7 +62,10 @@ ROOT_API = [
                 "phi1",
             ],
         ),
-        (spde.experimental, ["MLMCResult", "mlmc"]),
+        (
+            spde.experimental,
+            ["AdaptiveRolloutResult", "MLMCResult", "adaptive_rollout", "mlmc"],
+        ),
         (spde.nonlin_fun, ["TamedPolynomialNonlinearFun"]),
     ],
 )

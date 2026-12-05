@@ -52,3 +52,36 @@ population bounds.
 ::: exponax_spde.experimental.mlmc
 
 ::: exponax_spde.experimental.MLMCResult
+
+## Adaptive stepping
+
+The experimental `adaptive_rollout` advances one periodic
+Allen–Cahn path. It selects a dyadic width from the current state before
+drawing the noise, gathers the precomputed ETDRK1 coefficients, and uses
+a tamed backstop at the minimum width. The output schedule is fixed
+before compilation. Use `jax.vmap` over initial fields and keys for
+ensembles. The parameter `delta` selects widths. It is not an error
+tolerance, and no rejected-step resampling is provided.
+
+The earlier matched-error timing was diagnostic. Direct adaptive
+stepping was 2.05–2.45× and 3.19–3.68× as fast as tamed fixed stepping in
+the stiff 1-D and 2-D cases, respectively. In the ordinary cases it was
+0.69–0.92× as fast as untamed fixed. The ordinary coupled means of the
+endpoint mean square were 3.3–4.2% below the fine fixed reference.
+[Timing and bias evidence](https://github.com/GVourvachakis/exponax-spde/issues/33#issuecomment-7428730385)
+
+Fixed-width and batched comparisons preserve the accepted step decisions
+and counters exactly. States agree within a pre-registered float64
+round-off bound across the gathered and public ETDRK1 implementations.
+Earlier bitwise misses across these distinct code paths are historical
+specification errors, not current gates. The shared exact heat and
+geometric law checks still pass.
+
+In the stiff 1-D diagnostic, all 1,024 paths completed for each noise law.
+The terminal second and fourth moments were within one combined standard
+error of the independent fine reference. This is diagnostic evidence for
+the tested model, not an error-control guarantee.
+
+::: exponax_spde.experimental.adaptive_rollout
+
+::: exponax_spde.experimental.AdaptiveRolloutResult

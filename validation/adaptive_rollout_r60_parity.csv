@@ -1,0 +1,27 @@
+comparison,level,noise,dimension,max_absolute_error,verdict,historical_result
+forced_width,0,additive,1,2.22044605e-16,DIAGNOSTIC,"FAIL, specification error"
+forced_width,0,additive,2,4.4408921e-16,DIAGNOSTIC,"FAIL, specification error"
+forced_width,0,multiplicative,1,2.22044605e-16,DIAGNOSTIC,"FAIL, specification error"
+forced_width,0,multiplicative,2,4.4408921e-16,DIAGNOSTIC,"FAIL, specification error"
+forced_width,1,additive,1,0,DIAGNOSTIC,PASS
+forced_width,1,additive,2,4.4408921e-16,DIAGNOSTIC,"FAIL, specification error"
+forced_width,1,multiplicative,1,0,DIAGNOSTIC,PASS
+forced_width,1,multiplicative,2,4.4408921e-16,DIAGNOSTIC,"FAIL, specification error"
+forced_width,2,additive,1,0,DIAGNOSTIC,PASS
+forced_width,2,additive,2,2.22044605e-16,DIAGNOSTIC,"FAIL, specification error"
+forced_width,2,multiplicative,1,2.22044605e-16,DIAGNOSTIC,"FAIL, specification error"
+forced_width,2,multiplicative,2,4.4408921e-16,DIAGNOSTIC,"FAIL, specification error"
+forced_width,3,additive,1,0,DIAGNOSTIC,PASS
+forced_width,3,additive,2,4.4408921e-16,DIAGNOSTIC,"FAIL, specification error"
+forced_width,3,multiplicative,1,2.22044605e-16,DIAGNOSTIC,"FAIL, specification error"
+forced_width,3,multiplicative,2,6.66133815e-16,DIAGNOSTIC,"FAIL, specification error"
+forced_width,4,additive,1,0,DIAGNOSTIC,PASS
+forced_width,4,additive,2,4.4408921e-16,DIAGNOSTIC,"FAIL, specification error"
+forced_width,4,multiplicative,1,0,DIAGNOSTIC,PASS
+forced_width,4,multiplicative,2,2.22044605e-16,DIAGNOSTIC,"FAIL, specification error"
+forced_width,5,additive,1,0,DIAGNOSTIC,PASS
+forced_width,5,additive,2,4.4408921e-16,DIAGNOSTIC,"FAIL, specification error"
+forced_width,5,multiplicative,1,0,DIAGNOSTIC,PASS
+forced_width,5,multiplicative,2,4.4408921e-16,DIAGNOSTIC,"FAIL, specification error"
+vmap_vs_loop,,additive,1,0,DIAGNOSTIC,PASS
+vmap_vs_loop,,multiplicative,1,4.4408921e-16,DIAGNOSTIC,"FAIL, specification error"

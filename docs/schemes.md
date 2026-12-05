@@ -31,6 +31,45 @@ option instead tames the projected cubic with the physical L² norm and
 advances the linear operator exponentially. Their strong convergence
 result is not a theorem for this ETD variant.
 
+For a uniform field, $\|N\|_{L^2,h}=L^{d/2}|N|$. In the **taming
+denominator**, norm taming therefore acts like pointwise taming at a step
+$L^{d/2}$ times larger (2.51× in 1-D and 6.28× in 2-D at $L=2\pi$).
+This does not rescale the linear propagator or the noise increment.
+
+At the finer tested stiff steps, the norm-tamed RMS at step $h$ was within
+roughly 10–15% of the pointwise RMS interpolated at $h L^{d/2}$. The
+coarser steps did not follow that approximation. At equal RMS, norm taming
+took 2.60–2.81× as long in 1-D. In 2-D it reached none of the tested
+accuracy targets. Use pointwise taming for these stiff problems. The norm
+option is available for comparison with norm-tamed schemes in the literature.
+See the [Round 62 study log](#round-62-norm-taming-study-log).
+
+### Round 62 norm-taming study log
+
+??? example "Finer-step comparison and matched accuracy (diagnostic)"
+
+    This is the summary of the float64 stiff additive study. It used
+    $L=2\pi$, 1,024 coupled paths, 1-D $N=256$ and 2-D $N=64$, and an
+    untamed $h=1/1024$ reference. The pointwise RMS at the rescaled step
+    was interpolated in log step and log RMS from adjacent tested widths.
+
+    | Geometry | Norm step | Norm RMS | Interpolated pointwise RMS | Ratio |
+    | --- | ---: | ---: | ---: | ---: |
+    | 1-D | 1/128 | 0.08689 | 0.07975 | 1.089 |
+    | 1-D | 1/256 | 0.03788 | 0.03427 | 1.105 |
+    | 1-D | 1/512 | 0.01820 | 0.01652 | 1.102 |
+    | 2-D | 1/256 | 0.31223 | 0.27153 | 1.150 |
+    | 2-D | 1/512 | 0.12534 | 0.10867 | 1.153 |
+
+    | Target RMS | 1-D pointwise (ms) | 1-D norm (ms) | 2-D pointwise (ms) | 2-D norm |
+    | ---: | ---: | ---: | ---: | --- |
+    | 0.025 | 23.000 | 64.666 | 711.711 | No bracket |
+    | 0.05 | 12.558 | 34.628 | 356.902 | No bracket |
+    | 0.1 | 7.841 | 20.387 | 188.059 | No bracket |
+
+    Times use warmed 32-path runs and adjacent finite brackets with no
+    extrapolation. [Original study summary on #77](https://github.com/GVourvachakis/exponax-spde/issues/77#issuecomment-7439658106)
+
 ## Multiplicative Wagner–Platen
 
 For smooth noise on periodic Allen–Cahn, set `scheme="ewp"` and
