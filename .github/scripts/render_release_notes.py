@@ -14,6 +14,13 @@ def main():
     section = re.search(
         rf"^## \[{re.escape(version)}\][^\n]*\n(.*?)(?=^## |\Z)", changelog, re.M | re.S
     )
+    candidate = re.fullmatch(r"(\d+\.\d+\.\d+)(?:a|b|rc)\d+", version)
+    if section is None and candidate:
+        section = re.search(
+            rf"^## \[{re.escape(candidate[1])}\] - Unreleased\n(.*?)(?=^## |\Z)",
+            changelog,
+            re.M | re.S,
+        )
     if section is None or not section[1].strip():
         raise SystemExit("The tag needs a populated CHANGELOG section")
 

@@ -52,6 +52,17 @@ spectrum = jax.jit(spde.stochastic_structure_factor(step, 200, 16))
 power = spectrum(initial, jax.random.key(2))
 ```
 
+## What's new in 0.5.0
+
+- Directional Fourier forcing on unreflected periodic grids, and opt-in
+  physical-L² norm taming for periodic additive Allen–Cahn ETDRK1.
+- Experimental higher-order schemes for selected smooth-noise problems.
+  The [scheme guide](https://gvourvachakis.github.io/exponax-spde/schemes/)
+  distinguishes verified limits from fixed-grid diagnostics.
+- Experimental [multilevel Monte Carlo, dyadic Allen–Cahn rollouts and
+  additive wrapping](https://gvourvachakis.github.io/exponax-spde/experimental/)
+  of stock periodic scalar linear and polynomial steppers.
+
 ## Equations
 
 | Equation | Domains | Noise |
