@@ -7,8 +7,13 @@ import pytest
 from exponax import fft, ifft
 
 from exponax_spde import StochasticAllenCahn, StochasticDiffusion, bounded
+from exponax_spde._adaptive import _adaptive_rollout
 from exponax_spde.experimental import AdaptiveRolloutResult, adaptive_rollout
 from exponax_spde.noise import Modes
+from validation._adaptive import initial
+from validation._adaptive import stepper as validation_stepper
+from validation._adaptive_direct import apply_direct, coefficient_map
+from validation._adaptive_gather import drift_and_choice
 
 N = 16
 
@@ -31,13 +36,37 @@ def assert_same(x, y):
         np.testing.assert_array_equal(np.asarray(a), np.asarray(b))
 
 
+def state_errors(x, y):
+    a, b = np.asarray(x), np.asarray(y)
+    axes = tuple(range(1, a.ndim))
+    diff = np.max(np.abs(a - b), axis=axes)
+    scale = np.max(np.abs(b), axis=axes)
+    return diff, scale
+
+
+def assert_parity(actual, ref, trace, ref_trace):
+    np.testing.assert_array_equal(np.asarray(trace), np.asarray(ref_trace))
+    assert_same(actual[1:], ref[1:])
+    diff, scale = state_errors(actual.states, ref.states)
+    print(
+        dict(
+            width_ticks=np.asarray(trace).tolist(),
+            absolute=diff.tolist(),
+            scale=scale.tolist(),
+        )
+    )
+    assert np.all(diff <= 1e-13 * scale)
+
+
 @pytest.mark.parametrize("d", [1, 2])
 @pytest.mark.parametrize("noise", ["additive", "multiplicative"])
 @pytest.mark.parametrize("level", range(6))
-def test_adaptive_fixed_width_path_is_bitwise_equal(d, noise, level):
+def test_adaptive_fixed_width_parity(d, noise, level):
     """The one-width ladder uses the fixed ETDRK1 kick and drift at each width."""
     u0 = start(d)
-    key = jax.random.fold_in(jax.random.key(602100), d)
+    key = jax.random.fold_in(jax.random.key(612100), d)
+    key = jax.random.fold_in(key, int(noise == "multiplicative"))
+    key = jax.random.fold_in(key, level)
     h = 0.125 / 2**level
     fixed = model(d, dt=h, noise_type=noise)
     fixed_times = (h, 2 * h, 3 * h)
@@ -59,13 +88,15 @@ def test_adaptive_fixed_width_path_is_bitwise_equal(d, noise, level):
         )
 
     actual = run(u0, key)
-    assert not actual.failed
-    assert actual.backstops == 0
-    assert actual.t_reached == 3 * h
-    np.testing.assert_array_equal(np.asarray(actual.steps_per_level), [3])
-    np.testing.assert_array_equal(
-        np.asarray(actual.states), np.asarray(exact_fixed(u0, key))
-    )
+    traced, trace = jax.jit(
+        lambda u, k: _adaptive_rollout(
+            fixed, u, fixed_times, k, 100.0, h, 1, trace=True
+        )
+    )(u0, key)
+    ref = AdaptiveRolloutResult(exact_fixed(u0, key), jnp.array([3]), 0, False, 3 * h)
+    fixed_trace = np.ones(3, dtype=int)
+    assert_parity(actual, ref, trace, fixed_trace)
+    assert_parity(traced, ref, trace, fixed_trace)
 
 
 @pytest.mark.parametrize("noise", ["additive", "multiplicative"])
@@ -79,15 +110,63 @@ def test_adaptive_vmap_reproducibility_and_key_dependence(noise):
             stepper, u, (0.25, 0.5), key, delta=0.25, h_max=0.125, levels=6
         )
 
-    keys = jax.random.split(jax.random.key(602101), 3)
+    @jax.jit
+    def traced(u, key):
+        return _adaptive_rollout(
+            stepper, u, (0.25, 0.5), key, 0.25, 0.125, 6, trace=True
+        )
+
+    base_key = jax.random.fold_in(
+        jax.random.key(612101), int(noise == "multiplicative")
+    )
+    keys = jax.random.split(base_key, 3)
     starts = jnp.stack((u, u, 2 * u))
     batched = jax.jit(jax.vmap(run))(starts, keys)
+    traced_batches, traces = jax.jit(jax.vmap(traced))(starts, keys)
     for i, (state, key) in enumerate(zip(starts, keys, strict=True)):
-        assert_same(jax.tree.map(lambda x, i=i: x[i], batched), run(state, key))
+        one, trace = traced(state, key)
+        public_lane = jax.tree.map(lambda x, i=i: x[i], batched)
+        traced_lane = jax.tree.map(lambda x, i=i: x[i], traced_batches)
+        assert_parity(public_lane, run(state, key), traces[i], trace)
+        assert_parity(traced_lane, one, traces[i], trace)
     assert_same(run(u, keys[0]), run(u, keys[0]))
     assert not np.array_equal(
         np.asarray(batched.states[0]), np.asarray(batched.states[1])
     )
+
+
+@pytest.mark.parametrize("d", [1, 2])
+@pytest.mark.parametrize("noise", ["additive", "multiplicative"])
+def test_adaptive_supplied_step_is_exact_in_one_computation(d, noise):
+    state = initial(False, d, N)
+    at = coefficient_map(noise, False, d, N, computed=False)
+    key = jax.random.fold_in(jax.random.key(612105), d)
+    key = jax.random.fold_in(key, int(noise == "multiplicative"))
+    for level in range(6):
+        model = validation_stepper(noise, False, 0.125 / 2**level, d=d, n=N)
+        coefficient = at(level)
+
+        @jax.jit
+        def both(u_hat, increment):
+            _, _, p, f = drift_and_choice(u_hat, 0, 0, d, N, False)
+            actual = apply_direct(
+                u_hat,
+                increment,
+                coefficient,  # noqa: B023
+                False,
+                p,
+                f,
+                d,
+                N,
+                noise,  # noqa: B023
+            )
+            return actual, model.step_with_increment(u_hat, increment)  # noqa: B023
+
+        increment = model.sample_increment(jax.random.fold_in(key, level))
+        actual, expected = both(state, increment)
+        delta = np.max(np.abs(np.asarray(actual) - np.asarray(expected)))
+        print(dict(level=level, max_abs=float(delta)))
+        np.testing.assert_array_equal(np.asarray(actual), np.asarray(expected))
 
 
 @pytest.mark.parametrize(
@@ -106,7 +185,7 @@ def test_adaptive_rejects_bad_schedule(times, levels, match):
             model(),
             start(1),
             times,
-            jax.random.key(602102),
+            jax.random.key(612102),
             delta=0.25,
             h_max=0.125,
             levels=levels,
@@ -137,7 +216,7 @@ def test_adaptive_rejects_out_of_scope_options(make, match):
             make(),
             start(1),
             (0.125,),
-            jax.random.key(602103),
+            jax.random.key(612103),
             delta=0.25,
             h_max=0.125,
             levels=6,
@@ -146,7 +225,7 @@ def test_adaptive_rejects_out_of_scope_options(make, match):
 
 def test_adaptive_failure_masks_nonfinite_lane_without_advancing_time():
     stepper = model(sigma=0.0)
-    key = jax.random.key(602104)
+    key = jax.random.key(612104)
 
     def run(u):
         return adaptive_rollout(

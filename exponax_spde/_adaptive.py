@@ -42,6 +42,7 @@ class _State(NamedTuple):
     backstops: jax.Array
     index: jax.Array
     outputs: jax.Array
+    width_trace: jax.Array
 
 
 def _etdrk1_drift_coefficients(symbol, dt):
@@ -277,6 +278,11 @@ def adaptive_rollout(
     Raises:
         ValueError: For an unsupported stepper or invalid inputs.
     """
+    result, _ = _adaptive_rollout(stepper, u0, t_out, key, delta, h_max, levels)
+    return result
+
+
+def _adaptive_rollout(stepper, u0, t_out, key, delta, h_max, levels, *, trace=False):
     _validate_stepper(stepper)
     if not isfinite(delta) or delta <= 0:
         raise ValueError("delta must be finite and positive")
@@ -351,6 +357,11 @@ def adaptive_rollout(
         outputs = r.outputs.at[jnp.where(hit, r.index, times.size)].set(
             state, mode="drop"
         )
+        width_trace = r.width_trace
+        if trace:
+            width_trace = width_trace.at[r.steps].set(
+                jnp.where(finite, widths[level], 0)
+            )
         return _State(
             state,
             tick,
@@ -359,8 +370,11 @@ def adaptive_rollout(
             r.backstops + (finite & backstop),
             r.index + hit,
             outputs,
+            width_trace,
         ), finite
 
+    # Only the parity tests need the sequence, not production paths.
+    trace_size = round(float(t_out[-1]) / h_min) if trace else 0
     start = _State(
         state,
         jnp.int32(0),
@@ -369,6 +383,7 @@ def adaptive_rollout(
         0,
         0,
         jnp.full((times.size, *state.shape), jnp.nan, dtype=state.dtype),
+        jnp.zeros(trace_size, dtype=widths.dtype),
     )
     final, counts = _direct_loop(
         start,
@@ -387,4 +402,4 @@ def adaptive_rollout(
     )
     return AdaptiveRolloutResult(
         states, counts, final.backstops, final.tick != times[-1], final.tick * h_min
-    )
+    ), final.width_trace
