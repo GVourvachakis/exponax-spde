@@ -85,6 +85,7 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- Compute the Allen–Cahn norm-taming factor from the projected spectrum.
 - Documented when plain ETDRK had smaller coarse-step invariant-law bias
   than corrected ETDRK, and the contrasting few-mode Burgers–Hopf result.
   [#14](https://github.com/GVourvachakis/exponax-spde/issues/14)

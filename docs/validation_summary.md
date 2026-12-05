@@ -5,7 +5,7 @@
 | Area | PASS | DIAGNOSTIC | INCONCLUSIVE | FAIL |
 | --- | --- | --- | --- | --- |
 | Allen–Cahn notebook | 49 | 2 | 0 | 0 |
-| Frozen tests | 706 | 56 | 0 | 0 |
+| Frozen tests | 723 | 56 | 0 | 0 |
 
 **PASS** meets the gate. **DIAGNOSTIC** is descriptive. **INCONCLUSIVE** leaves the signal or resolution unresolved. **FAIL** misses the gate.
 
@@ -13,7 +13,13 @@
 
 The paired bootstrap resamples shared paths. [Higham (2001)](https://doi.org/10.1137/S0036144500378302) and [Giles (2008)](https://doi.org/10.1287/opre.1070.0496) give discretisation background. [physverify 0.10](https://github.com/rcgiri-physics/physverify/issues/120) cross-checks independent levels with coupled references.
 
-Strong orders use path RMS (L²). Mean absolute error shares the asymptotic order and may give lower coarse-step slopes.
+Strong orders use path RMS (L²). Mean absolute error can give lower coarse-step slopes.
+
+??? info "Acceptance rule"
+
+    An opt-in option may merge with only **DIAGNOSTIC** stochastic-order evidence if defaults and all 86 fingerprints are unchanged, the exact implementation and exact-limit gates pass, a deterministic order gate against a closed form passes, and the documentation states that no theorem gives the option's stochastic rate.
+
+    Use bitwise gates only where both sides run the same code path. For different code paths, use a pre-registered round-off bound.
 
 At equal path count and confidence, coupling narrowed additive Allen–Cahn intervals roughly 3×. Other widths changed little. [Three order rows](validation_evidence.csv)
 
@@ -139,6 +145,10 @@ At equal path count and confidence, coupling narrowed additive Allen–Cahn inte
 
     Executed commit `d7c6f048b0edb0653ef47738c08d9d8e332ba511` · executed library tree `d7d2186a222ba040bda95aba486e105e8dae7656` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.5.0.dev0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.
 
+    The appended Allen–Cahn norm-taming rows were executed separately.
+
+    Executed commit `3a45826855e024b4e03d4f746bf23cf1c816aa7e` · executed library tree `d97a001fd0ce6e3a45a3c25386f844a3338cea64` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.5.0.dev0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.
+
 ??? example "Frozen tests by module"
 
     | Module | PASS | DIAGNOSTIC | INCONCLUSIVE | FAIL |
@@ -170,15 +180,16 @@ At equal path count and confidence, coupling narrowed additive Allen–Cahn inte
     | test_exact_multiplicative_reference | 5 | 0 | 0 | 0 |
     | test_multiplicative_wagner_platen | 13 | 1 | 0 | 0 |
     | test_multiplicative_erkm | 12 | 3 | 0 | 0 |
-    | test_gaussian_laws | 8 | 0 | 0 | 0 |
     | test_increment_trace | 16 | 4 | 0 | 0 |
+    | test_gaussian_laws | 8 | 0 | 0 | 0 |
     | test_gaussian_mixing | 2 | 0 | 0 | 0 |
-    | test_burgers_stationary_bias | 0 | 3 | 0 | 0 |
     | test_allen_cahn_gibbs | 7 | 1 | 0 | 0 |
     | test_gibbs_families | 4 | 13 | 0 | 0 |
+    | test_burgers_stationary_bias | 0 | 3 | 0 | 0 |
     | test_mlmc | 2 | 2 | 0 | 0 |
     | test_adaptive | 4 | 0 | 0 | 0 |
     | test_adaptive_gather | 8 | 0 | 0 | 0 |
     | test_adaptive_direct | 10 | 5 | 0 | 0 |
+    | test_allen_cahn_norm_taming | 17 | 0 | 0 | 0 |
 
 The CSV preserves each pytest node id. An em dash records empty output.

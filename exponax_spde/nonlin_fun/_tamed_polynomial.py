@@ -77,15 +77,21 @@ class _NormTamedPolynomialNonlinearFun(TamedPolynomialNonlinearFun):
     """Rescale the post-dealiased drift by its physical grid norm."""
 
     cell_volume: float
+    weights: Array
 
     def __init__(self, *args, cell_volume, **kwargs):
         super().__init__(*args, use_taming=False, **kwargs)
         self.cell_volume = cell_volume
+        n = self.num_points
+        weights = jnp.full(n // 2 + 1, 2).at[0].set(1)
+        self.weights = weights if n % 2 else weights.at[-1].set(1)
 
     def __call__(self, u_hat):
         projected = super().__call__(u_hat)
-        drift = self.ifft(projected)
-        square = self.cell_volume * jnp.sum(drift**2)
+        # Parseval for an unnormalised RFFT has one inverse grid-size factor.
+        power = projected.real**2 + projected.imag**2
+        scale = self.cell_volume / self.num_points**self.num_spatial_dims
+        square = scale * jnp.sum(self.weights * power)
         # Avoid the singular derivative of sqrt at zero drift.
         norm = jnp.where(square == 0, 0, jnp.sqrt(jnp.where(square == 0, 1, square)))
         return projected / (1 + self.dt * norm)

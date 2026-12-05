@@ -49,6 +49,7 @@ TEST_FILES = (
     "test_adaptive.py",
     "test_adaptive_gather.py",
     "test_adaptive_direct.py",
+    "test_allen_cahn_norm_taming.py",
 )
 DIAGNOSTICS = {
     "test_direct_geometric_control",
@@ -172,8 +173,19 @@ def write_summary(
         "[physverify 0.10](https://github.com/rcgiri-physics/physverify/issues/120) "
         "cross-checks independent levels with coupled references.",
         "",
-        "Strong orders use path RMS (L²). Mean absolute error shares the "
-        "asymptotic order and may give lower coarse-step slopes.",
+        "Strong orders use path RMS (L²). Mean absolute error can give "
+        "lower coarse-step slopes.",
+        "",
+        '??? info "Acceptance rule"',
+        "",
+        "    An opt-in option may merge with only **DIAGNOSTIC** stochastic-order "
+        "evidence if defaults and all 86 fingerprints are unchanged, the exact "
+        "implementation and exact-limit gates pass, a deterministic order gate "
+        "against a closed form passes, and the documentation states that no "
+        "theorem gives the option's stochastic rate.",
+        "",
+        "    Use bitwise gates only where both sides run the same code path. "
+        "For different code paths, use a pre-registered round-off bound.",
         "",
         "At equal path count and confidence, coupling narrowed additive Allen–Cahn "
         "intervals roughly 3×. Other widths changed little. "
