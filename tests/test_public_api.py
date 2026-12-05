@@ -64,7 +64,14 @@ ROOT_API = [
         ),
         (
             spde.experimental,
-            ["AdaptiveRolloutResult", "MLMCResult", "adaptive_rollout", "mlmc"],
+            [
+                "AdaptiveRolloutResult",
+                "MLMCResult",
+                "StochasticGenericStepper",
+                "adaptive_rollout",
+                "mlmc",
+                "wrap_additive",
+            ],
         ),
         (spde.nonlin_fun, ["TamedPolynomialNonlinearFun"]),
     ],

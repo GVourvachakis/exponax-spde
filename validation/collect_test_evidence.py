@@ -184,8 +184,18 @@ def write_summary(
         "against a closed form passes, and the documentation states that no "
         "theorem gives the option's stochastic rate.",
         "",
-        "    Use bitwise gates only where both sides run the same code path. "
-        "For different code paths, use a pre-registered round-off bound.",
+        "    Upstream bit-parity contracts, including the zero-noise contract in "
+        "AGENTS.md, deliberately call the same upstream code and add an exact "
+        "zero or bypass the noise. Keep these checks bitwise.",
+        "",
+        "    New comparisons of independently assembled computations use a "
+        "pre-registered round-off bound. Existing exact comparisons of distinct "
+        "implementations are grandfathered while they pass. If one fails after "
+        "a dependency or compiler change, use its pre-registered fallback from "
+        "the [exact-gate audit](https://github.com/GVourvachakis/exponax-spde/"
+        "blob/main/validation/exact_gate_audit.csv) and record the old miss as "
+        "**DIAGNOSTIC** `FAIL, specification error`, not a regression. "
+        "The fallback itself must pass.",
         "",
         "At equal path count and confidence, coupling narrowed additive Allen–Cahn "
         "intervals roughly 3×. Other widths changed little. "
