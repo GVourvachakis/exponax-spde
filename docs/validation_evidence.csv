@@ -1117,3 +1117,34 @@ Frozen tests,test_cole_hopf_exact_diagonal_noise_control,PASS,"exact multiplicat
 log factor mean=-1.00550299, known-mean power=2.04943737
 mean z=-0.249036878, p=0.803332255, RSE=0.0222486568
 power z=1.11863988, p=0.264035305, RSE=0.0224584312",tests/test_stochastic/test_cole_hopf.py::test_cole_hopf_exact_diagonal_noise_control
+Frozen tests,test_zero_noise_bitwise_parity[1-1],PASS,Both presets and the general Gray–Scott split: bitwise equal.,tests/test_stochastic/test_reaction_diffusion_system.py::test_zero_noise_bitwise_parity[1-1]
+Frozen tests,test_zero_noise_bitwise_parity[1-2],PASS,Both presets and the general Gray–Scott split: bitwise equal.,tests/test_stochastic/test_reaction_diffusion_system.py::test_zero_noise_bitwise_parity[1-2]
+Frozen tests,test_zero_noise_bitwise_parity[1-3],PASS,Both presets and the general Gray–Scott split: bitwise equal.,tests/test_stochastic/test_reaction_diffusion_system.py::test_zero_noise_bitwise_parity[1-3]
+Frozen tests,test_zero_noise_bitwise_parity[1-4],PASS,Both presets and the general Gray–Scott split: bitwise equal.,tests/test_stochastic/test_reaction_diffusion_system.py::test_zero_noise_bitwise_parity[1-4]
+Frozen tests,test_zero_noise_bitwise_parity[2-1],PASS,Both presets and the general Gray–Scott split: bitwise equal.,tests/test_stochastic/test_reaction_diffusion_system.py::test_zero_noise_bitwise_parity[2-1]
+Frozen tests,test_zero_noise_bitwise_parity[2-2],PASS,Both presets and the general Gray–Scott split: bitwise equal.,tests/test_stochastic/test_reaction_diffusion_system.py::test_zero_noise_bitwise_parity[2-2]
+Frozen tests,test_zero_noise_bitwise_parity[2-3],PASS,Both presets and the general Gray–Scott split: bitwise equal.,tests/test_stochastic/test_reaction_diffusion_system.py::test_zero_noise_bitwise_parity[2-3]
+Frozen tests,test_zero_noise_bitwise_parity[2-4],PASS,Both presets and the general Gray–Scott split: bitwise equal.,tests/test_stochastic/test_reaction_diffusion_system.py::test_zero_noise_bitwise_parity[2-4]
+Frozen tests,test_zero_noise_bitwise_parity[3-2],PASS,Both presets and the general Gray–Scott split: bitwise equal.,tests/test_stochastic/test_reaction_diffusion_system.py::test_zero_noise_bitwise_parity[3-2]
+Frozen tests,test_supplied_increment_oracle[1],PASS,"StochasticGrayScott: relative error 1.543e-16.
+StochasticFisherKPP: relative error 7.578e-17.",tests/test_stochastic/test_reaction_diffusion_system.py::test_supplied_increment_oracle[1]
+Frozen tests,test_supplied_increment_oracle[2],PASS,"StochasticGrayScott: relative error 1.543e-16.
+StochasticFisherKPP: relative error 1.516e-16.",tests/test_stochastic/test_reaction_diffusion_system.py::test_supplied_increment_oracle[2]
+Frozen tests,test_kick_covariance[0-1-6-mean0-False-False],PASS,"Modal family: 16 comparisons, max |z|=1.5323, max RSE=1.577%.",tests/test_stochastic/test_reaction_diffusion_system.py::test_kick_covariance[0-1-6-mean0-False-False]
+Frozen tests,test_kick_covariance[1-1-7-mean1-False-False],PASS,"Modal family: 21 comparisons, max |z|=1.4731, max RSE=1.588%.",tests/test_stochastic/test_reaction_diffusion_system.py::test_kick_covariance[1-1-7-mean1-False-False]
+Frozen tests,test_kick_covariance[2-2-6-mean2-False-False],PASS,"Modal family: 14 comparisons, max |z|=1.6438, max RSE=1.581%.",tests/test_stochastic/test_reaction_diffusion_system.py::test_kick_covariance[2-2-6-mean2-False-False]
+Frozen tests,test_kick_covariance[3-1-6-mean3-True-False],PASS,"Modal family: 13 comparisons, max |z|=2.2382, max RSE=1.602%.",tests/test_stochastic/test_reaction_diffusion_system.py::test_kick_covariance[3-1-6-mean3-True-False]
+Frozen tests,test_kick_covariance[4-1-6-mean4-False-True],PASS,"Modal family: 16 comparisons, max |z|=1.2795, max RSE=1.605%.",tests/test_stochastic/test_reaction_diffusion_system.py::test_kick_covariance[4-1-6-mean4-False-True]
+Frozen tests,test_2d_kick_structure_float32_and_float64[False],PASS,scale=9.59692; conjugacy 1.335e-15 (1.391e-16 relative); self imaginary 3.593e-16 (3.744e-17 relative); zero factors exact.,tests/test_stochastic/test_reaction_diffusion_system.py::test_2d_kick_structure_float32_and_float64[False]
+Frozen tests,test_2d_kick_structure_float32_and_float64[True],PASS,scale=8.38169; conjugacy 1.776e-15 (2.119e-16 relative); self imaginary 5.746e-16 (6.855e-17 relative); zero factors exact.,tests/test_stochastic/test_reaction_diffusion_system.py::test_2d_kick_structure_float32_and_float64[True]
+Frozen tests,test_deterministic_factor_rank[False-2],PASS,"k=0: factor rank 1, singular values [5.62889455e-01 5.55398340e-18].
+k=1: factor rank 2, singular values [0.44949984 0.00202129].",tests/test_stochastic/test_reaction_diffusion_system.py::test_deterministic_factor_rank[False-2]
+Frozen tests,test_deterministic_factor_rank[True-2],PASS,"k=0: factor rank 1, singular values [5.62889455e-01 1.26232034e-17].
+k=1: factor rank 1, singular values [4.46181385e-01 3.39439084e-17].",tests/test_stochastic/test_reaction_diffusion_system.py::test_deterministic_factor_rank[True-2]
+Frozen tests,test_deterministic_factor_rank[False-3],PASS,"k=0: factor rank 1, singular values [6.89395974e-01 6.12418904e-17 4.35755133e-17].
+k=1: factor rank 3, singular values [5.53257564e-01 3.09263202e-03 4.66636718e-06].",tests/test_stochastic/test_reaction_diffusion_system.py::test_deterministic_factor_rank[False-3]
+Frozen tests,test_linear_modal_laws[False],PASS,"Modal family: 16 comparisons, max |z|=1.1047, max RSE=1.615%.",tests/test_stochastic/test_reaction_diffusion_system.py::test_linear_modal_laws[False]
+Frozen tests,test_linear_modal_laws[True],PASS,"Modal family: 16 comparisons, max |z|=1.7243, max RSE=1.592%.",tests/test_stochastic/test_reaction_diffusion_system.py::test_linear_modal_laws[True]
+Frozen tests,test_coarse_fine_replay_and_consumers,PASS,Two-step linear path coarsening: normwise 2.910e-16.,tests/test_stochastic/test_reaction_diffusion_system.py::test_coarse_fine_replay_and_consumers
+Frozen tests,test_validate_noise_parameters_and_screen,PASS,"Regularity boundary, conservative shift, silent inactive channels.",tests/test_stochastic/test_reaction_diffusion_system.py::test_validate_noise_parameters_and_screen
+Frozen tests,test_grayscott_coupled_refinement_diagnostic,DIAGNOSTIC,"DIAGNOSTIC RMS [0.0011906450349488686, 0.0005792826209281645, 0.00027258015903738447, 0.0001214957978167338], SE [1.8115907318640208e-05, 9.07685344429504e-06, 4.067770084300279e-06, 1.7906724651617327e-06], fit 1.0966, local [1.0394040805540907, 1.0875868303586476, 1.1657741368674017].",tests/test_stochastic/test_reaction_diffusion_system.py::test_grayscott_coupled_refinement_diagnostic
