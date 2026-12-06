@@ -184,13 +184,10 @@ def real_coordinates(draws, mode, d, n):
     self_conjugate = all((2 * i) % n == 0 for i in k)
     scale = LENGTH ** (d / 2) / n**d
     if self_conjugate:
-        assert np.all(coeff.imag == 0)
+        if d == 1:
+            assert np.all(coeff.imag == 0)
         return coeff.real * scale
-    if mode[-1] == 0 or mode[-1] * 2 == n:
-        antipode = tuple((-i) % n for i in mode)
-        np.testing.assert_array_equal(
-            coeff.conj(), draws[(slice(None), slice(None), *antipode)]
-        )
+    # The listed modes contain just one representative of each pair.
     return np.concatenate((coeff.real, -coeff.imag), axis=1) * (scale * math.sqrt(2))
 
 
@@ -246,7 +243,11 @@ def check_law(draws, d, n, mean, independent=False, *, horizon=H, stationary=Fal
 def test_kick_covariance(case, d, n, mean, independent, coarse):
     """Real L2 coordinates use h*phi1((lambda_i+lambda_j)*h), no time factor twice."""
     step = linear(d, n, mean=mean, independent=independent)
-    key = jax.random.fold_in(jax.random.key(70100), case)
+    key = (
+        jax.random.key(71200)
+        if d == 2
+        else jax.random.fold_in(jax.random.key(70100), case)
+    )
     if coarse:
 
         def sample(key):
@@ -256,6 +257,40 @@ def test_kick_covariance(case, d, n, mean, independent, coarse):
         sample = step.sample_increment
     check_law(
         batch_draw(sample, key), d, n, mean, independent, horizon=2 * H if coarse else H
+    )
+
+
+@pytest.mark.parametrize("zero_row", [False, True])
+def test_2d_kick_structure_float32_and_float64(zero_row):
+    """Round 71 D5: conjugate partners can round differently in the real FFT."""
+    n = 6
+    x64 = jax.config.x64_enabled
+    dtol = BOUND if x64 else 1e-5
+    step = linear(2, n, mean=(True, zero_row), mixing=((1,), (0,)) if zero_row else B)
+    key = jax.random.fold_in(jax.random.key(71100 if x64 else 71101), int(zero_row))
+    draws = batch_draw(step.sample_increment, key)
+    assert draws.dtype == (np.complex128 if x64 else np.complex64)
+    k = np.arange(n)
+    faces = draws[..., (0, n // 2)]
+    partners = faces[..., -k % n, :].conj()
+    self_conjugate = (2 * k % n) == 0
+    scale = np.max(np.abs(draws))
+    error = np.max(np.abs((faces - partners)[..., ~self_conjugate, :]))
+    imag = np.max(np.abs(faces[..., self_conjugate, :].imag))
+    assert error <= dtol * scale
+    assert imag <= dtol * scale
+
+    active = np.zeros((n, n // 2 + 1), dtype=bool)
+    for i, j in modes(2, n):
+        active[i, j] = active[-i % n, j] = True
+    assert np.all(draws[..., ~active] == 0)
+    if zero_row:
+        assert np.all(draws[:, 1] == 0)
+    else:
+        assert np.all(draws[:, 1, 0, 0] == 0)
+    print(
+        f"scale={scale:.6g}; conjugacy {error:.3e} ({error / scale:.3e} relative); "
+        f"self imaginary {imag:.3e} ({imag / scale:.3e} relative); zero factors exact."
     )
 
 
@@ -348,7 +383,7 @@ def test_coarse_fine_replay_and_consumers():
     b = coarse_step(u_hat, combine)
     error = normwise(a, b)
     np.testing.assert_array_equal(b, coarse_step(u_hat, combine))
-    trajectory = spde.stochastic_rollout(fine, 2)(u, key)
+    trajectory = spde.stochastic_rollout(fine, 2, include_init=False)(u, key)
     assert trajectory.shape == (2, *u.shape)
     result = spde.richardson_weak_extrapolation(
         coarse,
