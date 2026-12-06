@@ -58,6 +58,13 @@ float32 was 1.3–3.4× faster than float64 on the T4.
     in float64 and 8.11 × 10⁻⁷ in float32, with identical adaptive width counts,
     backstops and MLMC allocations.
 
+    With JAX 0.12.1, the three anchor configurations lower to the same
+    program under 0.4.0 and 0.5.0. Differences from the 0.4.0 table come
+    from the measurement script, inputs and runtime session, not from the
+    release.
+
+    In float64, the stiff adaptive rollout ran slower on the T4 than on the CPU.
+
     | Stepper | Grid, batch | CPU float64 | T4 float64 | CPU float32 | T4 float32 |
     | --- | --- | ---: | ---: | ---: | ---: |
     | Diffusion | 256^1, 64 | 76,359 | 436,234 | 184,992 | 1,239,633 |
