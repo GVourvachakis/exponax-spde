@@ -22,10 +22,15 @@
 | StochasticKuramotoSivashinsky | ETDRK 1–4, experimental ETDRK Taylor 2–4 | Reflected (even) | Switchable mean |
 | StochasticKuramotoSivashinskyConservative | ETDRK 1–4, experimental ETDRK Taylor 2–4 | Reflected (odd) | Switchable mean |
 | StochasticReactionDiffusion | ETDRK 1–4, experimental EWP and EWP OU, experimental ETDRK Taylor 2–4 | — | Switchable mean |
+| StochasticReactionDiffusionSystem | ETDRK 1–4 (experimental) | — | Switchable mean, independent or correlated channels |
+| StochasticGrayScott | ETDRK 1–4 (experimental) | — | Switchable mean, independent or correlated channels |
+| StochasticFisherKPP | ETDRK 1–4 (experimental) | — | Switchable mean |
 | StochasticCahnHilliard | ETDRK 1–4, experimental ETDRK Taylor 2–4 | Reflected (even/odd), Bounded Neumann, Bounded Dirichlet | DC unforced |
 | StochasticSwiftHohenberg | ETDRK 1–4, experimental ETDRK Taylor 2–4 | Reflected (even/odd), Bounded Neumann, Bounded Dirichlet | Switchable mean |
 | StochasticNavierStokesVorticity | ETDRK 1–4, experimental ETDRK Taylor 2–4 | — | DC unforced |
 | StochasticKolmogorovFlowVorticity | ETDRK 1–4, experimental ETDRK Taylor 2–4 | — | DC unforced |
+
+**New in 0.6.0 (unreleased):** the reaction system, Gray–Scott and Fisher–KPP rows.
 
 Reflection and bounded grids use additive noise. Bounded grids are cell-centred.
 Odd Swift–Hohenberg requires an odd polynomial. Allen–Cahn Lie and Strang

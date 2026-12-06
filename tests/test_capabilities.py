@@ -13,6 +13,7 @@ from validation.collect_capabilities import (
     DOMAINS,
     FEATURES,
     STEPPERS,
+    SYSTEM_CHANNELS,
     TAYLOR,
     domain_case,
     feature_case,
@@ -22,6 +23,8 @@ from validation.collect_capabilities import (
 
 
 def _reaction_defaults(cls):
+    if cls is spde.StochasticReactionDiffusionSystem:
+        return {"reaction": jnp.sin, "diffusivity": (0.01,) * SYSTEM_CHANNELS[cls]}
     return {"reaction": jnp.sin} if cls is spde.StochasticReactionDiffusion else {}
 
 
@@ -72,7 +75,8 @@ def test_stepper_domain(cls, d, domain):
     constructor, options = domain_case(cls, domain)
     if constructor is None:
         if domain == "Reflected":
-            with pytest.raises(ValueError, match="noise_symmetry"):
+            error = TypeError if cls in SYSTEM_CHANNELS else ValueError
+            with pytest.raises(error, match="noise_symmetry"):
                 cls(
                     d,
                     2 * np.pi,
