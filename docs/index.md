@@ -6,7 +6,7 @@ Build and verify stochastic PDE simulations with JAX. exponax-spde adds Gaussian
 
 ## Install
 
-The development branch supports Python 3.12–3.14.
+Install the 0.5.0 release from PyPI. It supports Python 3.12–3.14.
 
 ```bash
 pip install exponax-spde
