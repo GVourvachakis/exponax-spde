@@ -156,24 +156,25 @@ class StochasticReactionDiffusionSystem(eqx.Module):
     stochastic order or preserve non-negative concentrations.
 
     Args:
-        num_spatial_dims: Number of spatial dimensions, from 1 to 3.
-        domain_extent: Periodic side length.
-        num_points: Number of points per axis.
-        dt: Positive step size.
-        diffusivity: Non-negative diffusion coefficient per channel.
-        reaction: Pure JAX pointwise map on channel-first arrays, with the
+        num_spatial_dims (int): Number of spatial dimensions, from 1 to 3.
+        domain_extent (float): Periodic side length.
+        num_points (int): Number of points per axis.
+        dt (float): Positive step size.
+        diffusivity (array-like): Non-negative diffusion coefficient per channel.
+        reaction (Callable): Pure JAX pointwise map on channel-first arrays, with the
             same input and output shape and dtype. Construct outside JAX transforms.
-        first_order_coefficient: Per-channel linear reaction coefficients,
+        first_order_coefficient (array-like or None): Per-channel linear coefficients,
             zero if omitted.
-        order: Deterministic ETDRK order, from 1 to 4.
-        dealiasing_fraction: Mask for the reaction only, or None to disable.
-        sigma: Independent noise amplitude per channel (0.1 each by default).
-        mean_noise: Whether to force DC in each channel. A bool applies to all.
-        noise_alpha: Matérn exponent per channel (1 each by default).
-        noise_spectrum: Per-channel spectra, or one shared spectrum with
+        order (int): Deterministic ETDRK order, from 1 to 4.
+        dealiasing_fraction (float or None): Mask for the reaction only.
+        sigma (array-like or None): Independent amplitude per channel (0.1 each).
+        mean_noise (bool or array-like): Whether to force DC in each channel.
+            A bool applies to all channels.
+        noise_alpha (array-like or None): Matérn exponent per channel (1 each).
+        noise_spectrum (Spectrum, sequence or None): Per-channel spectra, or one with
             noise_factor. Excludes noise_alpha.
-        noise_factor: Real channel-by-driver matrix. Requires one shared spectrum
-            and excludes sigma and noise_alpha. May be rank deficient.
+        noise_factor (array-like or None): Real channel-by-driver matrix with one
+            shared spectrum. Excludes sigma and noise_alpha. May be rank deficient.
     """
 
     _deterministic: eqx.Module
