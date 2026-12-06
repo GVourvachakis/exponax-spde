@@ -15,6 +15,11 @@ from ._navier_stokes import (
     StochasticNavierStokesVorticity,
 )
 from ._reaction_diffusion import StochasticReactionDiffusion
+from ._reaction_diffusion_system import (
+    StochasticFisherKPP,
+    StochasticGrayScott,
+    StochasticReactionDiffusionSystem,
+)
 from ._swift_hohenberg import StochasticSwiftHohenberg
 
 __all__ = [
@@ -23,11 +28,14 @@ __all__ = [
     "StochasticBurgers",
     "StochasticCahnHilliard",
     "StochasticDiffusion",
+    "StochasticFisherKPP",
+    "StochasticGrayScott",
     "StochasticKolmogorovFlowVorticity",
     "StochasticKuramotoSivashinsky",
     "StochasticKuramotoSivashinskyConservative",
     "StochasticNavierStokesVorticity",
     "StochasticReactionDiffusion",
+    "StochasticReactionDiffusionSystem",
     "StochasticSwiftHohenberg",
     "StochasticVectorBurgers",
     "phi1",
