@@ -45,6 +45,33 @@ float32 was 1.3–3.4× faster than float64 on the T4.
 
 [Benchmark conditions and numerical checks (#113)](https://github.com/GVourvachakis/exponax-spde/issues/113).
 
+??? example "0.5.0 additions"
+
+    NVIDIA T4, CUDA 12.9 libraries, driver 580.82.07, JAX 0.12.1, 2026-12-06.
+    Rates are member steps/s on the T4 and a 2.00 GHz Intel Xeon CPU (two logical
+    CPUs) in the same runtime. Each fixed-step value is the median of seven
+    30-step samples after JIT warm-up, timed with device synchronisation.
+    The stiff adaptive case uses the same sampling procedure but counts its
+    actual member steps (10 per rollout, with one backstop) over the fixed horizon.
+
+    All 23 cases matched CPU–T4 with maximum normwise differences below 1.06 × 10⁻¹⁵
+    in float64 and 8.11 × 10⁻⁷ in float32, with identical adaptive width counts,
+    backstops and MLMC allocations.
+
+    | Stepper | Grid, batch | CPU float64 | T4 float64 | CPU float32 | T4 float32 |
+    | --- | --- | ---: | ---: | ---: | ---: |
+    | Diffusion | 256^1, 64 | 76,359 | 436,234 | 184,992 | 1,239,633 |
+    | Allen–Cahn | 64^2, 16 | 5,748 | 18,610 | 9,194 | 103,795 |
+    | Bounded Cahn–Hilliard | 64^2, 16 | 2,599 | 13,667 | 3,431 | 74,615 |
+    | Allen–Cahn (norm taming) | 64^2, 16 | 5,541 | 19,892 | 9,125 | 98,956 |
+    | Reaction–diffusion (EWP–OU) | 256^1, 64 | 37,179 | 148,997 | 59,221 | 479,483 |
+    | Wrapped polynomial (ETDRK2) | 255^1, 64 | 39,328 | 98,668 | 104,738 | 342,744 |
+    | Burgers (Taylor ETDRK2) | 256^1, 64 | 35,495 | 130,570 | 49,292 | 393,623 |
+    | Allen–Cahn (Milstein) | 32^2, 16 | 13,406 | 30,721 | 22,200 | 86,025 |
+    | Allen–Cahn (increment-trace EWP) | 32^2, 16 | 5,854 | 19,333 | 9,608 | 40,548 |
+    | Allen–Cahn (unmasked ERKM1.5) | 32^2, 16 | 5,058 | 16,846 | 7,565 | 32,405 |
+    | Stiff adaptive Allen–Cahn | 256^1, 32 | 54,409 | 32,969 | 61,336 | 151,822 |
+
 ## CPU work–precision for additive schemes
 
 The CPU run used AMD Ryzen 7 5800H with Radeon Graphics, 16 schedulable logical CPUs, JAX 0.12.1, float64. Each time is the median of seven

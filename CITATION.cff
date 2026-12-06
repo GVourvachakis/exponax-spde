@@ -6,8 +6,8 @@ authors:
   - given-names: Georgios
     family-names: Vourvachakis
     orcid: "https://orcid.org/0009-0003-4940-4508"
-version: "0.4.0"
-date-released: "2026-11-30"
+version: "0.5.0"
+date-released: "2026-12-06"
 license: MIT
 repository-code: "https://github.com/GVourvachakis/exponax-spde"
 identifiers:
@@ -25,6 +25,10 @@ keywords:
   - Fourier spectral methods
   - discrete cosine and sine transforms
   - exponential integrators
+  - exponential Wagner–Platen methods
+  - multiplicative noise
+  - adaptive time stepping
+  - multilevel Monte Carlo
   - JAX
 abstract: >-
   exponax-spde adds Gaussian stochastic forcing to the Fourier pseudo-spectral
@@ -37,9 +41,14 @@ abstract: >-
   Swift–Hohenberg. Additive noise is sampled as exact stochastic convolutions
   of the linear part with Matérn, band-limited, conservative or explicit-mode
   spectra; vector Burgers uses gradient noise, and Allen–Cahn also supports
-  multiplicative noise. Keyed rollouts, coupled increments, Richardson
-  extrapolation and ensemble diagnostics support reproducible convergence
-  and validation studies.
+  multiplicative noise. Version 0.5 adds directional Fourier forcing,
+  stochastic Taylor corrections for smooth, unreflected periodic additive
+  forcing, higher-order periodic multiplicative Allen–Cahn schemes and
+  optional norm taming. Experimental interfaces provide scalar additive
+  reaction–diffusion, generic additive wrapping, adaptive Allen–Cahn
+  rollouts and multilevel Monte Carlo. Keyed rollouts, coupled increments,
+  Richardson extrapolation and ensemble diagnostics support reproducible
+  convergence and validation studies.
 references:
   - type: conference-paper
     title: "APEBench: A Benchmark for Autoregressive Neural Emulators of PDEs"
