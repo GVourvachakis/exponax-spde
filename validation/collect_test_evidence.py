@@ -53,6 +53,7 @@ TEST_FILES = (
     "test_generic_linear.py",
     "test_generic_polynomial.py",
     "test_cole_hopf.py",
+    "test_reaction_diffusion_system.py",
 )
 DIAGNOSTICS = {
     "test_direct_geometric_control",
@@ -74,6 +75,7 @@ DIAGNOSTICS = {
     "test_gibbs_historical_pair_diagnostic",
     "test_gibbs_coupled_bias_diagnostic",
     "test_polynomial_coupled_strong_diagnostic",
+    "test_grayscott_coupled_refinement_diagnostic",
 }
 
 

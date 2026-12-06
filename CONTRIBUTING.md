@@ -40,6 +40,12 @@ Commits and Google-style docstrings. Use exponax's public API. The documented
 subclass hooks and nonlinear dispatch used by `exponax_spde.bounded` are the
 only exceptions described in [AGENTS.md](AGENTS.md).
 
+### Unreleased documentation
+
+Label pages and sections describing unreleased 0.6.0 features
+**New in 0.6.0 (unreleased)**. Keep installation instructions on the
+latest published PyPI release until 0.6.0 is released.
+
 ## Release checklist
 
 1. Confirm the version and dated entry in `CHANGELOG.md` match the release.

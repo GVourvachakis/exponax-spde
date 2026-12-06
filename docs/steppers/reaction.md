@@ -67,3 +67,40 @@ $$
 [Scheme details and tests](../higher_order_additive.md).
 
 ::: exponax_spde.StochasticReactionDiffusion
+
+## Multi-field reaction–diffusion
+
+**New in 0.6.0 (unreleased).** These APIs are experimental. The periodic system evolves channel-first arrays of shape `(channels, N, …, N)`. Its diagonal symbol represents $\nu_i\Delta u_i+a_i u_i$, with a user-supplied pointwise reaction coupling channels. The ETDRK order applies to the deterministic drift. The additive kick integrates the diagonal linear part exactly, not the nonlinear dynamics.
+
+- **Gray–Scott.** `feed_rate` is $f$, `kill_rate` is $k$, and the diffusion contrast is $\nu_1/\nu_2$. The stock split leaves $f(1-u)-uv^2$ and $uv^2-(f+k)v$ in the reaction. [Gray and Scott (1984)](https://doi.org/10.1016/0009-2509(84)87017-7).
+- **Fisher–KPP.** The stock split puts the linear growth $r$ in the propagator and $-ru^2$ in the reaction. The deterministic minimum planar front speed is $2\sqrt{\nu r}$ for $\nu,r>0$ on an unbounded line. It is not a prediction for the noisy periodic preset. Use one-element channel tuples.
+
+For independent forcing, pass per-channel `sigma` and either `noise_alpha` or `noise_spectrum`. For correlated forcing, pass a real channel-by-driver `noise_factor` and one shared `noise_spectrum`, without `sigma` or `noise_alpha`. Mean forcing defaults to off for each channel.
+
+```python
+import exponax_spde as spde
+from exponax_spde.noise import Matern
+
+step = spde.StochasticGrayScott(
+    2,
+    1.0,
+    64,
+    0.1,
+    noise_factor=((0.03,), (-0.02,)),
+    noise_spectrum=Matern(2.0),
+    mean_noise=(False, False),
+)
+```
+
+For each real orthonormal Fourier coordinate, the kick covariance is
+$C_{ij}=Q_{ij} h\varphi_1(h(\lambda_i+\lambda_j))$, where $Q$ is the modal input covariance. Replay uses one joint raw-rFFT increment. Coarsening sums kicks with their corresponding channel propagators.
+
+For Matérn forcing with positive diffusivity, a positive linear regularity margin requires $\alpha>d/2-1$. With no diffusion it requires $\alpha>d/2$. Conservative forcing lowers the effective $\alpha$ by one. The warning is a regularity screen, not a nonlinear continuum convergence result. Additive forcing does **not** preserve nonnegative concentrations. Nothing is clipped.
+
+[Verification tests](../../tests/test_stochastic/test_reaction_diffusion_system.py) · [Noise normalisation](../noise_model.md)
+
+::: exponax_spde.StochasticReactionDiffusionSystem
+
+::: exponax_spde.StochasticGrayScott
+
+::: exponax_spde.StochasticFisherKPP

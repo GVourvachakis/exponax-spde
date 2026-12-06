@@ -183,6 +183,75 @@ StochasticReactionDiffusion,Domain,Periodic,True
 StochasticReactionDiffusion,Domain,Reflected,False
 StochasticReactionDiffusion,Domain,Bounded Neumann,False
 StochasticReactionDiffusion,Domain,Bounded Dirichlet,False
+StochasticReactionDiffusionSystem,Feature,Order 1,True
+StochasticReactionDiffusionSystem,Feature,Order 2,True
+StochasticReactionDiffusionSystem,Feature,Order 3,True
+StochasticReactionDiffusionSystem,Feature,Order 4,True
+StochasticReactionDiffusionSystem,Feature,Taming,False
+StochasticReactionDiffusionSystem,Feature,Lie,False
+StochasticReactionDiffusionSystem,Feature,Strang,False
+StochasticReactionDiffusionSystem,Feature,Complex symbol,False
+StochasticReactionDiffusionSystem,Feature,ETDRK Taylor,False
+StochasticReactionDiffusionSystem,Feature,Additive,True
+StochasticReactionDiffusionSystem,Feature,Multiplicative EM,False
+StochasticReactionDiffusionSystem,Feature,Milstein,False
+StochasticReactionDiffusionSystem,Feature,Matérn,True
+StochasticReactionDiffusionSystem,Feature,Band,True
+StochasticReactionDiffusionSystem,Feature,Conservative,True
+StochasticReactionDiffusionSystem,Feature,Modes,True
+StochasticReactionDiffusionSystem,Feature,Mean switch,True
+StochasticReactionDiffusionSystem,Feature,Even,False
+StochasticReactionDiffusionSystem,Feature,Odd,False
+StochasticReactionDiffusionSystem,Domain,Periodic,True
+StochasticReactionDiffusionSystem,Domain,Reflected,False
+StochasticReactionDiffusionSystem,Domain,Bounded Neumann,False
+StochasticReactionDiffusionSystem,Domain,Bounded Dirichlet,False
+StochasticGrayScott,Feature,Order 1,True
+StochasticGrayScott,Feature,Order 2,True
+StochasticGrayScott,Feature,Order 3,True
+StochasticGrayScott,Feature,Order 4,True
+StochasticGrayScott,Feature,Taming,False
+StochasticGrayScott,Feature,Lie,False
+StochasticGrayScott,Feature,Strang,False
+StochasticGrayScott,Feature,Complex symbol,False
+StochasticGrayScott,Feature,ETDRK Taylor,False
+StochasticGrayScott,Feature,Additive,True
+StochasticGrayScott,Feature,Multiplicative EM,False
+StochasticGrayScott,Feature,Milstein,False
+StochasticGrayScott,Feature,Matérn,True
+StochasticGrayScott,Feature,Band,True
+StochasticGrayScott,Feature,Conservative,True
+StochasticGrayScott,Feature,Modes,True
+StochasticGrayScott,Feature,Mean switch,True
+StochasticGrayScott,Feature,Even,False
+StochasticGrayScott,Feature,Odd,False
+StochasticGrayScott,Domain,Periodic,True
+StochasticGrayScott,Domain,Reflected,False
+StochasticGrayScott,Domain,Bounded Neumann,False
+StochasticGrayScott,Domain,Bounded Dirichlet,False
+StochasticFisherKPP,Feature,Order 1,True
+StochasticFisherKPP,Feature,Order 2,True
+StochasticFisherKPP,Feature,Order 3,True
+StochasticFisherKPP,Feature,Order 4,True
+StochasticFisherKPP,Feature,Taming,False
+StochasticFisherKPP,Feature,Lie,False
+StochasticFisherKPP,Feature,Strang,False
+StochasticFisherKPP,Feature,Complex symbol,False
+StochasticFisherKPP,Feature,ETDRK Taylor,False
+StochasticFisherKPP,Feature,Additive,True
+StochasticFisherKPP,Feature,Multiplicative EM,False
+StochasticFisherKPP,Feature,Milstein,False
+StochasticFisherKPP,Feature,Matérn,True
+StochasticFisherKPP,Feature,Band,True
+StochasticFisherKPP,Feature,Conservative,True
+StochasticFisherKPP,Feature,Modes,True
+StochasticFisherKPP,Feature,Mean switch,True
+StochasticFisherKPP,Feature,Even,False
+StochasticFisherKPP,Feature,Odd,False
+StochasticFisherKPP,Domain,Periodic,True
+StochasticFisherKPP,Domain,Reflected,False
+StochasticFisherKPP,Domain,Bounded Neumann,False
+StochasticFisherKPP,Domain,Bounded Dirichlet,False
 StochasticCahnHilliard,Feature,Order 1,True
 StochasticCahnHilliard,Feature,Order 2,True
 StochasticCahnHilliard,Feature,Order 3,True

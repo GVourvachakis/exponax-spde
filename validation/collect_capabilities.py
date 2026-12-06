@@ -6,6 +6,12 @@ from pathlib import Path
 import exponax_spde as spde
 from exponax_spde.noise import Band, Conservative, Matern, Modes
 
+SYSTEM_CHANNELS = {
+    spde.StochasticReactionDiffusionSystem: 2,
+    spde.StochasticGrayScott: 2,
+    spde.StochasticFisherKPP: 1,
+}
+
 STEPPERS = (
     (spde.StochasticAllenCahn, 1),
     (spde.StochasticDiffusion, 1),
@@ -15,6 +21,9 @@ STEPPERS = (
     (spde.StochasticKuramotoSivashinsky, 1),
     (spde.StochasticKuramotoSivashinskyConservative, 1),
     (spde.StochasticReactionDiffusion, 1),
+    (spde.StochasticReactionDiffusionSystem, 1),
+    (spde.StochasticGrayScott, 1),
+    (spde.StochasticFisherKPP, 1),
     (spde.StochasticCahnHilliard, 1),
     (spde.StochasticSwiftHohenberg, 1),
     (spde.StochasticNavierStokesVorticity, 2),
@@ -134,7 +143,10 @@ def feature_case(cls, d, feature):
         "Conservative": Conservative(Matern(8.0 if vector else 2.0)),
         "Modes": Modes([(1,) * d]),
     }
-    return True, {"noise_spectrum": spectra[feature]}
+    spectrum = spectra[feature]
+    if cls in SYSTEM_CHANNELS:
+        spectrum = (spectrum,) * SYSTEM_CHANNELS[cls]
+    return True, {"noise_spectrum": spectrum}
 
 
 def render():
@@ -168,6 +180,8 @@ def render():
             drift += ", taming, Lie and Strang"
         if cls is spde.StochasticReactionDiffusion:
             drift += ", experimental EWP and EWP OU"
+        if cls in SYSTEM_CHANNELS:
+            drift += " (experimental)"
         if "ETDRK Taylor" in available:
             drift += ", experimental ETDRK Taylor 2–4"
         if "Complex symbol" in available:
@@ -181,11 +195,16 @@ def render():
             noise += ", multiplicative Euler–Maruyama and Milstein"
         if cls is spde.StochasticVectorBurgers:
             noise += ", potential forcing"
+        if SYSTEM_CHANNELS.get(cls, 0) > 1:
+            noise += ", independent or correlated channels"
         lines.append(
             f"| {cls.__name__} | {drift} | {', '.join(domains) or '—'} | {noise} |"
         )
     lines.extend(
         (
+            "",
+            "**New in 0.6.0 (unreleased):** the reaction system, Gray–Scott and "
+            "Fisher–KPP rows.",
             "",
             "Reflection and bounded grids use additive noise. "
             "Bounded grids are cell-centred.",

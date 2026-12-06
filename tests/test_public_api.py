@@ -12,11 +12,14 @@ ROOT_API = [
     "StochasticBurgers",
     "StochasticCahnHilliard",
     "StochasticDiffusion",
+    "StochasticFisherKPP",
+    "StochasticGrayScott",
     "StochasticKolmogorovFlowVorticity",
     "StochasticKuramotoSivashinsky",
     "StochasticKuramotoSivashinskyConservative",
     "StochasticNavierStokesVorticity",
     "StochasticReactionDiffusion",
+    "StochasticReactionDiffusionSystem",
     "StochasticSwiftHohenberg",
     "StochasticVectorBurgers",
     "TamedPolynomialNonlinearFun",
@@ -52,11 +55,14 @@ ROOT_API = [
                 "StochasticBurgers",
                 "StochasticCahnHilliard",
                 "StochasticDiffusion",
+                "StochasticFisherKPP",
+                "StochasticGrayScott",
                 "StochasticKolmogorovFlowVorticity",
                 "StochasticKuramotoSivashinsky",
                 "StochasticKuramotoSivashinskyConservative",
                 "StochasticNavierStokesVorticity",
                 "StochasticReactionDiffusion",
+                "StochasticReactionDiffusionSystem",
                 "StochasticSwiftHohenberg",
                 "StochasticVectorBurgers",
                 "phi1",
@@ -119,7 +125,7 @@ def test_stochastic_classes_use_upstream_bases():
         spde.StochasticSwiftHohenberg, exponax.stepper.reaction.SwiftHohenberg
     )
     assert issubclass(spde.StochasticVectorBurgers, exponax.stepper.Burgers)
-    for name in ROOT_API[:11]:
+    for name in ROOT_API[:14]:
         assert getattr(spde, name) is getattr(spde.stepper, name)
     assert issubclass(
         spde.TamedPolynomialNonlinearFun, exponax.nonlin_fun.BaseNonlinearFun
