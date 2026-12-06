@@ -7,6 +7,7 @@ import exponax_spde as spde
 from exponax_spde.noise import Band, Conservative, Matern, Modes
 
 SYSTEM_CHANNELS = {
+    spde.StochasticBrusselator: 2,
     spde.StochasticReactionDiffusionSystem: 2,
     spde.StochasticGrayScott: 2,
     spde.StochasticFisherKPP: 1,
@@ -24,6 +25,7 @@ STEPPERS = (
     (spde.StochasticReactionDiffusionSystem, 1),
     (spde.StochasticGrayScott, 1),
     (spde.StochasticFisherKPP, 1),
+    (spde.StochasticBrusselator, 1),
     (spde.StochasticCahnHilliard, 1),
     (spde.StochasticSwiftHohenberg, 1),
     (spde.StochasticNavierStokesVorticity, 2),
@@ -203,8 +205,8 @@ def render():
     lines.extend(
         (
             "",
-            "**New in 0.6.0 (unreleased):** the reaction system, Gray–Scott and "
-            "Fisher–KPP rows.",
+            "**New in 0.6.0 (unreleased):** the reaction system, Gray–Scott, "
+            "Fisher–KPP and Brusselator rows.",
             "",
             "Reflection and bounded grids use additive noise. "
             "Bounded grids are cell-centred.",

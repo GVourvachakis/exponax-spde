@@ -16,6 +16,7 @@ from ._navier_stokes import (
 )
 from ._reaction_diffusion import StochasticReactionDiffusion
 from ._reaction_diffusion_system import (
+    StochasticBrusselator,
     StochasticFisherKPP,
     StochasticGrayScott,
     StochasticReactionDiffusionSystem,
@@ -25,6 +26,7 @@ from ._swift_hohenberg import StochasticSwiftHohenberg
 __all__ = [
     "StochasticAdvectionDiffusion",
     "StochasticAllenCahn",
+    "StochasticBrusselator",
     "StochasticBurgers",
     "StochasticCahnHilliard",
     "StochasticDiffusion",

@@ -252,6 +252,29 @@ StochasticFisherKPP,Domain,Periodic,True
 StochasticFisherKPP,Domain,Reflected,False
 StochasticFisherKPP,Domain,Bounded Neumann,False
 StochasticFisherKPP,Domain,Bounded Dirichlet,False
+StochasticBrusselator,Feature,Order 1,True
+StochasticBrusselator,Feature,Order 2,True
+StochasticBrusselator,Feature,Order 3,True
+StochasticBrusselator,Feature,Order 4,True
+StochasticBrusselator,Feature,Taming,False
+StochasticBrusselator,Feature,Lie,False
+StochasticBrusselator,Feature,Strang,False
+StochasticBrusselator,Feature,Complex symbol,False
+StochasticBrusselator,Feature,ETDRK Taylor,False
+StochasticBrusselator,Feature,Additive,True
+StochasticBrusselator,Feature,Multiplicative EM,False
+StochasticBrusselator,Feature,Milstein,False
+StochasticBrusselator,Feature,Matérn,True
+StochasticBrusselator,Feature,Band,True
+StochasticBrusselator,Feature,Conservative,True
+StochasticBrusselator,Feature,Modes,True
+StochasticBrusselator,Feature,Mean switch,True
+StochasticBrusselator,Feature,Even,False
+StochasticBrusselator,Feature,Odd,False
+StochasticBrusselator,Domain,Periodic,True
+StochasticBrusselator,Domain,Reflected,False
+StochasticBrusselator,Domain,Bounded Neumann,False
+StochasticBrusselator,Domain,Bounded Dirichlet,False
 StochasticCahnHilliard,Feature,Order 1,True
 StochasticCahnHilliard,Feature,Order 2,True
 StochasticCahnHilliard,Feature,Order 3,True
