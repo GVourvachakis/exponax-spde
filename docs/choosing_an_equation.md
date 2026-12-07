@@ -1,3 +1,14 @@
+---
+tags:
+  - Numerical methods
+  - Transport
+  - Fluid dynamics
+  - Reaction–diffusion
+  - Phase fields
+  - Pattern formation
+  - Interfaces
+---
+
 # Choosing an equation
 
 Start with the quantity you want to measure and the physics you need to
@@ -32,3 +43,7 @@ concentration as a reaction count.
   The Küppers–Lortz instability requires rotation and is outside the
   planned nonrotating solver.
   [Küppers & Lortz (1969)](https://doi.org/10.1017/S0022112069001327)
+
+Browse by discipline.
+
+<!-- material/tags -->

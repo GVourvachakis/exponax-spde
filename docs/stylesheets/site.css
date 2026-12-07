@@ -42,3 +42,9 @@
   display: inline-block;
   padding: 0 0.35em;
 }
+
+/* Match the v0.6.0 milestone in the equation map. */
+.gallery-status-unreleased {
+  background: #c9e6f4;
+  border-color: #1e587a;
+}

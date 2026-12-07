@@ -80,6 +80,11 @@ nav:
   - Home: index.md
   - Tutorials:
       - Demonstration gallery: gallery.md
+      - Exact laws and reaction systems:
+          - Exact diffusion: examples/exact_diffusion.ipynb
+          - Gray–Scott: examples/gray_scott_covariance.ipynb
+          - Fisher–Kolmogorov–Petrovsky–Piskunov: examples/fisher_kpp_front.ipynb
+          - Brusselator: examples/brusselator_modes.ipynb
       - Quickstart: examples/quickstart.ipynb
       - Cahn–Hilliard nucleation: examples/cahn_hilliard_cook_nucleation.ipynb
       - Two-dimensional turbulence: examples/two_dimensional_turbulence.ipynb

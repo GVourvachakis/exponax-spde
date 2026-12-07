@@ -1,3 +1,10 @@
+---
+tags:
+  - Reaction–diffusion
+  - Phase fields
+  - Pattern formation
+---
+
 # Reaction steppers
 
 The deterministic coefficients below follow the exponax conventions. Noise strengths and spectra are set separately.

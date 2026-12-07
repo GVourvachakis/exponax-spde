@@ -1,3 +1,10 @@
+---
+tags:
+  - Transport
+  - Phase fields
+  - Pattern formation
+---
+
 # Bounded-domain steppers
 
 These steppers use cell-centred grids. See the [bounded noise conventions](../noise_model.md#bounded-domains).

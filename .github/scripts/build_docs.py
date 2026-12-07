@@ -19,7 +19,7 @@ import nbformat
 from mkdocs.commands.build import build
 from mkdocs.config import load_config
 from nbclient import NotebookClient
-from pages_notebooks import run_shard, verify_shards
+from pages_notebooks import changed_notebooks, run_notebooks, run_shard, verify_shards
 from pages_timing import (
     CLASS_SECONDS,
     FULL_SECONDS,
@@ -191,6 +191,9 @@ def main():
     )
     execution.add_argument("--shard", type=int, choices=range(1, len(SHARDS) + 1))
     execution.add_argument("--shard-artifacts", type=Path)
+    execution.add_argument(
+        "--probe-base", help="Run full presets changed since this base"
+    )
     parser.add_argument("--shard-started", type=float)
     parser.add_argument("--development", action="store_true")
     parser.add_argument("--source-root", type=Path, default=ROOT)
@@ -202,6 +205,17 @@ def main():
         and os.environ.get("EXPONAX_DOCS_REPORT_ONLY") == "1"
     )
     root = args.source_root.resolve()
+    if args.probe_base is not None:
+        names = changed_notebooks(root, args.probe_base)
+        if names:
+            with TemporaryDirectory(prefix="exponax-spde-probe-") as directory:
+                full_environment(Path(directory))
+                failed = run_notebooks(root, args.site_dir, names, execute_full)
+            if failed:
+                raise SystemExit(f"Full-preset probe failed: {', '.join(failed)}")
+        else:
+            print("No added or changed notebooks to probe.")
+        return
     if args.shard is not None:
         if args.shard_started is None:
             parser.error("--shard requires its job start time")

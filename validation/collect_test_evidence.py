@@ -2,6 +2,7 @@
 
 import argparse
 import csv
+import json
 import os
 import platform
 import re
@@ -79,6 +80,7 @@ DIAGNOSTICS = {
     "test_grayscott_coupled_refinement_diagnostic",
     "test_brusselator_continuum_ladder_diagnostic",
     "test_brusselator_nonlinear_spectrum_diagnostic",
+    "test_notebook_headless",
 }
 
 
@@ -87,6 +89,7 @@ VERDICTS = ("PASS", "DIAGNOSTIC", "INCONCLUSIVE", "FAIL")
 FIELDS = ("Area", "Check", "Verdict", "Evidence", "Pytest node id")
 NOTEBOOK = "Allen–Cahn notebook"
 TESTS = "Frozen tests"
+GALLERY = "Gallery smoke"
 GROUP_NAMES = {
     "1": "Deterministic parity",
     "2": "Stationary spectrum in 1-D",
@@ -136,7 +139,12 @@ def markdown_table(header, rows):
 def write_summary(
     summary, notebook_provenance, test_provenance, notebook_rows, test_rows
 ):
-    evidence = [*notebook_rows, *test_rows]
+    csv_path = summary.with_name("validation_evidence.csv")
+    gallery = []
+    if csv_path.is_file():
+        with csv_path.open(encoding="utf-8", newline="") as stream:
+            gallery = [row for row in csv.reader(stream) if row and row[0] == GALLERY]
+    evidence = [*notebook_rows, *test_rows, *gallery]
     by_area = defaultdict(Counter)
     by_module = defaultdict(Counter)
     by_section = defaultdict(list)
@@ -144,14 +152,13 @@ def write_summary(
         by_area[area][verdict] += 1
         if area == TESTS:
             by_module[Path(node.split("::", 1)[0]).stem][verdict] += 1
-        else:
+        elif area == NOTEBOOK:
             match = re.match(r"§(\d+)", name)
             section = match[1] if match else "Schemes"
             if match:
                 section = f"§{section} · {GROUP_NAMES.get(section, 'Notebook checks')}"
             by_section[section].append((name, verdict, value))
 
-    csv_path = summary.with_name("validation_evidence.csv")
     with csv_path.open("w", encoding="utf-8", newline="") as stream:
         writer = csv.writer(stream, lineterminator="\n")
         writer.writerow(FIELDS)
@@ -280,12 +287,43 @@ class Evidence:
         self.rows[node] = (TESTS, name, status, "\n".join(lines) or "—", node)
 
 
+def append_gallery_smoke(summary, rows, provenance):
+    csv_path = summary.with_name("validation_evidence.csv")
+    with csv_path.open(encoding="utf-8", newline="") as stream:
+        existing = list(csv.reader(stream))
+    ids = {row[-1] for row in existing}
+    if not rows or any(row[-1] in ids or row[2] != "DIAGNOSTIC" for row in rows):
+        raise ValueError("Gallery smoke append needs new, successful diagnostic rows.")
+    text = summary.read_text(encoding="utf-8")
+    count = sum(row[0] == GALLERY for row in existing) + len(rows)
+    entry = f"| {GALLERY} | 0 | {count} | 0 | 0 |"
+    pattern = rf"^\| {GALLERY} \|.*$"
+    if re.search(pattern, text, flags=re.M):
+        text = re.sub(pattern, entry, text, count=1, flags=re.M)
+    else:
+        text = re.sub(
+            r"^(\| Frozen tests \|.*)$", rf"\1\n{entry}", text, count=1, flags=re.M
+        )
+    with csv_path.open("a", encoding="utf-8", newline="") as stream:
+        writer = csv.writer(stream, lineterminator="\n")
+        for _, name, verdict, value, node in rows:
+            writer.writerow((GALLERY, name, verdict, f"{value}\n{provenance}", node))
+    summary.write_text(text, encoding="utf-8")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--summary", type=Path, default=ROOT / "docs" / "validation_summary.md"
     )
-    summary = parser.parse_args().summary.resolve()
+    parser.add_argument(
+        "--append-notebooks",
+        nargs="+",
+        metavar="PATH",
+        help="Append gallery smoke diagnostics without rerunning frozen tests.",
+    )
+    args = parser.parse_args()
+    summary = args.summary.resolve()
     os.environ["EXPONAX_VALIDATION_STRICT"] = "1"
     os.chdir(ROOT)
     status = subprocess.check_output(
@@ -296,7 +334,6 @@ def main():
     commit, tree = subprocess.check_output(
         ["git", "rev-parse", "HEAD", "HEAD:exponax_spde"], text=True
     ).splitlines()
-    notebook_provenance, notebook_rows = notebook_evidence(summary)
 
     os.environ["JAX_PLATFORMS"] = "cpu"
     os.environ["JAX_ENABLE_X64"] = "1"
@@ -321,25 +358,48 @@ def main():
         "physverify",
     )
     versions = ", ".join(f"{name} {version(name)}" for name in packages)
-    evidence = Evidence()
-    paths = [f"tests/test_stochastic/{name}" for name in TEST_FILES]
-    result = pytest.main(
-        ["-q", "--capture=fd", "-k", "not test_float32_contract", *paths],
-        plugins=[evidence],
+    provenance = (
+        f"Executed commit `{commit}` · executed library tree `{tree}` · "
+        f"library clean · Python {platform.python_version()}, {versions} · "
+        "CPU, x64 enabled."
     )
-    if evidence.rows:
-        provenance = (
-            f"Executed commit `{commit}` · executed library tree `{tree}` · "
-            f"library clean · Python {platform.python_version()}, {versions} · "
-            "CPU, x64 enabled."
+    evidence = Evidence()
+    if args.append_notebooks:
+        paths = {
+            p.relative_to(ROOT).as_posix() for p in (ROOT / "examples").glob("*.ipynb")
+        }
+        if not set(args.append_notebooks) <= paths:
+            raise ValueError("Use source paths of notebooks under examples/.")
+        for name in args.append_notebooks:
+            blob = subprocess.check_output(["git", "show", f"HEAD:{name}"])
+            if json.loads(blob) != json.loads((ROOT / name).read_bytes()):
+                raise ValueError(
+                    f"{name}: smoke provenance requires the committed source"
+                )
+        nodes = [
+            f"tests/test_notebooks.py::test_notebook_headless[{name}]"
+            for name in dict.fromkeys(args.append_notebooks)
+        ]
+        result = pytest.main(["-q", "--capture=fd", *nodes], plugins=[evidence])
+        if not result and not evidence.failed and evidence.rows.keys() == set(nodes):
+            append_gallery_smoke(summary, list(evidence.rows.values()), provenance)
+        elif not result:
+            return pytest.ExitCode.TESTS_FAILED
+    else:
+        notebook_provenance, notebook_rows = notebook_evidence(summary)
+        paths = [f"tests/test_stochastic/{name}" for name in TEST_FILES]
+        result = pytest.main(
+            ["-q", "--capture=fd", "-k", "not test_float32_contract", *paths],
+            plugins=[evidence],
         )
-        write_summary(
-            summary,
-            notebook_provenance,
-            provenance,
-            notebook_rows,
-            list(evidence.rows.values()),
-        )
+        if evidence.rows:
+            write_summary(
+                summary,
+                notebook_provenance,
+                provenance,
+                notebook_rows,
+                list(evidence.rows.values()),
+            )
     return result or (pytest.ExitCode.TESTS_FAILED if evidence.failed else 0)
 
 

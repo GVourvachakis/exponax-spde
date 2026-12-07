@@ -40,6 +40,9 @@ Commits and Google-style docstrings. Use exponax's public API. The documented
 subclass hooks and nonlinear dispatch used by `exponax_spde.bounded` are the
 only exceptions described in [AGENTS.md](AGENTS.md).
 
+If you strip notebooks with nbstripout, pass --keep-id;
+the docs checks rely on notebook cell IDs.
+
 ### Unreleased documentation
 
 Label pages and sections describing unreleased 0.6.0 features
@@ -52,6 +55,9 @@ The Documentation workflow builds the latest published, non-prerelease GitHub
 tag at the site root with the tag's lock and scripts. Its version must match
 PyPI. It builds development from `main` under `/dev/`. Pull requests render
 static copies and run the development notebook smoke presets separately.
+A probe runs full presets only for added or changed notebooks. Copy its
+measured times into the committed shard baseline and recompute the
+longest-first assignment before merging.
 See the [notebook cap table](.github/scripts/pages_timing.py) for smoke
 and full execution limits. Job summaries flag times above 75% of a cap.
 On deploying events, three parallel development jobs each install the lock

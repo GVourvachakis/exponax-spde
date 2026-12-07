@@ -36,10 +36,33 @@ def record(file, data):
     file.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
 
 
-def run_shard(root, output, number, started, execute):
+def changed_notebooks(root, base):
+    base = subprocess.check_output(
+        ["git", "merge-base", base, "HEAD"], cwd=root, text=True
+    ).strip()
+    changes = subprocess.check_output(
+        [
+            "git",
+            "diff",
+            "--name-only",
+            "--diff-filter=AMR",
+            "-z",
+            base,
+            "HEAD",
+            "--",
+            ":(glob)examples/*.ipynb",
+            ":(glob)validation/*.ipynb",
+        ],
+        cwd=root,
+    )
+    return [name.decode() for name in changes.split(b"\0") if name]
+
+
+def run_notebooks(root, output, names, execute):
     output.mkdir()
     source = identity(root)
-    for name in SHARDS[number - 1]:
+    failed = []
+    for name in names:
         path = root / name
         target = output / path.name
         began = monotonic()
@@ -51,6 +74,7 @@ def run_shard(root, output, number, started, execute):
             target.unlink(missing_ok=True)
             print(error, flush=True)
             status = "failed"
+            failed.append(name)
         else:
             print(f"{path.name} executed in {elapsed:.2f}s", flush=True)
             status = "success"
@@ -64,6 +88,13 @@ def run_shard(root, output, number, started, execute):
                 "executed_sha256": digest(target) if status == "success" else None,
             },
         )
+    return failed
+
+
+def run_shard(root, output, number, started, execute):
+    # A rollback can select a source commit before newer notebooks existed.
+    names = [name for name in SHARDS[number - 1] if (root / name).is_file()]
+    run_notebooks(root, output, names, execute)
     record(
         output / "shard.json", {"shard": number, "elapsed_seconds": time() - started}
     )
@@ -82,7 +113,11 @@ def read_manifest(path):
 def verify_shards(root, artifacts, notebooks):
     source = identity(root)
     expected = {p.relative_to(root).as_posix() for p in notebooks}
-    if expected != {name for shard in SHARDS for name in shard}:
+    groups = tuple(
+        tuple(name for name in shard if name in expected) for shard in SHARDS
+    )
+    assigned = [name for shard in groups for name in shard]
+    if sorted(assigned) != sorted(expected):
         raise ValueError(
             "Committed shard assignment does not cover the source notebooks"
         )
@@ -92,7 +127,7 @@ def verify_shards(root, artifacts, notebooks):
         raise ValueError("Missing or unexpected notebook shard artifacts")
     copies = {}
     total = slowest = 0.0
-    for i, shard in enumerate(SHARDS, 1):
+    for i, shard in enumerate(groups, 1):
         folder = artifacts / f"docs-shard-{i}"
         shard_manifest = read_manifest(folder / "shard.json")
         elapsed = duration(shard_manifest["elapsed_seconds"])
