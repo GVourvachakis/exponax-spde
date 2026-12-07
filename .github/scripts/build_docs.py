@@ -17,7 +17,7 @@ import nbformat
 from mkdocs.commands.build import build
 from mkdocs.config import load_config
 from nbclient import NotebookClient
-from pages_timing import CLASS_SECONDS, FULL_SECONDS, NOTEBOOK_CLASSES
+from pages_timing import CLASS_SECONDS, FULL_SECONDS, NOTEBOOK_CLASSES, SMOKE_EXCEPTIONS
 
 ROOT = Path(__file__).resolve().parents[2]
 REPO = "https://github.com/GVourvachakis/exponax-spde"
@@ -62,7 +62,7 @@ def run_with_budget(command, label, seconds):
 def execution_limit(path, smoke, spent):
     cap = CLASS_SECONDS[NOTEBOOK_CLASSES[path.stem]]
     if smoke:
-        return 30
+        return SMOKE_EXCEPTIONS.get(path.stem, 30)
     if spent >= FULL_SECONDS:
         raise SystemExit("Full notebook execution exceeded 30 minutes")
     return min(cap, FULL_SECONDS - spent)

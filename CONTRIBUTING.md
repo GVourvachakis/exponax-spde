@@ -52,6 +52,8 @@ The Documentation workflow builds the latest published, non-prerelease GitHub
 tag at the site root with the tag's lock and scripts. Its version must match
 PyPI. It builds development from `main` under `/dev/`. Pull requests render
 static copies and run the development notebook smoke presets separately.
+The smoke cap is 30 seconds per notebook, except for turbulence and
+Allen–Cahn validation, which each have a 120-second cap.
 Published builds execute the full presets, reusing the verified stable build
 on ordinary pushes when the tag commit, lock and build schema are unchanged.
 Release events and dispatch rebuild the stable copy. Keep existing page paths

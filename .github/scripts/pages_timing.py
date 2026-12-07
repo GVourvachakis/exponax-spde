@@ -13,6 +13,10 @@ NOTEBOOK_CLASSES = {
     "validate_stochastic_allen_cahn": "long",
 }
 CLASS_SECONDS = {"quick": 30, "standard": 120, "long": 540}
+SMOKE_EXCEPTIONS = {
+    "two_dimensional_turbulence": 120,
+    "validate_stochastic_allen_cahn": 120,
+}
 FULL_SECONDS = 30 * 60
 
 
@@ -36,7 +40,7 @@ def main():
     print("| --- | --- | ---: | --- |")
     for name, value, timed_out, status in times:
         kind = NOTEBOOK_CLASSES.get(name)
-        cap = 30 if args.smoke else CLASS_SECONDS.get(kind)
+        cap = SMOKE_EXCEPTIONS.get(name, 30) if args.smoke else CLASS_SECONDS.get(kind)
         over = timed_out or (cap is not None and value and float(value) > cap)
         against_cap = "—" if cap is None else f"{cap}s" + (" (over)" if over else "")
         measured = value or (

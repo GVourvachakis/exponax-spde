@@ -120,13 +120,20 @@ def test_composition_keeps_routes_anchors_and_manifest(tmp_path):
 
 
 @pytest.mark.parametrize(
-    ("notebook", "cap"),
-    [("quickstart", 30), ("two_dimensional_turbulence", 120), ("ks_roughening", 540)],
+    ("notebook", "full_cap", "smoke_cap"),
+    [
+        ("quickstart", 30, 30),
+        ("swift_hohenberg_onset", 30, 30),
+        ("two_dimensional_turbulence", 120, 120),
+        ("ks_roughening", 540, 30),
+        ("cahn_hilliard_cook_nucleation", 540, 30),
+        ("validate_stochastic_allen_cahn", 540, 120),
+    ],
 )
-def test_notebook_execution_limits(notebook, cap):
+def test_notebook_execution_limits(notebook, full_cap, smoke_cap):
     path = Path(notebook + ".ipynb")
-    assert execution_limit(path, False, 0) == cap
-    assert execution_limit(path, True, 0) == 30
+    assert execution_limit(path, False, 0) == full_cap
+    assert execution_limit(path, True, 0) == smoke_cap
     assert execution_limit(path, False, FULL_SECONDS - 5) == 5
     with pytest.raises(SystemExit, match="30 minutes"):
         execution_limit(path, False, FULL_SECONDS)
