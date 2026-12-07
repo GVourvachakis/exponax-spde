@@ -162,7 +162,7 @@ jobs:
           poetry install --all-extras
           poetry run pytest -q ../.github/scripts
           mkdir ../dev-build
-          poetry run python ../.github/scripts/build_docs.py ${MODE:+ "$MODE"} --development --source-root . --site-dir ../dev-build/site |
+          poetry run python ../.github/scripts/build_docs.py ${MODE:+ "$MODE"} --development --source-root . --site-dir ../dev-build/site 2>&1 |
             tee ../dev-build/timing.log
           if [[ "$MODE" == --execute ]]; then
             poetry run python ../.github/scripts/check_site.py ../dev-build/site --executed

@@ -21,6 +21,7 @@ from pages_site import (
     inventory,
 )
 from pages_timing import main as report_timings
+from pages_timing import timing_summary
 
 
 def test_release_must_be_published_on_both_services(monkeypatch):
@@ -167,3 +168,11 @@ def test_timing_warning_appears_in_summary_and_log(
         f"::warning::cahn_hilliard_cook_nucleation.ipynb took "
         f"{threshold + 0.01:.2f}s of its {cap}s cap"
     ]
+
+
+def test_timed_out_full_notebook_is_flagged():
+    lines, warnings = timing_summary(
+        "ks_roughening.ipynb exceeded its 600.00s execution cap\n", "Full", False
+    )
+    assert "| ks_roughening | long | >600.00 | 600s (over) **(above 75%)** |" in lines
+    assert warnings == ["ks_roughening.ipynb took >600.00s of its 600s cap"]
