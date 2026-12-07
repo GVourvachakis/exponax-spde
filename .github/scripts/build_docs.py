@@ -1,6 +1,7 @@
 """Stage notebook copies, optionally execute them, and build the strict site."""
 
 import argparse
+import base64
 import html
 import logging
 import os
@@ -9,6 +10,7 @@ import shutil
 import signal
 import subprocess
 import sys
+from io import BytesIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import monotonic
@@ -17,7 +19,15 @@ import nbformat
 from mkdocs.commands.build import build
 from mkdocs.config import load_config
 from nbclient import NotebookClient
-from pages_timing import CLASS_SECONDS, FULL_SECONDS, NOTEBOOK_CLASSES, SMOKE_SECONDS
+from pages_notebooks import run_shard, verify_shards
+from pages_timing import (
+    CLASS_SECONDS,
+    FULL_SECONDS,
+    NOTEBOOK_CLASSES,
+    SHARDS,
+    SMOKE_SECONDS,
+)
+from PIL import Image, ImageDraw, ImageOps
 
 ROOT = Path(__file__).resolve().parents[2]
 REPO = "https://github.com/GVourvachakis/exponax-spde"
@@ -64,7 +74,9 @@ def execution_limit(path, smoke, spent):
     if smoke:
         return SMOKE_SECONDS[path.stem]
     if spent >= FULL_SECONDS:
-        raise SystemExit("Full notebook execution exceeded 30 minutes")
+        raise SystemExit(
+            f"Full notebook execution exceeded {FULL_SECONDS // 60} minutes"
+        )
     return min(cap, FULL_SECONDS - spent)
 
 
@@ -88,6 +100,51 @@ def execute_worker(staged, original, mode):
         resources={"metadata": {"path": str(original.parent)}},
     ).execute()
     nbformat.write(notebook, staged)
+
+
+def full_environment(output):
+    os.environ["EXPONAX_VALIDATION_STRICT"] = "1"
+    os.environ.setdefault("EXPONAX_VALIDATION_OUTPUT", str(output))
+    os.environ["MPLBACKEND"] = "module://matplotlib_inline.backend_inline"
+    for name in (
+        "EXPONAX_SPDE_HEADLESS",
+        "EXPONAX_SPDE_PRESET",
+        "EXPONAX_SPDE_NUCLEATION_PRESET",
+    ):
+        os.environ.pop(name, None)
+
+
+def execute_full(staged, original, limit):
+    return run_with_budget(
+        [
+            sys.executable,
+            __file__,
+            "--execute-worker",
+            str(staged),
+            str(original),
+            "full",
+        ],
+        original.name,
+        limit,
+    )
+
+
+def gallery_thumbnail(target, png):
+    size = (384, 216)
+    if png is None:
+        image = Image.new("RGB", size, "#edf3f4")
+        draw = ImageDraw.Draw(image)
+        draw.rounded_rectangle(
+            (24, 24, 360, 192), radius=12, outline="#60777e", width=2
+        )
+        draw.text(
+            (192, 108), "Preview · figure not executed", fill="#28404a", anchor="mm"
+        )
+    else:
+        with Image.open(BytesIO(base64.b64decode(png))) as figure:
+            image = ImageOps.fit(figure.convert("RGB"), size, Image.Resampling.LANCZOS)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    image.save(target)
 
 
 def smoke_notebooks(notebooks):
@@ -132,6 +189,9 @@ def main():
     execution.add_argument(
         "--smoke", action="store_true", help="Run and discard smoke outputs"
     )
+    execution.add_argument("--shard", type=int, choices=range(1, len(SHARDS) + 1))
+    execution.add_argument("--shard-artifacts", type=Path)
+    parser.add_argument("--shard-started", type=float)
     parser.add_argument("--development", action="store_true")
     parser.add_argument("--source-root", type=Path, default=ROOT)
     parser.add_argument("--site-dir", type=Path, default=ROOT / "site")
@@ -142,6 +202,13 @@ def main():
         and os.environ.get("EXPONAX_DOCS_REPORT_ONLY") == "1"
     )
     root = args.source_root.resolve()
+    if args.shard is not None:
+        if args.shard_started is None:
+            parser.error("--shard requires its job start time")
+        with TemporaryDirectory(prefix="exponax-spde-shard-") as directory:
+            full_environment(Path(directory))
+            run_shard(root, args.site_dir, args.shard, args.shard_started, execute_full)
+        return
     notebooks = sorted(
         (*root.glob("examples/*.ipynb"), *root.glob("validation/*.ipynb"))
     )
@@ -149,6 +216,12 @@ def main():
         smoke_notebooks(notebooks)
         return
     start = monotonic()
+    copies = (
+        verify_shards(root, args.shard_artifacts, notebooks)
+        if args.shard_artifacts
+        else {}
+    )
+    has_outputs = args.execute or bool(copies)
     revision = subprocess.check_output(
         ["git", "rev-parse", "HEAD"], cwd=root, text=True
     ).strip()
@@ -178,22 +251,15 @@ def main():
                 )
 
         if args.execute:
-            os.environ["EXPONAX_VALIDATION_STRICT"] = "1"
-            os.environ.setdefault(
-                "EXPONAX_VALIDATION_OUTPUT", str(stage / "_validation_output")
-            )
-            os.environ["MPLBACKEND"] = "module://matplotlib_inline.backend_inline"
-            for name in (
-                "EXPONAX_SPDE_HEADLESS",
-                "EXPONAX_SPDE_PRESET",
-                "EXPONAX_SPDE_NUCLEATION_PRESET",
-            ):
-                os.environ.pop(name, None)
+            full_environment(stage / "_validation_output")
+        has_gallery = (stage / "gallery.md").is_file()
         spent = 0.0
         for path in notebooks:
             dest = sources[path]
             dest.parent.mkdir(parents=True, exist_ok=True)
-            notebook = nbformat.read(path, as_version=4)
+            notebook = nbformat.read(
+                copies.get(path.relative_to(root).as_posix(), path), as_version=4
+            )
             for cell in notebook.cells:
                 if cell.cell_type == "markdown":
                     cell.source = relocate(
@@ -201,33 +267,43 @@ def main():
                     )
             if args.execute:
                 nbformat.write(notebook, dest)
-                elapsed = run_with_budget(
-                    [
-                        sys.executable,
-                        __file__,
-                        "--execute-worker",
-                        str(dest),
-                        str(path),
-                        "full",
-                    ],
-                    path.name,
+                elapsed = execute_full(
+                    dest,
+                    path,
                     None if report_only else execution_limit(path, False, spent),
                 )
                 spent += elapsed
                 print(f"{path.name} executed in {elapsed:.2f}s", flush=True)
                 notebook = nbformat.read(dest, as_version=4)
-            figure_descriptions = iter(notebook.metadata.get("figure_alt", ()))
+            descriptions = notebook.metadata.get("figure_alt", ())
+            figure_descriptions = iter(descriptions)
+            thumbnail_name = None
+            thumbnail_png = None
+            if has_gallery and "gallery_thumbnail" in notebook.metadata:
+                thumbnail_name = notebook.metadata["gallery_thumbnail"]
+                if descriptions.count(thumbnail_name) != 1:
+                    raise ValueError(f"{path.name}: expected a unique thumbnail figure")
             for cell in notebook.cells:
                 for output in cell.get("outputs", ()):
                     data = output.get("data", {})
                     if "image/png" in data:
-                        description = html.escape(next(figure_descriptions), quote=True)
+                        description = next(figure_descriptions)
+                        png = data.pop("image/png")
+                        if description == thumbnail_name:
+                            thumbnail_png = png
+                        description = html.escape(description, quote=True)
                         data["text/html"] = (
-                            f'<img src="data:image/png;base64,{data.pop("image/png")}" '
+                            f'<img src="data:image/png;base64,{png}" '
                             f'alt="{description}">'
                         )
-            if args.execute and next(figure_descriptions, None) is not None:
+            if has_outputs and next(figure_descriptions, None) is not None:
                 raise ValueError(f"Unused figure descriptions in {path.name}")
+            if thumbnail_name is not None:
+                if has_outputs and thumbnail_png is None:
+                    raise ValueError(f"{path.name}: thumbnail figure was not executed")
+                gallery_thumbnail(
+                    stage / "images/gallery" / f"{path.stem}.png", thumbnail_png
+                )
             source_link = f"{REPO}/blob/{revision}/{path.relative_to(root)}"
             notebook.cells[0].source = notebook.cells[0].source.replace(
                 "\n", f"\n\n[View or download the notebook]({source_link})\n", 1

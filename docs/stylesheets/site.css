@@ -32,3 +32,13 @@
         grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 }
+
+/* Match the v0.5.0 milestone in the equation map. */
+.gallery-status {
+  background: #f9e3a9;
+  border: 1px solid #795400;
+  border-radius: 0.25em;
+  color: #171a1f;
+  display: inline-block;
+  padding: 0 0.35em;
+}

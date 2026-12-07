@@ -54,8 +54,15 @@ PyPI. It builds development from `main` under `/dev/`. Pull requests render
 static copies and run the development notebook smoke presets separately.
 See the [notebook cap table](.github/scripts/pages_timing.py) for smoke
 and full execution limits. Job summaries flag times above 75% of a cap.
-Published builds execute the full presets, reusing the verified stable build
-on ordinary pushes when the tag commit, lock and build schema are unchanged.
+On deploying events, three parallel development jobs each install the lock
+once and execute the full presets in their committed longest-first assignment.
+Every notebook gets a provenance and timing manifest. Rendering consumes only
+the verified copies. Total full execution may take at most 45 minutes and
+each shard at most 20 minutes elapsed. New gallery notebooks must fit the
+quick or standard class, with a smoke preset of at most 30 seconds.
+
+Ordinary pushes reuse the verified stable build when the tag commit, lock and
+build schema are unchanged.
 Release events and dispatch rebuild the stable copy. A release run saves its
 cache in the tag's scope, so the first main push after a release rebuilds
 stable once. Keep existing page paths

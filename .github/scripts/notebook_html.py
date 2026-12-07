@@ -24,6 +24,8 @@ def on_page_content(html, *, page, files, **_kwargs):
     if not page.file.src_uri.endswith(".ipynb"):
         return html
     soup = BeautifulSoup(html, "html.parser")
+    for cell in soup.select('[id="cell-id=gallery-style-v1"]'):
+        cell.decompose()
     for script in soup.select('script[src=""], script[type="text/x-mathjax-config"]'):
         script.decompose()
     # Notebook HTML bypasses MkDocs' usual Markdown link rewriting.
