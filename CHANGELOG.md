@@ -12,6 +12,8 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   and joint increment replay and coarsening.
 - Added experimental `StochasticGrayScott` and `StochasticFisherKPP` presets
   with stock exponax deterministic splits. [#97](https://github.com/GVourvachakis/exponax-spde/issues/97)
+- Added experimental `StochasticBrusselator` with periodic diagonal diffusion,
+  additive forcing and verification of the discrete linear-noise covariance.
 
 ## [0.5.0] - 2026-12-06
 

@@ -23,6 +23,8 @@ from validation.collect_capabilities import (
 
 
 def _reaction_defaults(cls):
+    if cls is spde.StochasticBrusselator:
+        return dict(a=1.0, b=1.375, diffusivity_1=0.125, diffusivity_2=2.0)
     if cls is spde.StochasticReactionDiffusionSystem:
         return {"reaction": jnp.sin, "diffusivity": (0.01,) * SYSTEM_CHANNELS[cls]}
     return {"reaction": jnp.sin} if cls is spde.StochasticReactionDiffusion else {}

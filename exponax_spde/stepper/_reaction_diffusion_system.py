@@ -478,3 +478,64 @@ class StochasticFisherKPP(StochasticReactionDiffusionSystem):
             noise_factor,
             stock,
         )
+
+
+class StochasticBrusselator(StochasticReactionDiffusionSystem):
+    r"""Experimental periodic Brusselator with additive forcing.
+
+    The symbol contains only the two diffusion terms. The local reaction is
+    $(a-(b+1)u+u^2v, bu-u^2v)$ with finite positive $a$ and $b$.
+    Additive forcing does not preserve nonnegative concentrations.
+    Noise arguments follow the multi-field system.
+    """
+
+    def __init__(
+        self,
+        num_spatial_dims,
+        domain_extent,
+        num_points,
+        dt,
+        *,
+        diffusivity_1,
+        diffusivity_2,
+        a,
+        b,
+        order=2,
+        dealiasing_fraction=0.5,
+        sigma=None,
+        mean_noise=False,
+        noise_alpha=None,
+        noise_spectrum=None,
+        noise_factor=None,
+    ):
+        for name, value in (("a", a), ("b", b)):
+            scalar = np.asarray(value)
+            if (
+                scalar.ndim != 0
+                or scalar.dtype.kind not in "iuf"
+                or not np.isfinite(scalar)
+                or scalar <= 0
+            ):
+                raise ValueError(f"{name} must be a finite positive scalar.")
+        a, b = float(a), float(b)
+
+        def reaction(state):
+            u, v = state
+            cubic = u**2 * v
+            return jnp.stack((a - (b + 1) * u + cubic, b * u - cubic))
+
+        super().__init__(
+            num_spatial_dims,
+            domain_extent,
+            num_points,
+            dt,
+            diffusivity=(diffusivity_1, diffusivity_2),
+            reaction=reaction,
+            order=order,
+            dealiasing_fraction=dealiasing_fraction,
+            sigma=sigma,
+            mean_noise=mean_noise,
+            noise_alpha=noise_alpha,
+            noise_spectrum=noise_spectrum,
+            noise_factor=noise_factor,
+        )

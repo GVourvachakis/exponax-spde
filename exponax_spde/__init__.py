@@ -15,6 +15,7 @@ from .nonlin_fun import TamedPolynomialNonlinearFun
 from .stepper import (
     StochasticAdvectionDiffusion,
     StochasticAllenCahn,
+    StochasticBrusselator,
     StochasticBurgers,
     StochasticCahnHilliard,
     StochasticDiffusion,
@@ -35,6 +36,7 @@ __version__ = _distribution_version("exponax-spde")
 __all__ = [
     "StochasticAdvectionDiffusion",
     "StochasticAllenCahn",
+    "StochasticBrusselator",
     "StochasticBurgers",
     "StochasticCahnHilliard",
     "StochasticDiffusion",

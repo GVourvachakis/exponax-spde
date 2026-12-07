@@ -104,3 +104,35 @@ For Matérn forcing with positive diffusivity, a positive linear regularity marg
 ::: exponax_spde.StochasticGrayScott
 
 ::: exponax_spde.StochasticFisherKPP
+
+### Brusselator
+
+**New in 0.6.0 (unreleased).** This experimental periodic preset requires
+the four physical parameters. The symbol contains only diffusion, with
+`diffusivity_1` and `diffusivity_2` giving $D_u$ and $D_v$.
+
+$$
+\begin{aligned}
+\partial_t u &= D_u\Delta u+a-(b+1)u+u^2v,\\
+\partial_t v &= D_v\Delta v+bu-u^2v.
+\end{aligned}
+$$
+
+The homogeneous equilibrium is $(a,b/a)$, with Hopf threshold
+$b_H=1+a^2$. For positive diffusivities the continuum Turing threshold is
+$b_T=(1+a\sqrt{D_u/D_v})^2$, at wavenumber
+$k_T=(a^2/(D_uD_v))^{1/4}$. It is a stationary diffusion-driven onset
+when $b_T<b_H$, so the homogeneous mode is still stable. A periodic grid
+must admit a retained mode in the unstable band.
+
+Additive forcing does not preserve nonnegative concentrations and the
+preset does not clip. The [verification tests](../../tests/test_stochastic/test_brusselator.py)
+distinguish the exact covariance of the linearised **discrete** update from
+the continuous linear-noise approximation. This externally forced model
+does not implement intrinsic chemical noise or cross diffusion.
+
+[Prigogine and Lefever (1968)](https://doi.org/10.1063/1.1668896) ·
+[Biancalani, Fanelli and Di Patti (2010)](https://doi.org/10.1103/PhysRevE.81.046215) ·
+[Elf and Ehrenberg (2003)](https://doi.org/10.1101/gr.1196503)
+
+::: exponax_spde.StochasticBrusselator

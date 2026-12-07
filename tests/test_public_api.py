@@ -9,6 +9,7 @@ import exponax_spde as spde
 ROOT_API = [
     "StochasticAdvectionDiffusion",
     "StochasticAllenCahn",
+    "StochasticBrusselator",
     "StochasticBurgers",
     "StochasticCahnHilliard",
     "StochasticDiffusion",
@@ -52,6 +53,7 @@ ROOT_API = [
             [
                 "StochasticAdvectionDiffusion",
                 "StochasticAllenCahn",
+                "StochasticBrusselator",
                 "StochasticBurgers",
                 "StochasticCahnHilliard",
                 "StochasticDiffusion",
@@ -125,11 +127,38 @@ def test_stochastic_classes_use_upstream_bases():
         spde.StochasticSwiftHohenberg, exponax.stepper.reaction.SwiftHohenberg
     )
     assert issubclass(spde.StochasticVectorBurgers, exponax.stepper.Burgers)
-    for name in ROOT_API[:14]:
+    for name in (name for name in ROOT_API if name.startswith("Stochastic")):
         assert getattr(spde, name) is getattr(spde.stepper, name)
     assert issubclass(
         spde.TamedPolynomialNonlinearFun, exponax.nonlin_fun.BaseNonlinearFun
     )
+
+
+def test_brusselator_signature():
+    params = signature(spde.StochasticBrusselator).parameters
+    expected = dict(
+        diffusivity_1=Parameter.empty,
+        diffusivity_2=Parameter.empty,
+        a=Parameter.empty,
+        b=Parameter.empty,
+        order=2,
+        dealiasing_fraction=0.5,
+        sigma=None,
+        mean_noise=False,
+        noise_alpha=None,
+        noise_spectrum=None,
+        noise_factor=None,
+    )
+    assert tuple(params) == (
+        "num_spatial_dims",
+        "domain_extent",
+        "num_points",
+        "dt",
+        *expected,
+    )
+    for name, default in expected.items():
+        assert params[name].kind is Parameter.KEYWORD_ONLY
+        assert params[name].default == default
 
 
 @pytest.mark.parametrize(
