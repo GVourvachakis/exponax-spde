@@ -16,7 +16,7 @@ Additive forcing does not preserve nonnegativity. The ordinary chemical
 Langevin approximation is not generally positivity preserving either.
 The concentration presets do not clip. Do not interpret a negative
 concentration as a reaction count.
-[Anderson et al. (2019)](https://doi.org/10.1214/18-AAP1421)
+[Leite & Williams (2019)](https://doi.org/10.1214/18-AAP1421)
 
 ## Planned models
 

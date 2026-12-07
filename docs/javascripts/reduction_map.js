@@ -6,6 +6,8 @@
   diagram.hidden = true;
   const script = document.createElement("script");
   script.src = "https://unpkg.com/mermaid@11.17.2/dist/mermaid.min.js";
+  script.integrity = "sha384-EOXBFmc3gx5mb+vn0vPvvGqACToJD24hhacX5Yx+8NUUQrHIle/Qi5Bg9o3zKwW2";
+  script.crossOrigin = "anonymous";
   script.addEventListener("load", async () => {
     window.mermaid.initialize({ startOnLoad: false, securityLevel: "strict", htmlLabels: false });
     const { svg } = await window.mermaid.render("reduction-map", diagram.textContent);

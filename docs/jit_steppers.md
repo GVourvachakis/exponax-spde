@@ -45,4 +45,19 @@ are not hashable. A plain function avoids making the stepper a static
 argument and leaves the field and key as traced inputs. Reuse that
 compiled function for new keys with the same input shapes and types.
 
+Alternatively, `equinox.filter_jit` lets you pass the stepper as an argument.
+It traces the array leaves and treats the other leaves as static.
+
+```python
+import equinox as eqx
+
+
+@eqx.filter_jit
+def advance_filtered(model, state, step_key):
+    return model(state, key=step_key)
+
+
+u1_filtered = advance_filtered(stepper, u0, step_key)
+```
+
 See [linear steppers](steppers/linear.md) and the [Quickstart](examples/quickstart.ipynb).

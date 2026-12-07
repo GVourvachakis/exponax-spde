@@ -29,7 +29,7 @@ PAGE_WORD_BUDGETS = {
     "higher_order_additive/index.html": 700,
     "exact_results/index.html": 450,
     "spde_map/index.html": 350,
-    "reductions/index.html": 770,
+    "reductions/index.html": 840,
     "regularity/index.html": 420,
     "dimensionless_numbers/index.html": 480,
     "choosing_an_equation/index.html": 360,

@@ -26,7 +26,7 @@ $\kappa=0$. Negative exponents describe distributions.
 | Stable high-frequency operator | Spatially white additive forcing | Conservative derivative of white noise |
 | --- | --- | --- |
 | Second-order reaction–diffusion | $C^{1-d/2-\kappa}$ | $C^{-d/2-\kappa}$ |
-| Fourth-order Swift–Hohenberg | $C^{2-d/2-\kappa}$ | $C^{1-d/2-\kappa}$ |
+| Swift–Hohenberg; Cahn–Hilliard–Cook for conservative forcing | $C^{2-d/2-\kappa}$ | $C^{1-d/2-\kappa}$ |
 
 A derivative in the forcing multiplies power by $|k|^2$, costing one
 degree of spatial regularity. Add $\alpha$ to the exponents for Matérn

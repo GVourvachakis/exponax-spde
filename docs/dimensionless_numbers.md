@@ -52,6 +52,8 @@ inverse depth.
 | Two free-slip plates | $27\pi^4/4$ | $\pi/\sqrt{2}$ |
 | Two rigid no-slip plates | Approximately 1707.76 | Approximately 3.116 |
 
+For the rigid-plate values, see [Reid & Harris (1958)](https://doi.org/10.1063/1.1705871).
+
 The planned free-slip solver is [#191](https://github.com/GVourvachakis/exponax-spde/issues/191)
 in [v0.7.0](https://github.com/GVourvachakis/exponax-spde/milestone/8).
 Rigid walls are a reference, not a feature of that solver.

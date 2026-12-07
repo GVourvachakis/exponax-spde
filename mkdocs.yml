@@ -108,7 +108,7 @@ nav:
       - Regularity and renormalisation: regularity.md
       - Dimensionless numbers: dimensionless_numbers.md
       - Choosing an equation: choosing_an_equation.md
-      - Noise model and regularity: noise_model.md
+      - Noise model: noise_model.md
       - Higher-order additive schemes: higher_order_additive.md
       - Exact pathwise references: exact_results.md
       - Validation summary: validation_summary.md

@@ -18,13 +18,15 @@ def test_jit_stepper_examples(x64):
         PAGE.read_text(encoding="utf-8"),
         flags=re.M | re.S,
     )
-    assert blocks
+    assert len(blocks) == 3
     scope_checks = f"""
 assert states.shape == (5, 1, 16)
-assert u1.shape == (1, 16)
+assert u1.shape == u1_filtered.shape == (1, 16)
 assert states.dtype == u1.dtype == jnp.float{64 if x64 == "1" else 32}
+assert u1_filtered.dtype == u1.dtype
 assert bool(jnp.all(jnp.isfinite(states))) and bool(jnp.all(jnp.isfinite(u1)))
 assert bool(jnp.any(u1 != u0))
+assert bool(jnp.allclose(u1_filtered, u1))
 """
     subprocess.run(
         [sys.executable, "-c", "\n\n".join([*blocks, scope_checks])],

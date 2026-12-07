@@ -12,9 +12,12 @@ MATH = re.compile(r"(?<!\\)(\$\$?)(.+?)(?<!\\)\1", re.DOTALL)
 
 
 def on_config(config):
-    config.mdx_configs.setdefault("pymdownx.superfences", {})["custom_fences"] = [
-        {"name": "mermaid", "class": "reduction-diagram", "format": fence_code_format},
-    ]
+    fences = config.mdx_configs.setdefault("pymdownx.superfences", {}).setdefault(
+        "custom_fences", []
+    )
+    fences.append(
+        {"name": "mermaid", "class": "reduction-diagram", "format": fence_code_format}
+    )
 
 
 def on_page_content(html, *, page, files, **_kwargs):
