@@ -90,7 +90,7 @@ def test_reject_incomplete_or_unverified_artifacts(
 ):
     root, folder, paths = artifacts
     shard = folder / "docs-shard-1"
-    copy = shard / "cahn_hilliard_cook_nucleation.ipynb"
+    copy = shard / Path(SHARDS[0][0]).name
     manifest_path = copy.with_suffix(".json")
     manifest = read_manifest(manifest_path)
     match mutation:
@@ -128,17 +128,21 @@ def test_reject_incomplete_or_unverified_artifacts(
 
 def test_shard_continues_after_notebook_failure(artifacts):
     root, output, _ = artifacts
+    number, group = next(
+        (i, names) for i, names in enumerate(SHARDS, 1) if len(names) > 1
+    )
+    first, last = Path(group[0]), Path(group[-1])
 
     def execute(_target, path, _limit):
-        if path.name.startswith("ks_"):
+        if path.name == first.name:
             raise SystemExit("test failure")
         return 0.1
 
     extra = output / "test-shard"
-    run_shard(root, extra, 3, time() - 1, execute)
-    assert read_manifest(extra / "ks_roughening.json")["status"] == "failed"
-    assert not (extra / "ks_roughening.ipynb").exists()
-    assert read_manifest(extra / "quickstart.json")["status"] == "success"
+    run_shard(root, extra, number, time() - 1, execute)
+    assert read_manifest(extra / first.with_suffix(".json").name)["status"] == "failed"
+    assert not (extra / first.name).exists()
+    assert read_manifest(extra / last.with_suffix(".json").name)["status"] == "success"
 
 
 def test_gallery_style_and_thumbnail_text():
