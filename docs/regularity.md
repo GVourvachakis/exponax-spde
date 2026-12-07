@@ -38,7 +38,7 @@ forcing with that high-frequency decay. These are linear statements.
 of the retained stationary Gaussian field is the sum of its modal
 powers divided by the domain volume, counting both directions of
 conjugate pairs. A Gaussian cubic contraction would replace $u^3$ by
-$u^3-3c_Nu$. With white forcing and second-order dissipation in two
+$u^3-3c_N\,u$. With white forcing and second-order dissipation in two
 dimensions, the modal sum grows logarithmically in the cut-off.
 The package currently implements no counterterms. A lattice diagnostic
 and opt-in Wick drift are planned in

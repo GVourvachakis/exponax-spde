@@ -17,7 +17,7 @@ temperature difference.
 | Péclet | $\mathrm{Pe}=UH/\chi$ | For heat, $\mathrm{Pe}=\mathrm{Re}\,\mathrm{Pr}$. Use the transported scalar's diffusivity for other tracers. |
 | Prandtl | $\mathrm{Pr}=\nu/\chi$ | Ratio of momentum to thermal diffusivity. |
 | Rayleigh | $\mathrm{Ra}=g\beta\Delta T H^3/(\nu\chi)$ | Horizontal Boussinesq layer heated from below, with the wall conditions stated. |
-| Nusselt | $\mathrm{Nu}=\langle wT-\chi\partial_zT\rangle/(\chi\Delta T/H)$ | Upward heat flux relative to conduction, with vertical velocity $w$ and horizontal and steady-time averaging specified. |
+| Nusselt | $\text{Nu}=\langle wT-\chi\partial_zT\rangle/(\chi\Delta T/H)$ | Upward heat flux relative to conduction, with vertical velocity $w$ and horizontal and steady-time averaging specified. |
 | Marangoni | $\mathrm{Ma}=-\gamma_T\Delta T H/(\rho\nu\chi)$ | For a flat liquid free surface with surface-tension derivative $\gamma_T=d\gamma/dT$. Heat transfer and surface conditions also matter. |
 
 Bénard–Marangoni flow is planned for [Later](https://github.com/GVourvachakis/exponax-spde/milestone/3),
