@@ -44,6 +44,6 @@ concentration as a reaction count.
   planned nonrotating solver.
   [Küppers & Lortz (1969)](https://doi.org/10.1017/S0022112069001327)
 
-Browse the reference pages and gallery by discipline.
+Browse by discipline.
 
 <!-- material/tags -->

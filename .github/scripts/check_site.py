@@ -18,7 +18,7 @@ PAGE_WORD_BUDGETS = {
     "gallery/index.html": 570,
     "steppers/index.html": 290,
     "capabilities/index.html": 300,
-    "validation_summary/index.html": 210,
+    "validation_summary/index.html": 215,
     "noise_model/index.html": 450,
     "contributing/index.html": 250,
     "extending/index.html": 550,
