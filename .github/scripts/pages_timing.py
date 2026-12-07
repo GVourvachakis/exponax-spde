@@ -33,30 +33,30 @@ STABLE_FULL_SECONDS = 30 * 60
 FULL_SECONDS = 45 * 60
 SHARD_SECONDS = 20 * 60
 
-# Longest first, assigned to the least loaded shard. Provisional probe baseline.
+# Longest first, assigned to the least loaded shard. Round-76 PR probe.
 SHARD_BASELINE = {
-    "examples/cahn_hilliard_cook_nucleation.ipynb": 293.66,
-    "validation/validate_stochastic_allen_cahn.ipynb": 286.83,
-    "examples/ks_roughening.ipynb": 117.13,
-    "examples/two_dimensional_turbulence.ipynb": 44.77,
-    "examples/swift_hohenberg_onset.ipynb": 12.86,
-    "examples/quickstart.ipynb": 10.00,
-    "examples/exact_diffusion.ipynb": 9.0,
-    "examples/gray_scott_covariance.ipynb": 8.0,
-    "examples/fisher_kpp_front.ipynb": 5.0,
-    "examples/brusselator_modes.ipynb": 9.0,
+    "examples/cahn_hilliard_cook_nucleation.ipynb": 240.20,
+    "validation/validate_stochastic_allen_cahn.ipynb": 247.38,
+    "examples/ks_roughening.ipynb": 99.72,
+    "examples/two_dimensional_turbulence.ipynb": 37.66,
+    "examples/swift_hohenberg_onset.ipynb": 11.75,
+    "examples/quickstart.ipynb": 9.25,
+    "examples/exact_diffusion.ipynb": 5.32,
+    "examples/gray_scott_covariance.ipynb": 6.23,
+    "examples/fisher_kpp_front.ipynb": 4.38,
+    "examples/brusselator_modes.ipynb": 11.84,
 }
 SHARDS = (
-    ("examples/cahn_hilliard_cook_nucleation.ipynb",),
     ("validation/validate_stochastic_allen_cahn.ipynb",),
+    ("examples/cahn_hilliard_cook_nucleation.ipynb",),
     (
         "examples/ks_roughening.ipynb",
         "examples/two_dimensional_turbulence.ipynb",
+        "examples/brusselator_modes.ipynb",
         "examples/swift_hohenberg_onset.ipynb",
         "examples/quickstart.ipynb",
-        "examples/exact_diffusion.ipynb",
-        "examples/brusselator_modes.ipynb",
         "examples/gray_scott_covariance.ipynb",
+        "examples/exact_diffusion.ipynb",
         "examples/fisher_kpp_front.ipynb",
     ),
 )
