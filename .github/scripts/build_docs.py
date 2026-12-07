@@ -90,6 +90,37 @@ def execute_worker(staged, original, mode):
     nbformat.write(notebook, staged)
 
 
+def smoke_notebooks(notebooks):
+    os.environ.update(
+        EXPONAX_SPDE_HEADLESS="1",
+        EXPONAX_SPDE_PRESET="smoke",
+        EXPONAX_SPDE_NUCLEATION_PRESET="smoke",
+        MPLBACKEND="Agg",
+    )
+    failed = []
+    for path in notebooks:
+        try:
+            elapsed = run_with_budget(
+                [
+                    sys.executable,
+                    __file__,
+                    "--execute-worker",
+                    str(path),
+                    str(path),
+                    "smoke",
+                ],
+                path.name,
+                execution_limit(path, True, 0),
+            )
+        except SystemExit as error:
+            failed.append(path.name)
+            print(error, flush=True)
+        else:
+            print(f"{path.name} executed in {elapsed:.2f}s", flush=True)
+    if failed:
+        raise SystemExit(f"Smoke gate failed: {', '.join(failed)}")
+
+
 def main():
     if sys.argv[1:2] == ["--execute-worker"]:
         staged, original, mode = sys.argv[2:]
@@ -111,6 +142,12 @@ def main():
         and os.environ.get("EXPONAX_DOCS_REPORT_ONLY") == "1"
     )
     root = args.source_root.resolve()
+    notebooks = sorted(
+        (*root.glob("examples/*.ipynb"), *root.glob("validation/*.ipynb"))
+    )
+    if args.smoke:
+        smoke_notebooks(notebooks)
+        return
     start = monotonic()
     revision = subprocess.check_output(
         ["git", "rev-parse", "HEAD"], cwd=root, text=True
@@ -119,9 +156,6 @@ def main():
     with TemporaryDirectory(prefix="exponax-spde-docs-") as directory:
         stage = Path(directory)
         shutil.copytree(root / "docs", stage, dirs_exist_ok=True)
-        notebooks = sorted(
-            (*root.glob("examples/*.ipynb"), *root.glob("validation/*.ipynb"))
-        )
         sources = {
             path: stage / path.relative_to(root / "docs")
             for path in (root / "docs").rglob("*")
@@ -143,7 +177,7 @@ def main():
                     encoding="utf-8",
                 )
 
-        if args.execute or args.smoke:
+        if args.execute:
             os.environ["EXPONAX_VALIDATION_STRICT"] = "1"
             os.environ.setdefault(
                 "EXPONAX_VALIDATION_OUTPUT", str(stage / "_validation_output")
@@ -155,13 +189,6 @@ def main():
                 "EXPONAX_SPDE_NUCLEATION_PRESET",
             ):
                 os.environ.pop(name, None)
-            if args.smoke:
-                os.environ.update(
-                    EXPONAX_SPDE_HEADLESS="1",
-                    EXPONAX_SPDE_PRESET="smoke",
-                    EXPONAX_SPDE_NUCLEATION_PRESET="smoke",
-                    MPLBACKEND="Agg",
-                )
         spent = 0.0
         for path in notebooks:
             dest = sources[path]
@@ -172,7 +199,7 @@ def main():
                     cell.source = relocate(
                         cell.source, path, dest, sources, revision, root
                     )
-            if args.execute or args.smoke:
+            if args.execute:
                 nbformat.write(notebook, dest)
                 elapsed = run_with_budget(
                     [
@@ -181,15 +208,14 @@ def main():
                         "--execute-worker",
                         str(dest),
                         str(path),
-                        "smoke" if args.smoke else "full",
+                        "full",
                     ],
                     path.name,
-                    None if report_only else execution_limit(path, args.smoke, spent),
+                    None if report_only else execution_limit(path, False, spent),
                 )
                 spent += elapsed
                 print(f"{path.name} executed in {elapsed:.2f}s", flush=True)
-                if args.execute:
-                    notebook = nbformat.read(dest, as_version=4)
+                notebook = nbformat.read(dest, as_version=4)
             figure_descriptions = iter(notebook.metadata.get("figure_alt", ()))
             for cell in notebook.cells:
                 for output in cell.get("outputs", ()):

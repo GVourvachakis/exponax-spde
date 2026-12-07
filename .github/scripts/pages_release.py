@@ -51,21 +51,29 @@ def git(*args):
     return subprocess.check_output(["git", *args])
 
 
-def plan(dev_ref, stable_tag):
+def require_ancestor(sha, ref):
+    if not re.fullmatch(r"[a-f0-9]{40}", sha):
+        raise ValueError(f"{sha!r} must be a full commit SHA")
+    git("merge-base", "--is-ancestor", sha, ref)
+
+
+def plan(dev_ref, stable_tag, pr_head=None):
     if bool(dev_ref) != bool(stable_tag):
         raise ValueError("Rollback requires both dev_ref and stable_tag")
     latest = resolve()
     tag = resolve(stable_tag) if stable_tag else latest
     if dev_ref:
-        if not re.fullmatch(r"[a-f0-9]{40}", dev_ref):
-            raise ValueError("dev_ref must be a full commit SHA")
-        git("merge-base", "--is-ancestor", dev_ref, "origin/main")
+        require_ancestor(dev_ref, "origin/main")
+    if pr_head:
+        require_ancestor(pr_head, "HEAD")
     sha = git("rev-parse", f"refs/tags/{tag}^{{commit}}").decode().strip()
     lock = hashlib.sha256(git("show", f"{sha}:poetry.lock")).hexdigest()
     return {
         "stable_tag": tag,
         "stable_sha": sha,
-        "development_sha": dev_ref or git("rev-parse", "HEAD").decode().strip(),
+        "development_sha": dev_ref
+        or pr_head
+        or git("rev-parse", "HEAD").decode().strip(),
         "latest": latest,
         "cache_key": f"pages-stable-{BUILD_SCHEMA}-{sha}-{lock}",
     }
@@ -75,6 +83,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dev-ref")
     parser.add_argument("--stable-tag")
+    parser.add_argument("--pr-head")
     parser.add_argument("--guard")
     args = parser.parse_args()
     if args.guard:
@@ -85,7 +94,7 @@ def main():
             )
         print(f"Latest published release still matches PyPI: {latest}")
     else:
-        for name, value in plan(args.dev_ref, args.stable_tag).items():
+        for name, value in plan(args.dev_ref, args.stable_tag, args.pr_head).items():
             print(f"{name}={value}")
 
 

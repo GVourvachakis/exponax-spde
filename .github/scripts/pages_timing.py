@@ -23,7 +23,10 @@ def main():
     parser.add_argument("--smoke", action="store_true")
     args = parser.parse_args()
     times = re.findall(
-        r"^([\w]+)\.ipynb executed in ([\d.]+)s$", args.log.read_text(), re.M
+        r"^(\w+)\.ipynb (?:executed in ([\d.]+)s|"
+        r"exceeded its ([\d.]+)s execution cap|execution failed \(exit (\d+)\))$",
+        args.log.read_text(),
+        re.M,
     )
     print(f"### {args.caption}\n")
     if not times:
@@ -31,16 +34,19 @@ def main():
         return
     print("| Notebook | Class | Seconds | Cap |")
     print("| --- | --- | ---: | --- |")
-    for name, value in times:
+    for name, value, timed_out, status in times:
         kind = NOTEBOOK_CLASSES.get(name)
         cap = 30 if args.smoke else CLASS_SECONDS.get(kind)
-        against_cap = (
-            "—"
-            if cap is None
-            else f"{cap}s" + (" (over)" if float(value) > cap else "")
+        over = timed_out or (cap is not None and value and float(value) > cap)
+        against_cap = "—" if cap is None else f"{cap}s" + (" (over)" if over else "")
+        measured = value or (
+            f">{timed_out}" if timed_out else f"failed (exit {status})"
         )
-        print(f"| {name} | {kind or '—'} | {value} | {against_cap} |")
-    total = sum(float(value) for _, value in times)
+        print(f"| {name} | {kind or '—'} | {measured} | {against_cap} |")
+    total = sum(float(value) for _, value, _, _ in times if value)
+    if any(not value for _, value, _, _ in times):
+        print(f"\nCompleted notebook execution total: {total:.2f}s. Gate failed.\n")
+        return
     print(f"\nNotebook execution total: {total:.2f}s", end="")
     if not args.smoke:
         print(
