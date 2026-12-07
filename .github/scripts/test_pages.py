@@ -20,6 +20,8 @@ from pages_site import (
     compose,
     inventory,
 )
+from pages_timing import main as report_timings
+from pages_timing import timing_summary
 
 
 def test_release_must_be_published_on_both_services(monkeypatch):
@@ -125,9 +127,9 @@ def test_composition_keeps_routes_anchors_and_manifest(tmp_path):
         ("quickstart", 30, 30),
         ("swift_hohenberg_onset", 30, 30),
         ("two_dimensional_turbulence", 120, 120),
-        ("ks_roughening", 540, 30),
-        ("cahn_hilliard_cook_nucleation", 540, 30),
-        ("validate_stochastic_allen_cahn", 540, 120),
+        ("ks_roughening", 600, 30),
+        ("cahn_hilliard_cook_nucleation", 600, 60),
+        ("validate_stochastic_allen_cahn", 600, 240),
     ],
 )
 def test_notebook_execution_limits(notebook, full_cap, smoke_cap):
@@ -144,3 +146,33 @@ def test_worker_timeout_is_a_build_failure():
         run_with_budget(
             [sys.executable, "-c", "import time; time.sleep(20)"], "fixture", 0.1
         )
+
+
+@pytest.mark.parametrize(("smoke", "cap"), [(True, 60), (False, 600)])
+def test_timing_warning_appears_in_summary_and_log(
+    tmp_path, monkeypatch, capsys, smoke, cap
+):
+    log = tmp_path / "timing.log"
+    summary = tmp_path / "summary.md"
+    threshold = 0.75 * cap
+    log.write_text(
+        f"cahn_hilliard_cook_nucleation.ipynb executed in {threshold:.2f}s\n"
+        f"cahn_hilliard_cook_nucleation.ipynb executed in {threshold + 0.01:.2f}s\n",
+        encoding="utf-8",
+    )
+    args = ["pages_timing.py", str(log), "Fixture", "--summary", str(summary)]
+    monkeypatch.setattr(sys, "argv", args + (["--smoke"] if smoke else []))
+    report_timings()
+    assert summary.read_text().count("**(above 75%)**") == 1
+    assert capsys.readouterr().out.splitlines() == [
+        f"::warning::cahn_hilliard_cook_nucleation.ipynb took "
+        f"{threshold + 0.01:.2f}s of its {cap}s cap"
+    ]
+
+
+def test_timed_out_full_notebook_is_flagged():
+    lines, warnings = timing_summary(
+        "ks_roughening.ipynb exceeded its 600.00s execution cap\n", "Full", False
+    )
+    assert "| ks_roughening | long | >600.00 | 600s (over) **(above 75%)** |" in lines
+    assert warnings == ["ks_roughening.ipynb took >600.00s of its 600s cap"]

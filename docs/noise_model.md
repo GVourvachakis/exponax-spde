@@ -115,7 +115,7 @@ Expand a topic for the normalisation, assumptions and evidence.
     with `mean_noise=True`. Complex-symbol Hermitian masks still apply.
 
     The roughness screens compare the spectral decay exponent with the
-    equation-specific threshold. For the heat, Allen–Cahn and KS height screens
+    equation-specific threshold. For the heat, Allen–Cahn and Kuramoto–Sivashinsky height screens
     the threshold is $d-2$ under the conditions below. Milstein requires a
     decay exponent strictly greater than $d$, which is the trace-class condition.
 
@@ -141,8 +141,8 @@ Expand a topic for the normalisation, assumptions and evidence.
     | --- | --- | --- |
     | Allen–Cahn, Diffusion, Cahn–Hilliard | Yes | Yes |
     | Swift–Hohenberg | Yes | Only for an odd polynomial |
-    | KS height | Yes | — |
-    | 1-D Burgers and conservative KS | — | Yes |
+    | Kuramoto–Sivashinsky height | Yes | — |
+    | 1-D Burgers and conservative Kuramoto–Sivashinsky | — | Yes |
     | Advection–diffusion and vorticity steppers | — | — |
 
     Reflections are available for additive noise. Supply initial data with
@@ -579,15 +579,15 @@ Expand a topic for the normalisation, assumptions and evidence.
     | --- | --- | --- |
     | Height | For positive fourth-order dissipation, $\alpha>d/2-1$ gives positive spatial Hölder regularity for the Gaussian gradient, sufficient for a local classical squared-gradient product. | Derived from stochastic-convolution regularity and semigroup smoothing. |
     | Conservative | For positive fourth-order dissipation, $\alpha>d/2-2$ suffices for the local flux product. The semigroup absorbs one derivative with an integrable $t^{-1/4}$ factor. All allowed $\alpha\geq0$ satisfy it in 1-D. | Derived from the same smoothing argument. |
-    | 1-D stochastic KS | Duan and Ervin analyse well-posedness for their boundary and forcing assumptions. | Published, for the problem specified in their paper. |
+    | 1-D stochastic Kuramoto–Sivashinsky | Duan and Ervin analyse well-posedness for their boundary and forcing assumptions. | Published, for the problem specified in their paper. |
     | Truncated explicit 1-D scheme | Hutzenthaler, Jentzen and Salimova prove strong convergence for a nonlinearity-truncated accelerated exponential Euler method. | Published, for the analysed conservative nonlinearity and truncated discretisation. |
 
     The height constructor warns at or below $\alpha=d/2-1$ when forcing is
     enabled. The conservative constructor supports 1-D and accepts white
     noise. These screens describe the local products. Global behaviour and
     singular continuum limits have additional hypotheses. The
-    renormalisation-group analysis of Cuerno and Lauritsen concerns KPZ-type
-    large-scale behaviour.
+    renormalisation-group analysis of Cuerno and Lauritsen concerns
+    Kardar–Parisi–Zhang-type large-scale behaviour.
     [Da Prato & Zabczyk (2014), §§5.4.1 and 5.5.3](https://doi.org/10.1017/CBO9781107295513) ·
     [Duan & Ervin (2001)](https://doi.org/10.1016/S0362-546X(99)00259-X) ·
     [Hutzenthaler, Jentzen & Salimova (2018)](https://doi.org/10.4310/CMS.2018.v16.n6.a2) ·
@@ -710,11 +710,11 @@ Expand a topic for the normalisation, assumptions and evidence.
 
     ### Mean-mode policy
 
-    `mean_noise=False` sets $q_0=0$. It is the default for both KS forms.
+    `mean_noise=False` sets $q_0=0$. It is the default for both Kuramoto–Sivashinsky forms.
     The height DC correction and the conservative periodic drift leave the
     mean constant with unforced DC. In Diffusion and Burgers, use the same
     switch to preserve the initial mean. With `mean_noise=True`, their mean
-    and the KS mean have Brownian increments of variance
+    and the Kuramoto–Sivashinsky mean have Brownian increments of variance
     $\sigma^2 t/\ell^d$. Allen–Cahn, advection–diffusion, Diffusion and Burgers default to
     `mean_noise=True`. Allen–Cahn's reaction can change the mean, and
     multiplicative kicks can generate DC through products. If DC is excluded
@@ -921,6 +921,6 @@ Expand a topic for the normalisation, assumptions and evidence.
     left-point quadrature of dissipation and
     $\sigma^2\operatorname{tr}(Q D^2 E)/2$. A projected nonlinear drift can
     have a different mesh energy, so the three gradient-flow diagnostics
-    use the unfiltered drift. The Burgers and conservative-KS quadratic
+    use the unfiltered drift. The Burgers and conservative Kuramoto–Sivashinsky quadratic
     budgets use dealiased convection on the retained band. The Diffusion
     and advection–diffusion budgets use their exact linear drift.

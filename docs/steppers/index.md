@@ -3,7 +3,7 @@
 Choose the equation and boundary conditions first. $W_Q$ denotes the Wiener process
 with covariance $Q$. The table shows **P** periodic, **R** reflected on a periodic grid,
 and **B** bounded on a cell-centred Neumann or Dirichlet grid.
-In the KS height row, the linear drift uses unmixed fourth derivatives
+In the Kuramoto–Sivashinsky height row, the linear drift uses unmixed fourth derivatives
 and the gradient-norm term is centred.
 
 <div class="stepper-table"></div>
@@ -14,8 +14,8 @@ and the gradient-norm term is centred.
 | [Advection–diffusion](linear.md#advectiondiffusion) | $du=(\nu\Delta u-v\cdot\nabla u)\,dt+\sigma\,dW_Q$ | 1–3 {: .stepper-dimension } | P | Additive |
 | [Burgers](nonlinear.md#burgers) | $du=[\nu u_{xx}-b(u^2)_x/2]\,dt+\sigma\,dW_Q$ | 1 {: .stepper-dimension } | P, R | Additive |
 | [Vector Burgers](nonlinear.md#vector-burgers) | $du=[\nu\Delta u-b(u\cdot\nabla)u]\,dt+\sigma\,\nabla dW_Q$ | 2–3 {: .stepper-dimension } | P | Potential |
-| [KS height](nonlinear.md#ks-height) | $du=(L u - b\,\mathcal{G}(u)/2)\,dt+\sigma\,dW_Q$ | 1–3 {: .stepper-dimension } | P, R | Additive |
-| [KS conservative](nonlinear.md#ks-conservative) | $du=[-\psi_1 u_{xx}-\psi_2 u_{xxxx}-b(u^2)_x/2]\,dt+\sigma\,dW_Q$ | 1 {: .stepper-dimension } | P, R | Additive |
+| [Kuramoto–Sivashinsky height](nonlinear.md#ks-height) | $du=(L u - b\,\mathcal{G}(u)/2)\,dt+\sigma\,dW_Q$ | 1–3 {: .stepper-dimension } | P, R | Additive |
+| [Kuramoto–Sivashinsky conservative](nonlinear.md#ks-conservative) | $du=[-\psi_1 u_{xx}-\psi_2 u_{xxxx}-b(u^2)_x/2]\,dt+\sigma\,dW_Q$ | 1 {: .stepper-dimension } | P, R | Additive |
 | [Navier–Stokes vorticity](nonlinear.md#navierstokes-vorticity) | $d\omega=(\nu\Delta\omega-\mu\omega-bv\cdot\nabla\omega)\,dt+\sigma\,dW_Q$ | 2 {: .stepper-dimension } | P | Additive |
 | [Kolmogorov flow vorticity](nonlinear.md#kolmogorov-flow-vorticity) | $d\omega=(\nu\Delta\omega-\mu\omega-bv\cdot\nabla\omega+f)\,dt+\sigma\,dW_Q$ | 2 {: .stepper-dimension } | P | Additive |
 | [Allen–Cahn](reaction.md#allencahn) | $du=[\nu\Delta u+\lambda(u-u^3)]\,dt+\sigma G(u)\,dW_Q$ | 1–3 {: .stepper-dimension } | P, R, B | Additive or multiplicative |

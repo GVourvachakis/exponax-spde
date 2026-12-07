@@ -29,7 +29,7 @@ one dimension. Wadati used this transformation for stochastic KdV.
 A Fourier Galerkin projector that retains the constant commutes with
 translation and differentiation. Multiplication by the mean preserves the
 retained space, so the identity holds for any such Fourier truncation.
-The pseudo-spectral test uses alias-free products. For the height-form KS
+The pseudo-spectral test uses alias-free products. For the height-form Kuramoto–Sivashinsky
 stepper, the nonlinearity depends on spatial gradients and its DC output
 vanishes. The mean decouples without translating the deterministic height.
 
@@ -62,8 +62,8 @@ $$
 
 This prediction isolates the stochastic contribution. ETDRK1 also has
 a deterministic error of order $h$. The exact-path tests cover 1-D
-Burgers and conservative KS, check both convection forms, and check
-the decoupled mean in height-form KS.
+Burgers and conservative Kuramoto–Sivashinsky, check both convection forms, and check
+the decoupled mean in height-form Kuramoto–Sivashinsky.
 [Validation evidence](validation_evidence.csv)
 
 ## Multiplicative heat flow with a spatially constant factor
@@ -118,8 +118,8 @@ the decoupled mean in height-form KS.
 
     Start from $Z_0=1+\eta\cos(kx)$ with $0<\eta<1$. Heat flow gives
     $Z=1+\eta e^{-\nu k^2t}\cos(kx)$. Compare the centred $H=\log Z$ and
-    $u=-2\nu\partial_x H$ to the height KS and conservative Burgers solvers.
-    For centred KPZ use `second_order_scale=-nu`, `fourth_order_scale=0`
+    $u=-2\nu\partial_x H$ to the height Kuramoto–Sivashinsky and conservative Burgers solvers.
+    For centred Kardar–Parisi–Zhang use `second_order_scale=-nu`, `fourth_order_scale=0`
     and `gradient_norm_scale=-2*nu`. The Cole–Hopf fields are not
     bandlimited. Their errors decrease under separate space and time
     refinements, not by exact equality at a fixed spectral truncation.

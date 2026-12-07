@@ -70,7 +70,7 @@ power = spectrum(initial, jax.random.key(2))
 | Diffusion, Cahn–Hilliard, Swift–Hohenberg | Periodic, reflected, bounded | Additive |
 | Allen–Cahn | Periodic, reflected, bounded | Additive and periodic multiplicative |
 | Advection–diffusion | Periodic | Additive with complex propagation |
-| Scalar Burgers, KS height and conservative KS | Periodic, reflected | Additive |
+| Scalar Burgers, Kuramoto–Sivashinsky height and conservative Kuramoto–Sivashinsky | Periodic, reflected | Additive |
 | Vector Burgers | Periodic | Additive potential forcing |
 | Navier–Stokes vorticity and Kolmogorov flow | Periodic | Additive with no mean forcing |
 
@@ -83,7 +83,7 @@ Bounded steppers support Neumann and Dirichlet grids. See the
 - [Cahn–Hilliard nucleation](examples/cahn_hilliard_cook_nucleation.ipynb) compares white and mode-selective forcing.
 - [Two-dimensional turbulence](examples/two_dimensional_turbulence.ipynb) checks stationary balances and plots the vorticity spectrum.
 - [Swift–Hohenberg onset](examples/swift_hohenberg_onset.ipynb) shows noise-rounded onset.
-- [KS roughening](examples/ks_roughening.ipynb) estimates growth and late-time roughness exponents.
+- [Kuramoto–Sivashinsky roughening](examples/ks_roughening.ipynb) estimates growth and late-time roughness exponents.
 - [Allen–Cahn validation](validation/validate_stochastic_allen_cahn.ipynb) compares paths, moments and convergence with analytical predictions.
 
 ![Cahn–Hilliard concentration under three single-mode forces with nodal lines](docs/imgs/nucleation_single_modes.webp)

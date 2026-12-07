@@ -111,7 +111,7 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   [#75](https://github.com/GVourvachakis/exponax-spde/issues/75)
 
 - Added the 0.4 demo notebooks for the quickstart, Cahn–Hilliard nucleation,
-  Swift–Hohenberg onset, two-dimensional turbulence and KS roughening.
+  Swift–Hohenberg onset, two-dimensional turbulence and Kuramoto–Sivashinsky roughening.
   [#76](https://github.com/GVourvachakis/exponax-spde/issues/76)
 
 ### Changed

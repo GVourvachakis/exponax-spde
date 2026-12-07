@@ -38,7 +38,7 @@ step = spde.StochasticVectorBurgers(2, 6.28, 16, 0.01)
 
 ::: exponax_spde.StochasticVectorBurgers
 
-## KS height
+## Kuramoto–Sivashinsky, height form {#ks-height}
 
 Height equation with unmixed fourth derivatives and a zero-mean gradient-norm drift.
 
@@ -56,7 +56,7 @@ step = spde.StochasticKuramotoSivashinsky(1, 22.0, 64, 0.025, order=4)
 
 ::: exponax_spde.StochasticKuramotoSivashinsky
 
-## KS conservative
+## Kuramoto–Sivashinsky, conservative form {#ks-conservative}
 
 Scalar flux form, with the mean unforced by default.
 

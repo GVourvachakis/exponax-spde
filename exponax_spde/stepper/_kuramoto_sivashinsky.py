@@ -13,7 +13,7 @@ from ._taylor import _TaylorStepper, _validate_taylor
 
 
 class StochasticKuramotoSivashinsky(_TaylorStepper, KuramotoSivashinsky):
-    """Periodic height-form Itô KS with additive Q-Wiener noise.
+    """Periodic height-form Itô Kuramoto–Sivashinsky with additive Q-Wiener noise.
 
     `du = (−β₂ Δu − β₄ Σⱼ∂ⱼ⁴u − b|∇u|²/2 with zero DC) dt + σ dW_Q`.
     The unmixed fourth-order term is anisotropic for d ≥ 2.
@@ -87,7 +87,8 @@ class StochasticKuramotoSivashinsky(_TaylorStepper, KuramotoSivashinsky):
             and decay <= num_spatial_dims - 2
         ):
             _warn_at_caller(
-                "Height-form KS noise with noise_alpha <= d/2 - 1 can make the "
+                "Height-form Kuramoto–Sivashinsky noise with noise_alpha <= d/2 - 1 "
+                "can make the "
                 "continuum squared gradient singular. The finite-grid model "
                 "is available.",
                 NoiseRegularityWarning,
@@ -114,7 +115,7 @@ class StochasticKuramotoSivashinsky(_TaylorStepper, KuramotoSivashinsky):
 class StochasticKuramotoSivashinskyConservative(
     _TaylorStepper, KuramotoSivashinskyConservative
 ):
-    r"""Periodic conservative 1-D Itô KS.
+    r"""Periodic conservative 1-D Itô Kuramoto–Sivashinsky.
 
     $du=(-\beta_2 u_{xx}-\beta_4 u_{xxxx}-b u u_x)\,dt+\sigma\,dW_Q$.
 

@@ -81,7 +81,7 @@ nav:
       - Cahn–Hilliard nucleation: examples/cahn_hilliard_cook_nucleation.ipynb
       - Two-dimensional turbulence: examples/two_dimensional_turbulence.ipynb
       - Swift–Hohenberg onset: examples/swift_hohenberg_onset.ipynb
-      - KS roughening: examples/ks_roughening.ipynb
+      - Kuramoto–Sivashinsky roughening: examples/ks_roughening.ipynb
   - How-to:
       - Contributing: contributing.md
       - Extending: extending.md

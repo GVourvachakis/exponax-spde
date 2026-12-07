@@ -52,11 +52,13 @@ The Documentation workflow builds the latest published, non-prerelease GitHub
 tag at the site root with the tag's lock and scripts. Its version must match
 PyPI. It builds development from `main` under `/dev/`. Pull requests render
 static copies and run the development notebook smoke presets separately.
-The smoke cap is 30 seconds per notebook, except for turbulence and
-Allen–Cahn validation, which each have a 120-second cap.
+See the [notebook cap table](.github/scripts/pages_timing.py) for smoke
+and full execution limits. Job summaries flag times above 75% of a cap.
 Published builds execute the full presets, reusing the verified stable build
 on ordinary pushes when the tag commit, lock and build schema are unchanged.
-Release events and dispatch rebuild the stable copy. Keep existing page paths
+Release events and dispatch rebuild the stable copy. A release run saves its
+cache in the tag's scope, so the first main push after a release rebuilds
+stable once. Keep existing page paths
 and anchors when changing navigation. If a later PR moves a page, leave a
 redirect stub at the old path. Stable URLs must not redirect to development.
 
@@ -79,4 +81,5 @@ To roll back the site, dispatch **Documentation** from `main` and supply the
 previous manifest's `development_sha` as `dev_ref` and its `stable_tag` as
 `stable_tag`. Confirm that both manifests name that pair. The workflow rechecks
 the current latest release before deployment, even for a rollback. A new
-deployment event supersedes an in-progress deployment.
+deployment event supersedes an in-progress deployment. A completed rollback
+lasts until the next deploying event.

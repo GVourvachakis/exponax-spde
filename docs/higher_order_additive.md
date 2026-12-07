@@ -155,9 +155,9 @@ At zero noise the update agrees bit for bit with ETDRK at the same order.
     | --- | --- |
     | Pointwise reaction, Allen–Cahn, Swift–Hohenberg | $P[f''(P Y)C]$, with point variance rate $C$ |
     | Cahn–Hilliard | $6\nu c_3 C\,P\Delta(PY)$, including the mobility $\nu$ |
-    | Scalar or potential vector Burgers, conservative KS | Zero by reflection symmetry of the covariance or differentiation of a constant |
+    | Scalar or potential vector Burgers, conservative Kuramoto–Sivashinsky | Zero by reflection symmetry of the covariance or differentiation of a constant |
     | Navier–Stokes and Kolmogorov vorticity | Zero by orthogonality of the velocity and gradient wavevectors |
-    | Height-form KS | Spatially constant before the zero-mode fix, zero with the fix |
+    | Height-form Kuramoto–Sivashinsky | Spatially constant before the zero-mode fix, zero with the fix |
 
     The trace checks sum nested directional derivatives over the full real
     grid noise basis. The three leaves can be coarsened exactly with the
@@ -167,7 +167,7 @@ At zero noise the update agrees bit for bit with ETDRK at the same order.
 
     In the [mean-only forcing examples](exact_results.md), ETDRK orders
     2–4 give finest-step RMS-to-prediction ratios of about 0.98–1.04.
-    At order 1, the Burgers and conservative KS ratios are 1.26 and 1.12.
+    At order 1, the Burgers and conservative Kuramoto–Sivashinsky ratios are 1.26 and 1.12.
     The order-one deterministic error contributes at the same order as
     the missing within-step Brownian translation. The Taylor term
     recovers that translation to leading order. Its centred placement
@@ -272,7 +272,7 @@ At zero noise the update agrees bit for bit with ETDRK at the same order.
     | Cahn–Hilliard | 1-D, $N=16$ | 1.490 [1.467, 1.514] | 1.490 [1.467, 1.514] | 0.993 [0.973, 1.014] |
     | Swift–Hohenberg | 1-D, $N=16$ | 1.508 [1.485, 1.532] | 1.507 [1.485, 1.532] | 0.984 [0.964, 1.006] |
     | Vector Burgers | 2-D, $N=16$ | 1.584 [1.573, 1.594] | 1.565 [1.554, 1.575] | 0.996 [0.987, 1.003] |
-    | Height KS | 1-D, $N=16$ | 1.520 [1.504, 1.538] | 1.517 [1.501, 1.535] | 0.999 [0.984, 1.014] |
+    | Height Kuramoto–Sivashinsky | 1-D, $N=16$ | 1.520 [1.504, 1.538] | 1.517 [1.501, 1.535] | 0.999 [0.984, 1.014] |
     | Chen–StocBench | 2-D, $N=64$ | 1.511 [1.499, 1.522] | 1.515 [1.503, 1.527] | 0.987 [0.976, 0.999] |
 
     Entries are fitted RMS slopes and paired 99% intervals from 1,024 paths

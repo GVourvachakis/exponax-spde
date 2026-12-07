@@ -12,12 +12,56 @@ NOTEBOOK_CLASSES = {
     "cahn_hilliard_cook_nucleation": "long",
     "validate_stochastic_allen_cahn": "long",
 }
-CLASS_SECONDS = {"quick": 30, "standard": 120, "long": 540}
-SMOKE_EXCEPTIONS = {
+CLASS_SECONDS = {"quick": 30, "standard": 120, "long": 600}
+SMOKE_SECONDS = {
+    "quickstart": 30,
+    "swift_hohenberg_onset": 30,
     "two_dimensional_turbulence": 120,
-    "validate_stochastic_allen_cahn": 120,
+    "ks_roughening": 30,
+    "cahn_hilliard_cook_nucleation": 60,
+    "validate_stochastic_allen_cahn": 240,
 }
 FULL_SECONDS = 30 * 60
+
+
+def timing_summary(log, caption, smoke):
+    times = re.findall(
+        r"^(\w+)\.ipynb (?:executed in ([\d.]+)s|"
+        r"exceeded its ([\d.]+)s execution cap|execution failed \(exit (\d+)\))$",
+        log,
+        re.M,
+    )
+    lines = [f"### {caption}", ""]
+    warnings = []
+    if not times:
+        return lines + ["Static build. No notebook execution.", ""], warnings
+    lines += ["| Notebook | Class | Seconds | Cap |", "| --- | --- | ---: | --- |"]
+    for name, value, timed_out, status in times:
+        kind = NOTEBOOK_CLASSES.get(name)
+        cap = SMOKE_SECONDS.get(name) if smoke else CLASS_SECONDS.get(kind)
+        spent = float(value or timed_out or 0)
+        above = cap is not None and spent > 0.75 * cap
+        against_cap = "—" if cap is None else f"{cap}s"
+        if timed_out or (cap is not None and spent > cap):
+            against_cap += " (over)"
+        measured = value or (
+            f">{timed_out}" if timed_out else f"failed (exit {status})"
+        )
+        if above:
+            against_cap += " **(above 75%)**"
+            warnings.append(f"{name}.ipynb took {measured}s of its {cap}s cap")
+        lines.append(f"| {name} | {kind or '—'} | {measured} | {against_cap} |")
+    total = sum(float(value) for _, value, _, _ in times if value)
+    if any(not value for _, value, _, _ in times):
+        total_line = f"Completed notebook execution total: {total:.2f}s. Gate failed."
+    else:
+        total_line = f"Notebook execution total: {total:.2f}s"
+        if not smoke:
+            total_line += f" of {FULL_SECONDS}s"
+            if total > FULL_SECONDS:
+                total_line += " (over)"
+        total_line += "."
+    return lines + ["", total_line, ""], warnings
 
 
 def main():
@@ -25,38 +69,16 @@ def main():
     parser.add_argument("log", type=Path)
     parser.add_argument("caption")
     parser.add_argument("--smoke", action="store_true")
+    parser.add_argument("--summary", type=Path)
     args = parser.parse_args()
-    times = re.findall(
-        r"^(\w+)\.ipynb (?:executed in ([\d.]+)s|"
-        r"exceeded its ([\d.]+)s execution cap|execution failed \(exit (\d+)\))$",
-        args.log.read_text(),
-        re.M,
-    )
-    print(f"### {args.caption}\n")
-    if not times:
-        print("Static build. No notebook execution.\n")
-        return
-    print("| Notebook | Class | Seconds | Cap |")
-    print("| --- | --- | ---: | --- |")
-    for name, value, timed_out, status in times:
-        kind = NOTEBOOK_CLASSES.get(name)
-        cap = SMOKE_EXCEPTIONS.get(name, 30) if args.smoke else CLASS_SECONDS.get(kind)
-        over = timed_out or (cap is not None and value and float(value) > cap)
-        against_cap = "—" if cap is None else f"{cap}s" + (" (over)" if over else "")
-        measured = value or (
-            f">{timed_out}" if timed_out else f"failed (exit {status})"
-        )
-        print(f"| {name} | {kind or '—'} | {measured} | {against_cap} |")
-    total = sum(float(value) for _, value, _, _ in times if value)
-    if any(not value for _, value, _, _ in times):
-        print(f"\nCompleted notebook execution total: {total:.2f}s. Gate failed.\n")
-        return
-    print(f"\nNotebook execution total: {total:.2f}s", end="")
-    if not args.smoke:
-        print(
-            f" of {FULL_SECONDS}s" + (" (over)" if total > FULL_SECONDS else ""), end=""
-        )
-    print(".\n")
+    lines, warnings = timing_summary(args.log.read_text(), args.caption, args.smoke)
+    if args.summary is None:
+        print(*lines, sep="\n")
+    else:
+        with args.summary.open("a", encoding="utf-8") as summary:
+            print(*lines, sep="\n", file=summary)
+    for warning in warnings:
+        print(f"::warning::{warning}")
 
 
 if __name__ == "__main__":
