@@ -54,6 +54,7 @@ hooks:
 plugins:
   - search
   - autorefs
+  - tags
   - mkdocs-jupyter:
       include: ["*.ipynb"]
       execute: false
@@ -78,6 +79,7 @@ plugins:
 nav:
   - Home: index.md
   - Tutorials:
+      - Demonstration gallery: gallery.md
       - Quickstart: examples/quickstart.ipynb
       - Cahn–Hilliard nucleation: examples/cahn_hilliard_cook_nucleation.ipynb
       - Two-dimensional turbulence: examples/two_dimensional_turbulence.ipynb

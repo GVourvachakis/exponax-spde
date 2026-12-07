@@ -21,7 +21,29 @@ SMOKE_SECONDS = {
     "cahn_hilliard_cook_nucleation": 60,
     "validate_stochastic_allen_cahn": 240,
 }
-FULL_SECONDS = 30 * 60
+STABLE_FULL_SECONDS = 30 * 60
+FULL_SECONDS = 45 * 60
+SHARD_SECONDS = 20 * 60
+
+# Longest first, assigned to the least loaded shard. Round-74 main deployment.
+SHARD_BASELINE = {
+    "examples/cahn_hilliard_cook_nucleation.ipynb": 293.66,
+    "validation/validate_stochastic_allen_cahn.ipynb": 286.83,
+    "examples/ks_roughening.ipynb": 117.13,
+    "examples/two_dimensional_turbulence.ipynb": 44.77,
+    "examples/swift_hohenberg_onset.ipynb": 12.86,
+    "examples/quickstart.ipynb": 10.00,
+}
+SHARDS = (
+    ("examples/cahn_hilliard_cook_nucleation.ipynb",),
+    ("validation/validate_stochastic_allen_cahn.ipynb",),
+    (
+        "examples/ks_roughening.ipynb",
+        "examples/two_dimensional_turbulence.ipynb",
+        "examples/swift_hohenberg_onset.ipynb",
+        "examples/quickstart.ipynb",
+    ),
+)
 
 
 def timing_summary(log, caption, smoke):
@@ -57,8 +79,9 @@ def timing_summary(log, caption, smoke):
     else:
         total_line = f"Notebook execution total: {total:.2f}s"
         if not smoke:
-            total_line += f" of {FULL_SECONDS}s"
-            if total > FULL_SECONDS:
+            cap = STABLE_FULL_SECONDS if caption == "Stable" else FULL_SECONDS
+            total_line += f" of {cap}s"
+            if total > cap:
                 total_line += " (over)"
         total_line += "."
     return lines + ["", total_line, ""], warnings

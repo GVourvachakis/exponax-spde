@@ -137,7 +137,7 @@ def test_notebook_execution_limits(notebook, full_cap, smoke_cap):
     assert execution_limit(path, False, 0) == full_cap
     assert execution_limit(path, True, 0) == smoke_cap
     assert execution_limit(path, False, FULL_SECONDS - 5) == 5
-    with pytest.raises(SystemExit, match="30 minutes"):
+    with pytest.raises(SystemExit, match="45 minutes"):
         execution_limit(path, False, FULL_SECONDS)
 
 

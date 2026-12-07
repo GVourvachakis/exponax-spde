@@ -122,8 +122,65 @@ jobs:
           path: stable-build
           retention-days: 7
 
-  development:
+  notebooks:
     needs: resolve
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    env:
+      JAX_ENABLE_X64: "1"
+      JAX_PLATFORMS: cpu
+    steps:
+      - name: Record shard start
+        run: echo "SHARD_STARTED=$(date +%s)" >> "$GITHUB_ENV"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event_name == 'release' && 'refs/heads/main' || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Pin the controller to the resolved commit
+        env:
+          CONTROLLER_SHA: ${{ needs.resolve.outputs.controller_sha }}
+        run: |
+          [[ "$CONTROLLER_SHA" =~ ^[0-9a-f]{40}$ ]]
+          git merge-base --is-ancestor "$CONTROLLER_SHA" HEAD
+          git switch --detach "$CONTROLLER_SHA"
+      - name: Stage the development source from the current history
+        env:
+          DEV_SHA: ${{ needs.resolve.outputs.development_sha }}
+        run: |
+          [[ "$DEV_SHA" =~ ^[0-9a-f]{40}$ ]]
+          git merge-base --is-ancestor "$DEV_SHA" HEAD
+          git worktree add --detach dev-src "$DEV_SHA"
+      - uses: ./.github/actions/setup-poetry
+        with:
+          python-version: "3.13"
+      - name: Execute full notebook presets
+        working-directory: dev-src
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: |
+          poetry install --all-extras
+          trap 'python ../.github/scripts/pages_timing.py ../shard.log "Development shard $SHARD" --summary "$GITHUB_STEP_SUMMARY"' EXIT
+          poetry run python ../.github/scripts/build_docs.py --source-root . --shard "$SHARD" \
+            --shard-started "$SHARD_STARTED" --site-dir ../notebook-artifact | tee ../shard.log
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always() && hashFiles('notebook-artifact/shard.json') != ''
+        with:
+          name: docs-shard-${{ matrix.shard }}
+          path: notebook-artifact
+          retention-days: 7
+
+  development:
+    needs: [resolve, notebooks]
+    if: >-
+      ${{ !cancelled() && needs.resolve.result == 'success' &&
+          (github.event_name == 'pull_request' && needs.notebooks.result == 'skipped' ||
+           needs.notebooks.result == 'success') }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
@@ -153,18 +210,26 @@ jobs:
       - uses: ./.github/actions/setup-poetry
         with:
           python-version: "3.13"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: github.event_name != 'pull_request'
+        with:
+          pattern: docs-shard-*
+          path: notebook-artifacts
       - name: Check scripts and build
         working-directory: dev-src
         env:
-          MODE: ${{ github.event_name != 'pull_request' && '--execute' || '' }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
           poetry install --all-extras
           poetry run pytest -q ../.github/scripts
           mkdir ../dev-build
-          poetry run python ../.github/scripts/build_docs.py ${MODE:+ "$MODE"} --development --source-root . --site-dir ../dev-build/site 2>&1 |
-            tee ../dev-build/timing.log
-          if [[ "$MODE" == --execute ]]; then
+          render=(--development --source-root . --site-dir ../dev-build/site)
+          if [[ "$GITHUB_EVENT_NAME" != pull_request ]]; then
+            render+=(--shard-artifacts ../notebook-artifacts)
+          fi
+          poetry run python ../.github/scripts/build_docs.py "${render[@]}" 2>&1 | tee ../dev-build/timing.log
+          if [[ "$GITHUB_EVENT_NAME" != pull_request ]]; then
+            grep -E '^(Verified |Notebook execution:|Slowest shard:)' ../dev-build/timing.log >> "$GITHUB_STEP_SUMMARY"
             poetry run python ../.github/scripts/check_site.py ../dev-build/site --executed
           else
             poetry run python ../.github/scripts/check_site.py ../dev-build/site
@@ -178,9 +243,6 @@ jobs:
             )
             echo "$BASE_SHA" > ../dev-build/previous-sha
           fi
-      - name: Development notebook timings
-        if: always() && github.event_name != 'pull_request' && hashFiles('dev-build/timing.log') != ''
-        run: python .github/scripts/pages_timing.py dev-build/timing.log Development --summary "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: docs-development
