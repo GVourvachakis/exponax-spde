@@ -1,0 +1,139 @@
+"""Test published source selection, timed execution and the composed URL contract."""
+
+import hashlib
+import json
+import sys
+from pathlib import Path
+from unittest.mock import Mock
+
+import pages_release
+import pytest
+from build_docs import FULL_SECONDS, execution_limit, run_with_budget
+from pages_site import (
+    DEV,
+    MARKER,
+    ROOT,
+    Page,
+    check_http,
+    check_inventory,
+    check_routes,
+    compose,
+    inventory,
+)
+
+
+def test_release_must_be_published_on_both_services(monkeypatch):
+    release = {
+        "tag_name": "v0.5.0",
+        "draft": False,
+        "prerelease": False,
+        "published_at": "2026-12-06T00:00:00Z",
+    }
+    package = {"info": {"version": "0.5.0"}, "urls": [{"yanked": False}]}
+    fetch = Mock(
+        side_effect=lambda url: (
+            release if url.startswith(pages_release.GITHUB) else package
+        )
+    )
+    monkeypatch.setattr(pages_release, "read_json", fetch)
+    assert pages_release.resolve() == "v0.5.0"
+    assert pages_release.resolve("v0.5.0") == "v0.5.0"
+    assert fetch.call_args.args[0].endswith("/0.5.0/json")
+    release["prerelease"] = True
+    with pytest.raises(ValueError, match="Not a published stable release"):
+        pages_release.resolve()
+    release["prerelease"] = False
+    package["info"]["version"] = "0.5.1"
+    with pytest.raises(ValueError, match="does not match"):
+        pages_release.resolve()
+
+
+def test_plan_pins_sources_and_keys_cache_by_lock(monkeypatch):
+    sha = "a" * 40
+    rollback = "b" * 40
+    monkeypatch.setattr(pages_release, "resolve", lambda tag=None: tag or "v0.5.0")
+    git = Mock(side_effect=[b"", sha.encode(), b"tagged lock"])
+    monkeypatch.setattr(pages_release, "git", git)
+    plan = pages_release.plan(rollback, "v0.4.0")
+    assert plan["latest"] == "v0.5.0"
+    assert plan["stable_tag"] == "v0.4.0"
+    assert plan["development_sha"] == rollback
+    assert plan["cache_key"].endswith(
+        sha + "-" + hashlib.sha256(b"tagged lock").hexdigest()
+    )
+    git.assert_any_call("merge-base", "--is-ancestor", rollback, "origin/main")
+    with pytest.raises(ValueError, match="both dev_ref and stable_tag"):
+        pages_release.plan(rollback, "")
+    with pytest.raises(ValueError, match="full commit SHA"):
+        pages_release.plan("arbitrary", "v0.5.0")
+
+
+def write_tree(tree, files, *, development):
+    header = '<meta name="robots" content="noindex">' if development else ""
+    banner = MARKER if development else '<div data-md-component="announce"></div>'
+    for file in files:
+        path = tree / file
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(
+            header + banner + '<article><h2 id="preserved">Title</h2>'
+            '<a href="#preserved">Jump</a></article><footer></footer>',
+            encoding="utf-8",
+        )
+
+
+def test_composition_keeps_routes_anchors_and_manifest(tmp_path):
+    stable, dev, site = (tmp_path / name for name in ("stable", "development", "site"))
+    write_tree(stable, ["404.html", "index.html", "same/index.html"], development=False)
+    write_tree(
+        dev,
+        ["404.html", "index.html", "same/index.html", "new/index.html"],
+        development=True,
+    )
+    (stable / "validation_evidence.csv").write_text("frozen", encoding="utf-8")
+    (stable / "sitemap.xml").write_text(ROOT + "same/", encoding="utf-8")
+    expected = inventory(stable)
+    manifest = compose(stable, dev, site, "v0.5.0", "stable-sha", "head-sha")
+    check_inventory(site, expected, root_only=True)
+    check_inventory(site / "dev", expected)
+    assert "Stable v0.5.0" not in (stable / "index.html").read_text()
+    assert DEV + "same/" in Page(site / "same/index.html").links
+    assert (site / "dev/new/index.html").read_text().count("not in this version") == 1
+    assert {ROOT, DEV} <= set(Page(site / "404.html").links)
+    for tree in (site, site / "dev"):
+        assert json.loads((tree / "manifest.json").read_text()) == manifest
+        listing = (tree / manifest["file_list"]).read_bytes()
+        assert hashlib.sha256(listing).hexdigest() == manifest["file_list_sha256"]
+        assert b"  validation_evidence.csv\n" in listing
+    check_http(site, check_routes(site))
+    rolled_back = compose(
+        stable, dev, tmp_path / "rollback", "v0.5.0", "stable-sha", "previous-sha"
+    )
+    assert rolled_back == {**manifest, "development_sha": "previous-sha"}
+    bad = site / "dev/index.html"
+    bad.write_text(
+        bad.read_text().replace('id="preserved"', 'id="changed"'), encoding="utf-8"
+    )
+    with pytest.raises(ValueError, match="missing fragment"):
+        check_routes(site)
+    with pytest.raises(ValueError, match="lost anchors"):
+        check_inventory(site / "dev", expected)
+
+
+@pytest.mark.parametrize(
+    ("notebook", "cap"),
+    [("quickstart", 30), ("two_dimensional_turbulence", 120), ("ks_roughening", 540)],
+)
+def test_notebook_execution_limits(notebook, cap):
+    path = Path(notebook + ".ipynb")
+    assert execution_limit(path, False, 0) == cap
+    assert execution_limit(path, True, 0) == 30
+    assert execution_limit(path, False, FULL_SECONDS - 5) == 5
+    with pytest.raises(SystemExit, match="30 minutes"):
+        execution_limit(path, False, FULL_SECONDS)
+
+
+def test_worker_timeout_is_a_build_failure():
+    with pytest.raises(SystemExit, match="exceeded"):
+        run_with_budget(
+            [sys.executable, "-c", "import time; time.sleep(20)"], "fixture", 0.1
+        )
