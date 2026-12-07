@@ -3,16 +3,61 @@ on:
   pull_request:
   push:
     branches: [main]
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      dev_ref:
+        description: Previous development commit SHA (leave both blank for current)
+        type: string
+      stable_tag:
+        description: Previous stable tag (leave both blank for current)
+        type: string
 
 permissions:
   contents: read
 
 concurrency:
-  group: docs-${{ github.ref }}
+  group: docs-${{ github.event_name == 'pull_request' && github.ref || 'pages' }}
   cancel-in-progress: true
 
+defaults:
+  run:
+    shell: bash
+
 jobs:
-  build:
+  resolve:
+    runs-on: ubuntu-latest
+    outputs:
+      controller_sha: ${{ steps.plan.outputs.controller_sha }}
+      stable_tag: ${{ steps.plan.outputs.stable_tag }}
+      stable_sha: ${{ steps.plan.outputs.stable_sha }}
+      development_sha: ${{ steps.plan.outputs.development_sha }}
+      latest: ${{ steps.plan.outputs.latest }}
+      cache_key: ${{ steps.plan.outputs.cache_key }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Release workflows are read from the tag, but development is main.
+          ref: ${{ github.event_name == 'release' && 'refs/heads/main' || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEV_REF: ${{ inputs.dev_ref }}
+          STABLE_TAG: ${{ inputs.stable_tag }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "$GITHUB_REF" != refs/heads/main ]]; then
+            echo 'Dispatch Documentation from main.' >&2
+            exit 1
+          fi
+          echo "controller_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          python .github/scripts/pages_release.py --dev-ref "$DEV_REF" --stable-tag "$STABLE_TAG" --pr-head "$PR_HEAD" >> "$GITHUB_OUTPUT"
+
+  stable:
+    needs: resolve
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
@@ -22,39 +67,216 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0 # The executed notebook records its last source commit.
+          ref: ${{ github.event_name == 'release' && 'refs/heads/main' || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Pin the controller to the resolved commit
+        env:
+          CONTROLLER_SHA: ${{ needs.resolve.outputs.controller_sha }}
+        run: |
+          [[ "$CONTROLLER_SHA" =~ ^[0-9a-f]{40}$ ]]
+          git merge-base --is-ancestor "$CONTROLLER_SHA" HEAD
+          git switch --detach "$CONTROLLER_SHA"
+      - uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        if: github.event_name != 'pull_request'
+        id: cache
+        with:
+          path: stable-build
+          key: ${{ needs.resolve.outputs.cache_key }}
+      - name: Stage the published tag at the resolved SHA
+        if: steps.cache.outputs.cache-hit != 'true' || github.event_name == 'release' || github.event_name == 'workflow_dispatch'
+        env:
+          STABLE_TAG: ${{ needs.resolve.outputs.stable_tag }}
+          STABLE_SHA: ${{ needs.resolve.outputs.stable_sha }}
+        run: |
+          [[ "$STABLE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test "$(git rev-parse "refs/tags/$STABLE_TAG^{commit}")" = "$STABLE_SHA"
+          git worktree add --detach stable-src "$STABLE_SHA"
+          rm -rf stable-build && mkdir stable-build
+      - uses: ./.github/actions/setup-poetry
+        if: steps.cache.outputs.cache-hit != 'true' || github.event_name == 'release' || github.event_name == 'workflow_dispatch'
+        with:
+          python-version: "3.13"
+      - name: Build with the tag's lock and scripts
+        if: steps.cache.outputs.cache-hit != 'true' || github.event_name == 'release' || github.event_name == 'workflow_dispatch'
+        working-directory: stable-src
+        env:
+          MODE: ${{ github.event_name != 'pull_request' && '--execute' || '' }}
+          EXPONAX_DOCS_REPORT_ONLY: "1"
+        run: |
+          poetry install --all-extras
+          poetry run python .github/scripts/build_docs.py ${MODE:+ "$MODE"} --site-dir ../stable-build/site |
+            tee ../stable-build/timing.log
+          poetry run python .github/scripts/check_site.py ../stable-build/site ${MODE:+ --executed}
+          test -z "$(git status --porcelain --untracked-files=no)"
+      - name: Stable notebook timings (original timings on cache hit)
+        run: python .github/scripts/pages_timing.py stable-build/timing.log Stable >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        if: github.event_name != 'pull_request' && steps.cache.outputs.cache-hit != 'true'
+        with:
+          path: stable-build
+          key: ${{ needs.resolve.outputs.cache_key }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: docs-stable
+          path: stable-build
+          retention-days: 7
+
+  development:
+    needs: resolve
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      JAX_ENABLE_X64: "1"
+      JAX_PLATFORMS: cpu
+      EXPONAX_VALIDATION_STRICT: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event_name == 'release' && 'refs/heads/main' || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Pin the controller to the resolved commit
+        env:
+          CONTROLLER_SHA: ${{ needs.resolve.outputs.controller_sha }}
+        run: |
+          [[ "$CONTROLLER_SHA" =~ ^[0-9a-f]{40}$ ]]
+          git merge-base --is-ancestor "$CONTROLLER_SHA" HEAD
+          git switch --detach "$CONTROLLER_SHA"
+      - name: Stage the development source from the current history
+        env:
+          DEV_SHA: ${{ needs.resolve.outputs.development_sha }}
+        run: |
+          [[ "$DEV_SHA" =~ ^[0-9a-f]{40}$ ]]
+          git merge-base --is-ancestor "$DEV_SHA" HEAD
+          git worktree add --detach dev-src "$DEV_SHA"
       - uses: ./.github/actions/setup-poetry
         with:
           python-version: "3.13"
-      - run: poetry install --all-extras
-      - run: poetry run pytest -q .github/scripts/test_check_site.py
-      - name: Build without execution
+      - name: Check scripts and build
+        working-directory: dev-src
+        env:
+          MODE: ${{ github.event_name != 'pull_request' && '--execute' || '' }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          poetry install --all-extras
+          poetry run pytest -q ../.github/scripts
+          mkdir ../dev-build
+          poetry run python ../.github/scripts/build_docs.py ${MODE:+ "$MODE"} --development --source-root . --site-dir ../dev-build/site |
+            tee ../dev-build/timing.log
+          if [[ "$MODE" == --execute ]]; then
+            poetry run python ../.github/scripts/check_site.py ../dev-build/site --executed
+          else
+            poetry run python ../.github/scripts/check_site.py ../dev-build/site
+            # Build the prior source with its own lock, not the PR's library.
+            git worktree add --detach ../previous-dev "$BASE_SHA"
+            (
+              cd ../previous-dev
+              poetry install --all-extras
+              poetry run python ../.github/scripts/build_docs.py --development --source-root . \
+                --site-dir ../dev-build/previous-site
+            )
+            echo "$BASE_SHA" > ../dev-build/previous-sha
+          fi
+      - name: Development notebook timings
+        if: always() && github.event_name != 'pull_request' && hashFiles('dev-build/timing.log') != ''
+        run: python .github/scripts/pages_timing.py dev-build/timing.log Development >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: docs-development
+          path: dev-build
+          retention-days: 7
+      - name: Run PR smoke presets without building the site
         if: github.event_name == 'pull_request'
-        run: poetry run python .github/scripts/build_docs.py
-      - name: Execute default notebooks and build
-        if: github.event_name == 'push'
-        run: poetry run python .github/scripts/build_docs.py --execute
-      - name: Verify static HTML
-        if: github.event_name == 'pull_request'
-        run: poetry run python .github/scripts/check_site.py site
-      - name: Verify executed HTML
-        if: github.event_name == 'push'
-        run: poetry run python .github/scripts/check_site.py site --executed
+        working-directory: dev-src
+        run: |
+          trap 'python ../.github/scripts/pages_timing.py smoke.log "Development smoke" --smoke >> "$GITHUB_STEP_SUMMARY"' EXIT
+          poetry run python ../.github/scripts/build_docs.py --smoke --source-root . | tee smoke.log
+
+  # Keep the existing required status check name.
+  build:
+    needs: [resolve, stable, development]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event_name == 'release' && 'refs/heads/main' || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Pin the controller to the resolved commit
+        env:
+          CONTROLLER_SHA: ${{ needs.resolve.outputs.controller_sha }}
+        run: |
+          [[ "$CONTROLLER_SHA" =~ ^[0-9a-f]{40}$ ]]
+          git merge-base --is-ancestor "$CONTROLLER_SHA" HEAD
+          git switch --detach "$CONTROLLER_SHA"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: docs-stable
+          path: stable-build
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: docs-development
+          path: dev-build
+      - name: Compose, crawl and rehearse rollback on the PR
+        env:
+          STABLE_SHA: ${{ needs.resolve.outputs.stable_sha }}
+          STABLE_TAG: ${{ needs.resolve.outputs.stable_tag }}
+          DEV_SHA: ${{ needs.resolve.outputs.development_sha }}
+        run: |
+          compose() {
+            python .github/scripts/pages_site.py stable-build/site "$1" "$2" \
+              --stable-tag "$STABLE_TAG" --stable-sha "$STABLE_SHA" --development-sha "$3" \
+              --baseline .github/scripts/pages_inventory.json --http
+          }
+          compose dev-build/site site "$DEV_SHA" | tee -a "$GITHUB_STEP_SUMMARY"
+          if [[ -f dev-build/previous-sha ]]; then
+            previous="$(cat dev-build/previous-sha)"
+            test "$previous" != "$DEV_SHA"
+            compose dev-build/previous-site rehearsal "$previous" | tee -a "$GITHUB_STEP_SUMMARY"
+            jq -e --arg sha "$DEV_SHA" '.development_sha == $sha' site/manifest.json
+            jq -e --arg sha "$previous" '.development_sha == $sha' rehearsal/dev/manifest.json
+            cmp site/manifest.json site/dev/manifest.json
+            cmp rehearsal/manifest.json rehearsal/dev/manifest.json
+          fi
+      - name: Require all upstream jobs
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: test "$RESULTS" = 'success success success'
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
-        if: github.event_name == 'push'
+        if: github.event_name != 'pull_request'
         with:
           path: site
 
   deploy:
-    if: github.event_name == 'push'
-    needs: build
+    if: github.event_name != 'pull_request'
+    needs: [resolve, build]
     runs-on: ubuntu-latest
     permissions:
+      contents: read
       pages: write
       id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event_name == 'release' && 'refs/heads/main' || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Pin the controller to the resolved commit
+        env:
+          CONTROLLER_SHA: ${{ needs.resolve.outputs.controller_sha }}
+        run: |
+          [[ "$CONTROLLER_SHA" =~ ^[0-9a-f]{40}$ ]]
+          git merge-base --is-ancestor "$CONTROLLER_SHA" HEAD
+          git switch --detach "$CONTROLLER_SHA"
+      - name: Check that the stable release did not change during the build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LATEST: ${{ needs.resolve.outputs.latest }}
+        run: python .github/scripts/pages_release.py --guard "$LATEST"
       - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
         id: deployment

@@ -46,6 +46,20 @@ Label pages and sections describing unreleased 0.6.0 features
 **New in 0.6.0 (unreleased)**. Keep installation instructions on the
 latest published PyPI release until 0.6.0 is released.
 
+### Documentation versions
+
+The Documentation workflow builds the latest published, non-prerelease GitHub
+tag at the site root with the tag's lock and scripts. Its version must match
+PyPI. It builds development from `main` under `/dev/`. Pull requests render
+static copies and run the development notebook smoke presets separately.
+The smoke cap is 30 seconds per notebook, except for turbulence and
+Allen–Cahn validation, which each have a 120-second cap.
+Published builds execute the full presets, reusing the verified stable build
+on ordinary pushes when the tag commit, lock and build schema are unchanged.
+Release events and dispatch rebuild the stable copy. Keep existing page paths
+and anchors when changing navigation. If a later PR moves a page, leave a
+redirect stub at the old path. Stable URLs must not redirect to development.
+
 ## Release checklist
 
 1. Confirm the version and dated entry in `CHANGELOG.md` match the release.
@@ -56,3 +70,13 @@ latest published PyPI release until 0.6.0 is released.
    bundles in the GitHub Release draft. Check the notes against `CHANGELOG.md`.
    See [artifact verification](SECURITY.md#verifying-release-artifacts).
 4. Publish the draft once these checks pass. This triggers Zenodo for final releases.
+5. Confirm the Documentation run deployed the new stable version at the site
+   root. Check `manifest.json` at the root and under `/dev/` for the stable tag,
+   both source SHAs and the matching file-list checksum. If the release run
+   did not deploy, dispatch **Documentation** on `main` with both inputs blank.
+
+To roll back the site, dispatch **Documentation** from `main` and supply the
+previous manifest's `development_sha` as `dev_ref` and its `stable_tag` as
+`stable_tag`. Confirm that both manifests name that pair. The workflow rechecks
+the current latest release before deployment, even for a rollback. A new
+deployment event supersedes an in-progress deployment.

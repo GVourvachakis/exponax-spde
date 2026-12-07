@@ -75,38 +75,36 @@ plugins:
             members: false
 
 nav:
-  - Getting started: index.md
-  - Examples:
-      - Basics:
-          - Quickstart: examples/quickstart.ipynb
-      - Physics:
-          - Cahn–Hilliard nucleation: examples/cahn_hilliard_cook_nucleation.ipynb
-          - Two-dimensional turbulence: examples/two_dimensional_turbulence.ipynb
-          - Swift–Hohenberg onset: examples/swift_hohenberg_onset.ipynb
-          - KS roughening: examples/ks_roughening.ipynb
-  - Steppers:
-      - steppers/index.md
-      - Linear: steppers/linear.md
-      - Nonlinear: steppers/nonlinear.md
-      - Reaction: steppers/reaction.md
-      - Bounded: steppers/bounded.md
-  - Noise:
-      - Model and regularity: noise_model.md
-      - Spectra and reflection API: noise.md
-  - Schemes: schemes.md
-  - Diagnostics: diagnostics.md
-  - Validation:
-      - Allen–Cahn notebook: validation/validate_stochastic_allen_cahn.ipynb
-      - Summary: validation_summary.md
-      - Exact pathwise references: exact_results.md
-      - Capabilities: capabilities.md
-  - Background:
+  - Home: index.md
+  - Tutorials:
+      - Quickstart: examples/quickstart.ipynb
+      - Cahn–Hilliard nucleation: examples/cahn_hilliard_cook_nucleation.ipynb
+      - Two-dimensional turbulence: examples/two_dimensional_turbulence.ipynb
+      - Swift–Hohenberg onset: examples/swift_hohenberg_onset.ipynb
+      - KS roughening: examples/ks_roughening.ipynb
+  - How-to:
+      - Contributing: contributing.md
+      - Extending: extending.md
       - Migration: migration-0.3.md
+  - Reference:
+      - Steppers:
+          - steppers/index.md
+          - Linear: steppers/linear.md
+          - Nonlinear: steppers/nonlinear.md
+          - Reaction: steppers/reaction.md
+          - Bounded: steppers/bounded.md
+      - Spectra and reflection API: noise.md
+      - Schemes: schemes.md
+      - Diagnostics: diagnostics.md
+      - Capabilities: capabilities.md
+      - Experimental: experimental.md
+      - References: references.md
+      - Changelog: changelog.md
+  - Explanation:
+      - Noise model and regularity: noise_model.md
+      - Higher-order additive schemes: higher_order_additive.md
+      - Exact pathwise references: exact_results.md
+      - Validation summary: validation_summary.md
+      - Allen–Cahn notebook: validation/validate_stochastic_allen_cahn.ipynb
       - Performance: performance.md
       - Chen–StocBench pilot: benchmarks/stocbench.md
-      - Extending: extending.md
-      - References: references.md
-      - Experimental: experimental.md
-      - Higher-order additive schemes: higher_order_additive.md
-      - Contributing: contributing.md
-      - Changelog: changelog.md
