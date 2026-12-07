@@ -361,7 +361,10 @@ jobs:
           path: site
 
   deploy:
-    if: github.event_name != 'pull_request'
+    # The PR-only probe is skipped on deploy events, so check the direct gates.
+    if: >-
+      ${{ !cancelled() && github.event_name != 'pull_request' &&
+          needs.resolve.result == 'success' && needs.build.result == 'success' }}
     needs: [resolve, build]
     runs-on: ubuntu-latest
     permissions:
