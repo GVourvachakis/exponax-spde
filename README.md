@@ -70,7 +70,7 @@ power = spectrum(initial, jax.random.key(2))
 | Diffusion, Cahn–Hilliard, Swift–Hohenberg | Periodic, reflected, bounded | Additive |
 | Allen–Cahn | Periodic, reflected, bounded | Additive and periodic multiplicative |
 | Advection–diffusion | Periodic | Additive with complex propagation |
-| Scalar Burgers, Kuramoto–Sivashinsky height and conservative Kuramoto–Sivashinsky | Periodic, reflected | Additive |
+| Scalar Burgers; Kuramoto–Sivashinsky (height and conservative forms) | Periodic, reflected | Additive |
 | Vector Burgers | Periodic | Additive potential forcing |
 | Navier–Stokes vorticity and Kolmogorov flow | Periodic | Additive with no mean forcing |
 

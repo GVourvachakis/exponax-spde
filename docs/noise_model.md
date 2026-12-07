@@ -1,5 +1,7 @@
 # Noise model
 
+See [regularity and renormalisation](regularity.md) for what changes when you refine the spatial grid.
+
 ## Choose the forcing
 
 The noise amplitude $\sigma$ is a physical intensity. Keep it fixed when
