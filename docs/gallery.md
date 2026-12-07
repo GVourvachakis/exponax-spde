@@ -5,12 +5,13 @@ tags:
   - Fluid dynamics
   - Pattern formation
   - Interfaces
+  - Reaction–diffusion
 ---
 
 # Demonstration gallery
 
-New in 0.6.0 (unreleased). These six demonstrations are already available in
-0.5.0. The runtime class describes the full preset's execution budget.
+New in 0.6.0 (unreleased). Each card identifies the version that provides its
+stepper. The runtime class describes the full preset's execution budget.
 
 <div class="grid cards" markdown>
 
@@ -114,5 +115,72 @@ New in 0.6.0 (unreleased). These six demonstrations are already available in
         **Measurement:** Check the linear modes and sample the height roughness.
 
         **Diagnostic:** A finite-grid roughening fit is not a universality claim.
+
+-   ![Three diffusion-mode means and variances with ensemble error bars](images/gallery/exact_diffusion.png)
+
+    **[Exact diffusion](examples/exact_diffusion.ipynb)**
+
+    <span class="gallery-status">Implemented · v0.5.0</span> · Quick · Numerical methods
+
+    Which moments can be predicted mode by mode? Measure mean decay
+    and modal variance. [Frozen convolution and coupled diffusion tests](../tests/test_stochastic/test_contracts.py).
+
+    ??? note "Stated limits"
+        **Derivation:** The exact convolution gives mean decay and finite-time and stationary variances.
+
+        **Measurement:** Show small ensembles with two standard errors.
+
+        **Diagnostic:** Error bars illustrate the laws, not a simultaneous gate.
+
+-   ![Gray–Scott kick covariance including its cross term and two species fields](images/gallery/gray_scott_covariance.png)
+
+    **[Gray–Scott](examples/gray_scott_covariance.ipynb)**
+
+    <span class="gallery-status gallery-status-unreleased">New in 0.6.0 (unreleased)</span> · Standard · Pattern formation
+
+    What does correlated forcing inject? Compare kick variances and the
+    signed cross-covariance. [Frozen covariance test and refinement diagnostic](../tests/test_stochastic/test_reaction_diffusion_system.py).
+    [Contributor install](contributing.md).
+
+    ??? note "Stated limits"
+        **Derivation:** Integrate each entry of the channel covariance with its own pair of decay rates.
+
+        **Measurement:** The three small-ensemble estimates illustrate the modal law.
+
+        **Diagnostic:** The fields illustrate one case. Additive forcing does not preserve nonnegativity and nothing is clipped.
+
+-   ![Initial and forced Fisher–Kolmogorov–Petrovsky–Piskunov front profiles](images/gallery/fisher_kpp_front.png)
+
+    **[Fisher–Kolmogorov–Petrovsky–Piskunov](examples/fisher_kpp_front.ipynb)**
+
+    <span class="gallery-status gallery-status-unreleased">New in 0.6.0 (unreleased)</span> · Quick · Reaction–diffusion
+
+    Which deterministic limit does the preset reproduce? Compare the
+    noise-free state and a replayed kick. [Frozen parity and supplied-increment tests](../tests/test_stochastic/test_reaction_diffusion_system.py).
+    [Contributor install](contributing.md).
+
+    ??? note "Stated limits"
+        **Derivation:** Replay adds the supplied convolution to the stock step.
+
+        **Measurement:** Show one bitwise zero-noise comparison and one replay discrepancy.
+
+        **Diagnostic:** The deterministic minimal front speed is context, not a claim about the forced periodic fronts.
+
+-   ![Brusselator growth rates and sampled powers with the discrete target](images/gallery/brusselator_modes.png)
+
+    **[Brusselator](examples/brusselator_modes.ipynb)**
+
+    <span class="gallery-status gallery-status-unreleased">New in 0.6.0 (unreleased)</span> · Standard · Pattern formation
+
+    Which modes grow near onset? Compare linear growth and stationary
+    powers. [Frozen modal and discrete Lyapunov tests](../tests/test_stochastic/test_brusselator.py).
+    [Contributor install](contributing.md).
+
+    ??? note "Stated limits"
+        **Derivation:** Growth comes from the reaction–diffusion Jacobian. Stationary power uses the discrete Lyapunov equation.
+
+        **Measurement:** A small linearised ensemble illustrates the scheme-exact covariance.
+
+        **Diagnostic:** The nonlinear pattern and the small-noise ladder do not resolve a nonlinear correction.
 
 </div>

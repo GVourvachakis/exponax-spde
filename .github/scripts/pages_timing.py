@@ -6,6 +6,10 @@ from pathlib import Path
 
 NOTEBOOK_CLASSES = {
     "quickstart": "quick",
+    "exact_diffusion": "quick",
+    "gray_scott_covariance": "standard",
+    "fisher_kpp_front": "quick",
+    "brusselator_modes": "standard",
     "swift_hohenberg_onset": "quick",
     "two_dimensional_turbulence": "standard",
     "ks_roughening": "long",
@@ -15,6 +19,10 @@ NOTEBOOK_CLASSES = {
 CLASS_SECONDS = {"quick": 30, "standard": 120, "long": 600}
 SMOKE_SECONDS = {
     "quickstart": 30,
+    "exact_diffusion": 30,
+    "gray_scott_covariance": 30,
+    "fisher_kpp_front": 30,
+    "brusselator_modes": 30,
     "swift_hohenberg_onset": 30,
     "two_dimensional_turbulence": 120,
     "ks_roughening": 30,
@@ -25,7 +33,7 @@ STABLE_FULL_SECONDS = 30 * 60
 FULL_SECONDS = 45 * 60
 SHARD_SECONDS = 20 * 60
 
-# Longest first, assigned to the least loaded shard. Round-74 main deployment.
+# Longest first, assigned to the least loaded shard. Provisional probe baseline.
 SHARD_BASELINE = {
     "examples/cahn_hilliard_cook_nucleation.ipynb": 293.66,
     "validation/validate_stochastic_allen_cahn.ipynb": 286.83,
@@ -33,6 +41,10 @@ SHARD_BASELINE = {
     "examples/two_dimensional_turbulence.ipynb": 44.77,
     "examples/swift_hohenberg_onset.ipynb": 12.86,
     "examples/quickstart.ipynb": 10.00,
+    "examples/exact_diffusion.ipynb": 9.0,
+    "examples/gray_scott_covariance.ipynb": 8.0,
+    "examples/fisher_kpp_front.ipynb": 5.0,
+    "examples/brusselator_modes.ipynb": 9.0,
 }
 SHARDS = (
     ("examples/cahn_hilliard_cook_nucleation.ipynb",),
@@ -42,6 +54,10 @@ SHARDS = (
         "examples/two_dimensional_turbulence.ipynb",
         "examples/swift_hohenberg_onset.ipynb",
         "examples/quickstart.ipynb",
+        "examples/exact_diffusion.ipynb",
+        "examples/brusselator_modes.ipynb",
+        "examples/gray_scott_covariance.ipynb",
+        "examples/fisher_kpp_front.ipynb",
     ),
 )
 

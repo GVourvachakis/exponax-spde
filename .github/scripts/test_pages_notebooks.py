@@ -1,5 +1,6 @@
 """Check the notebook artifact contract and the gallery figure inputs."""
 
+import subprocess
 from base64 import b64encode
 from io import BytesIO
 from pathlib import Path
@@ -11,7 +12,13 @@ import pages_notebooks
 import pytest
 from build_docs import gallery_thumbnail
 from notebook_html import on_page_content
-from pages_notebooks import read_manifest, record, run_shard, verify_shards
+from pages_notebooks import (
+    changed_notebooks,
+    read_manifest,
+    record,
+    run_shard,
+    verify_shards,
+)
 from pages_timing import SHARD_BASELINE, SHARDS
 from PIL import Image
 
@@ -26,6 +33,8 @@ def test_shards_are_longest_first():
         bins[index].append(name)
         loads[index] += SHARD_BASELINE[name]
     assert tuple(map(tuple, bins)) == SHARDS
+    actual = (*ROOT.glob("examples/*.ipynb"), *ROOT.glob("validation/*.ipynb"))
+    assert set(SHARD_BASELINE) == {path.relative_to(ROOT).as_posix() for path in actual}
 
 
 @pytest.fixture
@@ -171,3 +180,58 @@ def test_style_cell_does_not_create_a_public_anchor():
     assert 'id="cell-id=1"' in rendered
     assert 'id="cell-id=2"' in rendered
     assert "gallery-style-v2" not in rendered
+
+
+def test_probe_selects_only_added_or_changed_root_notebooks(tmp_path):
+    def git(*args):
+        return subprocess.check_output(
+            [
+                "git",
+                "-c",
+                "user.name=Docs",
+                "-c",
+                "user.email=docs@example.com",
+                "-c",
+                "commit.gpgsign=false",
+                *args,
+            ],
+            cwd=tmp_path,
+            text=True,
+        ).strip()
+
+    git("init", "-q")
+    for folder in ("examples", "validation", "examples/nested"):
+        (tmp_path / folder).mkdir()
+    unchanged = tmp_path / "examples/unchanged.ipynb"
+    changed = tmp_path / "examples/changed.ipynb"
+    deleted = tmp_path / "validation/deleted.ipynb"
+    for path in (unchanged, changed, deleted):
+        path.write_text("before")
+    git("add", ".")
+    git("commit", "-qm", "base")
+    base = git("rev-parse", "HEAD")
+    (tmp_path / "validation/new.ipynb").write_text("new notebook")
+    (tmp_path / "examples/nested/notebook.ipynb").write_text("outside the source set")
+    (tmp_path / "README.md").write_text("not a notebook")
+    changed.write_text("after")
+    deleted.unlink()
+    git("add", "-A")
+    git("commit", "-qm", "source")
+    assert changed_notebooks(tmp_path, base) == [
+        "examples/changed.ipynb",
+        "validation/new.ipynb",
+    ]
+
+
+def test_a_rollback_batches_only_notebooks_in_the_selected_source(artifacts, tmp_path):
+    root, _, paths = artifacts
+    old = paths[:2]
+    for path in paths[2:]:
+        path.unlink()
+    output = tmp_path / "rollback"
+    output.mkdir()
+    for i in range(1, 4):
+        run_shard(root, output / f"docs-shard-{i}", i, time() - 3, lambda *_: 0.25)
+    assert set(verify_shards(root, output, old)) == {
+        path.relative_to(root).as_posix() for path in old
+    }

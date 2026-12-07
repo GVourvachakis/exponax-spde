@@ -55,6 +55,9 @@ The Documentation workflow builds the latest published, non-prerelease GitHub
 tag at the site root with the tag's lock and scripts. Its version must match
 PyPI. It builds development from `main` under `/dev/`. Pull requests render
 static copies and run the development notebook smoke presets separately.
+A probe runs full presets only for added or changed notebooks. Copy its
+measured times into the committed shard baseline and recompute the
+longest-first assignment before merging.
 See the [notebook cap table](.github/scripts/pages_timing.py) for smoke
 and full execution limits. Job summaries flag times above 75% of a cap.
 On deploying events, three parallel development jobs each install the lock

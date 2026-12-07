@@ -175,6 +175,48 @@ jobs:
           path: notebook-artifact
           retention-days: 7
 
+  probe:
+    needs: resolve
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      JAX_ENABLE_X64: "1"
+      JAX_PLATFORMS: cpu
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event_name == 'release' && 'refs/heads/main' || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Pin the controller to the resolved commit
+        env:
+          CONTROLLER_SHA: ${{ needs.resolve.outputs.controller_sha }}
+        run: |
+          [[ "$CONTROLLER_SHA" =~ ^[0-9a-f]{40}$ ]]
+          git merge-base --is-ancestor "$CONTROLLER_SHA" HEAD
+          git switch --detach "$CONTROLLER_SHA"
+      - name: Stage the development source from the current history
+        env:
+          DEV_SHA: ${{ needs.resolve.outputs.development_sha }}
+        run: |
+          [[ "$DEV_SHA" =~ ^[0-9a-f]{40}$ ]]
+          git merge-base --is-ancestor "$DEV_SHA" HEAD
+          git worktree add --detach dev-src "$DEV_SHA"
+      - uses: ./.github/actions/setup-poetry
+        with:
+          python-version: "3.13"
+      - name: Probe full presets of changed notebooks
+        working-directory: dev-src
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          [[ "$BASE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          poetry install --all-extras
+          trap 'python ../.github/scripts/pages_timing.py ../probe.log "Full-preset probe" --summary "$GITHUB_STEP_SUMMARY"' EXIT
+          poetry run python ../.github/scripts/build_docs.py --source-root . --probe-base "$BASE_SHA" \
+            --site-dir ../probe-artifact 2>&1 | tee ../probe.log
+
   development:
     needs: [resolve, notebooks]
     if: >-
@@ -257,7 +299,7 @@ jobs:
 
   # Keep the existing required status check name.
   build:
-    needs: [resolve, stable, development]
+    needs: [resolve, stable, development, probe]
     if: always()
     runs-on: ubuntu-latest
     steps:
@@ -304,8 +346,15 @@ jobs:
           fi
       - name: Require all upstream jobs
         env:
-          RESULTS: ${{ join(needs.*.result, ' ') }}
-        run: test "$RESULTS" = 'success success success'
+          RESULTS: ${{ needs.resolve.result }} ${{ needs.stable.result }} ${{ needs.development.result }}
+          PROBE_RESULT: ${{ needs.probe.result }}
+        run: |
+          test "$RESULTS" = 'success success success'
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            test "$PROBE_RESULT" = success
+          else
+            test "$PROBE_RESULT" = skipped
+          fi
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         if: github.event_name != 'pull_request'
         with:
