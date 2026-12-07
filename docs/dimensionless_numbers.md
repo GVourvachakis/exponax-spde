@@ -1,0 +1,70 @@
+# Dimensionless numbers
+
+Choose reference scales before comparing runs. Report the physical
+parameters, domain and boundary conditions as well as the ratios.
+
+## Fluids and heat transport
+
+Take length $H$ and speed $U$ (give the convention used to measure it).
+Use $H$ equal to the full layer depth for convection. Let $\nu$ be
+kinematic viscosity, $\chi$ thermal diffusivity, $\rho$ density, $\beta$
+thermal expansion, $g$ gravity and $\Delta T>0$ the lower-minus-upper
+temperature difference.
+
+| Number | Definition | Geometry or convention |
+| --- | --- | --- |
+| Reynolds | $\mathrm{Re}=UH/\nu$ | In a periodic forced flow, give the length used for $H$ instead of assuming it is the box width. |
+| Péclet | $\mathrm{Pe}=UH/\chi$ | For heat, $\mathrm{Pe}=\mathrm{Re}\,\mathrm{Pr}$. Use the transported scalar's diffusivity for other tracers. |
+| Prandtl | $\mathrm{Pr}=\nu/\chi$ | Ratio of momentum to thermal diffusivity. |
+| Rayleigh | $\mathrm{Ra}=g\beta\Delta T H^3/(\nu\chi)$ | Horizontal Boussinesq layer heated from below, with the wall conditions stated. |
+| Nusselt | $\mathrm{Nu}=\langle wT-\chi\partial_zT\rangle/(\chi\Delta T/H)$ | Upward heat flux relative to conduction, with vertical velocity $w$ and horizontal and steady-time averaging specified. |
+| Marangoni | $\mathrm{Ma}=-\gamma_T\Delta T H/(\rho\nu\chi)$ | For a flat liquid free surface with surface-tension derivative $\gamma_T=d\gamma/dT$. Heat transfer and surface conditions also matter. |
+
+Bénard–Marangoni flow is planned for [Later](https://github.com/GVourvachakis/exponax-spde/milestone/3),
+tracked in [#193](https://github.com/GVourvachakis/exponax-spde/issues/193).
+[Pearson (1958)](https://doi.org/10.1017/S0022112058000616)
+
+## Reaction–diffusion
+
+On a domain with reference length $L_0$, state which species sets the
+reference diffusivity $D$. With reaction time $\tau_R$, the diffusive
+Damköhler number is $L_0^2/(D\tau_R)$. For two species report the
+diffusivity ratio in a named order, for example $D_u/D_v$.
+
+In the periodic [Brusselator preset](steppers/reaction.md#brusselator),
+the homogeneous equilibrium is $(a,b/a)$ and loses temporal stability
+at the Hopf value $b_H=1+a^2$. For positive diffusivities $D_u,D_v$
+an isolated Turing onset has $b_T=(1+a\sqrt{D_u/D_v})^2$ and
+$k_T^2=a/\sqrt{D_uD_v}$, provided $b_T<b_H$. These are continuous-wavenumber
+thresholds. A finite periodic box only admits its own Fourier modes.
+[Prigogine & Lefever (1968)](https://doi.org/10.1063/1.1668896)
+
+## Pattern formation
+
+For a control parameter $p$ increasing through a nonzero critical
+value $p_c$, use $\varepsilon=(p-p_c)/p_c$. For Rayleigh–Bénard flow,
+$p$ is $\mathrm{Ra}$. In the laterally unbounded, nonrotating layer
+with fixed-temperature plates, wavenumbers below are in units of
+inverse depth.
+
+| Velocity boundaries | Critical Rayleigh number | Critical wavenumber |
+| --- | ---: | ---: |
+| Two free-slip plates | $27\pi^4/4$ | $\pi/\sqrt{2}$ |
+| Two rigid no-slip plates | Approximately 1707.76 | Approximately 3.116 |
+
+The planned free-slip solver is [#191](https://github.com/GVourvachakis/exponax-spde/issues/191)
+in [v0.7.0](https://github.com/GVourvachakis/exponax-spde/milestone/8).
+Rigid walls are a reference, not a feature of that solver.
+[Pellew & Southwell (1940)](https://doi.org/10.1098/rspa.1940.0092) ·
+[Rayleigh–Bénard reduction](reductions.md#rayleigh-benard-rolls)
+
+## Noise strength
+
+For a periodic volume $V$, divide the undamped one-mode kick size over
+reference time $t_0$ by the reference coefficient $U\sqrt V$ of a field
+of size $U$. In the orthonormal convention this gives
+$\sigma\sqrt{q_k t_0}/(U\sqrt V)$. Name the reference mode and spectrum.
+Do not compare raw Fourier kicks across grids without converting their
+[normalisation](noise_model.md). Near onset, use the
+[amplitude-noise scaling](reductions.md#amplitude-noise) only under its
+stated assumptions.

@@ -6,8 +6,15 @@ from urllib.parse import urlsplit, urlunsplit
 
 from bs4 import BeautifulSoup
 from mkdocs.utils import get_relative_url
+from pymdownx.superfences import fence_code_format
 
 MATH = re.compile(r"(?<!\\)(\$\$?)(.+?)(?<!\\)\1", re.DOTALL)
+
+
+def on_config(config):
+    config.mdx_configs.setdefault("pymdownx.superfences", {})["custom_fences"] = [
+        {"name": "mermaid", "class": "reduction-diagram", "format": fence_code_format},
+    ]
 
 
 def on_page_content(html, *, page, files, **_kwargs):

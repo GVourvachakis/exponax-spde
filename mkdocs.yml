@@ -45,6 +45,7 @@ extra_css:
   - stylesheets/site.css
 extra_javascript:
   - javascripts/mathjax.js
+  - javascripts/reduction_map.js
   - https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js
 
 hooks:
@@ -86,6 +87,7 @@ nav:
       - Contributing: contributing.md
       - Extending: extending.md
       - Migration: migration-0.3.md
+      - Compile a stochastic stepper: jit_steppers.md
   - Reference:
       - Steppers:
           - steppers/index.md
@@ -101,6 +103,11 @@ nav:
       - References: references.md
       - Changelog: changelog.md
   - Explanation:
+      - Stochastic partial differential equation map: spde_map.md
+      - Reductions and model correspondences: reductions.md
+      - Regularity and renormalisation: regularity.md
+      - Dimensionless numbers: dimensionless_numbers.md
+      - Choosing an equation: choosing_an_equation.md
       - Noise model and regularity: noise_model.md
       - Higher-order additive schemes: higher_order_additive.md
       - Exact pathwise references: exact_results.md
