@@ -56,7 +56,7 @@ The [quickstart notebook](examples/quickstart.ipynb) adds ensembles, spectra and
 | Family | Models | Domains | Noise |
 | --- | --- | --- | --- |
 | [Linear](steppers/linear.md) | Diffusion, advection–diffusion | Periodic, reflected or bounded | Additive |
-| [Nonlinear](steppers/nonlinear.md) | Burgers, KS, vorticity | Periodic or reflected | Additive |
+| [Nonlinear](steppers/nonlinear.md) | Burgers, Kuramoto–Sivashinsky, vorticity | Periodic or reflected | Additive |
 | [Reaction](steppers/reaction.md) | Allen–Cahn, Cahn–Hilliard, Swift–Hohenberg | Periodic, reflected or bounded | Additive, plus periodic multiplicative Allen–Cahn |
 
 See the [capabilities](capabilities.md) for model-specific limits and the

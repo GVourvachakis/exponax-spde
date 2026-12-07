@@ -110,7 +110,7 @@ jobs:
           poetry run python .github/scripts/check_site.py ../stable-build/site ${MODE:+ --executed}
           test -z "$(git status --porcelain --untracked-files=no)"
       - name: Stable notebook timings (original timings on cache hit)
-        run: python .github/scripts/pages_timing.py stable-build/timing.log Stable >> "$GITHUB_STEP_SUMMARY"
+        run: python .github/scripts/pages_timing.py stable-build/timing.log Stable --summary "$GITHUB_STEP_SUMMARY"
       - uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
         if: github.event_name != 'pull_request' && steps.cache.outputs.cache-hit != 'true'
         with:
@@ -180,7 +180,7 @@ jobs:
           fi
       - name: Development notebook timings
         if: always() && github.event_name != 'pull_request' && hashFiles('dev-build/timing.log') != ''
-        run: python .github/scripts/pages_timing.py dev-build/timing.log Development >> "$GITHUB_STEP_SUMMARY"
+        run: python .github/scripts/pages_timing.py dev-build/timing.log Development --summary "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: docs-development
@@ -190,7 +190,7 @@ jobs:
         if: github.event_name == 'pull_request'
         working-directory: dev-src
         run: |
-          trap 'python ../.github/scripts/pages_timing.py smoke.log "Development smoke" --smoke >> "$GITHUB_STEP_SUMMARY"' EXIT
+          trap 'python ../.github/scripts/pages_timing.py smoke.log "Development smoke" --smoke --summary "$GITHUB_STEP_SUMMARY"' EXIT
           poetry run python ../.github/scripts/build_docs.py --smoke --source-root . | tee smoke.log
 
   # Keep the existing required status check name.
