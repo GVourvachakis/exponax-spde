@@ -40,6 +40,9 @@ Commits and Google-style docstrings. Use exponax's public API. The documented
 subclass hooks and nonlinear dispatch used by `exponax_spde.bounded` are the
 only exceptions described in [AGENTS.md](AGENTS.md).
 
+If you strip notebooks with nbstripout, pass --keep-id;
+the docs checks rely on notebook cell IDs.
+
 ### Unreleased documentation
 
 Label pages and sections describing unreleased 0.6.0 features

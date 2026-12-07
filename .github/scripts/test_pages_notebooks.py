@@ -137,7 +137,7 @@ def test_gallery_style_and_thumbnail_text():
     gallery = (ROOT / "docs/gallery.md").read_text(encoding="utf-8")
     for name in SHARD_BASELINE:
         notebook = nbformat.read(ROOT / name, as_version=4)
-        style = [c for c in notebook.cells if c.id == "gallery-style-v1"]
+        style = [c for c in notebook.cells if c.id == "gallery-style-v2"]
         assert len(style) == 1 and style[0].cell_type == "code"
         styles.add(style[0].source)
         alt = notebook.metadata.gallery_thumbnail
@@ -164,10 +164,10 @@ def test_style_cell_does_not_create_a_public_anchor():
     page = SimpleNamespace(file=SimpleNamespace(src_uri="examples/quickstart.ipynb"))
     html = (
         '<div id="cell-id=1"></div>'
-        '<div id="cell-id=gallery-style-v1"></div>'
+        '<div id="cell-id=gallery-style-v2"></div>'
         '<div id="cell-id=2"></div>'
     )
     rendered = on_page_content(html, page=page, files=None)
     assert 'id="cell-id=1"' in rendered
     assert 'id="cell-id=2"' in rendered
-    assert "gallery-style-v1" not in rendered
+    assert "gallery-style-v2" not in rendered

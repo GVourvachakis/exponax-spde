@@ -1,3 +1,10 @@
+---
+tags:
+  - Fluid dynamics
+  - Interfaces
+  - Transport
+---
+
 # Nonlinear steppers
 
 The deterministic coefficients below follow the exponax conventions. Noise strengths and spectra are set separately.
