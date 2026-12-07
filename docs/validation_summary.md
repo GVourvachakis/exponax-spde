@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- |
 | Allen–Cahn notebook | 49 | 2 | 0 | 0 |
 | Frozen tests | 792 | 62 | 0 | 0 |
+| Gallery smoke | 0 | 4 | 0 | 0 |
 
 **PASS** meets the gate. **DIAGNOSTIC** is descriptive. **INCONCLUSIVE** leaves the signal or resolution unresolved. **FAIL** misses the gate.
 
