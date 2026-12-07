@@ -40,7 +40,7 @@ def relocate(text, original, staged, sources, revision, root=ROOT):
 
 
 def run_with_budget(command, label, seconds):
-    """Include kernel startup and stop the kernel as well as the worker on timeout."""
+    """Include kernel startup in the execution budget."""
     began = monotonic()
     with subprocess.Popen(command, start_new_session=True) as worker:
         try:
@@ -53,7 +53,10 @@ def run_with_budget(command, label, seconds):
             ) from None
     if status:
         raise SystemExit(f"{label} execution failed (exit {status})")
-    return monotonic() - began
+    elapsed = monotonic() - began
+    if seconds is not None and elapsed > seconds:
+        raise SystemExit(f"{label} exceeded its {seconds:.2f}s execution cap")
+    return elapsed
 
 
 def execution_limit(path, smoke, spent):
@@ -65,8 +68,19 @@ def execution_limit(path, smoke, spent):
     return min(cap, FULL_SECONDS - spent)
 
 
-def execute_worker(staged, original):
+def execute_worker(staged, original, mode):
     notebook = nbformat.read(staged, as_version=4)
+    if mode == "smoke":
+        # Match the headless test instead of starting an unused display kernel.
+        with TemporaryDirectory(prefix="exponax-spde-smoke-") as directory:
+            os.chdir(directory)
+            scope = {"__name__": "__main__"}
+            for index, cell in enumerate(notebook.cells):
+                if cell.cell_type == "code":
+                    exec(compile(cell.source, f"{original}::{index}", "exec"), scope)
+            if scope.get("PRESET") != "smoke":
+                raise ValueError(f"{original}: expected the smoke preset")
+        return
     NotebookClient(
         notebook,
         kernel_name="python3",
@@ -78,7 +92,8 @@ def execute_worker(staged, original):
 
 def main():
     if sys.argv[1:2] == ["--execute-worker"]:
-        execute_worker(*map(Path, sys.argv[2:]))
+        staged, original, mode = sys.argv[2:]
+        execute_worker(Path(staged), Path(original), mode)
         return
     parser = argparse.ArgumentParser(description=__doc__)
     execution = parser.add_mutually_exclusive_group()
@@ -90,6 +105,11 @@ def main():
     parser.add_argument("--source-root", type=Path, default=ROOT)
     parser.add_argument("--site-dir", type=Path, default=ROOT / "site")
     args = parser.parse_args()
+    report_only = (
+        args.execute
+        and not args.development
+        and os.environ.get("EXPONAX_DOCS_REPORT_ONLY") == "1"
+    )
     root = args.source_root.resolve()
     start = monotonic()
     revision = subprocess.check_output(
@@ -140,6 +160,7 @@ def main():
                     EXPONAX_SPDE_HEADLESS="1",
                     EXPONAX_SPDE_PRESET="smoke",
                     EXPONAX_SPDE_NUCLEATION_PRESET="smoke",
+                    MPLBACKEND="Agg",
                 )
         spent = 0.0
         for path in notebooks:
@@ -160,9 +181,10 @@ def main():
                         "--execute-worker",
                         str(dest),
                         str(path),
+                        "smoke" if args.smoke else "full",
                     ],
                     path.name,
-                    execution_limit(path, args.smoke, spent),
+                    None if report_only else execution_limit(path, args.smoke, spent),
                 )
                 spent += elapsed
                 print(f"{path.name} executed in {elapsed:.2f}s", flush=True)

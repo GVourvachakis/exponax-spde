@@ -48,6 +48,10 @@ jobs:
           DEV_REF: ${{ inputs.dev_ref }}
           STABLE_TAG: ${{ inputs.stable_tag }}
         run: |
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "$GITHUB_REF" != refs/heads/main ]]; then
+            echo 'Dispatch Documentation from main.' >&2
+            exit 1
+          fi
           echo "controller_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           python .github/scripts/pages_release.py --dev-ref "$DEV_REF" --stable-tag "$STABLE_TAG" >> "$GITHUB_OUTPUT"
 
@@ -89,6 +93,7 @@ jobs:
         working-directory: stable-src
         env:
           MODE: ${{ github.event_name != 'pull_request' && '--execute' || '' }}
+          EXPONAX_DOCS_REPORT_ONLY: "1"
         run: |
           poetry install --all-extras
           poetry run python .github/scripts/build_docs.py ${MODE:+ "$MODE"} --site-dir ../stable-build/site |
