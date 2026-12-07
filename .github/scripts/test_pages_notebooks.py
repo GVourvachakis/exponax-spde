@@ -4,11 +4,13 @@ from base64 import b64encode
 from io import BytesIO
 from pathlib import Path
 from time import time
+from types import SimpleNamespace
 
 import nbformat
 import pages_notebooks
 import pytest
 from build_docs import gallery_thumbnail
+from notebook_html import on_page_content
 from pages_notebooks import read_manifest, record, run_shard, verify_shards
 from pages_timing import SHARD_BASELINE, SHARDS
 from PIL import Image
@@ -156,3 +158,16 @@ def test_thumbnail_crops_and_static_placeholder_agrees_in_size(tmp_path):
     with Image.open(target) as preview:
         assert preview.size == (384, 216)
         assert preview.getpixel((0, 0)) != (0, 114, 178)
+
+
+def test_style_cell_does_not_create_a_public_anchor():
+    page = SimpleNamespace(file=SimpleNamespace(src_uri="examples/quickstart.ipynb"))
+    html = (
+        '<div id="cell-id=1"></div>'
+        '<div id="cell-id=gallery-style-v1"></div>'
+        '<div id="cell-id=2"></div>'
+    )
+    rendered = on_page_content(html, page=page, files=None)
+    assert 'id="cell-id=1"' in rendered
+    assert 'id="cell-id=2"' in rendered
+    assert "gallery-style-v1" not in rendered
