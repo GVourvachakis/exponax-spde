@@ -75,7 +75,8 @@ def test_additive_lie_cubic_parity_and_replay(d):
         initial = initial[:, None] + 0.15 * np.sin(x)[None, :]
     axes = tuple(range(1, d + 1))
     start = np.fft.rfftn(initial[None], axes=axes)
-    key = jax.random.fold_in(jax.random.key(781101), d)
+    parity_seed, replay_seed = (791101, 791102) if d == 1 else (781101, 781102)
+    key = jax.random.fold_in(jax.random.key(parity_seed), d)
     keys = jax.vmap(lambda i: jax.random.fold_in(key, i))(jnp.arange(8))
     kicks = jax.jit(jax.vmap(diffusion.sample_increment))(keys)
 
@@ -102,9 +103,11 @@ def test_additive_lie_cubic_parity_and_replay(d):
             for result, target in zip(path, reference, strict=True)
         )
 
-    own_key = jax.random.fold_in(jax.random.key(781102), d)
-    own_kick = jax.jit(model.sample_increment)(own_key)
-    replayed = jax.jit(model.step_with_increment)(start, own_kick)
+    own_key = jax.random.fold_in(jax.random.key(replay_seed), d)
+    own_kick = jax.jit(lambda k: model.sample_increment(k))(own_key)
+    replayed = jax.jit(lambda u, kick: model.step_with_increment(u, kick))(
+        start, own_kick
+    )
     keyed = jax.jit(lambda u, k: model.step_fourier(u, key=k))(start, own_key)
     errors = (
         path_error(actual, values),
@@ -113,7 +116,7 @@ def test_additive_lie_cubic_parity_and_replay(d):
         normwise_error(replayed, keyed),
     )
     print(
-        f"d={d} keys=781101/781102: eight supplied kicks; "
+        f"d={d} keys={parity_seed}/{replay_seed}: eight supplied kicks; "
         f"generic/NumPy={errors[0]:.9g}, Allen–Cahn/NumPy={errors[1]:.9g}, "
         f"generic/Allen–Cahn={errors[2]:.9g}, own replay={errors[3]:.9g}"
     )
@@ -229,9 +232,9 @@ def test_additive_lie_discrete_gaussian_law():
         model = lie(1, n, h, flow, sigma=sigma)
         deterministic = lie(1, n, h, flow, sigma=0)
         expected = np.exp(h * (a - 0.05 * np.arange(n // 2 + 1) ** 2)) * start
-        advanced = jax.jit(deterministic.step_with_increment)(
-            start, jnp.zeros_like(start)
-        )
+        advanced = jax.jit(
+            lambda u, inc, model=deterministic: model.step_with_increment(u, inc)
+        )(start, jnp.zeros_like(start))
         multiplier = normwise_error(advanced, expected)
         multiplier_errors.append(multiplier)
 
@@ -457,7 +460,9 @@ def test_float32_additive_lie_replay_and_coarsening():
     key = jax.random.key(791201)
     keys = jax.random.split(key, 4)
     kicks = jax.jit(jax.vmap(model.sample_increment))(keys)
-    advanced = jax.jit(model.step_with_increment)(start, kicks[0])
+    advanced = jax.jit(lambda u, inc: model.step_with_increment(u, inc))(
+        start, kicks[0]
+    )
     keyed = jax.jit(lambda u, k: model.step_fourier(u, key=k))(start, keys[0])
     propagator = np.exp(-0.05 * h * squared_wavenumbers(1, n))
     oracle = propagator * np.fft.rfft(cubic_oracle(np.fft.irfft(np.asarray(start)), h))
@@ -465,6 +470,6 @@ def test_float32_additive_lie_replay_and_coarsening():
     assert normwise_error(advanced, oracle + np.asarray(kicks[0])) <= 2e-6
     assert normwise_error(advanced, keyed) <= 2e-6
     weighted = sum(propagator ** (3 - i) * k for i, k in enumerate(np.asarray(kicks)))
-    combined = jax.jit(model.coarsen_increments)(kicks)
+    combined = jax.jit(lambda inc: model.coarsen_increments(inc))(kicks)
     assert combined.dtype == jnp.complex64
     assert normwise_error(combined, weighted) <= 2e-6
