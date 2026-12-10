@@ -15,7 +15,7 @@ UNRENDERED_INLINE_TEX = re.compile(
 PAGE_WORD_BUDGETS = {
     "404.html": 20,
     "index.html": 330,
-    "gallery/index.html": 570,
+    "gallery/index.html": 620,
     "steppers/index.html": 290,
     "capabilities/index.html": 300,
     "validation_summary/index.html": 215,

@@ -1,6 +1,7 @@
 ---
 tags:
   - Numerical methods
+  - Transport
   - Phase fields
   - Fluid dynamics
   - Pattern formation
@@ -13,7 +14,9 @@ tags:
 New in 0.6.0 (unreleased). Each card identifies the version that provides its
 stepper. The runtime class describes the full preset's execution budget.
 
-<div class="grid cards" markdown>
+## Numerical methods
+
+<div class="grid cards gallery-runnable" markdown>
 
 -   ![Terminal diffusion fields and a curl-free vector Burgers field](images/gallery/quickstart.png)
 
@@ -30,6 +33,94 @@ stepper. The runtime class describes the full preset's execution budget.
         **Measurement:** Ensemble shape and replay are checked on fixed keys.
 
         **Diagnostic:** Example fields illustrate the interface, not a continuum limit.
+
+-   ![Three diffusion-mode means and variances with ensemble error bars](images/gallery/exact_diffusion.png)
+
+    **[Exact diffusion](examples/exact_diffusion.ipynb)**
+
+    <span class="gallery-status">Implemented · v0.5.0</span> · Quick · Numerical methods
+
+    Which moments can be predicted mode by mode? Measure mean decay
+    and modal variance. [Frozen convolution and coupled diffusion tests](../tests/test_stochastic/test_contracts.py).
+
+    ??? note "Stated limits"
+        **Derivation:** The exact convolution gives mean decay and finite-time and stationary variances.
+
+        **Measurement:** Show small ensembles with two standard errors.
+
+        **Diagnostic:** Error bars illustrate the laws, not a simultaneous gate.
+
+-   ![Closed reaction flow, exact kick powers and deterministic splitting differences](images/gallery/reaction_ou_splitting.png)
+
+    **[Exact reaction and Ornstein–Uhlenbeck substeps](examples/reaction_ou_splitting.ipynb)**
+
+    <span class="gallery-status">Implemented · v0.5.0</span> · Quick
+
+    What can each substep reproduce exactly? [Frozen exact reaction limits and split convolution-law tests](../tests/test_stochastic/test_exact_splitting.py).
+
+    ??? note "Stated limits"
+        **Derivation:** The reaction has a closed flow. The diffusion substep integrates the Gaussian convolution.
+
+        **Measurement:** Compare both substeps against their separate exact laws.
+
+        **Diagnostic:** Differences of combined steps under refinement illustrate splitting error.
+
+-   ![Paired terminal errors for one-stage exponential time differencing and Wagner–Platen](images/gallery/additive_order_comparison.png)
+
+    **[Higher-order additive schemes](examples/additive_order_comparison.ipynb)**
+
+    <span class="gallery-status">Implemented · v0.5.0</span> · Standard
+
+    When does joint noise improve a paired terminal error? [Frozen additive Wagner–Platen order test](../tests/test_stochastic/test_wagner_platen_order.py).
+
+    ??? note "Stated limits"
+        **Derivation:** Coarsen the same paths and measure spatial and ensemble root-mean-square error.
+
+        **Measurement:** The registered smooth-noise slopes were 0.995 and 1.490, inside their respective bands.
+
+        **Diagnostic:** The demo fits smaller samples without issuing a verdict or making a continuum claim.
+
+</div>
+
+## Transport
+
+<div class="grid cards gallery-runnable" markdown>
+
+-   ![Complex mode trajectory and finite-time power with and without advection](images/gallery/advection_diffusion_phase.png)
+
+    **[Advection and diffusion in Fourier coordinates](examples/advection_diffusion_phase.ipynb)**
+
+    <span class="gallery-status">Implemented · v0.5.0</span> · Quick
+
+    Does transport rotate phase without changing modal power? [Frozen phase-aware coarsening and exact power tests](../tests/test_stochastic/test_complex_advection_diffusion.py).
+
+    ??? note "Stated limits"
+        **Derivation:** Only the real damping contributes to the convolution variance.
+
+        **Measurement:** Compare a Fourier phase and sample finite-time power with two standard errors.
+
+        **Diagnostic:** Small ensembles illustrate a linear law, not transport by a random velocity.
+
+-   ![Mean and first-mode powers under Neumann and Dirichlet walls](images/gallery/wall_bounded_diffusion.png)
+
+    **[Diffusion between walls](examples/wall_bounded_diffusion.ipynb)**
+
+    <span class="gallery-status">Implemented · v0.5.0</span> · Quick
+
+    How do Neumann and Dirichlet walls change the mean and first-mode power? [Frozen mirrored equivalence and bounded modal-law tests](../tests/test_stochastic/test_bounded.py).
+
+    ??? note "Stated limits"
+        **Derivation:** The orthonormal cosine and sine bases diagonalise the heat operator.
+
+        **Measurement:** Compare the reflected deterministic path and ensemble powers with their references.
+
+        **Diagnostic:** A Dirichlet field may have a nonzero spatial mean without a constant mode.
+
+</div>
+
+## Phase fields
+
+<div class="grid cards gallery-runnable" markdown>
 
 -   ![One-dimensional stationary spectrum and its exact reference](images/gallery/validate_stochastic_allen_cahn.png)
 
@@ -65,6 +156,12 @@ stepper. The runtime class describes the full preset's execution budget.
 
         **Diagnostic:** Nonlinear droplets do not establish a nucleation rate.
 
+</div>
+
+## Fluid dynamics
+
+<div class="grid cards gallery-runnable" markdown>
+
 -   ![Band-forced vorticity and its radial energy spectrum](images/gallery/two_dimensional_turbulence.png)
 
     **[Two-dimensional forced turbulence](examples/two_dimensional_turbulence.ipynb)**
@@ -81,6 +178,27 @@ stepper. The runtime class describes the full preset's execution budget.
         **Measurement:** Report energy and enstrophy on the discrete grid.
 
         **Diagnostic:** Stationary bias is specific to the tested step and regime.
+
+-   ![Gradient kick arrows and two-channel covariance including the cross term](images/gallery/vector_burgers_gradient.png)
+
+    **[Curl-free vector Burgers forcing](examples/vector_burgers_gradient.ipynb)**
+
+    <span class="gallery-status">Implemented · v0.5.0</span> · Standard
+
+    Does a single potential driver keep the kick in the gradient subspace? [Frozen scalar-gradient and channel-covariance tests](../tests/test_stochastic/test_vector_burgers.py).
+
+    ??? note "Stated limits"
+        **Derivation:** Taking the gradient gives a rank-one covariance at the selected Fourier mode.
+
+        **Measurement:** Report the numerical curl and estimate both channel powers and their cross term.
+
+        **Diagnostic:** The arrows show one kick, not long-run curl statistics.
+
+</div>
+
+## Pattern formation
+
+<div class="grid cards gallery-runnable" markdown>
 
 -   ![Roll snapshots and mean square amplitude across the onset sweep](images/gallery/swift_hohenberg_onset.png)
 
@@ -99,6 +217,46 @@ stepper. The runtime class describes the full preset's execution budget.
 
         **Diagnostic:** A roll image does not locate a nonlinear transition.
 
+-   ![Gray–Scott kick covariance including its cross term and two species fields](images/gallery/gray_scott_covariance.png)
+
+    **[Gray–Scott](examples/gray_scott_covariance.ipynb)**
+
+    <span class="gallery-status gallery-status-unreleased">New in 0.6.0 (unreleased)</span> · Standard · Pattern formation
+
+    What does correlated forcing inject? Compare kick variances and the
+    signed cross-covariance. [Frozen covariance test and refinement diagnostic](../tests/test_stochastic/test_reaction_diffusion_system.py).
+    [Contributor install](contributing.md).
+
+    ??? note "Stated limits"
+        **Derivation:** Integrate each entry of the channel covariance with its own pair of decay rates.
+
+        **Measurement:** The three small-ensemble estimates illustrate the modal law.
+
+        **Diagnostic:** The fields illustrate one case. Additive forcing does not preserve nonnegativity and nothing is clipped.
+
+-   ![Brusselator growth rates and sampled powers with the discrete target](images/gallery/brusselator_modes.png)
+
+    **[Brusselator](examples/brusselator_modes.ipynb)**
+
+    <span class="gallery-status gallery-status-unreleased">New in 0.6.0 (unreleased)</span> · Standard · Pattern formation
+
+    Which modes grow near onset? Compare linear growth and stationary
+    powers. [Frozen modal and discrete Lyapunov tests](../tests/test_stochastic/test_brusselator.py).
+    [Contributor install](contributing.md).
+
+    ??? note "Stated limits"
+        **Derivation:** Growth comes from the reaction–diffusion Jacobian. Stationary power uses the discrete Lyapunov equation.
+
+        **Measurement:** A small linearised ensemble illustrates the scheme-exact covariance.
+
+        **Diagnostic:** The nonlinear pattern and the small-noise ladder do not resolve a nonlinear correction.
+
+</div>
+
+## Interfaces
+
+<div class="grid cards gallery-runnable" markdown>
+
 -   ![Log-log Kuramoto–Sivashinsky interface-width growth and width versus domain size](images/gallery/ks_roughening.png)
 
     **[Kuramoto–Sivashinsky roughening](examples/ks_roughening.ipynb)**
@@ -116,38 +274,26 @@ stepper. The runtime class describes the full preset's execution budget.
 
         **Diagnostic:** A finite-grid roughening fit is not a universality claim.
 
--   ![Three diffusion-mode means and variances with ensemble error bars](images/gallery/exact_diffusion.png)
+-   ![Separated time and space refinement errors for centred height and velocity](images/gallery/cole_hopf_controls.png)
 
-    **[Exact diffusion](examples/exact_diffusion.ipynb)**
+    **[Cole–Hopf controls](examples/cole_hopf_controls.ipynb)**
 
-    <span class="gallery-status">Implemented · v0.5.0</span> · Quick · Numerical methods
+    <span class="gallery-status">Implemented · v0.5.0</span> · Standard
 
-    Which moments can be predicted mode by mode? Measure mean decay
-    and modal variance. [Frozen convolution and coupled diffusion tests](../tests/test_stochastic/test_contracts.py).
-
-    ??? note "Stated limits"
-        **Derivation:** The exact convolution gives mean decay and finite-time and stationary variances.
-
-        **Measurement:** Show small ensembles with two standard errors.
-
-        **Diagnostic:** Error bars illustrate the laws, not a simultaneous gate.
-
--   ![Gray–Scott kick covariance including its cross term and two species fields](images/gallery/gray_scott_covariance.png)
-
-    **[Gray–Scott](examples/gray_scott_covariance.ipynb)**
-
-    <span class="gallery-status gallery-status-unreleased">New in 0.6.0 (unreleased)</span> · Standard · Pattern formation
-
-    What does correlated forcing inject? Compare kick variances and the
-    signed cross-covariance. [Frozen covariance test and refinement diagnostic](../tests/test_stochastic/test_reaction_diffusion_system.py).
-    [Contributor install](contributing.md).
+    How do positive heat, centred height and conservative Burgers velocity correspond? [Frozen exact heat and smooth-refinement tests](../tests/test_stochastic/test_cole_hopf.py).
 
     ??? note "Stated limits"
-        **Derivation:** Integrate each entry of the channel covariance with its own pair of decay rates.
+        **Derivation:** The log of a positive heat solution and its derivative give the two controls.
 
-        **Measurement:** The three small-ensemble estimates illustrate the modal law.
+        **Measurement:** Refine time and space separately against the smooth closed form.
 
-        **Diagnostic:** The fields illustrate one case. Additive forcing does not preserve nonnegativity and nothing is clipped.
+        **Diagnostic:** Stochastic checks 3–4 in [#178](https://github.com/GVourvachakis/exponax-spde/issues/178) are pending.
+
+</div>
+
+## Reaction–diffusion
+
+<div class="grid cards gallery-runnable" markdown>
 
 -   ![Initial and forced Fisher–Kolmogorov–Petrovsky–Piskunov front profiles](images/gallery/fisher_kpp_front.png)
 
@@ -167,21 +313,29 @@ stepper. The runtime class describes the full preset's execution budget.
         **Diagnostic:** The deterministic minimal front speed is context, not a claim about the forced periodic fronts.
         Additive noise can seed negative excursions that blow up in finite time.
 
--   ![Brusselator growth rates and sampled powers with the discrete target](images/gallery/brusselator_modes.png)
+</div>
 
-    **[Brusselator](examples/brusselator_modes.ipynb)**
+## Planned demonstrations
 
-    <span class="gallery-status gallery-status-unreleased">New in 0.6.0 (unreleased)</span> · Standard · Pattern formation
+<div class="grid cards gallery-planned" markdown>
 
-    Which modes grow near onset? Compare linear growth and stationary
-    powers. [Frozen modal and discrete Lyapunov tests](../tests/test_stochastic/test_brusselator.py).
-    [Contributor install](contributing.md).
+-   **Stochastic complex amplitude**
 
-    ??? note "Stated limits"
-        **Derivation:** Growth comes from the reaction–diffusion Jacobian. Stationary power uses the discrete Lyapunov equation.
+    <span class="gallery-status gallery-status-planned-sixone">Planned · v0.6.1</span>
 
-        **Measurement:** A small linearised ensemble illustrates the scheme-exact covariance.
+    [Block-linear amplitude model #189](https://github.com/GVourvachakis/exponax-spde/issues/189).
+    See the [Oregonator reduction](reductions.md#oregonator-hopf) and
+    [amplitude-noise projection](reductions.md#amplitude-noise).
+    [Nearby control: exact complex Ornstein–Uhlenbeck power](../tests/test_stochastic/test_complex_advection_diffusion.py)
+    covers a scalar mode, not the amplitude solver.
 
-        **Diagnostic:** The nonlinear pattern and the small-noise ladder do not resolve a nonlinear correction.
+-   **Free-slip Rayleigh–Bénard convection**
+
+    <span class="gallery-status gallery-status-planned-seven">Planned · v0.7.0</span>
+
+    [Free-slip convection #191](https://github.com/GVourvachakis/exponax-spde/issues/191).
+    See the [Rayleigh–Bénard reduction](reductions.md#rayleigh-benard-rolls).
+    [Nearby control: bounded transforms against SciPy](../tests/test_stochastic/test_bounded.py)
+    covers the basis, not convection or heat transport.
 
 </div>
