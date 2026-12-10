@@ -85,6 +85,13 @@ nav:
           - Gray–Scott: examples/gray_scott_covariance.ipynb
           - Fisher–Kolmogorov–Petrovsky–Piskunov: examples/fisher_kpp_front.ipynb
           - Brusselator: examples/brusselator_modes.ipynb
+      - Transport and refinement:
+          - Advection and diffusion in Fourier coordinates: examples/advection_diffusion_phase.ipynb
+          - Diffusion between walls: examples/wall_bounded_diffusion.ipynb
+          - Curl-free vector Burgers forcing: examples/vector_burgers_gradient.ipynb
+          - Exact reaction and Ornstein–Uhlenbeck substeps: examples/reaction_ou_splitting.ipynb
+          - Cole–Hopf controls: examples/cole_hopf_controls.ipynb
+          - Higher-order additive schemes: examples/additive_order_comparison.ipynb
       - Quickstart: examples/quickstart.ipynb
       - Cahn–Hilliard nucleation: examples/cahn_hilliard_cook_nucleation.ipynb
       - Two-dimensional turbulence: examples/two_dimensional_turbulence.ipynb

@@ -52,8 +52,9 @@ def artifacts(tmp_path, monkeypatch):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(name)
         paths.append(path)
-    for i in range(1, 4):
-        run_shard(root, output / f"docs-shard-{i}", i, time() - 3, lambda *_: 0.25)
+    for i, group in enumerate(SHARDS, 1):
+        started = time() - (0.25 * len(group) + 1)
+        run_shard(root, output / f"docs-shard-{i}", i, started, lambda *_: 0.25)
     return root, output, paths
 
 
