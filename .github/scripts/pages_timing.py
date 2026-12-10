@@ -45,7 +45,7 @@ STABLE_FULL_SECONDS = 30 * 60
 FULL_SECONDS = 45 * 60
 SHARD_SECONDS = 20 * 60
 
-# Longest first, assigned to the least loaded shard. PR probes and W4 local preflight.
+# Longest first, assigned to the least loaded shard. Round-76/77 PR probes.
 SHARD_BASELINE = {
     "examples/cahn_hilliard_cook_nucleation.ipynb": 240.20,
     "validation/validate_stochastic_allen_cahn.ipynb": 247.38,
@@ -57,31 +57,33 @@ SHARD_BASELINE = {
     "examples/gray_scott_covariance.ipynb": 6.23,
     "examples/fisher_kpp_front.ipynb": 10.59,
     "examples/brusselator_modes.ipynb": 11.84,
-    "examples/additive_order_comparison.ipynb": 6.78,
-    "examples/advection_diffusion_phase.ipynb": 6.58,
-    "examples/cole_hopf_controls.ipynb": 12.09,
-    "examples/reaction_ou_splitting.ipynb": 7.43,
-    "examples/vector_burgers_gradient.ipynb": 4.72,
-    "examples/wall_bounded_diffusion.ipynb": 6.68,
+    "examples/additive_order_comparison.ipynb": 13.45,
+    "examples/advection_diffusion_phase.ipynb": 8.24,
+    "examples/cole_hopf_controls.ipynb": 15.86,
+    "examples/reaction_ou_splitting.ipynb": 9.54,
+    "examples/vector_burgers_gradient.ipynb": 5.63,
+    "examples/wall_bounded_diffusion.ipynb": 8.74,
 }
 SHARDS = (
     ("validation/validate_stochastic_allen_cahn.ipynb",),
-    ("examples/cahn_hilliard_cook_nucleation.ipynb",),
+    (
+        "examples/cahn_hilliard_cook_nucleation.ipynb",
+        "examples/vector_burgers_gradient.ipynb",
+    ),
     (
         "examples/ks_roughening.ipynb",
         "examples/two_dimensional_turbulence.ipynb",
         "examples/cole_hopf_controls.ipynb",
+        "examples/additive_order_comparison.ipynb",
         "examples/brusselator_modes.ipynb",
         "examples/swift_hohenberg_onset.ipynb",
         "examples/fisher_kpp_front.ipynb",
-        "examples/quickstart.ipynb",
         "examples/reaction_ou_splitting.ipynb",
-        "examples/additive_order_comparison.ipynb",
+        "examples/quickstart.ipynb",
         "examples/wall_bounded_diffusion.ipynb",
         "examples/advection_diffusion_phase.ipynb",
         "examples/gray_scott_covariance.ipynb",
         "examples/exact_diffusion.ipynb",
-        "examples/vector_burgers_gradient.ipynb",
     ),
 )
 
