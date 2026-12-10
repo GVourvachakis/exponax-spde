@@ -165,6 +165,7 @@ stepper. The runtime class describes the full preset's execution budget.
         **Measurement:** Show one bitwise zero-noise comparison and one replay discrepancy.
 
         **Diagnostic:** The deterministic minimal front speed is context, not a claim about the forced periodic fronts.
+        Additive noise can seed negative excursions that blow up in finite time.
 
 -   ![Brusselator growth rates and sampled powers with the discrete target](images/gallery/brusselator_modes.png)
 
