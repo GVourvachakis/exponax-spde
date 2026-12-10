@@ -10,7 +10,7 @@ from unittest.mock import Mock
 import pages_release
 import pytest
 import yaml
-from build_docs import FULL_SECONDS, execution_limit, run_with_budget
+from build_docs import FULL_SECONDS, execution_limit, render_citation, run_with_budget
 from pages_site import (
     DEV,
     MARKER,
@@ -24,6 +24,23 @@ from pages_site import (
 )
 from pages_timing import main as report_timings
 from pages_timing import timing_summary
+
+
+def test_generated_citation_follows_cff(tmp_path):
+    root = Path(__file__).resolve().parents[2]
+    path = root / "CITATION.cff"
+    metadata = yaml.safe_load(path.read_text(encoding="utf-8"))
+    version = metadata["version"]
+    current = render_citation(path)
+    assert f"version {version}." in current
+    assert f"version = {{{version}}}" in current
+    assert "https://doi.org/10.5281/zenodo.24628654" in current
+    fixture = tmp_path / "CITATION.cff"
+    fixture.write_text(yaml.safe_dump({**metadata, "version": "9.8.7"}))
+    changed = render_citation(fixture)
+    assert "version 9.8.7." in changed
+    assert "version = {9.8.7}" in changed
+    assert f"version {version}." not in changed
 
 
 def missing_status_guards(jobs):
