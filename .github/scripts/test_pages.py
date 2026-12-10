@@ -2,12 +2,14 @@
 
 import hashlib
 import json
+import re
 import sys
 from pathlib import Path
 from unittest.mock import Mock
 
 import pages_release
 import pytest
+import yaml
 from build_docs import FULL_SECONDS, execution_limit, run_with_budget
 from pages_site import (
     DEV,
@@ -22,6 +24,55 @@ from pages_site import (
 )
 from pages_timing import main as report_timings
 from pages_timing import timing_summary
+
+
+def missing_status_guards(jobs):
+    def needs(job):
+        value = job.get("needs", [])
+        return [value] if isinstance(value, str) else value
+
+    missing = []
+    for name, job in jobs.items():
+        # A skip propagates through the entire chain, even through a guarded job.
+        pending = list(needs(job))
+        visited = set()
+        while pending:
+            parent = pending.pop()
+            if parent not in visited:
+                visited.add(parent)
+                pending.extend(needs(jobs[parent]))
+        condition = re.sub(r"'[^']*'", "", str(job.get("if", "")))
+        if any("if" in jobs[parent] for parent in visited) and not re.search(
+            r"\b(?:always|cancelled|failure)\s*\(", condition
+        ):
+            missing.append(name)
+    return missing
+
+
+def test_documentation_jobs_handle_upstream_skips():
+    path = Path(__file__).resolve().parents[1] / "workflows" / "docs.yml"
+    jobs = yaml.safe_load(path.read_text(encoding="utf-8"))["jobs"]
+    assert missing_status_guards(jobs) == []
+
+
+@pytest.mark.parametrize("name", ["development", "build", "deploy"])
+@pytest.mark.parametrize(
+    "guard", [None, "github.event_name != 'pull_request'", "success()"]
+)
+def test_dependent_job_with_only_implicit_success_is_flagged(name, guard):
+    jobs = {
+        "notebooks": {"if": "github.event_name != 'pull_request'"},
+        "probe": {"if": "github.event_name == 'pull_request'"},
+        "development": {"needs": "notebooks", "if": "!cancelled()"},
+        "build": {"needs": ["development", "probe"], "if": "!cancelled()"},
+        "deploy": {"needs": "build", "if": "!cancelled()"},
+        "unrelated": {},
+    }
+    if guard is None:
+        jobs[name].pop("if")
+    else:
+        jobs[name]["if"] = guard
+    assert missing_status_guards(jobs) == [name]
 
 
 def test_release_must_be_published_on_both_services(monkeypatch):

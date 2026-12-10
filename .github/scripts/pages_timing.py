@@ -33,7 +33,7 @@ STABLE_FULL_SECONDS = 30 * 60
 FULL_SECONDS = 45 * 60
 SHARD_SECONDS = 20 * 60
 
-# Longest first, assigned to the least loaded shard. Round-76 PR probe.
+# Longest first, assigned to the least loaded shard. Round-76/77 PR probes.
 SHARD_BASELINE = {
     "examples/cahn_hilliard_cook_nucleation.ipynb": 240.20,
     "validation/validate_stochastic_allen_cahn.ipynb": 247.38,
@@ -43,7 +43,7 @@ SHARD_BASELINE = {
     "examples/quickstart.ipynb": 9.25,
     "examples/exact_diffusion.ipynb": 5.32,
     "examples/gray_scott_covariance.ipynb": 6.23,
-    "examples/fisher_kpp_front.ipynb": 4.38,
+    "examples/fisher_kpp_front.ipynb": 10.59,
     "examples/brusselator_modes.ipynb": 11.84,
 }
 SHARDS = (
@@ -54,10 +54,10 @@ SHARDS = (
         "examples/two_dimensional_turbulence.ipynb",
         "examples/brusselator_modes.ipynb",
         "examples/swift_hohenberg_onset.ipynb",
+        "examples/fisher_kpp_front.ipynb",
         "examples/quickstart.ipynb",
         "examples/gray_scott_covariance.ipynb",
         "examples/exact_diffusion.ipynb",
-        "examples/fisher_kpp_front.ipynb",
     ),
 )
 

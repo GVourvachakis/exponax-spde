@@ -82,6 +82,8 @@ $$
 - **Gray–Scott.** `feed_rate` is $f$, `kill_rate` is $k$, and the diffusion contrast is $\nu_1/\nu_2$. The stock split leaves $f(1-u)-uv^2$ and $uv^2-(f+k)v$ in the reaction. [Gray and Scott (1984)](https://doi.org/10.1016/0009-2509(84)87017-7).
 - **Fisher–KPP.** The stock split puts the linear growth $r$ in the propagator and $-ru^2$ in the reaction. The deterministic minimum planar front speed is $2\sqrt{\nu r}$ for $\nu,r>0$ on an unbounded line. It is not a prediction for the noisy periodic preset. Use one-element channel tuples.
 
+For $r>0$, the zero state is unstable to perturbations of either sign. Additive noise can seed negative values. In the spatially uniform logistic reaction they diverge at $t_* = \log(1-1/u_0)/r$ for $u_0<0$. A short finite-grid example does not guarantee positivity or exclude blow-up. [Deferred demographic forcing](https://github.com/GVourvachakis/exponax-spde/issues/97#issuecomment-7458938325) is out of scope.
+
 For independent forcing, pass per-channel `sigma` and either `noise_alpha` or `noise_spectrum`. For correlated forcing, pass a real channel-by-driver `noise_factor` and one shared `noise_spectrum`, without `sigma` or `noise_alpha`. Mean forcing defaults to off for each channel.
 
 ```python
