@@ -16,6 +16,7 @@ from tempfile import TemporaryDirectory
 from time import monotonic
 
 import nbformat
+import yaml
 from mkdocs.commands.build import build
 from mkdocs.config import load_config
 from nbclient import NotebookClient
@@ -31,6 +32,42 @@ from PIL import Image, ImageDraw, ImageOps
 
 ROOT = Path(__file__).resolve().parents[2]
 REPO = "https://github.com/GVourvachakis/exponax-spde"
+CITATION_MARKER = "    <!-- citation-from-cff -->"
+
+
+def render_citation(path):
+    metadata = yaml.safe_load(path.read_text(encoding="utf-8"))
+    names = [(a["given-names"], a["family-names"]) for a in metadata["authors"]]
+    title, version = metadata["title"], metadata["version"]
+    year = str(metadata["date-released"])[:4]
+    doi = next(
+        value["value"]
+        for value in metadata["identifiers"]
+        if value["type"] == "doi" and "concept" in value["description"].lower()
+    )
+    plain_authors = ", ".join(f"{given} {family}" for given, family in names)
+    bib_authors = " and ".join(f"{family}, {given}" for given, family in names)
+    fields = {
+        "author": bib_authors,
+        "title": title,
+        "year": year,
+        "version": version,
+        "doi": doi,
+        "url": metadata["repository-code"],
+    }
+    bibtex = [f"    @misc{{{title},"]
+    bibtex.extend(f"      {key} = {{{value}}}," for key, value in fields.items())
+    return "\n".join(
+        [
+            f"    {plain_authors} ({year}). {title}, version {version}.",
+            f"    [Zenodo concept DOI](https://doi.org/{doi}).",
+            "",
+            "    ```bibtex",
+            *bibtex,
+            "    }",
+            "    ```",
+        ]
+    )
 
 
 def relocate(text, original, staged, sources, revision, root=ROOT):
@@ -252,15 +289,13 @@ def main():
         sources.update({path: stage / path.relative_to(root) for path in notebooks})
         for doc, dest in sources.items():
             if doc.suffix == ".md":
+                content = doc.read_text(encoding="utf-8")
+                if doc == root / "docs/index.md" and CITATION_MARKER in content:
+                    content = content.replace(
+                        CITATION_MARKER, render_citation(root / "CITATION.cff")
+                    )
                 dest.write_text(
-                    relocate(
-                        doc.read_text(encoding="utf-8"),
-                        doc,
-                        dest,
-                        sources,
-                        revision,
-                        root,
-                    ),
+                    relocate(content, doc, dest, sources, revision, root),
                     encoding="utf-8",
                 )
 

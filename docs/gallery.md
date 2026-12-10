@@ -22,7 +22,7 @@ stepper. The runtime class describes the full preset's execution budget.
 
     **[Quickstart](examples/quickstart.ipynb)**
 
-    <span class="gallery-status">Implemented · v0.5.0</span> · Quick · Numerical methods
+    <span class="gallery-status">Implemented · v0.5.0</span> · Quick
 
     How does an ensemble represent one additive model? Observe the saved
     state shape and fixed-key replay. [Coupled replay test](../tests/test_stochastic/test_contracts.py).
@@ -38,7 +38,7 @@ stepper. The runtime class describes the full preset's execution budget.
 
     **[Exact diffusion](examples/exact_diffusion.ipynb)**
 
-    <span class="gallery-status">Implemented · v0.5.0</span> · Quick · Numerical methods
+    <span class="gallery-status">Implemented · v0.5.0</span> · Quick
 
     Which moments can be predicted mode by mode? Measure mean decay
     and modal variance. [Frozen convolution and coupled diffusion tests](../tests/test_stochastic/test_contracts.py).
@@ -76,7 +76,7 @@ stepper. The runtime class describes the full preset's execution budget.
     ??? note "Stated limits"
         **Derivation:** Coarsen the same paths and measure spatial and ensemble root-mean-square error.
 
-        **Measurement:** The registered smooth-noise slopes were 0.995 and 1.490, inside their respective bands.
+        **Measurement:** The registered slopes were 0.995 for the one-stage exponential step and 1.490 for exponential Wagner–Platen with an exact Ornstein–Uhlenbeck part.
 
         **Diagnostic:** The demo fits smaller samples without issuing a verdict or making a continuum claim.
 
@@ -126,7 +126,7 @@ stepper. The runtime class describes the full preset's execution budget.
 
     **[Allen–Cahn validation](validation/validate_stochastic_allen_cahn.ipynb)**
 
-    <span class="gallery-status">Implemented · v0.5.0</span> · Long · Phase fields
+    <span class="gallery-status">Implemented · v0.5.0</span> · Long
 
     Do temporal and invariant laws match independent predictions? Compare
     modal variance and paired strong root-mean-square error.
@@ -143,7 +143,7 @@ stepper. The runtime class describes the full preset's execution budget.
 
     **[Cahn–Hilliard–Cook nucleation](examples/cahn_hilliard_cook_nucleation.ipynb)**
 
-    <span class="gallery-status">Implemented · v0.5.0</span> · Long · Phase fields
+    <span class="gallery-status">Implemented · v0.5.0</span> · Long
 
     What changes while mass is conserved? Inspect the spatial mean and
     structure factor. [Pathwise mass test](../tests/test_stochastic/test_fourth_order_equations.py)
@@ -166,7 +166,7 @@ stepper. The runtime class describes the full preset's execution budget.
 
     **[Two-dimensional forced turbulence](examples/two_dimensional_turbulence.ipynb)**
 
-    <span class="gallery-status">Implemented · v0.5.0</span> · Standard · Fluid dynamics
+    <span class="gallery-status">Implemented · v0.5.0</span> · Standard
 
     Does injection balance dissipation at the chosen width? Track energy,
     enstrophy and Itô budget residuals.
@@ -204,7 +204,7 @@ stepper. The runtime class describes the full preset's execution budget.
 
     **[Swift–Hohenberg onset](examples/swift_hohenberg_onset.ipynb)**
 
-    <span class="gallery-status">Implemented · v0.5.0</span> · Quick · Pattern formation
+    <span class="gallery-status">Implemented · v0.5.0</span> · Quick
 
     Which modes are preferentially excited near onset? Inspect the radial
     structure factor and critical shell.
@@ -221,7 +221,7 @@ stepper. The runtime class describes the full preset's execution budget.
 
     **[Gray–Scott](examples/gray_scott_covariance.ipynb)**
 
-    <span class="gallery-status gallery-status-unreleased">New in 0.6.0 (unreleased)</span> · Standard · Pattern formation
+    <span class="gallery-status gallery-status-unreleased">New in 0.6.0 (unreleased)</span> · Standard
 
     What does correlated forcing inject? Compare kick variances and the
     signed cross-covariance. [Frozen covariance test and refinement diagnostic](../tests/test_stochastic/test_reaction_diffusion_system.py).
@@ -238,7 +238,7 @@ stepper. The runtime class describes the full preset's execution budget.
 
     **[Brusselator](examples/brusselator_modes.ipynb)**
 
-    <span class="gallery-status gallery-status-unreleased">New in 0.6.0 (unreleased)</span> · Standard · Pattern formation
+    <span class="gallery-status gallery-status-unreleased">New in 0.6.0 (unreleased)</span> · Standard
 
     Which modes grow near onset? Compare linear growth and stationary
     powers. [Frozen modal and discrete Lyapunov tests](../tests/test_stochastic/test_brusselator.py).
@@ -261,7 +261,7 @@ stepper. The runtime class describes the full preset's execution budget.
 
     **[Kuramoto–Sivashinsky roughening](examples/ks_roughening.ipynb)**
 
-    <span class="gallery-status">Implemented · v0.5.0</span> · Long · Interfaces
+    <span class="gallery-status">Implemented · v0.5.0</span> · Long
 
     How does forcing change the mean and height fluctuations? Compare
     mean paths and interface roughness.
@@ -299,7 +299,7 @@ stepper. The runtime class describes the full preset's execution budget.
 
     **[Fisher–Kolmogorov–Petrovsky–Piskunov](examples/fisher_kpp_front.ipynb)**
 
-    <span class="gallery-status gallery-status-unreleased">New in 0.6.0 (unreleased)</span> · Quick · Reaction–diffusion
+    <span class="gallery-status gallery-status-unreleased">New in 0.6.0 (unreleased)</span> · Quick
 
     Which deterministic limit does the preset reproduce? Compare the
     noise-free state and a replayed kick. [Frozen parity and supplied-increment tests](../tests/test_stochastic/test_reaction_diffusion_system.py).

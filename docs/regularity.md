@@ -57,3 +57,5 @@ limits.
 [Da Prato & Debussche (2003)](https://doi.org/10.1214/aop/1068646370) ·
 [Hairer (2014)](https://doi.org/10.1007/s00222-014-0505-4) ·
 [Hairer (2013)](https://doi.org/10.4007/annals.2013.178.2.4)
+
+**[T]** Under diffusive power counting, stochastic Burgers with conservative noise is critical in $d=2$ and supercritical in $d\ge3$, while the proved weak-coupling Gaussian fluctuation limit does not give a classical solution of the unscaled equation. [Cannizzaro, Gubinelli & Toninelli (2024)](https://doi.org/10.1007/s00220-024-04966-z)

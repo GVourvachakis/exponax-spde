@@ -14,6 +14,20 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   with stock exponax deterministic splits. [#97](https://github.com/GVourvachakis/exponax-spde/issues/97)
 - Added experimental `StochasticBrusselator` with periodic diagonal diffusion,
   additive forcing and verification of the discrete linear-noise covariance.
+  [#97](https://github.com/GVourvachakis/exponax-spde/issues/97)
+
+### Documentation
+
+- Split the site into stable at the root and development under `/dev/`.
+  Organised navigation into Tutorials, How-to, Reference and Explanation,
+  with six new guide pages covering models, methods and their limits.
+- Added a gallery of 16 runnable demonstrations and two planned cards,
+  with links to verification evidence or explicitly labelled nearby controls.
+- Parallelised full notebook execution in three shards and added capped
+  pull-request probes for changed notebooks.
+- Spelled out Kuramoto–Sivashinsky and documented the finite-time blow-up
+  caveat for negative Fisher–KPP excursions.
+  [#186](https://github.com/GVourvachakis/exponax-spde/issues/186)
 
 ## [0.5.0] - 2026-12-06
 
