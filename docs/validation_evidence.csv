@@ -1195,3 +1195,28 @@ Executed commit `665f7955ad67c70ca450f64df83057aa95c39d77` · executed library t
 Gallery smoke,test_notebook_headless[examples/brusselator_modes.ipynb],DIAGNOSTIC,"DIAGNOSTIC | Brusselator linear noise | N=16, paths=48, steps=8
 DIAGNOSTIC | nonlinear Brusselator | N=16, steps=128, h=0.125
 Executed commit `665f7955ad67c70ca450f64df83057aa95c39d77` · executed library tree `1cfe9d3f3150455961d381f2f67c55ee64b942a5` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.5.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_notebooks.py::test_notebook_headless[examples/brusselator_modes.ipynb]
+Gallery smoke,test_notebook_headless[examples/additive_order_comparison.ipynb],DIAGNOSTIC,"DIAGNOSTIC | One-stage exponential time differencing | paths=16 | RMS=[0.10712295 0.05037573 0.02504357 0.01168493 0.00592846] | slope=1.0459
+DIAGNOSTIC | Wagner–Platen with exact convolution | paths=16 | RMS=[0.01010617 0.0036871  0.00122538 0.00043544 0.00016943] | slope=1.4879
+Executed commit `e2caf0ee3fe015617e845db8dd10722dfbd8d12f` · executed library tree `1cfe9d3f3150455961d381f2f67c55ee64b942a5` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.5.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_notebooks.py::test_notebook_headless[examples/additive_order_comparison.ipynb]
+Gallery smoke,test_notebook_headless[examples/advection_diffusion_phase.ipynb],DIAGNOSTIC,"DIAGNOSTIC | phase=-0.0676651, reference=-0.0676651, paths=48
+DIAGNOSTIC | coarse/fine coefficient difference=1.78e-15
+DIAGNOSTIC | v=0 | T=0.24 | power=0.00347303 | target=0.00350749
+DIAGNOSTIC | v=0.7 | T=0.24 | power=0.00331297 | target=0.00350749
+Executed commit `e2caf0ee3fe015617e845db8dd10722dfbd8d12f` · executed library tree `1cfe9d3f3150455961d381f2f67c55ee64b942a5` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.5.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_notebooks.py::test_notebook_headless[examples/advection_diffusion_phase.ipynb]
+Gallery smoke,test_notebook_headless[examples/cole_hopf_controls.ipynb],DIAGNOSTIC,"DIAGNOSTIC | exact heat | N=30 | max relative error=2.9e-16
+DIAGNOSTIC | Height | time errors=[2.2079528091937214e-05, 5.555588366093493e-06] | space errors=[0.00034780530913661146, 1.4149121684728348e-06]
+DIAGNOSTIC | Velocity | time errors=[3.462746406676197e-05, 8.726262390512452e-06] | space errors=[0.0020199976983970094, 1.3760750847824688e-05]
+Executed commit `e2caf0ee3fe015617e845db8dd10722dfbd8d12f` · executed library tree `1cfe9d3f3150455961d381f2f67c55ee64b942a5` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.5.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_notebooks.py::test_notebook_headless[examples/cole_hopf_controls.ipynb]
+Gallery smoke,test_notebook_headless[examples/reaction_ou_splitting.ipynb],DIAGNOSTIC,"DIAGNOSTIC | lie | reaction max error=5.55e-16 | OU paths=64
+DIAGNOSTIC | lie | deterministic split differences=[0.008478753820564773, 0.004141337813012777]
+DIAGNOSTIC | strang | reaction max error=8.88e-16 | OU paths=64
+DIAGNOSTIC | strang | deterministic split differences=[0.00028316453228612677, 7.089471115761235e-05]
+Executed commit `e2caf0ee3fe015617e845db8dd10722dfbd8d12f` · executed library tree `1cfe9d3f3150455961d381f2f67c55ee64b942a5` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.5.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_notebooks.py::test_notebook_headless[examples/reaction_ou_splitting.ipynb]
+Gallery smoke,test_notebook_headless[examples/vector_burgers_gradient.ipynb],DIAGNOSTIC,"DIAGNOSTIC | paths=64 | maximum raw curl=0
+DIAGNOSTIC | sample covariance=[[0.25794274509805615, 0.5158854901961123], [0.5158854901961123, 1.0317709803922246]] | exact=[[0.2212185547240771, 0.4424371094481542], [0.4424371094481542, 0.8848742188963084]]
+Executed commit `e2caf0ee3fe015617e845db8dd10722dfbd8d12f` · executed library tree `1cfe9d3f3150455961d381f2f67c55ee64b942a5` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.5.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_notebooks.py::test_notebook_headless[examples/vector_burgers_gradient.ipynb]
+Gallery smoke,test_notebook_headless[examples/wall_bounded_diffusion.ipynb],DIAGNOSTIC,"DIAGNOSTIC | neumann | paths=64 | sample mean=0.00187245
+DIAGNOSTIC | neumann | sampled powers=[0.0004934  0.00463345] | exact=[0.00064879 0.00363085] | mirror=4.16e-15
+DIAGNOSTIC | dirichlet | paths=64 | sample mean=4.70539e-05
+DIAGNOSTIC | dirichlet | sampled powers=[2.62630461e-05 1.38499672e-03] | exact=[3.53170254e-05 1.76502011e-03] | mirror=2.08e-15
+Executed commit `e2caf0ee3fe015617e845db8dd10722dfbd8d12f` · executed library tree `1cfe9d3f3150455961d381f2f67c55ee64b942a5` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.5.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_notebooks.py::test_notebook_headless[examples/wall_bounded_diffusion.ipynb]
