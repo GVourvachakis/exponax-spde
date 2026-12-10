@@ -165,7 +165,7 @@ StochasticReactionDiffusion,Feature,Order 2,True
 StochasticReactionDiffusion,Feature,Order 3,True
 StochasticReactionDiffusion,Feature,Order 4,True
 StochasticReactionDiffusion,Feature,Taming,False
-StochasticReactionDiffusion,Feature,Lie,False
+StochasticReactionDiffusion,Feature,Lie,True
 StochasticReactionDiffusion,Feature,Strang,False
 StochasticReactionDiffusion,Feature,Complex symbol,False
 StochasticReactionDiffusion,Feature,ETDRK Taylor,True

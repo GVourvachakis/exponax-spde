@@ -6,8 +6,8 @@ from typing import Literal
 import equinox as eqx
 import jax
 import jax.numpy as jnp
-from exponax import spectral
-from exponax.nonlin_fun import BaseNonlinearFun
+from exponax import fft, ifft, spectral
+from exponax.nonlin_fun import BaseNonlinearFun, ZeroNonlinearFun
 
 from .._increments import _validate_increment
 from .._warnings import NoiseRegularityWarning, _warn_at_caller
@@ -43,6 +43,8 @@ class StochasticReactionDiffusion(_TaylorStepper):
     1–4 and adds the exact linear stochastic convolution. The two
     Wagner–Platen choices use the first two derivatives of the reaction and
     correlated substep noise. Both are experimental at a fixed spectral grid.
+    The Lie option for periodic 1-D and 2-D applies the pointwise reaction
+    flow, then exact diffusion and its additive convolution.
 
     Args:
         num_spatial_dims: Number of spatial dimensions.
@@ -50,16 +52,21 @@ class StochasticReactionDiffusion(_TaylorStepper):
         num_points: Number of points per spatial axis.
         dt: Time step.
         reaction: Pure elementwise JAX reaction with the same input and output shape.
-            The Wagner–Platen and Taylor schemes need two derivatives.
+            Required except for Lie splitting. The Wagner–Platen and Taylor
+            schemes need two derivatives.
+        reaction_flow: Pure, shape-preserving JAX flow ``Phi(u, h)`` of the whole
+            reaction, forward-global on the noise-accessible state space. Required
+            for Lie splitting and unsupported by the other schemes.
         diffusivity: Coefficient $\nu$ of the Laplacian.
         first_order_coefficient: Linear reaction coefficient $c$. BJK Assumption 1
             requires $\nu|k|^2-c>0$ for every retained mode, hence $c<0$
-            on the full periodic grid.
-        scheme: "etdrk", "ewp", "ewp_ou" or "etdrk_taylor". The last adds
-            integrated-Wiener and trace corrections to ETDRK at orders 2–4.
-        order: ETDRK drift order. Leave at 1 for the Wagner–Platen schemes.
+            on the full periodic grid. Pass 0 for Lie splitting.
+        scheme: "etdrk", "ewp", "ewp_ou", "lie" or "etdrk_taylor". The last
+            adds integrated-Wiener and trace corrections to ETDRK at orders 2–4.
+        order: ETDRK drift order. Leave at 1 for Lie and Wagner–Platen.
         dealiasing_fraction: Fraction retained on input and output of
-            nonlinear evaluations. Use None for unmasked products.
+            nonlinear evaluations. Use None for unmasked products. Lie splitting
+            requires None and applies an unprojected collocation flow.
         sigma: Physical noise intensity.
         noise_alpha: Matérn exponent if no explicit spectrum is supplied.
         noise_spectrum: Explicit noise spectrum.
@@ -71,7 +78,8 @@ class StochasticReactionDiffusion(_TaylorStepper):
 
     diffusivity: float
     first_order_coefficient: float
-    _reaction: _Reaction
+    _reaction: _Reaction | ZeroNonlinearFun
+    _reaction_flow: Callable | None = eqx.field(static=True)
     _wiener_amplitude: jax.Array | None
     _point_rate: jax.Array | None
     _half_propagator: jax.Array | None
@@ -84,10 +92,11 @@ class StochasticReactionDiffusion(_TaylorStepper):
         num_points: int,
         dt: float,
         *,
-        reaction: Callable,
+        reaction: Callable | None = None,
+        reaction_flow: Callable | None = None,
         diffusivity: float = 0.1,
         first_order_coefficient: float = -1.0,
-        scheme: Literal["etdrk", "ewp", "ewp_ou", "etdrk_taylor"] = "etdrk",
+        scheme: Literal["etdrk", "ewp", "ewp_ou", "lie", "etdrk_taylor"] = "etdrk",
         order: int = 1,
         dealiasing_fraction: float | None = 0.5,
         sigma: float = 0.1,
@@ -98,9 +107,9 @@ class StochasticReactionDiffusion(_TaylorStepper):
         noise_symmetry: str | None = None,
         boundary: str | None = None,
     ):
-        if scheme not in ("etdrk", "ewp", "ewp_ou", "etdrk_taylor"):
+        if scheme not in ("etdrk", "ewp", "ewp_ou", "lie", "etdrk_taylor"):
             raise ValueError(
-                "scheme must be 'etdrk', 'ewp', 'ewp_ou' or 'etdrk_taylor'."
+                "scheme must be 'etdrk', 'ewp', 'ewp_ou', 'lie' or 'etdrk_taylor'."
             )
         if scheme == "etdrk_taylor":
             _validate_taylor(order, noise_symmetry)
@@ -110,9 +119,25 @@ class StochasticReactionDiffusion(_TaylorStepper):
             raise ValueError("StochasticReactionDiffusion requires additive noise.")
         if noise_symmetry is not None or boundary not in (None, "periodic"):
             raise ValueError("Use a periodic boundary and noise_symmetry=None.")
-        if not callable(reaction):
-            raise ValueError("reaction must be a pure elementwise JAX callable.")
         d, n = num_spatial_dims, num_points
+        if scheme == "lie":
+            if order != 1:
+                raise ValueError("Lie splitting requires order=1.")
+            if d not in (1, 2):
+                raise ValueError("Lie splitting supports only one or two dimensions.")
+            if reaction is not None or not callable(reaction_flow):
+                raise ValueError(
+                    "Lie splitting requires reaction_flow and no reaction drift."
+                )
+            if first_order_coefficient != 0:
+                raise ValueError("Lie splitting requires first_order_coefficient=0.")
+            if dealiasing_fraction is not None:
+                raise ValueError("Lie splitting requires dealiasing_fraction=None.")
+        else:
+            if reaction_flow is not None:
+                raise ValueError("reaction_flow requires scheme='lie'.")
+            if not callable(reaction):
+                raise ValueError("reaction must be a pure elementwise JAX callable.")
         concrete = _validate_noise_parameters(
             (
                 ("sigma", sigma),
@@ -137,14 +162,19 @@ class StochasticReactionDiffusion(_TaylorStepper):
         self.scheme = scheme
         self.diffusivity = diffusivity
         self.first_order_coefficient = first_order_coefficient
-        self._reaction = _Reaction(d, n, dealiasing_fraction, reaction)
+        self._reaction_flow = reaction_flow
+        self._reaction = (
+            ZeroNonlinearFun(d, n)
+            if scheme == "lie"
+            else _Reaction(d, n, dealiasing_fraction, reaction)
+        )
         super().__init__(
             d,
             domain_extent,
             n,
             dt,
             num_channels=1,
-            order=0 if scheme in ("ewp", "ewp_ou") else order,
+            order=0 if scheme in ("ewp", "ewp_ou", "lie") else order,
         )
         self._prepare_additive_noise(sigma, spectrum, mean_noise=mean_noise)
         self._prepare_taylor()
@@ -191,7 +221,7 @@ class StochasticReactionDiffusion(_TaylorStepper):
 
     def sample_increment(self, key):
         """Draw the OU array or a tuple of correlated raw rFFT increments."""
-        if self.scheme in ("etdrk", "etdrk_taylor"):
+        if self.scheme not in ("ewp", "ewp_ou"):
             return super().sample_increment(key)
 
         d, n, h = self.num_spatial_dims, self.num_points, self.dt
@@ -199,7 +229,7 @@ class StochasticReactionDiffusion(_TaylorStepper):
 
     def coarsen_increments(self, increments):
         """Combine successive fine increments along every leaf's leading axis."""
-        if self.scheme in ("etdrk", "etdrk_taylor"):
+        if self.scheme not in ("ewp", "ewp_ou"):
             return super().coarsen_increments(increments)
 
         _validate_increment(increments, self._increment_signature(), stacked=True)
@@ -207,7 +237,12 @@ class StochasticReactionDiffusion(_TaylorStepper):
 
     def step_with_increment(self, u_hat, increment):
         """Advance the spectral state with the supplied increment."""
-        if self.scheme in ("etdrk", "etdrk_taylor"):
+        if self._reaction_flow is not None:
+            d, n = self.num_spatial_dims, self.num_points
+            u = ifft(u_hat, num_spatial_dims=d, num_points=n)
+            u_hat = fft(self._reaction_flow(u, self.dt), num_spatial_dims=d)
+
+        if self.scheme not in ("ewp", "ewp_ou"):
             return super().step_with_increment(u_hat, increment)
 
         _validate_increment(increment, self._increment_signature())

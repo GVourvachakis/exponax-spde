@@ -15,6 +15,9 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Added experimental `StochasticBrusselator` with periodic diagonal diffusion,
   additive forcing and verification of the discrete linear-noise covariance.
   [#97](https://github.com/GVourvachakis/exponax-spde/issues/97)
+- Added experimental opt-in Lie splitting for scalar additive
+  `StochasticReactionDiffusion` with a user-supplied forward-global reaction flow.
+  [#174](https://github.com/GVourvachakis/exponax-spde/issues/174)
 
 ### Documentation
 
