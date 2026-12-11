@@ -58,8 +58,10 @@ TEST_FILES = (
     "test_brusselator.py",
     "test_reaction_diffusion_lie.py",
     "test_reaction_diffusion_multiplicative.py",
+    "test_cole_hopf_spatial_noise.py",
 )
 DIAGNOSTICS = {
+    "test_cole_hopf_three_way_diagnostic",
     "test_direct_geometric_control",
     "test_direct_historical_output_normalisation",
     "test_mlmc_geometric_variance_decay",

@@ -287,7 +287,7 @@ stepper. The runtime class describes the full preset's execution budget.
 
         **Measurement:** Refine time and space separately against the smooth closed form.
 
-        **Diagnostic:** Stochastic checks 3–4 in [#178](https://github.com/GVourvachakis/exponax-spde/issues/178) are pending.
+        **Diagnostic:** Stochastic checks 3–4 in [#178](https://github.com/GVourvachakis/exponax-spde/issues/178) passed for smooth noise at fixed grid. Three-way comparisons make no continuum or white-noise claim.
 
 </div>
 

@@ -5,7 +5,7 @@
 | Area | PASS | DIAGNOSTIC | INCONCLUSIVE | FAIL |
 | --- | --- | --- | --- | --- |
 | Allen–Cahn notebook | 49 | 2 | 0 | 0 |
-| Frozen tests | 823 | 63 | 0 | 0 |
+| Frozen tests | 825 | 64 | 0 | 0 |
 | Gallery smoke | 0 | 10 | 0 | 0 |
 
 **PASS** meets the gate. **DIAGNOSTIC** is descriptive. **INCONCLUSIVE** leaves the signal or resolution unresolved. **FAIL** misses the gate.
@@ -164,6 +164,10 @@ At equal path count and confidence, coupling narrowed additive Allen–Cahn inte
 
     Executed commit `1fb3221c9492f876c22cae7f12e666cb30bfb8dd` · executed library tree `6614cfec3e4d8bce0a4baff00af55c43b0ea10fa` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.5.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.
 
+    The appended smooth-noise Cole–Hopf rows were executed separately.
+
+    Executed commit `f747e05af8a6388eaa6b5d630bfbecb813677a40` · executed library tree `6614cfec3e4d8bce0a4baff00af55c43b0ea10fa` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.5.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.
+
 ??? example "Frozen tests by module"
 
     | Module | PASS | DIAGNOSTIC | INCONCLUSIVE | FAIL |
@@ -213,5 +217,6 @@ At equal path count and confidence, coupling narrowed additive Allen–Cahn inte
     | test_brusselator | 7 | 4 | 0 | 0 |
     | test_reaction_diffusion_lie | 15 | 1 | 0 | 0 |
     | test_reaction_diffusion_multiplicative | 16 | 0 | 0 | 0 |
+    | test_cole_hopf_spatial_noise | 2 | 1 | 0 | 0 |
 
 The CSV preserves each pytest node id. An em dash records empty output.
