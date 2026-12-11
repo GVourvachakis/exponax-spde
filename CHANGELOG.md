@@ -3,9 +3,13 @@
 All notable changes to this project are documented in this file. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+<a id="unreleased"></a>
+
 ## [0.6.0] - Unreleased
 
-### Experimental steppers
+### Added
+
+#### Experimental steppers
 
 - Added `StochasticReactionDiffusionSystem` for periodic multi-field drift
   with independent or correlated additive forcing, joint replay and coarsening.
@@ -18,13 +22,16 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   trace-class Milstein with ETDRK drift orders 1–4, supplied Wiener replay and
   coarsening. [#174](https://github.com/GVourvachakis/exponax-spde/issues/174)
 
-### Verification and documentation
+### Verification
 
 - Verified fixed-grid Cole–Hopf heat-chain moments and the smooth-noise
   heat refinement, with height and velocity comparisons kept diagnostic.
   [#178](https://github.com/GVourvachakis/exponax-spde/issues/178)
 - Added a scope register for rejected stepper configurations, with no change
   in what the guards accept. [#207](https://github.com/GVourvachakis/exponax-spde/pull/207)
+
+### Documentation
+
 - Added stable and development sites, four documentation sections and six
   explanation pages. Added a gallery of 16 runnable demonstrations and two
   planned cards, plus notebook sharding and capped pull-request probes.
