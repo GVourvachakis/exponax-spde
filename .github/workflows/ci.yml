@@ -45,7 +45,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.12", "3.13"]
+        python-version: ["3.12", "3.14"]
     env:
       JAX_ENABLE_X64: "1"
     steps:
@@ -60,16 +60,16 @@ jobs:
         with:
           path: .jax-compilation-cache
           key: jax-ci-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('poetry.lock') }}-py${{ matrix.python-version }}
+          # Warm the 3.14 lane from the rejected sysmon trial for this measurement.
+          restore-keys: jax-ci-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('poetry.lock') }}-py${{ matrix.python-version }}-cov
       - run: poetry run python -m pytest -m "not slow" -q
         env:
           JAX_COMPILATION_CACHE_DIR: .jax-compilation-cache
           JAX_PERSISTENT_CACHE_MIN_COMPILE_TIME_SECS: "0.1"
 
-  # Python 3.14 supports branch coverage with sys.monitoring.
-  # https://coverage.readthedocs.io/en/7.17.5/config.html#run-core
-  # Keep the existing check names and the single Codecov OIDC grant.
+  # The coverage job owns the Python 3.13 matrix entry and the only OIDC grant.
   test-coverage:
-    name: test (3.14)
+    name: test (3.13)
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -80,18 +80,16 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup-poetry
         with:
-          python-version: "3.14"
+          python-version: "3.13"
       - run: poetry install --extras test
       - name: Restore and save JAX compilation cache
         if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
         uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
         with:
           path: .jax-compilation-cache
-          key: jax-ci-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('poetry.lock') }}-py3.14-cov
+          key: jax-ci-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('poetry.lock') }}-py3.13
       - run: poetry run python -m pytest -m "not slow" --cov --cov-report=xml --cov-report=term
         env:
-          COVERAGE_CORE: sysmon
-          COVERAGE_DEBUG: sys
           JAX_COMPILATION_CACHE_DIR: .jax-compilation-cache
           JAX_PERSISTENT_CACHE_MIN_COMPILE_TIME_SECS: "0.1"
       - run: poetry run coverage report --precision=3 | tail -n 1
@@ -103,28 +101,18 @@ jobs:
           use_oidc: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
           fail_ci_if_error: ${{ github.event_name == 'push' }}
 
-  # Temporary same-head controls. Remove before keeping any experiment change.
+  # Temporary same-head uncached control. Remove before any merge.
   coverage-timing-control:
     if: github.event_name == 'pull_request' && github.head_ref == 'chore/ci-timing' && github.event.pull_request.head.repo.full_name == github.repository
-    name: coverage control (${{ matrix.python-version }}, ${{ matrix.core }})
+    name: coverage control (3.13, ctrace)
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - python-version: "3.13"
-            core: ctrace
-          - python-version: "3.14"
-            core: sysmon
     env:
       JAX_ENABLE_X64: "1"
-      COVERAGE_CORE: ${{ matrix.core }}
-      COVERAGE_DEBUG: sys
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup-poetry
         with:
-          python-version: ${{ matrix.python-version }}
+          python-version: "3.13"
       - run: poetry install --extras test
       - run: poetry run python -m pytest -m "not slow" --cov --cov-report=xml --cov-report=term
       - run: poetry run coverage report --precision=3 | tail -n 1
