@@ -57,6 +57,7 @@ TEST_FILES = (
     "test_reaction_diffusion_system.py",
     "test_brusselator.py",
     "test_reaction_diffusion_lie.py",
+    "test_reaction_diffusion_multiplicative.py",
 )
 DIAGNOSTICS = {
     "test_direct_geometric_control",

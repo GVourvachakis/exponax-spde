@@ -18,6 +18,9 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Added experimental opt-in Lie splitting for scalar additive
   `StochasticReactionDiffusion` with a user-supplied forward-global reaction flow.
   [#174](https://github.com/GVourvachakis/exponax-spde/issues/174)
+- Added experimental periodic multiplicative Itô Euler–Maruyama for scalar
+  `StochasticReactionDiffusion`, with supplied Wiener replay and coarsening.
+  [#174](https://github.com/GVourvachakis/exponax-spde/issues/174)
 
 ### Documentation
 

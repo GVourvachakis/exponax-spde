@@ -170,7 +170,7 @@ StochasticReactionDiffusion,Feature,Strang,False
 StochasticReactionDiffusion,Feature,Complex symbol,False
 StochasticReactionDiffusion,Feature,ETDRK Taylor,True
 StochasticReactionDiffusion,Feature,Additive,True
-StochasticReactionDiffusion,Feature,Multiplicative EM,False
+StochasticReactionDiffusion,Feature,Multiplicative EM,True
 StochasticReactionDiffusion,Feature,Milstein,False
 StochasticReactionDiffusion,Feature,Matérn,True
 StochasticReactionDiffusion,Feature,Band,True

@@ -46,8 +46,6 @@ def test_stepper_feature(cls, d, feature):
         )
         if cls in TAYLOR and feature in ("Lie", "Strang"):
             match = "scheme must be"
-        elif cls is spde.StochasticReactionDiffusion and feature == "Multiplicative EM":
-            match = "requires additive noise"
         with pytest.raises((TypeError, ValueError), match=match):
             cls(d, 2 * np.pi, n, 0.002, **options)
         return

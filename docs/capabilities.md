@@ -21,7 +21,7 @@
 | StochasticVectorBurgers | ETDRK 1–4, experimental ETDRK Taylor 2–4 | — | DC unforced, potential forcing |
 | StochasticKuramotoSivashinsky | ETDRK 1–4, experimental ETDRK Taylor 2–4 | Reflected (even) | Switchable mean |
 | StochasticKuramotoSivashinskyConservative | ETDRK 1–4, experimental ETDRK Taylor 2–4 | Reflected (odd) | Switchable mean |
-| StochasticReactionDiffusion | ETDRK 1–4, experimental EWP and EWP OU, additive Lie (1-D and 2-D), experimental ETDRK Taylor 2–4 | — | Switchable mean |
+| StochasticReactionDiffusion | ETDRK 1–4, experimental EWP and EWP OU, additive Lie (1-D and 2-D), experimental ETDRK Taylor 2–4 | — | Switchable mean, multiplicative Euler–Maruyama (order 1) |
 | StochasticReactionDiffusionSystem | ETDRK 1–4 (experimental) | — | Switchable mean, independent or correlated channels |
 | StochasticGrayScott | ETDRK 1–4 (experimental) | — | Switchable mean, independent or correlated channels |
 | StochasticFisherKPP | ETDRK 1–4 (experimental) | — | Switchable mean |
@@ -31,7 +31,7 @@
 | StochasticNavierStokesVorticity | ETDRK 1–4, experimental ETDRK Taylor 2–4 | — | DC unforced |
 | StochasticKolmogorovFlowVorticity | ETDRK 1–4, experimental ETDRK Taylor 2–4 | — | DC unforced |
 
-**New in 0.6.0 (unreleased):** the reaction system, Gray–Scott, Fisher–KPP and Brusselator rows, and scalar additive Lie splitting.
+**New in 0.6.0 (unreleased):** reaction system, Gray–Scott, Fisher–KPP, Brusselator, scalar Lie and multiplicative Euler–Maruyama.
 
 Reflection and bounded grids use additive noise. Bounded grids are cell-centred.
 Odd Swift–Hohenberg requires an odd polynomial. Allen–Cahn Lie and Strang

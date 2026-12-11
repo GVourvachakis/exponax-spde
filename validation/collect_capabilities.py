@@ -116,6 +116,8 @@ def feature_case(cls, d, feature):
     """Return the declared outcome and concrete constructor probe."""
     if feature.startswith("Order "):
         return cls not in EXACT_LINEAR, {"order": int(feature[-1])}
+    if cls is spde.StochasticReactionDiffusion and feature == "Multiplicative EM":
+        return True, {"noise_type": "multiplicative"}
     if cls is spde.StochasticReactionDiffusion and feature == "Lie":
         return d in (1, 2), {
             "scheme": "lie",
@@ -204,7 +206,8 @@ def render():
             domains[0] = f"Reflected ({parities})"
         noise = "Switchable mean" if "Mean switch" in available else "DC unforced"
         if "Multiplicative EM" in available:
-            noise += ", multiplicative Euler–Maruyama and Milstein"
+            noise += ", multiplicative Euler–Maruyama"
+            noise += " and Milstein" if "Milstein" in available else " (order 1)"
         if cls is spde.StochasticVectorBurgers:
             noise += ", potential forcing"
         if SYSTEM_CHANNELS.get(cls, 0) > 1:
@@ -215,8 +218,8 @@ def render():
     lines.extend(
         (
             "",
-            "**New in 0.6.0 (unreleased):** the reaction system, Gray–Scott, "
-            "Fisher–KPP and Brusselator rows, and scalar additive Lie splitting.",
+            "**New in 0.6.0 (unreleased):** reaction system, Gray–Scott, Fisher–KPP, "
+            "Brusselator, scalar Lie and multiplicative Euler–Maruyama.",
             "",
             "Reflection and bounded grids use additive noise. "
             "Bounded grids are cell-centred.",

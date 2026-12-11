@@ -1270,3 +1270,109 @@ Frozen tests,test_additive_lie_rejects_three_dimensions,PASS,"—
 Executed commit `ae4b42c32192a30420c77b67f36a3ee3e0625403` · executed library tree `3d23ec8ca6711cf1e1ccf6734ee21df201e9da48` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.5.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_reaction_diffusion_lie.py::test_additive_lie_rejects_three_dimensions
 Frozen tests,test_reaction_flow_requires_lie,PASS,"—
 Executed commit `ae4b42c32192a30420c77b67f36a3ee3e0625403` · executed library tree `3d23ec8ca6711cf1e1ccf6734ee21df201e9da48` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.5.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_reaction_diffusion_lie.py::test_reaction_flow_requires_lie
+Frozen tests,test_em_diagonal_chain_moments,PASS,"j=3 DC mean: 1.19123611/1.18425799, z=1.270646, RSE=0.004610165
+j=3 cos1 mean: 0.457857234/0.455175159, z=1.270646, RSE=0.004610165
+j=3 sin1 mean: 0.228928617/0.227587579, z=1.270646, RSE=0.004610165
+j=3 cos2 mean: 0.137928481/0.137120511, z=1.270646, RSE=0.004610165
+j=3 sin2 mean: -0.0985203434/-0.0979432225, z=-1.270646, RSE=0.004610165
+j=3 cos3 mean: 0.0613821765/0.0610226067, z=1.270646, RSE=0.004610165
+j=3 sin3 mean: 0.0460366323/0.045766955, z=1.270646, RSE=0.004610165
+j=3 DC second: 1.66608248/1.6432136, z=1.348349, RSE=0.01017996
+j=3 cos1 second: 0.246127962/0.242749575, z=1.348349, RSE=0.01017996
+j=3 sin1 second: 0.0615319905/0.0606873939, z=1.348349, RSE=0.01017996
+j=3 cos2 second: 0.0223361697/0.0220295803, z=1.348349, RSE=0.01017996
+j=3 sin2 second: 0.0113960049/0.0112395818, z=1.348349, RSE=0.01017996
+j=3 cos3 second: 0.00442369689/0.00436297661, z=1.348349, RSE=0.01017996
+j=3 sin3 second: 0.0024883295/0.00245417434, z=1.348349, RSE=0.01017996
+j=4 DC mean: 1.19208218/1.18425799, z=1.442497, RSE=0.004550074
+j=4 cos1 mean: 0.458182424/0.455175159, z=1.442497, RSE=0.004550074
+j=4 sin1 mean: 0.229091212/0.227587579, z=1.442497, RSE=0.004550074
+j=4 cos2 mean: 0.138026443/0.137120511, z=1.442497, RSE=0.004550074
+j=4 sin2 mean: -0.0985903167/-0.0979432225, z=-1.442497, RSE=0.004550074
+j=4 cos3 mean: 0.0614257727/0.0610226067, z=1.442497, RSE=0.004550074
+j=4 sin3 mean: 0.0460693295/0.045766955, z=1.442497, RSE=0.004550074
+j=4 DC second: 1.66204281/1.64450284, z=1.066889, RSE=0.009891621
+j=4 cos1 second: 0.245531188/0.242940033, z=1.066889, RSE=0.009891621
+j=4 sin1 second: 0.0613827969/0.0607350082, z=1.066889, RSE=0.009891621
+j=4 cos2 second: 0.0222820122/0.0220468643, z=1.066889, RSE=0.009891621
+j=4 sin2 second: 0.0113683736/0.0112484002, z=1.066889, RSE=0.009891621
+j=4 cos3 second: 0.00441297097/0.00436639973, z=1.066889, RSE=0.009891621
+j=4 sin3 second: 0.00248229617/0.00245609985, z=1.066889, RSE=0.009891621
+j=5 DC mean: 1.18488936/1.18425799, z=0.1140003, RSE=0.004674118
+j=5 cos1 mean: 0.455417829/0.455175159, z=0.1140003, RSE=0.004674118
+j=5 sin1 mean: 0.227708914/0.227587579, z=0.1140003, RSE=0.004674118
+j=5 cos2 mean: 0.137193615/0.137120511, z=0.1140003, RSE=0.004674118
+j=5 sin2 mean: -0.0979954394/-0.0979432225, z=-0.1140003, RSE=0.004674118
+j=5 cos3 mean: 0.06105514/0.0610226067, z=0.1140003, RSE=0.004674118
+j=5 sin3 mean: 0.045791355/0.045766955, z=0.1140003, RSE=0.004674118
+j=5 DC second: 1.65520452/1.64515424, z=0.5732038, RSE=0.01059296
+j=5 cos1 second: 0.244520977/0.243036264, z=0.5732038, RSE=0.01059296
+j=5 sin1 second: 0.0611302444/0.0607590661, z=0.5732038, RSE=0.01059296
+j=5 cos2 second: 0.0221903354/0.0220555974, z=0.5732038, RSE=0.01059296
+j=5 sin2 second: 0.0113215997/0.0112528558, z=0.5732038, RSE=0.01059296
+j=5 cos3 second: 0.0043948143/0.00436812932, z=0.5732038, RSE=0.01059296
+j=5 sin3 second: 0.00247208304/0.00245707274, z=0.5732038, RSE=0.01059296
+j=6 DC mean: 1.1818629/1.18425799, z=-0.4346845, RSE=0.004662094
+j=6 cos1 mean: 0.454254594/0.455175159, z=-0.4346845, RSE=0.004662094
+j=6 sin1 mean: 0.227127297/0.227587579, z=-0.4346845, RSE=0.004662094
+j=6 cos2 mean: 0.136843193/0.137120511, z=-0.4346845, RSE=0.004662094
+j=6 sin2 mean: -0.097745138/-0.0979432225, z=0.4346845, RSE=0.004662094
+j=6 cos3 mean: 0.060899192/0.0610226067, z=-0.4346845, RSE=0.004662094
+j=6 sin3 mean: 0.045674394/0.045766955, z=-0.4346845, RSE=0.004662094
+j=6 DC second: 1.64547553/1.64548167, z=-0.0003513042, RSE=0.0106201
+j=6 cos1 second: 0.243083728/0.243084634, z=-0.0003513042, RSE=0.0106201
+j=6 sin1 second: 0.0607709319/0.0607711586, z=-0.0003513042, RSE=0.0106201
+j=6 cos2 second: 0.0220599047/0.022059987, z=-0.0003513042, RSE=0.0106201
+j=6 sin2 second: 0.0112550534/0.0112550954, z=-0.0003513042, RSE=0.0106201
+j=6 cos3 second: 0.00436898238/0.00436899868, z=-0.0003513042, RSE=0.0106201
+j=6 sin3 second: 0.00245755259/0.00245756176, z=-0.0003513042, RSE=0.0106201
+j=7 DC mean: 1.19325237/1.18425799, z=1.646875, RSE=0.004576972
+j=7 cos1 mean: 0.458632191/0.455175159, z=1.646875, RSE=0.004576972
+j=7 sin1 mean: 0.229316095/0.227587579, z=1.646875, RSE=0.004576972
+j=7 cos2 mean: 0.138161935/0.137120511, z=1.646875, RSE=0.004576972
+j=7 sin2 mean: -0.0986870962/-0.0979432225, z=-1.646875, RSE=0.004576972
+j=7 cos3 mean: 0.0614860703/0.0610226067, z=1.646875, RSE=0.004576972
+j=7 sin3 mean: 0.0461145527/0.045766955, z=1.646875, RSE=0.004576972
+j=7 DC second: 1.66817068/1.64564582, z=1.311963, RSE=0.01029201
+j=7 cos1 second: 0.246436449/0.243108883, z=1.311963, RSE=0.01029201
+j=7 sin1 second: 0.0616091121/0.0607772209, z=1.311963, RSE=0.01029201
+j=7 cos2 second: 0.0223641649/0.0220621876, z=1.311963, RSE=0.01029201
+j=7 sin2 second: 0.0114102882/0.0112562182, z=1.311963, RSE=0.01029201
+j=7 cos3 second: 0.00442924137/0.00436943451, z=1.311963, RSE=0.01029201
+j=7 sin3 second: 0.00249144827/0.00245780691, z=1.311963, RSE=0.01029201
+max off-support raw Wiener coefficient=0
+family=70, max |z|=1.64687485 (limit 3.80496425), max RSE=0.0106201012; min exact p where applicable=1
+Executed commit `1fb3221c9492f876c22cae7f12e666cb30bfb8dd` · executed library tree `6614cfec3e4d8bce0a4baff00af55c43b0ea10fa` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.5.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_reaction_diffusion_multiplicative.py::test_em_diagonal_chain_moments
+Frozen tests,test_em_diagonal_paired_strong_order,PASS,"RMS=[0.058063898842414086, 0.04124491668601434, 0.028360438279982626, 0.02023782458384665, 0.014106660283371692], RSE=[0.021197004664197563, 0.017618834636052415, 0.014715659326972476, 0.014316508003819292, 0.011880731033151232], slope=0.510969205, 99% CI=[0.49264403, 0.528454941]
+Executed commit `1fb3221c9492f876c22cae7f12e666cb30bfb8dd` · executed library tree `6614cfec3e4d8bce0a4baff00af55c43b0ea10fa` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.5.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_reaction_diffusion_multiplicative.py::test_em_diagonal_paired_strong_order
+Frozen tests,test_em_diagonal_supplied_and_zero_intensity,PASS,"seed=782204 8 draws; supplied=1.27615846e-16, sigma=0=0; sign-flip probability at h=1/8: 7.68729897e-13
+Executed commit `1fb3221c9492f876c22cae7f12e666cb30bfb8dd` · executed library tree `6614cfec3e4d8bce0a4baff00af55c43b0ea10fa` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.5.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_reaction_diffusion_multiplicative.py::test_em_diagonal_supplied_and_zero_intensity
+Frozen tests,test_em_allen_cahn_parity[1],PASS,"d=1 key=802101 eight supplied draws; generic/Allen–Cahn=0, generic/NumPy=1.78432366e-16
+Executed commit `1fb3221c9492f876c22cae7f12e666cb30bfb8dd` · executed library tree `6614cfec3e4d8bce0a4baff00af55c43b0ea10fa` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.5.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_reaction_diffusion_multiplicative.py::test_em_allen_cahn_parity[1]
+Frozen tests,test_em_allen_cahn_parity[2],PASS,"d=2 key=802101 eight supplied draws; generic/Allen–Cahn=0, generic/NumPy=8.72855311e-17
+Executed commit `1fb3221c9492f876c22cae7f12e666cb30bfb8dd` · executed library tree `6614cfec3e4d8bce0a4baff00af55c43b0ea10fa` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.5.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_reaction_diffusion_multiplicative.py::test_em_allen_cahn_parity[2]
+Frozen tests,test_em_spatial_kick_covariance,PASS,"key=782205 n=8192; moments=[0.006769772445392339, 0.0068104067875726865, -0.00481098496832413], targets=[0.0067767822012283945, 0.0067767822012283945, -0.0047919086491128955], z=[-0.06628958462656895, 0.31733251373998894, -0.2072160394307076], RSE=[0.01562008965622656, 0.015558557350630525, 0.01913538534478703]; max off-support=0
+family=3, max |z|=0.317332514 (limit 2.93606111), max RSE=0.0191353853; min exact p where applicable=0.747275836
+Executed commit `1fb3221c9492f876c22cae7f12e666cb30bfb8dd` · executed library tree `6614cfec3e4d8bce0a4baff00af55c43b0ea10fa` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.5.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_reaction_diffusion_multiplicative.py::test_em_spatial_kick_covariance
+Frozen tests,test_em_spatial_fields_and_projection,PASS,"field fixture 1: value, jvp, composition, commute, correction=(5.12452884208549e-16, 4.91954768840207e-16, 6.812243160173107e-16, 8.174691792207725e-16, 9.08299088023081e-16)
+field fixture 2: value, jvp, composition, commute, correction=(4.91954768840207e-16, 5.12452884208549e-16, 8.868055734048393e-16, 8.868055734048388e-16, 9.53714042424235e-16)
+projected counterexample: norm=0.0254647909, error=4.0873459e-16
+Executed commit `1fb3221c9492f876c22cae7f12e666cb30bfb8dd` · executed library tree `6614cfec3e4d8bce0a4baff00af55c43b0ea10fa` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.5.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_reaction_diffusion_multiplicative.py::test_em_spatial_fields_and_projection
+Frozen tests,test_em_rejects_unsupported_options[kwargs0-requires additive noise],PASS,"—
+Executed commit `1fb3221c9492f876c22cae7f12e666cb30bfb8dd` · executed library tree `6614cfec3e4d8bce0a4baff00af55c43b0ea10fa` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.5.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_reaction_diffusion_multiplicative.py::test_em_rejects_unsupported_options[kwargs0-requires additive noise]
+Frozen tests,test_em_rejects_unsupported_options[kwargs1-requires additive noise],PASS,"—
+Executed commit `1fb3221c9492f876c22cae7f12e666cb30bfb8dd` · executed library tree `6614cfec3e4d8bce0a4baff00af55c43b0ea10fa` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.5.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_reaction_diffusion_multiplicative.py::test_em_rejects_unsupported_options[kwargs1-requires additive noise]
+Frozen tests,test_em_rejects_unsupported_options[kwargs2-requires additive noise],PASS,"—
+Executed commit `1fb3221c9492f876c22cae7f12e666cb30bfb8dd` · executed library tree `6614cfec3e4d8bce0a4baff00af55c43b0ea10fa` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.5.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_reaction_diffusion_multiplicative.py::test_em_rejects_unsupported_options[kwargs2-requires additive noise]
+Frozen tests,test_em_rejects_unsupported_options[kwargs3-requires additive noise],PASS,"—
+Executed commit `1fb3221c9492f876c22cae7f12e666cb30bfb8dd` · executed library tree `6614cfec3e4d8bce0a4baff00af55c43b0ea10fa` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.5.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_reaction_diffusion_multiplicative.py::test_em_rejects_unsupported_options[kwargs3-requires additive noise]
+Frozen tests,test_em_rejects_unsupported_options[kwargs4-requires order=1],PASS,"—
+Executed commit `1fb3221c9492f876c22cae7f12e666cb30bfb8dd` · executed library tree `6614cfec3e4d8bce0a4baff00af55c43b0ea10fa` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.5.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_reaction_diffusion_multiplicative.py::test_em_rejects_unsupported_options[kwargs4-requires order=1]
+Frozen tests,test_em_rejects_unsupported_options[kwargs5-noise_symmetry=None],PASS,"—
+Executed commit `1fb3221c9492f876c22cae7f12e666cb30bfb8dd` · executed library tree `6614cfec3e4d8bce0a4baff00af55c43b0ea10fa` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.5.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_reaction_diffusion_multiplicative.py::test_em_rejects_unsupported_options[kwargs5-noise_symmetry=None]
+Frozen tests,test_em_rejects_unsupported_options[kwargs6-periodic boundary],PASS,"—
+Executed commit `1fb3221c9492f876c22cae7f12e666cb30bfb8dd` · executed library tree `6614cfec3e4d8bce0a4baff00af55c43b0ea10fa` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.5.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_reaction_diffusion_multiplicative.py::test_em_rejects_unsupported_options[kwargs6-periodic boundary]
+Frozen tests,test_em_rejects_unsupported_options[kwargs7-use_taming],PASS,"—
+Executed commit `1fb3221c9492f876c22cae7f12e666cb30bfb8dd` · executed library tree `6614cfec3e4d8bce0a4baff00af55c43b0ea10fa` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.5.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_reaction_diffusion_multiplicative.py::test_em_rejects_unsupported_options[kwargs7-use_taming]
+Frozen tests,test_em_rejects_unsupported_options[kwargs8-use_milstein],PASS,"—
+Executed commit `1fb3221c9492f876c22cae7f12e666cb30bfb8dd` · executed library tree `6614cfec3e4d8bce0a4baff00af55c43b0ea10fa` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.5.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_reaction_diffusion_multiplicative.py::test_em_rejects_unsupported_options[kwargs8-use_milstein]

@@ -96,6 +96,32 @@ exact Gaussian law of the split chain. The unsplit Ornstein–Uhlenbeck law inte
 $\lambda+a$ in the kick and is a diagnostic comparison, not the gate.
 See the [registered checks](https://github.com/GVourvachakis/exponax-spde/issues/174#issuecomment-7599792855).
 
+### Multiplicative Euler–Maruyama (Itô)
+
+**New in 0.6.0 (unreleased).** For scalar periodic reaction–diffusion, pass
+`noise_type="multiplicative", scheme="etdrk", order=1`. The spectral step adds
+$e^{hA}\mathcal{F}(\sigma u\,\Delta W_Q)$ to the ETDRK drift, with
+$A=\nu\Delta+c$. The kick uses the old, unprojected grid state even if the
+reaction drift is dealiased. Raw rFFT Wiener increments do not include
+$\sigma$ and coarsen by unweighted summation.
+
+The scheme uses Itô noise and adds **no** stochastic correction. To express a
+Stratonovich equation with the same diffusion fields $B_j(u)=\sigma g_j u$
+as an Itô equation, add $\frac12\sum_j DB_j(u)[B_j(u)]
+=\frac12\sum_j B_j^2u$ to its drift. This term is $\sigma^2u/L$ for the unit-power
+sine and cosine pair on a box of length $L$. The unprojected fields commute.
+Projecting both products onto $1,\cos x,\sin x$ on $[0,2\pi)$ instead gives
+$(B_c B_s-B_s B_c)\cos x=-(\sigma^2/L)\sin x$ for the projected fields.
+
+In the mean-only control, $P(1+b\Delta W<0)=\Phi(-1/(|b|\sqrt h))$ for
+$\Delta W\sim N(0,h)$, where $\Phi$ is the standard normal cumulative distribution.
+The method does not guarantee positivity or clip the state. Splitting,
+Wagner–Platen, stochastic Taylor, taming, Milstein and reflected or bounded
+variants are not supported. The finite-grid product is defined for rough noise,
+but that does not establish a classical continuum product. For positive
+diffusivity, the Matérn roughness screen warns at $\alpha\le d/2-1$ in $d\ge2$.
+See the [registered checks](https://github.com/GVourvachakis/exponax-spde/issues/174#issuecomment-7599792855).
+
 ## Multi-field reaction–diffusion
 
 **New in 0.6.0 (unreleased).** These APIs are experimental. The periodic system evolves channel-first arrays of shape `(channels, N, …, N)`. Its diagonal symbol represents $\nu_i\Delta u_i+a_i u_i$, with a user-supplied pointwise reaction coupling channels. The ETDRK order applies to the deterministic drift. The additive kick integrates the diagonal linear part exactly, not the nonlinear dynamics.
