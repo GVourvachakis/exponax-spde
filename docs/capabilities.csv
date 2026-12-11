@@ -185,7 +185,7 @@ StochasticReactionDiffusion,Feature,Complex symbol,False
 StochasticReactionDiffusion,Feature,ETDRK Taylor,True
 StochasticReactionDiffusion,Feature,Additive,True
 StochasticReactionDiffusion,Feature,Multiplicative EM,True
-StochasticReactionDiffusion,Feature,Milstein,False
+StochasticReactionDiffusion,Feature,Milstein,True
 StochasticReactionDiffusion,Feature,Multiplicative Wagner–Platen,False
 StochasticReactionDiffusion,Feature,ERKM 1.5,False
 StochasticReactionDiffusion,Feature,Matérn,True

@@ -11,7 +11,8 @@ ac-split-taming,StochasticAllenCahn,Lie or Strang with taming,reaction-specific,
 milstein-static,StochasticAllenCahn,Traced Milstein spectral decay,structural,The trace-class spectral condition must be checked at construction.,#8
 milstein-trace,StochasticAllenCahn,Non-trace-class Milstein forcing,mathematical,The pointwise Milstein correction needs a finite continuum covariance trace.,#8
 rd-higher-noise,StochasticReactionDiffusion,"Multiplicative Lie, EWP, EWP OU or Taylor",structural,These stages use additive convolution and do not implement a multiplicative split or Taylor correction.,#174
-rd-em-order,StochasticReactionDiffusion,Multiplicative forcing with ETDRK order 2–4,not yet validated,Generic multiplicative parity above order one is deferred to #174 PR-3.,#174
+rd-milstein-static,StochasticReactionDiffusion,Traced Milstein spectral decay,structural,The trace-class spectral condition must be checked at construction.,#8
+rd-milstein-trace,StochasticReactionDiffusion,Non-trace-class Milstein forcing,mathematical,The pointwise Milstein correction needs a finite continuum covariance trace.,#8
 rd-ewp-order,StochasticReactionDiffusion,Additive Wagner–Platen with a different stage order,structural,The additive Wagner–Platen formulas have fixed stages.,#174
 rd-geometry,StochasticReactionDiffusion,Bounded or reflected geometry,not yet validated,Generic scalar forcing has only been validated on unreflected periodic grids.,#174
 rd-lie-order,StochasticReactionDiffusion,Changing the ETDRK order for generic Lie,structural,Lie composes one reaction flow with one exact diffusion step.,#174
@@ -67,7 +68,7 @@ mlmc-ticks,mlmc,Level too fine for step-index representation,structural,The leve
 mlmc-auto-bias,mlmc,Insufficient weak-tail convergence at automatic level cap,not yet validated,The automatic pilot only validates the bias budget through level nine.,#137
 mlmc-fixed-bias,mlmc,Insufficient weak-tail convergence at finest_level,not yet validated,The measured weak tail does not validate the requested bias budget at the chosen finest level.,#137
 bounded-multiplicative,Bounded steppers,Multiplicative noise keyword,not yet validated,The bounded transforms have no validated pointwise multiplicative forcing or replay.,#174
-rd-milstein,StochasticReactionDiffusion,Milstein keyword,not yet validated,The generic Milstein correction and parity are deferred to #174 PR-3.,#174
+rd-additive-milstein,StochasticReactionDiffusion,Milstein with additive noise,structural,Milstein corrects state-dependent forcing only.,#174
 generic-taming,Non-Allen–Cahn steppers,Taming keyword,reaction-specific,Only taming of the Allen–Cahn cubic is validated.,#77
 isotropic-diffusion,Diffusion and advection–diffusion,Per-axis diffusivity,not yet validated,The stochastic convolution has been validated only for an isotropic symbol.,#8
 mlmc-variance-range,mlmc,Positive target RMSE whose variance budget is not representable,structural,The variance budget must be positive and representable in floating point.,#137

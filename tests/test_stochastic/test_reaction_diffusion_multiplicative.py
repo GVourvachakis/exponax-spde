@@ -66,10 +66,10 @@ def initial_hat():
     return np.fft.rfft(field[None])
 
 
-def sample_batches(function, key):
+def sample_batches(function, key, paths=PATHS):
     """Keep only one 256-path solver batch and the host summaries."""
     chunks = []
-    for start in range(0, PATHS, BATCH):
+    for start in range(0, paths, BATCH):
         keys = jax.vmap(jax.random.fold_in, in_axes=(None, 0))(
             key, jnp.arange(start, start + BATCH)
         )
@@ -83,9 +83,9 @@ def family(samples, target):
     return observed, (observed - target) / se, se / abs(observed)
 
 
-def check_family(z, relative_se, comparisons, exact_p=1.0):
+def check_family(z, relative_se, comparisons, exact_p=1.0, *, paths=PATHS):
     max_z, max_rse = np.max(np.abs(z)), np.max(relative_se)
-    cutoff = min(5.0, t.ppf(1 - 0.01 / (2 * comparisons), PATHS - 1))
+    cutoff = min(5.0, t.ppf(1 - 0.01 / (2 * comparisons), paths - 1))
     print(
         f"family={comparisons}, max |z|={max_z:.9g} (limit {cutoff:.9g}), "
         f"max RSE={max_rse:.9g}; min exact p where applicable={exact_p:.9g}"
@@ -470,11 +470,17 @@ def test_em_spatial_fields_and_projection():
         ({"scheme": "ewp"}, "requires additive noise"),
         ({"scheme": "ewp_ou"}, "requires additive noise"),
         ({"scheme": "etdrk_taylor"}, "requires additive noise"),
-        ({"order": 2}, "requires order=1"),
-        ({"noise_symmetry": "even"}, "noise_symmetry=None"),
-        ({"boundary": "dirichlet"}, "periodic boundary"),
-        ({"use_taming": True}, "use_taming"),
-        ({"use_milstein": True}, "use_milstein"),
+        pytest.param(
+            {"noise_symmetry": "even"},
+            "noise_symmetry=None",
+            id="kwargs5-noise_symmetry=None",
+        ),
+        pytest.param(
+            {"boundary": "dirichlet"},
+            "periodic boundary",
+            id="kwargs6-periodic boundary",
+        ),
+        pytest.param({"use_taming": True}, "use_taming", id="kwargs7-use_taming"),
     ],
 )
 def test_em_rejects_unsupported_options(kwargs, message):

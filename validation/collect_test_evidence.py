@@ -58,6 +58,7 @@ TEST_FILES = (
     "test_brusselator.py",
     "test_reaction_diffusion_lie.py",
     "test_reaction_diffusion_multiplicative.py",
+    "test_reaction_diffusion_milstein.py",
     "test_cole_hopf_spatial_noise.py",
 )
 DIAGNOSTICS = {
