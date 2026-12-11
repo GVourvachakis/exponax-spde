@@ -96,16 +96,19 @@ exact Gaussian law of the split chain. The unsplit Ornstein–Uhlenbeck law inte
 $\lambda+a$ in the kick and is a diagnostic comparison, not the gate.
 See the [registered checks](https://github.com/GVourvachakis/exponax-spde/issues/174#issuecomment-7599792855).
 
-### Multiplicative Euler–Maruyama (Itô)
+### Multiplicative Euler–Maruyama and Milstein (Itô) {#multiplicative-eulermaruyama-ito}
 
 **New in 0.6.0 (unreleased).** For scalar periodic reaction–diffusion, pass
-`noise_type="multiplicative", scheme="etdrk", order=1`. The spectral step adds
+`noise_type="multiplicative", scheme="etdrk"` with drift order 1–4. The spectral step adds
 $e^{hA}\mathcal{F}(\sigma u\,\Delta W_Q)$ to the ETDRK drift, with
 $A=\nu\Delta+c$. The kick uses the old, unprojected grid state even if the
 reaction drift is dealiased. Raw rFFT Wiener increments do not include
-$\sigma$ and coarsen by unweighted summation.
+$\sigma$ and coarsen by unweighted summation. Set `use_milstein=True` to
+add $e^{hA}\mathcal{F}(\tfrac12\sigma^2u[(\Delta W_Q)^2-v_h])$, where
+$v_h=h L^{-d}\sum_k q_k$ uses the full Fourier grid. Milstein requires a
+concrete trace-class spectrum, for example Matérn $\alpha>d/2$.
 
-The scheme uses Itô noise and adds **no** stochastic correction. To express a
+Both schemes use Itô noise and add **no** Stratonovich drift correction. To express a
 Stratonovich equation with the same diffusion fields $B_j(u)=\sigma g_j u$
 as an Itô equation, add $\frac12\sum_j DB_j(u)[B_j(u)]
 =\frac12\sum_j B_j^2u$ to its drift. This term is $\sigma^2u/L$ for the unit-power
@@ -116,11 +119,16 @@ $(B_c B_s-B_s B_c)\cos x=-(\sigma^2/L)\sin x$ for the projected fields.
 In the mean-only control, $P(1+b\Delta W<0)=\Phi(-1/(|b|\sqrt h))$ for
 $\Delta W\sim N(0,h)$, where $\Phi$ is the standard normal cumulative distribution.
 The method does not guarantee positivity or clip the state. Splitting,
-Wagner–Platen, stochastic Taylor, taming, Milstein and reflected or bounded
+Wagner–Platen, stochastic Taylor, taming and reflected or bounded
 variants are not supported. The finite-grid product is defined for rough noise,
 but that does not establish a classical continuum product. For positive
 diffusivity, the Matérn roughness screen warns at $\alpha\le d/2-1$ in $d\ge2$.
-See the [registered checks](https://github.com/GVourvachakis/exponax-spde/issues/174#issuecomment-7599792855).
+The diagonal Milstein control checks the chain moments and strong order one
+against the exact solution on the same path. Orders 2 and 4 have supplied-step
+parity with Allen–Cahn, and order 3 has an independent supplied-step oracle.
+The drift order is not a stochastic-order claim for general reactions and noise.
+[Euler–Maruyama checks](https://github.com/GVourvachakis/exponax-spde/issues/174#issuecomment-7599792855)
+and [Milstein checks](https://github.com/GVourvachakis/exponax-spde/issues/174#issuecomment-7617924024).
 
 ## Multi-field reaction–diffusion
 

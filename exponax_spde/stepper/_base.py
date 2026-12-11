@@ -35,6 +35,22 @@ def _validate_noise_parameters(parameters: tuple[tuple[str, float], ...]) -> boo
     return concrete
 
 
+def _validate_milstein_decay(decay, num_spatial_dims):
+    if isinstance(decay, jax.core.Tracer):
+        raise ValueError(
+            "Milstein requires a concrete spectral decay exponent. [structural] "
+            "The trace-class spectral condition must be checked at construction. "
+            f"See {_SCOPE_URL}"
+        )
+    if decay <= num_spatial_dims:
+        raise ValueError(
+            "Milstein requires trace-class noise (decay exponent > "
+            "num_spatial_dims). See #8 for other noise regularity conditions. "
+            "[mathematical] The pointwise Milstein correction needs a finite "
+            f"continuum covariance trace. See {_SCOPE_URL}"
+        )
+
+
 def _warn_for_rough_noise(
     num_spatial_dims, sigma, diffusivity, decay_exponent, message
 ):

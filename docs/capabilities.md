@@ -21,7 +21,7 @@
 | StochasticVectorBurgers | ETDRK 1–4, experimental ETDRK Taylor 2–4 | — | DC unforced, potential forcing |
 | StochasticKuramotoSivashinsky | ETDRK 1–4, experimental ETDRK Taylor 2–4 | Reflected (even) | Switchable mean |
 | StochasticKuramotoSivashinskyConservative | ETDRK 1–4, experimental ETDRK Taylor 2–4 | Reflected (odd) | Switchable mean |
-| StochasticReactionDiffusion | ETDRK 1–4, experimental EWP and EWP OU, additive Lie (1-D and 2-D), experimental ETDRK Taylor 2–4 | — | Switchable mean, multiplicative Euler–Maruyama (order 1) |
+| StochasticReactionDiffusion | ETDRK 1–4, experimental EWP and EWP OU, additive Lie (1-D and 2-D), experimental ETDRK Taylor 2–4 | — | Switchable mean, multiplicative Euler–Maruyama and Milstein (ETDRK drift orders 1–4) |
 | StochasticReactionDiffusionSystem | ETDRK 1–4 (experimental) | — | Switchable mean, independent or correlated channels |
 | StochasticGrayScott | ETDRK 1–4 (experimental) | — | Switchable mean, independent or correlated channels |
 | StochasticFisherKPP | ETDRK 1–4 (experimental) | — | Switchable mean |
@@ -31,7 +31,7 @@
 | StochasticNavierStokesVorticity | ETDRK 1–4, experimental ETDRK Taylor 2–4 | — | DC unforced |
 | StochasticKolmogorovFlowVorticity | ETDRK 1–4, experimental ETDRK Taylor 2–4 | — | DC unforced |
 
-**New in 0.6.0 (unreleased):** reaction system, Gray–Scott, Fisher–KPP, Brusselator, scalar Lie and multiplicative Euler–Maruyama.
+**New in 0.6.0 (unreleased):** reaction system, Gray–Scott, Fisher–KPP, Brusselator, scalar Lie and multiplicative Euler–Maruyama and Milstein.
 
 ## Supported combinations and why {#supported-combinations-and-why}
 
@@ -53,7 +53,8 @@
     | StochasticAllenCahn | Traced Milstein spectral decay | structural | The trace-class spectral condition must be checked at construction. | [#8](https://github.com/GVourvachakis/exponax-spde/issues/8) |
     | StochasticAllenCahn | Non-trace-class Milstein forcing | mathematical | The pointwise Milstein correction needs a finite continuum covariance trace. | [#8](https://github.com/GVourvachakis/exponax-spde/issues/8) |
     | StochasticReactionDiffusion | Multiplicative Lie, EWP, EWP OU or Taylor | structural | These stages use additive convolution and do not implement a multiplicative split or Taylor correction. | [#174](https://github.com/GVourvachakis/exponax-spde/issues/174) |
-    | StochasticReactionDiffusion | Multiplicative forcing with ETDRK order 2–4 | not yet validated | Generic multiplicative parity above order one is deferred to #174 PR-3. | [#174](https://github.com/GVourvachakis/exponax-spde/issues/174) |
+    | StochasticReactionDiffusion | Traced Milstein spectral decay | structural | The trace-class spectral condition must be checked at construction. | [#8](https://github.com/GVourvachakis/exponax-spde/issues/8) |
+    | StochasticReactionDiffusion | Non-trace-class Milstein forcing | mathematical | The pointwise Milstein correction needs a finite continuum covariance trace. | [#8](https://github.com/GVourvachakis/exponax-spde/issues/8) |
     | StochasticReactionDiffusion | Additive Wagner–Platen with a different stage order | structural | The additive Wagner–Platen formulas have fixed stages. | [#174](https://github.com/GVourvachakis/exponax-spde/issues/174) |
     | StochasticReactionDiffusion | Bounded or reflected geometry | not yet validated | Generic scalar forcing has only been validated on unreflected periodic grids. | [#174](https://github.com/GVourvachakis/exponax-spde/issues/174) |
     | StochasticReactionDiffusion | Changing the ETDRK order for generic Lie | structural | Lie composes one reaction flow with one exact diffusion step. | [#174](https://github.com/GVourvachakis/exponax-spde/issues/174) |
@@ -109,7 +110,7 @@
     | mlmc | Insufficient weak-tail convergence at automatic level cap | not yet validated | The automatic pilot only validates the bias budget through level nine. | [#137](https://github.com/GVourvachakis/exponax-spde/issues/137) |
     | mlmc | Insufficient weak-tail convergence at finest_level | not yet validated | The measured weak tail does not validate the requested bias budget at the chosen finest level. | [#137](https://github.com/GVourvachakis/exponax-spde/issues/137) |
     | Bounded steppers | Multiplicative noise keyword | not yet validated | The bounded transforms have no validated pointwise multiplicative forcing or replay. | [#174](https://github.com/GVourvachakis/exponax-spde/issues/174) |
-    | StochasticReactionDiffusion | Milstein keyword | not yet validated | The generic Milstein correction and parity are deferred to #174 PR-3. | [#174](https://github.com/GVourvachakis/exponax-spde/issues/174) |
+    | StochasticReactionDiffusion | Milstein with additive noise | structural | Milstein corrects state-dependent forcing only. | [#174](https://github.com/GVourvachakis/exponax-spde/issues/174) |
     | Non-Allen–Cahn steppers | Taming keyword | reaction-specific | Only taming of the Allen–Cahn cubic is validated. | [#77](https://github.com/GVourvachakis/exponax-spde/issues/77) |
     | Diffusion and advection–diffusion | Per-axis diffusivity | not yet validated | The stochastic convolution has been validated only for an isotropic symbol. | [#8](https://github.com/GVourvachakis/exponax-spde/issues/8) |
     | mlmc | Positive target RMSE whose variance budget is not representable | structural | The variance budget must be positive and representable in floating point. | [#137](https://github.com/GVourvachakis/exponax-spde/issues/137) |

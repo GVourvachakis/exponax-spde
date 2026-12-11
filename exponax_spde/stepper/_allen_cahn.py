@@ -66,6 +66,7 @@ from ..nonlin_fun import TamedPolynomialNonlinearFun
 from ..nonlin_fun._tamed_polynomial import _NormTamedPolynomialNonlinearFun
 from ..symmetry import Parity
 from ._base import (
+    _validate_milstein_decay,
     _validate_noise_parameters,
     _warn_for_rough_noise,
     _warn_for_taming,
@@ -350,21 +351,8 @@ class StochasticAllenCahn(_TaylorStepper):
         concrete_noise_parameters = _validate_noise_parameters(parameters)
         spectrum = _resolve_spectrum(noise_alpha, noise_spectrum)
         decay = spectrum.decay_exponent
-        if use_milstein and isinstance(decay, jax.core.Tracer):
-            raise ValueError(
-                "Milstein requires a concrete spectral decay exponent. [structural] "
-                "The trace-class spectral condition must be checked at construction. "
-                "See "
-                f"{_SCOPE_URL}"
-            )
-        if use_milstein and decay <= num_spatial_dims:
-            raise ValueError(
-                "Milstein requires trace-class noise (decay exponent > "
-                "num_spatial_dims). See #8 for other noise regularity conditions. "
-                "[mathematical] The pointwise Milstein correction needs a finite "
-                "continuum covariance trace. See "
-                f"{_SCOPE_URL}"
-            )
+        if use_milstein:
+            _validate_milstein_decay(decay, num_spatial_dims)
 
         if concrete_noise_parameters:
             if noise_type == "additive":

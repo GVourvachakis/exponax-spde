@@ -120,7 +120,17 @@ PROBES = {
     ),
     "milstein-trace": partial(ac, noise_alpha=0.5, use_milstein=True),
     "rd-higher-noise": partial(rd, scheme="ewp_ou", noise_type="multiplicative"),
-    "rd-em-order": partial(rd, order=2, noise_type="multiplicative"),
+    "rd-milstein-static": lambda: jax.eval_shape(
+        lambda a: (
+            rd(
+                noise_spectrum=Matern(a), use_milstein=True, noise_type="multiplicative"
+            ).dt
+        ),
+        1.0,
+    ),
+    "rd-milstein-trace": partial(
+        rd, noise_alpha=0.5, use_milstein=True, noise_type="multiplicative"
+    ),
     "rd-ewp-order": partial(rd, scheme="ewp", order=2),
     "rd-geometry": partial(rd, boundary="neumann"),
     "rd-lie-order": partial(lie, order=2),
@@ -235,12 +245,11 @@ PROBES = {
     "bounded-multiplicative": partial(
         bounded.StochasticAllenCahn, *GEOMETRY, noise_type="multiplicative"
     ),
-    "rd-milstein": partial(rd, use_milstein=True),
+    "rd-additive-milstein": partial(rd, use_milstein=True),
     "generic-taming": partial(rd, use_taming=True),
 }
 IMPLICIT = {
     "bounded-multiplicative": "noise_type",
-    "rd-milstein": "use_milstein",
     "generic-taming": "use_taming",
 }
 

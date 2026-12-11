@@ -127,6 +127,12 @@ def feature_case(cls, d, feature):
         }
     if cls is spde.StochasticReactionDiffusion and feature == "Multiplicative EM":
         return True, {"noise_type": "multiplicative"}
+    if cls is spde.StochasticReactionDiffusion and feature == "Milstein":
+        return True, {
+            "noise_type": "multiplicative",
+            "use_milstein": True,
+            "noise_alpha": 2.0,
+        }
     if cls is spde.StochasticReactionDiffusion and feature == "Lie":
         return d in (1, 2), {
             "scheme": "lie",
@@ -217,6 +223,8 @@ def render():
         if "Multiplicative EM" in available:
             noise += ", multiplicative Euler–Maruyama"
             noise += " and Milstein" if "Milstein" in available else " (order 1)"
+        if cls is spde.StochasticReactionDiffusion:
+            noise += " (ETDRK drift orders 1–4)"
         if "Multiplicative Wagner–Platen" in available:
             noise += ", Wagner–Platen, ERKM 1.5"
         if cls is spde.StochasticVectorBurgers:
@@ -230,7 +238,7 @@ def render():
         (
             "",
             "**New in 0.6.0 (unreleased):** reaction system, Gray–Scott, Fisher–KPP, "
-            "Brusselator, scalar Lie and multiplicative Euler–Maruyama.",
+            "Brusselator, scalar Lie and multiplicative Euler–Maruyama and Milstein.",
             "",
             "## Supported combinations and why {#supported-combinations-and-why}",
             "",

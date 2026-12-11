@@ -13,7 +13,11 @@ from .._increments import _validate_increment
 from .._scope import _SCOPE_URL
 from .._warnings import NoiseRegularityWarning, _warn_at_caller
 from ..noise import Matern, Spectrum, _resolve_spectrum
-from ._base import _validate_noise_parameters, _warn_for_rough_noise
+from ._base import (
+    _validate_milstein_decay,
+    _validate_noise_parameters,
+    _warn_for_rough_noise,
+)
 from ._joint_noise import (
     _coarsen_wiener,
     _ou_weights,
@@ -42,8 +46,8 @@ class StochasticReactionDiffusion(_TaylorStepper):
 
     The drift is $\nu\Delta u+c u+f(u)$. ETDRK integrates the drift with orders
     1–4 and adds the exact linear stochastic convolution for additive noise.
-    Multiplicative noise uses ETDRK order 1 with an unprojected Itô
-    Euler–Maruyama kick advanced by the full linear propagator. The two
+    Multiplicative noise uses the selected ETDRK drift and an unprojected Itô
+    Euler–Maruyama or Milstein kick advanced by the full linear propagator. The two
     Wagner–Platen choices use the first two derivatives of the reaction and
     correlated substep noise. Both are experimental at a fixed spectral grid.
     The Lie option for periodic 1-D and 2-D applies the pointwise reaction
@@ -76,7 +80,9 @@ class StochasticReactionDiffusion(_TaylorStepper):
         noise_spectrum: Explicit noise spectrum.
         mean_noise: Whether to force the spatial mean.
         noise_type: "additive" or "multiplicative". Multiplicative noise
-            requires scheme="etdrk" and order=1, without taming or Milstein.
+            requires scheme="etdrk" and does not support taming.
+        use_milstein: Add the quadratic Itô correction to the multiplicative
+            step. Requires trace-class noise, for example Matérn alpha > d/2.
         noise_symmetry: Must be None.
         boundary: Must be None or "periodic".
 
@@ -85,9 +91,9 @@ class StochasticReactionDiffusion(_TaylorStepper):
     additive convolution. Only Lie uses a reaction flow, with no projection
     in the reaction substep and a diffusion-only symbol. Reaction-specific:
     the Lie flow must advance the whole reaction, and taming is validated
-    only for the Allen–Cahn cubic. Not yet validated: generic Lie beyond two
-    dimensions, generic multiplicative ETDRK orders above one, Milstein,
-    or bounded or reflected geometry.
+    only for the Allen–Cahn cubic. Milstein corrects state-dependent forcing
+    only and needs a finite continuum covariance trace. Not yet validated:
+    generic Lie beyond two dimensions or bounded or reflected geometry.
     """
 
     diffusivity: float
@@ -118,6 +124,7 @@ class StochasticReactionDiffusion(_TaylorStepper):
         noise_spectrum: Spectrum | None = None,
         mean_noise: bool = True,
         noise_type: str = "additive",
+        use_milstein: bool = False,
         noise_symmetry: str | None = None,
         boundary: str | None = None,
     ):
@@ -127,21 +134,23 @@ class StochasticReactionDiffusion(_TaylorStepper):
             )
         if noise_type not in ("additive", "multiplicative"):
             raise ValueError("noise_type must be 'additive' or 'multiplicative'.")
-        if noise_type == "multiplicative":
-            if scheme in ("lie", "ewp", "ewp_ou", "etdrk_taylor"):
-                raise ValueError(
-                    f"{scheme} requires additive noise."
-                    " [structural] These stages use additive convolution and do not "
-                    "implement a multiplicative split or Taylor correction. See "
-                    f"{_SCOPE_URL}"
-                )
-            if order != 1:
-                raise ValueError(
-                    "Multiplicative Euler–Maruyama requires order=1. [not yet "
-                    "validated] Generic multiplicative parity above order one is "
-                    "deferred to #174 PR-3. See "
-                    f"{_SCOPE_URL}"
-                )
+        if noise_type == "multiplicative" and scheme in (
+            "lie",
+            "ewp",
+            "ewp_ou",
+            "etdrk_taylor",
+        ):
+            raise ValueError(
+                f"{scheme} requires additive noise."
+                " [structural] These stages use additive convolution and do not "
+                "implement a multiplicative split or Taylor correction. See "
+                f"{_SCOPE_URL}"
+            )
+        if use_milstein and noise_type != "multiplicative":
+            raise ValueError(
+                "use_milstein=True requires multiplicative noise. [structural] "
+                f"Milstein corrects state-dependent forcing only. See {_SCOPE_URL}"
+            )
         if scheme == "etdrk_taylor":
             _validate_taylor(order, noise_symmetry)
         if order not in (1, 2, 3, 4) or (scheme in ("ewp", "ewp_ou") and order != 1):
@@ -210,6 +219,8 @@ class StochasticReactionDiffusion(_TaylorStepper):
             )
         )
         spectrum = _resolve_spectrum(noise_alpha, noise_spectrum)
+        if use_milstein:
+            _validate_milstein_decay(spectrum.decay_exponent, d)
         if (
             concrete
             and sigma != 0
@@ -254,7 +265,7 @@ class StochasticReactionDiffusion(_TaylorStepper):
                 )
             self.sigma = sigma
             self.noise_type = noise_type
-            self.use_milstein = False
+            self.use_milstein = use_milstein
             self._set_noise_spectrum(spectrum)
             derivative = spectral.build_derivative_operator(d, domain_extent, n)
             self._prepare_noise(
