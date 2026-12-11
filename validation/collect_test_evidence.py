@@ -56,6 +56,7 @@ TEST_FILES = (
     "test_cole_hopf.py",
     "test_reaction_diffusion_system.py",
     "test_brusselator.py",
+    "test_reaction_diffusion_lie.py",
 )
 DIAGNOSTICS = {
     "test_direct_geometric_control",
@@ -80,6 +81,7 @@ DIAGNOSTICS = {
     "test_grayscott_coupled_refinement_diagnostic",
     "test_brusselator_continuum_ladder_diagnostic",
     "test_brusselator_nonlinear_spectrum_diagnostic",
+    "test_additive_lie_coupled_refinement_diagnostic",
     "test_notebook_headless",
 }
 

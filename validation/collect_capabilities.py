@@ -3,6 +3,8 @@
 import csv
 from pathlib import Path
 
+import jax.numpy as jnp
+
 import exponax_spde as spde
 from exponax_spde.noise import Band, Conservative, Matern, Modes
 
@@ -114,6 +116,14 @@ def feature_case(cls, d, feature):
     """Return the declared outcome and concrete constructor probe."""
     if feature.startswith("Order "):
         return cls not in EXACT_LINEAR, {"order": int(feature[-1])}
+    if cls is spde.StochasticReactionDiffusion and feature == "Lie":
+        return d in (1, 2), {
+            "scheme": "lie",
+            "reaction": None,
+            "reaction_flow": lambda u, h: jnp.exp(-h) * u,
+            "first_order_coefficient": 0,
+            "dealiasing_fraction": None,
+        }
     if feature in ("Taming", "Lie", "Strang", "Multiplicative EM", "Milstein"):
         options = {
             "Taming": {"use_taming": True},
@@ -181,7 +191,7 @@ def render():
         if cls is spde.StochasticAllenCahn:
             drift += ", taming, Lie and Strang"
         if cls is spde.StochasticReactionDiffusion:
-            drift += ", experimental EWP and EWP OU"
+            drift += ", experimental EWP and EWP OU, additive Lie (1-D and 2-D)"
         if cls in SYSTEM_CHANNELS:
             drift += " (experimental)"
         if "ETDRK Taylor" in available:
@@ -206,7 +216,7 @@ def render():
         (
             "",
             "**New in 0.6.0 (unreleased):** the reaction system, Gray–Scott, "
-            "Fisher–KPP and Brusselator rows.",
+            "Fisher–KPP and Brusselator rows, and scalar additive Lie splitting.",
             "",
             "Reflection and bounded grids use additive noise. "
             "Bounded grids are cell-centred.",

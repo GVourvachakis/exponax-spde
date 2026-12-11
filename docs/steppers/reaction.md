@@ -75,6 +75,27 @@ $$
 
 ::: exponax_spde.StochasticReactionDiffusion
 
+### Lie splitting
+
+**New in 0.6.0 (unreleased).** For scalar additive forcing on a periodic 1-D or 2-D grid,
+pass `scheme="lie", reaction_flow=phi, first_order_coefficient=0, dealiasing_fraction=None`.
+The pure, elementwise callable `phi(u, h)` must give the flow of the **whole** reaction
+for every real initial value and every forward time. Do not supply a separate `reaction`.
+ETDRK remains the default.
+
+The update is $e^{h\nu\Delta}\Phi_h(u)+\xi_{\nu\Delta,h}$, with the exact diffusion-only
+kick. The reaction is evaluated on the grid, with no dealiasing, clipping or taming.
+This tests the collocation scheme, not a dealiased Galerkin system. Additive noise can
+take states outside $[0,1]$. The logistic flow can blow up from negative values, so it
+is used only as a deterministic control on that interval.
+
+For the linear reaction $\Phi_h(u)=e^{ah}u$, a mode with diffusion symbol $\lambda$
+has multiplier $g=e^{h(\lambda+a)}$. With diffusion kick variance $v_h$, its variance
+after $n$ steps from deterministic data is $v_h\sum_{j=0}^{n-1}g^{2j}$. This is the
+exact Gaussian law of the split chain. The unsplit Ornstein–Uhlenbeck law integrates
+$\lambda+a$ in the kick and is a diagnostic comparison, not the gate.
+See the [registered checks](https://github.com/GVourvachakis/exponax-spde/issues/174#issuecomment-7599792855).
+
 ## Multi-field reaction–diffusion
 
 **New in 0.6.0 (unreleased).** These APIs are experimental. The periodic system evolves channel-first arrays of shape `(channels, N, …, N)`. Its diagonal symbol represents $\nu_i\Delta u_i+a_i u_i$, with a user-supplied pointwise reaction coupling channels. The ETDRK order applies to the deterministic drift. The additive kick integrates the diagonal linear part exactly, not the nonlinear dynamics.
