@@ -16,6 +16,10 @@
   <a href="#installation">Installation</a> • <a href="#quickstart">Quickstart</a> • <a href="#equations">Equations</a> • <a href="#notebooks">Notebooks</a> • <a href="#documentation">Documentation</a> • <a href="https://github.com/GVourvachakis/exponax-spde/blob/main/CHANGELOG.md">Changelog</a> • <a href="#citation">Citation</a>
 </p>
 
+<p align="center"><img src="https://raw.githubusercontent.com/GVourvachakis/exponax-spde/v0.5.0/docs/imgs/nucleation_white.webp" alt="Four Cahn–Hilliard concentration snapshots under white noise" width="660"></p>
+
+<p align="center">White-noise Cahn–Hilliard nucleation on the 512 × 512 paper grid, at h = 5 × 10⁻⁷ and σ = 0.05.</p>
+
 ## Installation
 
 Install the 0.5.0 release from PyPI. It supports Python 3.12–3.14.
@@ -93,10 +97,28 @@ Bounded steppers support Neumann and Dirichlet grids. See the
 
 ## Notebooks
 
+### Released in 0.5.0
+
+- [Quickstart](https://gvourvachakis.github.io/exponax-spde/examples/quickstart/) covers four stepper families with keyed rollouts.
+- [Cahn–Hilliard nucleation](https://gvourvachakis.github.io/exponax-spde/examples/cahn_hilliard_cook_nucleation/) compares white and mode-selective forcing.
+- [Two-dimensional turbulence](https://gvourvachakis.github.io/exponax-spde/examples/two_dimensional_turbulence/) checks stationary balances and plots the vorticity spectrum.
+- [Swift–Hohenberg onset](https://gvourvachakis.github.io/exponax-spde/examples/swift_hohenberg_onset/) shows noise-rounded onset.
+- [Kuramoto–Sivashinsky roughening](https://gvourvachakis.github.io/exponax-spde/examples/ks_roughening/) estimates growth and late-time roughness exponents.
+- [Allen–Cahn validation](https://gvourvachakis.github.io/exponax-spde/validation/validate_stochastic_allen_cahn/) compares paths, moments and convergence with analytical predictions.
+
+![Cahn–Hilliard concentration under three single-mode forces with nodal lines](https://raw.githubusercontent.com/GVourvachakis/exponax-spde/v0.5.0/docs/imgs/nucleation_single_modes.webp)
+
+Single-mode Cahn–Hilliard forcing on the 512 × 512 paper grid at h = 2 × 10⁻⁶ and σ = 5. The dashed lines show the nodes of modes (10, 10), (15, 15) and (18, 17).
+
+![A vorticity field beside its radial kinetic energy spectrum](https://raw.githubusercontent.com/GVourvachakis/exponax-spde/v0.5.0/docs/imgs/turbulence_spectrum.webp)
+
+Band-forced vorticity on a 64 × 64 grid at T = 20, with h = 0.005 and forcing in shells 7–9. The shell-energy spectrum averages eight terminal fields.
+
+### Development gallery
+
 The [development gallery](https://gvourvachakis.github.io/exponax-spde/dev/gallery/)
 links runnable examples to their validation checks and marks unreleased and planned
-items separately. The [0.5.0 quickstart](https://gvourvachakis.github.io/exponax-spde/examples/quickstart/)
-covers four stepper families with keyed rollouts.
+items separately.
 
 <p align="center">
   <a href="https://gvourvachakis.github.io/exponax-spde/dev/examples/exact_diffusion/"><img src="https://gvourvachakis.github.io/exponax-spde/dev/images/gallery/exact_diffusion.png" alt="Exact diffusion notebook: modal means and variances" width="200"></a>
