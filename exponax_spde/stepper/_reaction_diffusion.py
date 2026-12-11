@@ -80,11 +80,13 @@ class StochasticReactionDiffusion(_TaylorStepper):
         boundary: Must be None or "periodic".
 
     Restrictions
-    Taming is restricted to the Allen–Cahn cubic. Multiplicative higher orders, Milstein
-    and bounded or reflected geometry are not yet validated here. Wagner–Platen has
-    fixed additive stages and Taylor uses the additive convolution. Generic Lie covers
-    one and two dimensions, a single unfiltered whole-reaction flow and a diffusion-only
-    symbol. Only Lie uses reaction_flow.
+    Structural: Wagner–Platen has fixed additive stages and Taylor uses the
+    additive convolution. Only Lie uses a reaction flow, with no projection
+    in the reaction substep and a diffusion-only symbol. Reaction-specific:
+    the Lie flow must advance the whole reaction, and taming is validated
+    only for the Allen–Cahn cubic. Not yet validated: generic Lie beyond two
+    dimensions, generic multiplicative ETDRK orders above one, Milstein,
+    or bounded or reflected geometry.
     """
 
     diffusivity: float

@@ -199,11 +199,13 @@ class StochasticAllenCahn(_TaylorStepper):
     phase separation.
 
     Restrictions
-    Lie and Strang require the untamed cubic and the exact additive convolution. Taylor
-    corrections use untamed additive forcing. Wagner–Platen and ERKM 1.5 have fixed
-    multiplicative cubic stages, without reflection, taming or Milstein. The trace
-    option belongs to Wagner–Platen. Milstein needs known trace-class decay for a finite
-    correction. Norm taming is validated only for unreflected additive ETDRK1.
+    Structural: Lie/Strang use an exact additive convolution and fixed substeps.
+    Taylor corrections use the untamed additive drift. The trace option is
+    specific to Wagner–Platen. Reaction-specific: the exact split flow and
+    multiplicative higher stages use the untamed cubic. Wagner–Platen uses
+    cubic derivatives, while ERKM 1.5 is derivative-free. Mathematical: Milstein
+    needs a finite covariance trace. Not yet validated: reflection for higher
+    multiplicative stages, or norm taming outside unreflected additive ETDRK1.
     """
 
     # ── Scalar hyperparameters ─────────────────────────────────────────
