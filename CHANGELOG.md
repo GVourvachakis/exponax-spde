@@ -3,40 +3,37 @@
 All notable changes to this project are documented in this file. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [0.6.0] - Unreleased
 
-### Added
+### Experimental steppers
 
-- Added experimental `StochasticReactionDiffusionSystem` for periodic,
-  diagonal multi-field drift with independent or correlated additive forcing
-  and joint increment replay and coarsening.
-- Added experimental `StochasticGrayScott` and `StochasticFisherKPP` presets
-  with stock exponax deterministic splits. [#97](https://github.com/GVourvachakis/exponax-spde/issues/97)
-- Added experimental `StochasticBrusselator` with periodic diagonal diffusion,
-  additive forcing and verification of the discrete linear-noise covariance.
-  [#97](https://github.com/GVourvachakis/exponax-spde/issues/97)
-- Added experimental opt-in Lie splitting for scalar additive
-  `StochasticReactionDiffusion` with a user-supplied forward-global reaction flow.
-  [#174](https://github.com/GVourvachakis/exponax-spde/issues/174)
-- Added experimental periodic multiplicative Itô Euler–Maruyama for scalar
-  `StochasticReactionDiffusion`, with supplied Wiener replay and coarsening.
-  [#174](https://github.com/GVourvachakis/exponax-spde/issues/174)
-- Extended experimental periodic multiplicative `StochasticReactionDiffusion`
-  to ETDRK drift orders 1–4 and opt-in Milstein for trace-class noise.
-  [#174](https://github.com/GVourvachakis/exponax-spde/issues/174)
+- Added `StochasticReactionDiffusionSystem` for periodic multi-field drift
+  with independent or correlated additive forcing, joint replay and coarsening.
+- Added Gray–Scott and Fisher–KPP presets with stock exponax deterministic
+  splits and a Brusselator preset with discrete linear-noise covariance
+  verification. [#97](https://github.com/GVourvachakis/exponax-spde/issues/97)
+- Added scalar additive Lie splitting with a user-supplied forward-global
+  reaction flow. [#174](https://github.com/GVourvachakis/exponax-spde/issues/174)
+- Added periodic scalar multiplicative Itô Euler–Maruyama and opt-in
+  trace-class Milstein with ETDRK drift orders 1–4, supplied Wiener replay and
+  coarsening. [#174](https://github.com/GVourvachakis/exponax-spde/issues/174)
 
-### Documentation
+### Verification and documentation
 
-- Split the site into stable at the root and development under `/dev/`.
-  Organised navigation into Tutorials, How-to, Reference and Explanation,
-  with six new guide pages covering models, methods and their limits.
-- Added a gallery of 16 runnable demonstrations and two planned cards,
-  with links to verification evidence or explicitly labelled nearby controls.
-- Parallelised full notebook execution in three shards and added capped
-  pull-request probes for changed notebooks.
+- Verified fixed-grid Cole–Hopf heat-chain moments and the smooth-noise
+  heat refinement, with height and velocity comparisons kept diagnostic.
+  [#178](https://github.com/GVourvachakis/exponax-spde/issues/178)
+- Added a scope register for rejected stepper configurations, with no change
+  in what the guards accept. [#207](https://github.com/GVourvachakis/exponax-spde/pull/207)
+- Added stable and development sites, four documentation sections and six
+  explanation pages. Added a gallery of 16 runnable demonstrations and two
+  planned cards, plus notebook sharding and capped pull-request probes.
+  [#186](https://github.com/GVourvachakis/exponax-spde/issues/186)
 - Spelled out Kuramoto–Sivashinsky and documented the finite-time blow-up
   caveat for negative Fisher–KPP excursions.
   [#186](https://github.com/GVourvachakis/exponax-spde/issues/186)
+- Updated the README with the validated 0.6.0 showcase alongside the
+  released examples. [#36](https://github.com/GVourvachakis/exponax-spde/issues/36)
 
 ## [0.5.0] - 2026-12-06
 
