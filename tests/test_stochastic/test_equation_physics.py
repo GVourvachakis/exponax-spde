@@ -159,7 +159,7 @@ def test_diffusion_scalar_diffusivity_and_burgers_scope():
     u = jnp.arange(64.0).reshape((1, 8, 8))
     np.testing.assert_array_equal(scalar(u, key=jax.random.key(30)), reference(u))
 
-    with pytest.raises(ValueError, match="1-D only in 0.3"):
+    with pytest.raises(ValueError, match="1-D only[.].*StochasticVectorBurgers"):
         spde.StochasticBurgers(2, 1.0, 8, 0.01)
     with warnings.catch_warnings():
         warnings.simplefilter("error", spde.NoiseRegularityWarning)

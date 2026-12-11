@@ -131,7 +131,9 @@ def test_ks_height_warnings(d, alpha, warn):
 
 
 def test_ks_conservative_scope():
-    with pytest.raises(ValueError, match="1-D only in 0.3"):
+    with pytest.raises(
+        ValueError, match="1-D only[.].*StochasticKuramotoSivashinsky height form"
+    ):
         spde.StochasticKuramotoSivashinskyConservative(2, 2 * np.pi, 4, 0.01)
     with warnings.catch_warnings():
         warnings.simplefilter("error", spde.NoiseRegularityWarning)
