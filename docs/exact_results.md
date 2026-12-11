@@ -130,7 +130,14 @@ the decoupled mean in height-form Kuramoto–Sivashinsky.
     velocity computed with the same discrete derivative therefore agree
     to round-off with the deterministic heat transform. The log-moment
     gate tests the exact diagonal control, not a time-discrete EM or
-    Milstein step. Spatially varying noise is a separate comparison.
+    Milstein step.
+
+    With smooth spatial forcing, [checks 3–4](https://github.com/GVourvachakis/exponax-spde/issues/178)
+    passed the 18 exact discrete heat-chain moment comparisons and the fixed-grid
+    heat slope gate (0.526, paired 99% interval [0.518, 0.535]). The centred-height
+    and velocity comparisons and grid ladders remain diagnostic. Neither test
+    establishes a continuum Cole–Hopf identity or covers space–time white noise.
+
     [Verification rows](validation_evidence.csv) ·
     [Hopf](https://doi.org/10.1002/cpa.3160030302) ·
     [Cole](https://doi.org/10.1090/qam/42889)

@@ -1376,3 +1376,45 @@ Frozen tests,test_em_rejects_unsupported_options[kwargs7-use_taming],PASS,"—
 Executed commit `1fb3221c9492f876c22cae7f12e666cb30bfb8dd` · executed library tree `6614cfec3e4d8bce0a4baff00af55c43b0ea10fa` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.5.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_reaction_diffusion_multiplicative.py::test_em_rejects_unsupported_options[kwargs7-use_taming]
 Frozen tests,test_em_rejects_unsupported_options[kwargs8-use_milstein],PASS,"—
 Executed commit `1fb3221c9492f876c22cae7f12e666cb30bfb8dd` · executed library tree `6614cfec3e4d8bce0a4baff00af55c43b0ea10fa` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.5.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_reaction_diffusion_multiplicative.py::test_em_rejects_unsupported_options[kwargs8-use_milstein]
+Frozen tests,test_cole_hopf_chain_moment_family,PASS,"N=8: terminal minimum Z=0.381980509, nonpositive paths=0
+N=8 mean[0]: 1.14653354/1.14605236, SE=0.00168596, z=0.285407, RSE=0.00147048
+N=8 mean[1]: 1.06653643/1.06729527, SE=0.00158617, z=-0.478408, RSE=0.00148722
+N=8 mean[2]: 0.872403577/0.873582046, SE=0.00127601, z=-0.92356, RSE=0.00146263
+N=8 M[0,0]: 1.36110698/1.36111972, SE=0.0041033, z=-0.003103, RSE=0.00301468
+N=8 M[0,1]: 1.22361011/1.22414201, SE=0.00260832, z=-0.203922, RSE=0.00213166
+N=8 M[0,2]: 0.966110446/0.966031344, SE=0.000140882, z=0.561471, RSE=0.000145824
+N=8 M[1,1]: 1.17871877/1.18032859, SE=0.00358599, z=-0.448917, RSE=0.00304228
+N=8 M[1,2]: 0.930434388/0.932248232, SE=0.00196057, z=-0.925162, RSE=0.00210715
+N=8 M[2,2]: 0.787762732/0.790733231, SE=0.00234985, z=-1.26412, RSE=0.00298295
+DIAGNOSTIC N=8: chain/continuous relative gaps=[0.0005137615669592588, 7.235616900413966e-05, 0.0003650633928407032, 0.0005277631883752187, 2.4750376956927944e-05, 0.0005339451509720483]; max=0.000533945151
+N=16: terminal minimum Z=0.305692878, nonpositive paths=0
+N=16 mean[0]: 1.14723956/1.14602859, SE=0.00171611, z=0.705647, RSE=0.00149586
+N=16 mean[2]: 1.06839162/1.06738692, SE=0.00159961, z=0.628091, RSE=0.00149721
+N=16 mean[4]: 0.873039124/0.873606906, SE=0.00129885, z=-0.437143, RSE=0.00148773
+N=16 M[0,0]: 1.36440734/1.36099875, SE=0.00417801, z=0.81584, RSE=0.00306214
+N=16 M[0,2]: 1.22712051/1.22429126, SE=0.00266522, z=1.06155, RSE=0.00217193
+N=16 M[0,4]: 0.966231948/0.966086733, SE=0.000139979, z=1.03741, RSE=0.000144871
+N=16 M[2,2]: 1.18338055/1.18057833, SE=0.00361551, z=0.775058, RSE=0.00305524
+N=16 M[2,4]: 0.932220888/0.93230058, SE=0.00197312, z=-0.0403884, RSE=0.00211658
+N=16 M[4,4]: 0.789835519/0.790743257, SE=0.00239774, z=-0.378581, RSE=0.00303574
+DIAGNOSTIC N=16: chain/continuous relative gaps=[0.0005173328348516693, 7.75061819406897e-05, 0.0003699899239355542, 0.0005228934567806931, 3.0379819877857095e-05, 0.0005396904225696275]; max=0.000539690423
+family=18 max |z|=1.26412067, limit=3.45311369, max RSE=0.00306214217
+Executed commit `f747e05af8a6388eaa6b5d630bfbecb813677a40` · executed library tree `6614cfec3e4d8bce0a4baff00af55c43b0ea10fa` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.5.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_cole_hopf_spatial_noise.py::test_cole_hopf_chain_moment_family
+Frozen tests,test_cole_hopf_z_paired_strong_order,PASS,"RMS=[0.023926389356399097, 0.01675712431516801, 0.01160654975866452, 0.008091609223486514, 0.005554479875293972], RSE=[0.008138942242760424, 0.006766192155217996, 0.006385591416300728, 0.006228523170325586, 0.005788306067177203], slope=0.526403398, 99% CI=[0.517722737, 0.534911292]
+DIAGNOSTIC coarse levels then reference: minimum Z=[0.3770600074954784, 0.3852301270747289, 0.38678083412474407, 0.38781069428597115, 0.3905237702470965, 0.39199473682555147], nonpositive paths=[0, 0, 0, 0, 0, 0]
+Executed commit `f747e05af8a6388eaa6b5d630bfbecb813677a40` · executed library tree `6614cfec3e4d8bce0a4baff00af55c43b0ea10fa` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.5.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_cole_hopf_spatial_noise.py::test_cole_hopf_z_paired_strong_order
+Frozen tests,test_cole_hopf_three_way_diagnostic,DIAGNOSTIC,"N=32 j=5: minimum Z=0.464038204; nonpositive paths=0; initial projection L2=(np.float64(7.865560558025769e-17), np.float64(8.546623786026751e-17))
+N=32 j=5: centred H RMS=0.00743838423; velocity RMS=0.00296881008
+N=32 j=6: minimum Z=0.464302598; nonpositive paths=0; initial projection L2=(np.float64(7.865560558025769e-17), np.float64(8.546623786026751e-17))
+N=32 j=6: centred H RMS=0.00516368254; velocity RMS=0.00206321245
+N=32 j=7: minimum Z=0.463437255; nonpositive paths=0; initial projection L2=(np.float64(7.865560558025769e-17), np.float64(8.546623786026751e-17))
+N=32 j=7: centred H RMS=0.00383479693; velocity RMS=0.00153314733
+N=32 j=8: minimum Z=0.459104903; nonpositive paths=0; initial projection L2=(np.float64(7.865560558025769e-17), np.float64(8.546623786026751e-17))
+N=32 j=8: centred H RMS=0.00254031669; velocity RMS=0.00101576986
+N=16 j=9: minimum Z=0.458372532; nonpositive paths=0; initial projection L2=(np.float64(7.789699378799356e-17), np.float64(4.7493940544989686e-17))
+N=16 j=9: centred H RMS=0.0018396253; velocity RMS=0.000737989523
+N=32 j=9: minimum Z=0.458386708; nonpositive paths=0; initial projection L2=(np.float64(7.865560558025769e-17), np.float64(8.546623786026751e-17))
+N=32 j=9: centred H RMS=0.00183526448; velocity RMS=0.000733988257
+N=64 j=9: minimum Z=0.456591865; nonpositive paths=0; initial projection L2=(np.float64(7.74723803170785e-17), np.float64(1.844727766608826e-16))
+N=64 j=9: centred H RMS=0.00183526447; velocity RMS=0.000733988222
+Executed commit `f747e05af8a6388eaa6b5d630bfbecb813677a40` · executed library tree `6614cfec3e4d8bce0a4baff00af55c43b0ea10fa` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.5.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_cole_hopf_spatial_noise.py::test_cole_hopf_three_way_diagnostic
