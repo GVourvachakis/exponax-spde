@@ -5,6 +5,7 @@ from typing import Literal
 import jax
 from exponax.stepper import KolmogorovFlowVorticity, NavierStokesVorticity
 
+from .._scope import _SCOPE_URL
 from .._warnings import NoiseRegularityWarning, _warn_at_caller
 from ..noise import Spectrum, _resolve_spectrum
 from ..symmetry import Parity
@@ -14,7 +15,12 @@ from ._taylor import _TaylorStepper
 
 def _vorticity_spectrum(d, sigma, diffusivity, noise_alpha, noise_spectrum):
     if d != 2:
-        raise ValueError(f"Stochastic vorticity steppers require 2-D, got {d}-D.")
+        raise ValueError(
+            f"Stochastic vorticity steppers require 2-D, got {d}-D."
+            " [structural] The model evolves scalar vorticity and does not include "
+            "3-D vortex stretching. See "
+            f"{_SCOPE_URL}"
+        )
     concrete = _validate_noise_parameters(
         (("sigma", sigma), ("diffusivity", diffusivity), ("noise_alpha", noise_alpha))
     )
@@ -58,6 +64,9 @@ class StochasticNavierStokesVorticity(_TaylorStepper, NavierStokesVorticity):
         noise_spectrum: Explicit spectrum. Leave the Matérn exponent at its default when
             supplied.
         noise_symmetry: Only None is supported.
+
+    Restrictions
+    The 2-D scalar vorticity model has no 3-D vortex stretching term.
     """
 
     def __init__(
@@ -132,6 +141,9 @@ class StochasticKolmogorovFlowVorticity(_TaylorStepper, KolmogorovFlowVorticity)
         noise_spectrum: Explicit spectrum. Leave the Matérn exponent at its default when
             supplied.
         noise_symmetry: Only None is supported.
+
+    Restrictions
+    The 2-D scalar vorticity model has no 3-D vortex stretching term.
     """
 
     def __init__(

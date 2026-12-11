@@ -4,6 +4,7 @@ import jax
 import jax.numpy as jnp
 from exponax.stepper import Diffusion
 
+from .._scope import _SCOPE_URL
 from ..noise import Spectrum, _resolve_spectrum
 from ..symmetry import Parity
 from ._base import (
@@ -23,7 +24,12 @@ def _isotropic_diffusivity(diffusivity, num_spatial_dims):
             and not (0 < diffusivity < float("inf"))
         )
     ):
-        raise ValueError("diffusivity must be a positive scalar.")
+        raise ValueError(
+            "diffusivity must be a positive scalar. [not yet validated] "
+            "The stochastic convolution has been validated only for an "
+            "isotropic symbol. See "
+            f"{_SCOPE_URL}"
+        )
 
     # Upstream accepts a Python float or an array of per-axis diffusivities.
     return (
@@ -43,6 +49,10 @@ class StochasticDiffusion(_BaseStochasticStepper, Diffusion):
     `noise_alpha` gives `q_k = (1+|k|²)^(-alpha)`. Nonzero forcing
     with alpha ≤ d/2−1 warns in d ≥ 2 because the continuum point variance
     diverges. `mean_noise=True` forces DC. Disable it to preserve the mean.
+
+    Restrictions
+    Upstream accepts per-axis diffusivities, but the stochastic convolution
+    has been validated only for an isotropic symbol.
 
     See exponax's drift API at
     [exponax API](https://fkoehler.site/exponax/api/stepper/linear/diffusion/) and

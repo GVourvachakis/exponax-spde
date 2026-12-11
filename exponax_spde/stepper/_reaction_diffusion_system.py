@@ -15,6 +15,7 @@ from exponax.stepper.reaction import FisherKPP, GrayScott
 from jaxtyping import Array, PRNGKeyArray
 
 from .._increments import _validate_increment
+from .._scope import _SCOPE_URL
 from .._warnings import NoiseRegularityWarning, _warn_at_caller
 from ..noise import _resolve_spectrum
 from ._base import _coarsen_additive
@@ -90,7 +91,10 @@ def _noise_factor(
         else:
             if alpha is not None or not isinstance(spectrum, (tuple, list)):
                 raise ValueError(
-                    "Specify either per-channel noise_alpha or noise_spectrum."
+                    "Specify either per-channel noise_alpha or noise_spectrum. "
+                    "[structural] Each channel needs one unambiguous spectral "
+                    "specification. See "
+                    f"{_SCOPE_URL}"
                 )
             if len(spectrum) != c:
                 raise ValueError(f"noise_spectrum must contain {c} spectra.")
@@ -98,8 +102,10 @@ def _noise_factor(
     else:
         if sigma is not None or alpha is not None or spectrum is None:
             raise ValueError(
-                "noise_factor requires one noise_spectrum and "
-                "excludes sigma and noise_alpha."
+                "noise_factor requires one noise_spectrum and excludes sigma and "
+                "noise_alpha. [structural] A shared spectrum and mixing factor define "
+                "covariance without a separate per-channel amplitude. See "
+                f"{_SCOPE_URL}"
             )
         mixing = np.asarray(mixing)
         if (
@@ -175,6 +181,11 @@ class StochasticReactionDiffusionSystem(eqx.Module):
             noise_factor. Excludes noise_alpha.
         noise_factor (array-like or None): Real channel-by-driver matrix with one
             shared spectrum. Excludes sigma and noise_alpha. May be rank deficient.
+
+    Restrictions
+    Validated for dimensions one through three and ETDRK orders one through four. Supply
+    one spectrum specification per independent channel or one shared spectrum for
+    correlated forcing, without mixing the two covariance forms.
     """
 
     _deterministic: eqx.Module
@@ -246,7 +257,10 @@ class StochasticReactionDiffusionSystem(eqx.Module):
         d, n, order = index(d), index(n), index(order)
         if not (1 <= d <= 3 and n >= 2 and 1 <= order <= 4):
             raise ValueError(
-                "Expected 1–3 spatial dimensions, at least two points and order 1–4."
+                "Expected 1–3 spatial dimensions, at least two points and order 1–4. "
+                "[not yet validated] The reaction-system integrator covers dimensions "
+                "one through three and ETDRK orders one through four. See "
+                f"{_SCOPE_URL}"
             )
         if not (np.isfinite(length) and length > 0 and np.isfinite(dt) and dt > 0):
             raise ValueError("domain_extent and dt must be finite and positive.")

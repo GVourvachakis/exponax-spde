@@ -9,6 +9,7 @@ import jax.numpy as jnp
 import numpy as np
 from exponax import etdrk, fft, ifft, spectral
 
+from ._scope import _SCOPE_URL
 from .noise import Matern
 from .stepper import StochasticAllenCahn, phi1
 
@@ -182,7 +183,10 @@ def _direct_loop(start, counts, key, end, choose, at, apply, record, d, n):
 def _validate_stepper(stepper):
     if type(stepper) is not StochasticAllenCahn:
         raise ValueError(
-            "adaptive_rollout requires periodic scalar StochasticAllenCahn"
+            "adaptive_rollout requires periodic scalar StochasticAllenCahn [not yet "
+            "validated] Direct dyadic draws and the backstop were validated only for "
+            "the scalar Allen–Cahn model. See "
+            f"{_SCOPE_URL}"
         )
     for option, valid in (
         ("scheme (ETDRK required)", stepper.scheme == "etdrk"),
@@ -205,7 +209,12 @@ def _validate_stepper(stepper):
         ),
     ):
         if not valid:
-            raise ValueError(f"Unsupported adaptive_rollout {option}")
+            raise ValueError(
+                f"Unsupported adaptive_rollout {option}"
+                " [not yet validated] The controller, direct draws and backstop were "
+                "validated only for this ETDRK1 combination. See "
+                f"{_SCOPE_URL}"
+            )
 
 
 def _output_ticks(t_out, h_max, levels):
@@ -216,11 +225,20 @@ def _output_ticks(t_out, h_max, levels):
     except TypeError as exc:
         raise ValueError("levels must be a positive integer") from exc
     if not 1 <= levels <= 31:
-        raise ValueError("levels must be a positive integer within the tick range")
+        raise ValueError(
+            "levels must be a positive integer within the tick range [structural] "
+            "Step sizes are represented on a 32-bit integer tick grid. See "
+            f"{_SCOPE_URL}"
+        )
     try:
         times = np.asarray(t_out, dtype=float)
     except (TypeError, ValueError) as exc:
-        raise ValueError("t_out must be a static sequence of output times") from exc
+        raise ValueError(
+            "t_out must be a static sequence of output times [structural] The "
+            "output-time schedule is converted to static ticks before the compiled "
+            "loop. See "
+            f"{_SCOPE_URL}"
+        ) from exc
     if times.ndim != 1 or times.size == 0 or not np.isfinite(times).all():
         raise ValueError("t_out must be a non-empty, finite 1-D sequence")
     coarse = times / h_max
@@ -230,10 +248,19 @@ def _output_ticks(t_out, h_max, levels):
         or not np.all(np.diff(rounded) > 0)
         or not np.allclose(coarse, rounded, atol=0, rtol=8 * np.finfo(float).eps)
     ):
-        raise ValueError("t_out must contain increasing positive multiples of h_max")
+        raise ValueError(
+            "t_out must contain increasing positive multiples of h_max [structural] "
+            "The solver must reach every requested output time using an integer tick "
+            "schedule. See "
+            f"{_SCOPE_URL}"
+        )
     scale = 2 ** (levels - 1)
     if rounded[-1] * scale > np.iinfo(np.int32).max or h_max / scale == 0:
-        raise ValueError("t_out and levels exceed the dyadic tick range")
+        raise ValueError(
+            "t_out and levels exceed the dyadic tick range [structural] The finest "
+            "width must remain nonzero and the final tick must fit in int32. See "
+            f"{_SCOPE_URL}"
+        )
     return jnp.asarray(rounded * scale, dtype=jnp.int32), levels
 
 
@@ -277,6 +304,11 @@ def adaptive_rollout(
 
     Raises:
         ValueError: For an unsupported stepper or invalid inputs.
+
+    Restrictions
+    The controller, direct draws and backstop were validated only for the stated scalar
+    Allen–Cahn configuration. Output times must be static and aligned, and the dyadic
+    ticks must fit the representable range.
     """
     result, _ = _adaptive_rollout(stepper, u0, t_out, key, delta, h_max, levels)
     return result

@@ -11,6 +11,8 @@ StochasticAllenCahn,Feature,ETDRK Taylor,True
 StochasticAllenCahn,Feature,Additive,True
 StochasticAllenCahn,Feature,Multiplicative EM,True
 StochasticAllenCahn,Feature,Milstein,True
+StochasticAllenCahn,Feature,Multiplicative Wagner–Platen,True
+StochasticAllenCahn,Feature,ERKM 1.5,True
 StochasticAllenCahn,Feature,Matérn,True
 StochasticAllenCahn,Feature,Band,True
 StochasticAllenCahn,Feature,Conservative,True
@@ -34,6 +36,8 @@ StochasticDiffusion,Feature,ETDRK Taylor,False
 StochasticDiffusion,Feature,Additive,True
 StochasticDiffusion,Feature,Multiplicative EM,False
 StochasticDiffusion,Feature,Milstein,False
+StochasticDiffusion,Feature,Multiplicative Wagner–Platen,False
+StochasticDiffusion,Feature,ERKM 1.5,False
 StochasticDiffusion,Feature,Matérn,True
 StochasticDiffusion,Feature,Band,True
 StochasticDiffusion,Feature,Conservative,True
@@ -57,6 +61,8 @@ StochasticAdvectionDiffusion,Feature,ETDRK Taylor,False
 StochasticAdvectionDiffusion,Feature,Additive,True
 StochasticAdvectionDiffusion,Feature,Multiplicative EM,False
 StochasticAdvectionDiffusion,Feature,Milstein,False
+StochasticAdvectionDiffusion,Feature,Multiplicative Wagner–Platen,False
+StochasticAdvectionDiffusion,Feature,ERKM 1.5,False
 StochasticAdvectionDiffusion,Feature,Matérn,True
 StochasticAdvectionDiffusion,Feature,Band,True
 StochasticAdvectionDiffusion,Feature,Conservative,True
@@ -80,6 +86,8 @@ StochasticBurgers,Feature,ETDRK Taylor,True
 StochasticBurgers,Feature,Additive,True
 StochasticBurgers,Feature,Multiplicative EM,False
 StochasticBurgers,Feature,Milstein,False
+StochasticBurgers,Feature,Multiplicative Wagner–Platen,False
+StochasticBurgers,Feature,ERKM 1.5,False
 StochasticBurgers,Feature,Matérn,True
 StochasticBurgers,Feature,Band,True
 StochasticBurgers,Feature,Conservative,True
@@ -103,6 +111,8 @@ StochasticVectorBurgers,Feature,ETDRK Taylor,True
 StochasticVectorBurgers,Feature,Additive,True
 StochasticVectorBurgers,Feature,Multiplicative EM,False
 StochasticVectorBurgers,Feature,Milstein,False
+StochasticVectorBurgers,Feature,Multiplicative Wagner–Platen,False
+StochasticVectorBurgers,Feature,ERKM 1.5,False
 StochasticVectorBurgers,Feature,Matérn,True
 StochasticVectorBurgers,Feature,Band,True
 StochasticVectorBurgers,Feature,Conservative,True
@@ -126,6 +136,8 @@ StochasticKuramotoSivashinsky,Feature,ETDRK Taylor,True
 StochasticKuramotoSivashinsky,Feature,Additive,True
 StochasticKuramotoSivashinsky,Feature,Multiplicative EM,False
 StochasticKuramotoSivashinsky,Feature,Milstein,False
+StochasticKuramotoSivashinsky,Feature,Multiplicative Wagner–Platen,False
+StochasticKuramotoSivashinsky,Feature,ERKM 1.5,False
 StochasticKuramotoSivashinsky,Feature,Matérn,True
 StochasticKuramotoSivashinsky,Feature,Band,True
 StochasticKuramotoSivashinsky,Feature,Conservative,True
@@ -149,6 +161,8 @@ StochasticKuramotoSivashinskyConservative,Feature,ETDRK Taylor,True
 StochasticKuramotoSivashinskyConservative,Feature,Additive,True
 StochasticKuramotoSivashinskyConservative,Feature,Multiplicative EM,False
 StochasticKuramotoSivashinskyConservative,Feature,Milstein,False
+StochasticKuramotoSivashinskyConservative,Feature,Multiplicative Wagner–Platen,False
+StochasticKuramotoSivashinskyConservative,Feature,ERKM 1.5,False
 StochasticKuramotoSivashinskyConservative,Feature,Matérn,True
 StochasticKuramotoSivashinskyConservative,Feature,Band,True
 StochasticKuramotoSivashinskyConservative,Feature,Conservative,True
@@ -172,6 +186,8 @@ StochasticReactionDiffusion,Feature,ETDRK Taylor,True
 StochasticReactionDiffusion,Feature,Additive,True
 StochasticReactionDiffusion,Feature,Multiplicative EM,True
 StochasticReactionDiffusion,Feature,Milstein,False
+StochasticReactionDiffusion,Feature,Multiplicative Wagner–Platen,False
+StochasticReactionDiffusion,Feature,ERKM 1.5,False
 StochasticReactionDiffusion,Feature,Matérn,True
 StochasticReactionDiffusion,Feature,Band,True
 StochasticReactionDiffusion,Feature,Conservative,True
@@ -195,6 +211,8 @@ StochasticReactionDiffusionSystem,Feature,ETDRK Taylor,False
 StochasticReactionDiffusionSystem,Feature,Additive,True
 StochasticReactionDiffusionSystem,Feature,Multiplicative EM,False
 StochasticReactionDiffusionSystem,Feature,Milstein,False
+StochasticReactionDiffusionSystem,Feature,Multiplicative Wagner–Platen,False
+StochasticReactionDiffusionSystem,Feature,ERKM 1.5,False
 StochasticReactionDiffusionSystem,Feature,Matérn,True
 StochasticReactionDiffusionSystem,Feature,Band,True
 StochasticReactionDiffusionSystem,Feature,Conservative,True
@@ -218,6 +236,8 @@ StochasticGrayScott,Feature,ETDRK Taylor,False
 StochasticGrayScott,Feature,Additive,True
 StochasticGrayScott,Feature,Multiplicative EM,False
 StochasticGrayScott,Feature,Milstein,False
+StochasticGrayScott,Feature,Multiplicative Wagner–Platen,False
+StochasticGrayScott,Feature,ERKM 1.5,False
 StochasticGrayScott,Feature,Matérn,True
 StochasticGrayScott,Feature,Band,True
 StochasticGrayScott,Feature,Conservative,True
@@ -241,6 +261,8 @@ StochasticFisherKPP,Feature,ETDRK Taylor,False
 StochasticFisherKPP,Feature,Additive,True
 StochasticFisherKPP,Feature,Multiplicative EM,False
 StochasticFisherKPP,Feature,Milstein,False
+StochasticFisherKPP,Feature,Multiplicative Wagner–Platen,False
+StochasticFisherKPP,Feature,ERKM 1.5,False
 StochasticFisherKPP,Feature,Matérn,True
 StochasticFisherKPP,Feature,Band,True
 StochasticFisherKPP,Feature,Conservative,True
@@ -264,6 +286,8 @@ StochasticBrusselator,Feature,ETDRK Taylor,False
 StochasticBrusselator,Feature,Additive,True
 StochasticBrusselator,Feature,Multiplicative EM,False
 StochasticBrusselator,Feature,Milstein,False
+StochasticBrusselator,Feature,Multiplicative Wagner–Platen,False
+StochasticBrusselator,Feature,ERKM 1.5,False
 StochasticBrusselator,Feature,Matérn,True
 StochasticBrusselator,Feature,Band,True
 StochasticBrusselator,Feature,Conservative,True
@@ -287,6 +311,8 @@ StochasticCahnHilliard,Feature,ETDRK Taylor,True
 StochasticCahnHilliard,Feature,Additive,True
 StochasticCahnHilliard,Feature,Multiplicative EM,False
 StochasticCahnHilliard,Feature,Milstein,False
+StochasticCahnHilliard,Feature,Multiplicative Wagner–Platen,False
+StochasticCahnHilliard,Feature,ERKM 1.5,False
 StochasticCahnHilliard,Feature,Matérn,True
 StochasticCahnHilliard,Feature,Band,True
 StochasticCahnHilliard,Feature,Conservative,True
@@ -310,6 +336,8 @@ StochasticSwiftHohenberg,Feature,ETDRK Taylor,True
 StochasticSwiftHohenberg,Feature,Additive,True
 StochasticSwiftHohenberg,Feature,Multiplicative EM,False
 StochasticSwiftHohenberg,Feature,Milstein,False
+StochasticSwiftHohenberg,Feature,Multiplicative Wagner–Platen,False
+StochasticSwiftHohenberg,Feature,ERKM 1.5,False
 StochasticSwiftHohenberg,Feature,Matérn,True
 StochasticSwiftHohenberg,Feature,Band,True
 StochasticSwiftHohenberg,Feature,Conservative,True
@@ -333,6 +361,8 @@ StochasticNavierStokesVorticity,Feature,ETDRK Taylor,True
 StochasticNavierStokesVorticity,Feature,Additive,True
 StochasticNavierStokesVorticity,Feature,Multiplicative EM,False
 StochasticNavierStokesVorticity,Feature,Milstein,False
+StochasticNavierStokesVorticity,Feature,Multiplicative Wagner–Platen,False
+StochasticNavierStokesVorticity,Feature,ERKM 1.5,False
 StochasticNavierStokesVorticity,Feature,Matérn,True
 StochasticNavierStokesVorticity,Feature,Band,True
 StochasticNavierStokesVorticity,Feature,Conservative,True
@@ -356,6 +386,8 @@ StochasticKolmogorovFlowVorticity,Feature,ETDRK Taylor,True
 StochasticKolmogorovFlowVorticity,Feature,Additive,True
 StochasticKolmogorovFlowVorticity,Feature,Multiplicative EM,False
 StochasticKolmogorovFlowVorticity,Feature,Milstein,False
+StochasticKolmogorovFlowVorticity,Feature,Multiplicative Wagner–Platen,False
+StochasticKolmogorovFlowVorticity,Feature,ERKM 1.5,False
 StochasticKolmogorovFlowVorticity,Feature,Matérn,True
 StochasticKolmogorovFlowVorticity,Feature,Band,True
 StochasticKolmogorovFlowVorticity,Feature,Conservative,True

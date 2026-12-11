@@ -11,6 +11,7 @@ from exponax import BaseStepper, fft, ifft, spectral
 from jaxtyping import Array, Complex, Float, PRNGKeyArray
 
 from .._increments import _validate_increment
+from .._scope import _SCOPE_URL
 from .._warnings import NoiseRegularityWarning, TamingOrderWarning, _warn_at_caller
 from ..noise import Conservative, Matern, Modes, Spectrum
 from ..symmetry import Parity, project
@@ -79,7 +80,13 @@ def _spatial_shape(num_spatial_dims: int, num_points: int) -> tuple[int, ...]:
 
 
 class _BaseStochasticStepper(BaseStepper):
-    """Scalar noise on a periodic grid with a diagonal linear symbol."""
+    """Scalar noise on a periodic grid with a diagonal linear symbol.
+
+    Restrictions
+    An unkeyed step cannot draw noise. Reflection requires compatible drift parity and
+    axis-symmetric covariance; reflected or complex-symbol multiplicative forcing is not
+    validated.
+    """
 
     _complex_symbol: ClassVar[bool] = False
     _gradient_noise: ClassVar[bool] = False
@@ -149,25 +156,41 @@ class _BaseStochasticStepper(BaseStepper):
     ) -> None:
         if noise_symmetry is not None:
             if self.noise_type != "additive":
-                raise ValueError("noise_symmetry requires additive noise.")
+                raise ValueError(
+                    "noise_symmetry requires additive noise. [not yet validated] No "
+                    "reflected multiplicative covariance and replay path has been "
+                    "validated. See "
+                    f"{_SCOPE_URL}"
+                )
             if (
                 isinstance(self.noise_spectrum, Modes)
                 and not self.noise_spectrum.reflect
             ):
                 raise ValueError(
-                    "Directional Modes are not compatible with reflection."
+                    "Directional Modes are not compatible with reflection. "
+                    "[structural] A directional pair is not generally invariant under "
+                    "the independent axis reflections. See "
+                    f"{_SCOPE_URL}"
                 )
             if noise_symmetry not in self._noise_parities:
                 raise ValueError(
-                    f"{type(self).__name__} does not support "
-                    f"noise_symmetry={noise_symmetry!r}."
+                    f"{type(self).__name__} does not support"
+                    f" noise_symmetry={noise_symmetry!r}."
+                    " [structural] The stepper only advertises parities its drift can "
+                    "preserve. See "
+                    f"{_SCOPE_URL}"
                 )
         self.noise_symmetry = noise_symmetry
         self.mean_noise = mean_noise
         self._linear_symbol = linear_symbol
         noise_type = self.noise_type
         if self._complex_symbol and noise_type != "additive":
-            raise ValueError("Complex symbols support additive noise only.")
+            raise ValueError(
+                "Complex symbols support additive noise only. [not yet validated] "
+                "Complex-symbol Wiener products and temporal coupling have not been "
+                "validated. See "
+                f"{_SCOPE_URL}"
+            )
         self._propagator = jnp.exp(dt * self._linear_symbol)
         dx_d = (domain_extent / num_points) ** num_spatial_dims
         q = self._noise_weights(deriv_op, num_points)
@@ -235,9 +258,12 @@ class _BaseStochasticStepper(BaseStepper):
             ``stepper.step_fourier(u_hat, key=key)`` instead.
         """
         raise NotImplementedError(
-            f"{type(self).__name__}.step() is not available because a PRNG key "
-            "is required for the noise increment.\n"
+            f"{type(self).__name__}.step() is not available"
+            " because a PRNG key is required for the noise increment.\n"
             "Use stepper(u, key=key) or stepper.step_fourier(u_hat, key=key)."
+            " [structural] A stochastic step requires a key or a supplied increment. "
+            "See "
+            f"{_SCOPE_URL}"
         )
 
     def __call__(

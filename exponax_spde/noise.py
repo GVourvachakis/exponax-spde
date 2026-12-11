@@ -9,6 +9,8 @@ import jax as _jax
 import jax.numpy as _jnp
 from jaxtyping import Array
 
+from ._scope import _SCOPE_URL
+
 __all__ = ["Matern", "Band", "Conservative", "Modes", "Spectrum"]
 
 
@@ -86,13 +88,22 @@ class Conservative(_eqx.Module):
 
     Args:
         inner: Matérn or band spectrum of the isotropic flux.
+
+    Restrictions
+    A single gradient-power factor is implemented over Matérn or Band, not directional
+    or nested spectra.
     """
 
     inner: Matern | Band
 
     def __init__(self, inner: Matern | Band):
         if not isinstance(inner, (Matern, Band)):
-            raise TypeError("Conservative requires a Matern or Band spectrum.")
+            raise TypeError(
+                "Conservative requires a Matern or Band spectrum. [structural] The "
+                "conservative spectrum is defined here by applying one gradient-power "
+                "factor to Matérn or Band. See "
+                f"{_SCOPE_URL}"
+            )
         self.inner = inner
 
     @property
@@ -118,6 +129,11 @@ class Modes(_eqx.Module):
         indices (Iterable[tuple[int, ...]]): Integer tuples of equal dimension.
         weights (Array | None): Non-negative power per tuple. Defaults to unit powers.
         reflect (bool): Include independent reflections of each axis.
+
+    Restrictions
+    Each stored Fourier direction must have one unambiguous weight, including at the
+    Nyquist boundary. Explicit spectral selection replaces the default Matérn
+    parameterisation.
     """
 
     indices: tuple[tuple[int, ...], ...] = _eqx.field(static=True)
@@ -198,7 +214,12 @@ class Modes(_eqx.Module):
                 positions.append(position)
                 owners.append(owner)
         if not self.reflect and len(set(positions)) != len(positions):
-            raise ValueError("Directional modes alias to the same mode on this grid.")
+            raise ValueError(
+                "Directional modes alias to the same mode on this grid. [structural] "
+                "Each stored Fourier mode must have exactly one unambiguous supplied "
+                "power. See "
+                f"{_SCOPE_URL}"
+            )
         coordinates = tuple(_jnp.asarray(axis) for axis in zip(*positions, strict=True))
         values = _jnp.asarray(self.weights, dtype=k_squared.dtype)[_jnp.asarray(owners)]
         return _jnp.zeros_like(k_squared).at[(slice(None), *coordinates)].set(values)
@@ -218,7 +239,11 @@ def _resolve_spectrum(
         matern = Matern(noise_alpha)
         return Conservative(matern) if conservative else matern
     if isinstance(noise_alpha, _jax.core.Tracer) or noise_alpha != default_alpha:
-        raise ValueError("noise_alpha must stay at its default with noise_spectrum.")
+        raise ValueError(
+            "noise_alpha must stay at its default with noise_spectrum. [structural] "
+            "Use one parameterisation so that covariance has a single source. See "
+            f"{_SCOPE_URL}"
+        )
     if not isinstance(spectrum, (Matern, Band, Conservative, Modes)):
         raise TypeError("noise_spectrum must be a Matern, Band, Conservative or Modes.")
     return spectrum

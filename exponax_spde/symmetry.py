@@ -5,6 +5,8 @@ from typing import Literal as _Literal
 import jax.numpy as _jnp
 from jaxtyping import Array
 
+from ._scope import _SCOPE_URL
+
 __all__ = ["extend", "restrict", "project", "Parity"]
 Parity = _Literal["even", "odd"]
 
@@ -75,11 +77,17 @@ def restrict(u_full: Array, parity: Parity) -> Array:
 
     Returns:
         Channel-first half-grid field.
+
+    Restrictions
+    The reflected half grid is defined using endpoint pairs of an even periodic grid.
     """
     sign = _sign(parity)
     if u_full.ndim < 2 or any(n < 2 or n % 2 for n in u_full.shape[1:]):
         raise ValueError(
-            "Expected a channel-first periodic grid of positive even sizes."
+            "Expected a channel-first periodic grid of positive even sizes. "
+            "[structural] The reflected half grid includes endpoint pairs from an "
+            "even periodic extension. See "
+            f"{_SCOPE_URL}"
         )
     slices = (slice(None), *(slice(0, n // 2 + 1) for n in u_full.shape[1:]))
     u_half = u_full[slices]

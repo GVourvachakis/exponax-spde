@@ -6,6 +6,7 @@ import jax
 from exponax import spectral
 from exponax.stepper.reaction import CahnHilliard
 
+from .._scope import _SCOPE_URL
 from .._warnings import NoiseRegularityWarning, _warn_at_caller
 from ..noise import Spectrum, _resolve_spectrum
 from ..symmetry import Parity
@@ -41,6 +42,10 @@ class StochasticCahnHilliard(_TaylorStepper, CahnHilliard):
         noise_spectrum: Explicit spectrum. Leave the Matérn exponent at its default when
             supplied.
         noise_symmetry: Optional even or odd reflection supported by the drift.
+
+    Restrictions
+    The conservative fourth-order model was validated only on grids of dimension one
+    through three.
     """
 
     _noise_parities = ("even", "odd")
@@ -69,7 +74,12 @@ class StochasticCahnHilliard(_TaylorStepper, CahnHilliard):
     ):
         self._set_taylor_scheme(scheme, order, noise_symmetry)
         if num_spatial_dims not in (1, 2, 3):
-            raise ValueError("StochasticCahnHilliard requires 1–3 spatial dimensions.")
+            raise ValueError(
+                "StochasticCahnHilliard requires 1–3 spatial dimensions. [not yet "
+                "validated] The conservative fourth-order model was validated only on "
+                "grids of dimension one through three. See "
+                f"{_SCOPE_URL}"
+            )
         concrete = _validate_noise_parameters(
             (
                 ("sigma", sigma),

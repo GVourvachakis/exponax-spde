@@ -11,6 +11,7 @@ from exponax.stepper.generic import GeneralLinearStepper, GeneralPolynomialStepp
 from jaxtyping import Array, PRNGKeyArray
 
 from ._increments import _validate_increment
+from ._scope import _SCOPE_URL
 from .noise import Spectrum, _resolve_spectrum
 from .stepper._base import _coarsen_additive, phi1
 
@@ -24,8 +25,10 @@ def _check_symbol(symbol, n):
         planes = np.take(planes, indices, axis=axis)
     if not np.array_equal(symbol[..., [0, -1] if n % 2 == 0 else [0]], planes.conj()):
         raise ValueError(
-            "linear_symbol must be Hermitian on the stored DC and Nyquist planes. "
-            "Use an odd grid for odd derivatives."
+            "linear_symbol must be Hermitian on the stored DC and Nyquist planes. Use "
+            "an odd grid for odd derivatives. [mathematical] The Fourier conjugacy "
+            "constraints are required for a real-valued field. See "
+            f"{_SCOPE_URL}"
         )
 
 
@@ -35,6 +38,10 @@ class StochasticGenericStepper(eqx.Module):
     Construct with [wrap_additive][exponax_spde.experimental.wrap_additive].
     The keyed physical and Fourier methods call the original deterministic step
     directly at zero intensity. Supplied-increment replay always uses its input.
+
+    Restrictions
+    Only single-channel stock linear and polynomial steppers are validated. The supplied
+    symbol must match the drift and preserve Fourier conjugacy for a real field.
     """
 
     _stepper: GeneralLinearStepper | GeneralPolynomialStepper
@@ -60,11 +67,19 @@ class StochasticGenericStepper(eqx.Module):
     ):
         if type(stepper) not in (GeneralLinearStepper, GeneralPolynomialStepper):
             raise ValueError(
-                "stepper must be a stock exponax GeneralLinearStepper "
-                "or GeneralPolynomialStepper."
+                "stepper must be a stock exponax GeneralLinearStepper or "
+                "GeneralPolynomialStepper. [not yet validated] The wrapper has only "
+                "been validated with the stock linear and polynomial coefficient "
+                "conventions. See "
+                f"{_SCOPE_URL}"
             )
         if stepper.num_channels != 1:
-            raise ValueError("stepper must have one channel.")
+            raise ValueError(
+                "stepper must have one channel. [not yet validated] The generic "
+                "wrapper implements scalar forcing rather than cross-channel "
+                "covariance. See "
+                f"{_SCOPE_URL}"
+            )
         if not np.isfinite(sigma) or sigma < 0:
             raise ValueError("sigma must be finite and non-negative.")
         if not isinstance(mean_noise, (bool, np.bool_)):
@@ -113,7 +128,10 @@ class StochasticGenericStepper(eqx.Module):
                 > 32 * np.finfo(supplied.real.dtype).eps * scale
             ):
                 raise ValueError(
-                    "linear_symbol does not match the stepper's coefficients."
+                    "linear_symbol does not match the stepper's coefficients. "
+                    "[structural] The additive convolution must use the same "
+                    "generator as the deterministic stepper. See "
+                    f"{_SCOPE_URL}"
                 )
             symbol = jnp.asarray(supplied, dtype=dtype)
 
@@ -211,6 +229,10 @@ def wrap_additive(
 
     Returns:
         A stepper with keyed physical and Fourier steps and raw rFFT replay.
+
+    Restrictions
+    Only stock scalar linear or polynomial steppers are validated, with a matching
+    Hermitian symbol for the same generator.
     """
     return StochasticGenericStepper(
         stepper,

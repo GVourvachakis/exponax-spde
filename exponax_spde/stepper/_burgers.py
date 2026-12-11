@@ -6,6 +6,7 @@ import jax
 from exponax import fft
 from exponax.stepper import Burgers
 
+from .._scope import _SCOPE_URL
 from .._warnings import NoiseRegularityWarning, _warn_at_caller
 from ..noise import Spectrum, _resolve_spectrum
 from ..symmetry import Parity
@@ -48,6 +49,10 @@ class StochasticBurgers(_TaylorStepper, Burgers):
             supplied.
         noise_symmetry: None or odd reflection.
         mean_noise: Whether to force the constant mode when it exists.
+
+    Restrictions
+    The conservative scalar flux is one-dimensional. Use StochasticVectorBurgers in
+    higher dimensions.
     """
 
     _noise_parities = ("odd",)
@@ -80,7 +85,12 @@ class StochasticBurgers(_TaylorStepper, Burgers):
             _validate_taylor(order, noise_symmetry)
         self.scheme = scheme
         if num_spatial_dims != 1:
-            raise ValueError("StochasticBurgers is 1-D only in 0.3.")
+            raise ValueError(
+                "StochasticBurgers is 1-D only. [structural] The conservative scalar "
+                "form has one differentiated flux; use StochasticVectorBurgers for d "
+                "≥ 2. See "
+                f"{_SCOPE_URL}"
+            )
         _validate_noise_parameters((("sigma", sigma), ("noise_alpha", noise_alpha)))
         spectrum = _resolve_spectrum(noise_alpha, noise_spectrum)
         super().__init__(
@@ -142,6 +152,9 @@ class StochasticVectorBurgers(_TaylorStepper, Burgers):
         noise_spectrum: Explicit spectrum. Leave the Matérn exponent at its default when
             supplied.
         noise_symmetry: Only None is supported.
+
+    Restrictions
+    The potential-forcing vector implementation uses two or three components.
     """
 
     _gradient_noise = True
@@ -168,7 +181,12 @@ class StochasticVectorBurgers(_TaylorStepper, Burgers):
         self._set_taylor_scheme(scheme, order, noise_symmetry)
         d = num_spatial_dims
         if d not in (2, 3):
-            raise ValueError("StochasticVectorBurgers supports 2-D and 3-D.")
+            raise ValueError(
+                "StochasticVectorBurgers supports 2-D and 3-D. [structural] The "
+                "multidimensional potential-forcing implementation is for two or "
+                "three components. See "
+                f"{_SCOPE_URL}"
+            )
         concrete = _validate_noise_parameters(
             (
                 ("sigma", sigma),

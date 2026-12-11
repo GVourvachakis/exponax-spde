@@ -7,6 +7,7 @@ import jax.numpy as jnp
 
 import exponax_spde as spde
 from exponax_spde.noise import Band, Conservative, Matern, Modes
+from validation.scope_register import SCOPE_REGISTER
 
 SYSTEM_CHANNELS = {
     spde.StochasticBrusselator: 2,
@@ -84,6 +85,8 @@ NOISE_FEATURES = (
     "Additive",
     "Multiplicative EM",
     "Milstein",
+    "Multiplicative Wagner–Platen",
+    "ERKM 1.5",
     "Matérn",
     "Band",
     "Conservative",
@@ -116,6 +119,12 @@ def feature_case(cls, d, feature):
     """Return the declared outcome and concrete constructor probe."""
     if feature.startswith("Order "):
         return cls not in EXACT_LINEAR, {"order": int(feature[-1])}
+    if feature in ("Multiplicative Wagner–Platen", "ERKM 1.5"):
+        scheme = "ewp" if feature.startswith("Multiplicative") else "erkm15"
+        return cls is spde.StochasticAllenCahn, {
+            "scheme": scheme,
+            "noise_type": "multiplicative",
+        }
     if cls is spde.StochasticReactionDiffusion and feature == "Multiplicative EM":
         return True, {"noise_type": "multiplicative"}
     if cls is spde.StochasticReactionDiffusion and feature == "Lie":
@@ -208,6 +217,8 @@ def render():
         if "Multiplicative EM" in available:
             noise += ", multiplicative Euler–Maruyama"
             noise += " and Milstein" if "Milstein" in available else " (order 1)"
+        if "Multiplicative Wagner–Platen" in available:
+            noise += ", Wagner–Platen, ERKM 1.5"
         if cls is spde.StochasticVectorBurgers:
             noise += ", potential forcing"
         if SYSTEM_CHANNELS.get(cls, 0) > 1:
@@ -221,15 +232,24 @@ def render():
             "**New in 0.6.0 (unreleased):** reaction system, Gray–Scott, Fisher–KPP, "
             "Brusselator, scalar Lie and multiplicative Euler–Maruyama.",
             "",
-            "Reflection and bounded grids use additive noise. "
-            "Bounded grids are cell-centred.",
-            "Odd Swift–Hohenberg requires an odd polynomial. Allen–Cahn Lie and Strang",
-            "require additive noise, order 1 and taming off. "
-            "The complex-symbol probe uses",
-            "nonzero advection velocity.",
+            "## Supported combinations and why {#supported-combinations-and-why}",
             "",
+            '??? info "Scope register"',
+            "",
+            "    Signature-only exclusions keep the standard unexpected-keyword error.",
+            "",
+            "    | Stepper or function | Rejected combination | Kind | "
+            "Reason | Evidence |",
+            "    | --- | --- | --- | --- | --- |",
         )
     )
+    for _, owner, condition, kind, reason, issue in SCOPE_REGISTER:
+        lines.append(
+            f"    | {owner} | {condition} | {kind} | {reason} | "
+            f"[{issue}](https://github.com/GVourvachakis/exponax-spde/"
+            f"issues/{issue[1:]}) |"
+        )
+    lines.append("")
     return "\n".join(lines)
 
 

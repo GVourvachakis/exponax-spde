@@ -5,6 +5,7 @@ from typing import Literal
 import jax
 from exponax.stepper import KuramotoSivashinsky, KuramotoSivashinskyConservative
 
+from .._scope import _SCOPE_URL
 from .._warnings import NoiseRegularityWarning, _warn_at_caller
 from ..noise import Spectrum, _resolve_spectrum
 from ..symmetry import Parity
@@ -47,6 +48,9 @@ class StochasticKuramotoSivashinsky(_TaylorStepper, KuramotoSivashinsky):
             supplied.
         noise_symmetry: None or even reflection.
         mean_noise: Whether to force the constant mode when it exists.
+
+    Restrictions
+    The height dynamics are validated only in dimensions one through three.
     """
 
     _noise_parities = ("even",)
@@ -74,7 +78,12 @@ class StochasticKuramotoSivashinsky(_TaylorStepper, KuramotoSivashinsky):
     ):
         self._set_taylor_scheme(scheme, order, noise_symmetry)
         if num_spatial_dims not in (1, 2, 3):
-            raise ValueError("StochasticKuramotoSivashinsky supports 1-D, 2-D or 3-D.")
+            raise ValueError(
+                "StochasticKuramotoSivashinsky supports 1-D, 2-D or 3-D. [not yet "
+                "validated] The height dynamics were validated only for the supported "
+                "periodic dimensions. See "
+                f"{_SCOPE_URL}"
+            )
         concrete = _validate_noise_parameters(
             (("sigma", sigma), ("noise_alpha", noise_alpha))
         )
@@ -151,6 +160,10 @@ class StochasticKuramotoSivashinskyConservative(
             supplied.
         noise_symmetry: None or odd reflection.
         mean_noise: Whether to force the constant mode when it exists.
+
+    Restrictions
+    The conservative scalar flux is one-dimensional. In higher dimensions use the height
+    form.
     """
 
     _noise_parities = ("odd",)
@@ -185,7 +198,10 @@ class StochasticKuramotoSivashinskyConservative(
         self.scheme = scheme
         if num_spatial_dims != 1:
             raise ValueError(
-                "StochasticKuramotoSivashinskyConservative is 1-D only in 0.3."
+                "StochasticKuramotoSivashinskyConservative is 1-D only. [structural] "
+                "The conservative scalar form has one differentiated flux; use the "
+                "StochasticKuramotoSivashinsky height form for d ≥ 2. See "
+                f"{_SCOPE_URL}"
             )
         _validate_noise_parameters((("sigma", sigma), ("noise_alpha", noise_alpha)))
         spectrum = _resolve_spectrum(noise_alpha, noise_spectrum)
