@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/imgs/logo_exponax_spde.svg" alt="exponax-spde logo" width="300"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/GVourvachakis/exponax-spde/v0.5.0/docs/imgs/logo_exponax_spde.svg" alt="exponax-spde logo" width="300"></p>
 
 <h4 align="center">Stochastic PDE steppers, ensembles and diagnostics built on top of <a href="https://github.com/Ceyron/exponax">Exponax</a>.</h4>
 
@@ -13,10 +13,10 @@
 </p>
 
 <p align="center">
-  <a href="#installation">Installation</a> • <a href="#quickstart">Quickstart</a> • <a href="#equations">Equations</a> • <a href="#notebooks">Notebooks</a> • <a href="#documentation">Documentation</a> • <a href="CHANGELOG.md">Changelog</a> • <a href="#citation">Citation</a>
+  <a href="#installation">Installation</a> • <a href="#quickstart">Quickstart</a> • <a href="#equations">Equations</a> • <a href="#notebooks">Notebooks</a> • <a href="#documentation">Documentation</a> • <a href="https://github.com/GVourvachakis/exponax-spde/blob/main/CHANGELOG.md">Changelog</a> • <a href="#citation">Citation</a>
 </p>
 
-<p align="center"><img src="docs/imgs/nucleation_white.webp" alt="Four Cahn–Hilliard concentration snapshots under white noise" width="660"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/GVourvachakis/exponax-spde/v0.5.0/docs/imgs/nucleation_white.webp" alt="Four Cahn–Hilliard concentration snapshots under white noise" width="660"></p>
 
 <p align="center">White-noise Cahn–Hilliard nucleation on the 512 × 512 paper grid, at h = 5 × 10⁻⁷ and σ = 0.05.</p>
 
@@ -52,6 +52,24 @@ spectrum = jax.jit(spde.stochastic_structure_factor(step, 200, 16))
 power = spectrum(initial, jax.random.key(2))
 ```
 
+## New in 0.6.0 (unreleased)
+
+These features are on the development branch and are not in the PyPI 0.5.0 release.
+
+- Experimental [multi-field reaction–diffusion](https://gvourvachakis.github.io/exponax-spde/dev/steppers/reaction/#multi-field-reactiondiffusion)
+  with Gray–Scott, Fisher–KPP and Brusselator presets and independent or
+  correlated additive forcing.
+- Experimental [generic Lie splitting](https://gvourvachakis.github.io/exponax-spde/dev/steppers/reaction/#lie-splitting)
+  for scalar additive reaction–diffusion with a user-supplied exact reaction flow.
+- Periodic scalar [Itô Euler–Maruyama and Milstein](https://gvourvachakis.github.io/exponax-spde/dev/steppers/reaction/#multiplicative-eulermaruyama-ito)
+  with exponential time-differencing Runge–Kutta drift orders 1–4. Milstein
+  requires trace-class noise. The drift order is not a stochastic convergence rate.
+- A [scope register](https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why)
+  explaining which combinations are rejected and why.
+- Explanation pages for [choosing an equation](https://gvourvachakis.github.io/exponax-spde/dev/choosing_an_equation/),
+  [regularity](https://gvourvachakis.github.io/exponax-spde/dev/regularity/) and
+  [model reductions](https://gvourvachakis.github.io/exponax-spde/dev/reductions/).
+
 ## What's new in 0.5.0
 
 - Directional Fourier forcing on unreflected periodic grids, and opt-in
@@ -79,33 +97,63 @@ Bounded steppers support Neumann and Dirichlet grids. See the
 
 ## Notebooks
 
-- [Quickstart](examples/quickstart.ipynb) covers four stepper families with keyed rollouts.
-- [Cahn–Hilliard nucleation](examples/cahn_hilliard_cook_nucleation.ipynb) compares white and mode-selective forcing.
-- [Two-dimensional turbulence](examples/two_dimensional_turbulence.ipynb) checks stationary balances and plots the vorticity spectrum.
-- [Swift–Hohenberg onset](examples/swift_hohenberg_onset.ipynb) shows noise-rounded onset.
-- [Kuramoto–Sivashinsky roughening](examples/ks_roughening.ipynb) estimates growth and late-time roughness exponents.
-- [Allen–Cahn validation](validation/validate_stochastic_allen_cahn.ipynb) compares paths, moments and convergence with analytical predictions.
+### Released in 0.5.0
 
-![Cahn–Hilliard concentration under three single-mode forces with nodal lines](docs/imgs/nucleation_single_modes.webp)
+- [Quickstart](https://gvourvachakis.github.io/exponax-spde/examples/quickstart/) covers four stepper families with keyed rollouts.
+- [Cahn–Hilliard nucleation](https://gvourvachakis.github.io/exponax-spde/examples/cahn_hilliard_cook_nucleation/) compares white and mode-selective forcing.
+- [Two-dimensional turbulence](https://gvourvachakis.github.io/exponax-spde/examples/two_dimensional_turbulence/) checks stationary balances and plots the vorticity spectrum.
+- [Swift–Hohenberg onset](https://gvourvachakis.github.io/exponax-spde/examples/swift_hohenberg_onset/) shows noise-rounded onset.
+- [Kuramoto–Sivashinsky roughening](https://gvourvachakis.github.io/exponax-spde/examples/ks_roughening/) estimates growth and late-time roughness exponents.
+- [Allen–Cahn validation](https://gvourvachakis.github.io/exponax-spde/validation/validate_stochastic_allen_cahn/) compares paths, moments and convergence with analytical predictions.
+
+![Cahn–Hilliard concentration under three single-mode forces with nodal lines](https://raw.githubusercontent.com/GVourvachakis/exponax-spde/v0.5.0/docs/imgs/nucleation_single_modes.webp)
 
 Single-mode Cahn–Hilliard forcing on the 512 × 512 paper grid at h = 2 × 10⁻⁶ and σ = 5. The dashed lines show the nodes of modes (10, 10), (15, 15) and (18, 17).
 
-![A vorticity field beside its radial kinetic energy spectrum](docs/imgs/turbulence_spectrum.webp)
+![A vorticity field beside its radial kinetic energy spectrum](https://raw.githubusercontent.com/GVourvachakis/exponax-spde/v0.5.0/docs/imgs/turbulence_spectrum.webp)
 
 Band-forced vorticity on a 64 × 64 grid at T = 20, with h = 0.005 and forcing in shells 7–9. The shell-energy spectrum averages eight terminal fields.
+
+### Development gallery
+
+The [development gallery](https://gvourvachakis.github.io/exponax-spde/dev/gallery/)
+links runnable examples to their validation checks and marks unreleased and planned
+items separately.
+
+<p align="center">
+  <a href="https://gvourvachakis.github.io/exponax-spde/dev/examples/exact_diffusion/"><img src="https://gvourvachakis.github.io/exponax-spde/dev/images/gallery/exact_diffusion.png" alt="Exact diffusion notebook: modal means and variances" width="200"></a>
+  <a href="https://gvourvachakis.github.io/exponax-spde/dev/examples/gray_scott_covariance/"><img src="https://gvourvachakis.github.io/exponax-spde/dev/images/gallery/gray_scott_covariance.png" alt="Gray–Scott notebook (unreleased): correlated kick covariance" width="200"></a>
+  <a href="https://gvourvachakis.github.io/exponax-spde/dev/examples/brusselator_modes/"><img src="https://gvourvachakis.github.io/exponax-spde/dev/images/gallery/brusselator_modes.png" alt="Brusselator notebook (unreleased): linear growth and modal power" width="200"></a>
+</p>
+
+- [Exact diffusion](https://gvourvachakis.github.io/exponax-spde/dev/examples/exact_diffusion/)
+  compares modal moments with the exact convolution. It uses the 0.5.0 API.
+- [Gray–Scott](https://gvourvachakis.github.io/exponax-spde/dev/examples/gray_scott_covariance/)
+  and [Brusselator](https://gvourvachakis.github.io/exponax-spde/dev/examples/brusselator_modes/)
+  are unreleased. The examples compare the signed cross-covariance of the Gray–Scott
+  increment and the discrete linear-noise covariance of the Brusselator with
+  analytic references. Neither is a general nonlinear pattern prediction.
+
+## Validation highlights
+
+The [development validation summary](https://gvourvachakis.github.io/exponax-spde/dev/validation_summary/)
+separates fixed-grid acceptance checks from diagnostics. It records
+noise-free parity and modal covariance for the multi-field steppers, the exact
+Gaussian law of the Lie chain in the linear control, and paired strong-order
+checks for the diagonal Euler–Maruyama and Milstein controls.
 
 ## Documentation
 
 - [Documentation site](https://gvourvachakis.github.io/exponax-spde/) and [steppers](https://gvourvachakis.github.io/exponax-spde/steppers/)
 - [Noise model](https://gvourvachakis.github.io/exponax-spde/noise_model/) and [capability matrix](https://gvourvachakis.github.io/exponax-spde/capabilities/)
 - [Validation summary](https://gvourvachakis.github.io/exponax-spde/validation_summary/) and [migration guide](https://gvourvachakis.github.io/exponax-spde/migration-0.3/)
-- [CHANGELOG](CHANGELOG.md)
+- [CHANGELOG](https://github.com/GVourvachakis/exponax-spde/blob/main/CHANGELOG.md)
 
 ## Contributing and support
 
 Report bugs and request features in [GitHub Issues](https://github.com/GVourvachakis/exponax-spde/issues).
-See the [contribution guide](CONTRIBUTING.md) to submit changes and the
-[security policy](SECURITY.md) to report vulnerabilities privately.
+See the [contribution guide](https://github.com/GVourvachakis/exponax-spde/blob/main/CONTRIBUTING.md) to submit changes and the
+[security policy](https://github.com/GVourvachakis/exponax-spde/blob/main/SECURITY.md) to report vulnerabilities privately.
 
 ## Citation
 
@@ -135,4 +183,4 @@ Please also cite exponax.
 
 ## License
 
-[MIT](LICENSE.txt).
+[MIT](https://github.com/GVourvachakis/exponax-spde/blob/main/LICENSE.txt).
