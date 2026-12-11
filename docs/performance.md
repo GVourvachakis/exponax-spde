@@ -81,7 +81,7 @@ float32 was 1.3–3.4× faster than float64 on the T4.
 
 ??? example "0.6.0 additions"
 
-    NVIDIA T4, CUDA 12.9 libraries (CUDA Runtime 12.9.79 and cuFFT 11.4.1.4),
+    NVIDIA T4, CUDA 12.9 libraries,
     driver 580.82.07, JAX 0.12.1, 2026-12-11. Rates are member steps/s on the
     T4 and a 2.00 GHz Intel Xeon CPU (two logical CPUs). Each value is the
     median of seven synchronised 30-step samples after JIT warm-up.
@@ -89,6 +89,10 @@ float32 was 1.3–3.4× faster than float64 on the T4.
     Across 37 cases, the maximum normwise CPU–T4 differences were
     1.58 × 10⁻¹⁵ in float64 and 8.62 × 10⁻⁷ in float32. Adaptive width
     counts, backstops and MLMC allocations matched.
+
+    The first three rows repeat the 0.5.0 inputs, with T4 rates within 7.1%
+    of the 0.5.0 run and CPU rates differing by −19% to +39% between the
+    two runtime sessions.
 
     | Stepper | Grid, batch | CPU float64 | T4 float64 | CPU float32 | T4 float32 |
     | --- | --- | ---: | ---: | ---: | ---: |

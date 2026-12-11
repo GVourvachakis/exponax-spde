@@ -5,9 +5,10 @@ questions their reductions help answer. Every numbered edge points to
 the [reduction register](reductions.md) for its assumptions, status and
 verification. An arrow does not add a claim.
 
-**Legend.** Gold marks v0.5.0 controls, blue marks v0.6.0, violet marks
-v0.6.1 and green marks v0.7.0. The words **implemented**, **planned** and
-**reference only** distinguish software from mathematical descriptions.
+**Legend.** Gold marks released implementations and verified controls,
+blue marks v0.6.0 reference material, violet marks v0.6.1 and green marks
+v0.7.0. The words **implemented**, **planned** and **reference only**
+distinguish software from mathematical descriptions.
 
 ```mermaid
 flowchart TD
@@ -16,8 +17,8 @@ flowchart TD
 
     subgraph pattern["Pattern formation and convection"]
         swift["Swift–Hohenberg<br/>v0.5.0 implemented"]:::stable
-        gl["Real Ginzburg–Landau<br/>v0.6.0 planned stretch"]:::six
-        rolls["Newell–Whitehead–Segel<br/>v0.6.0 planned stretch"]:::six
+        gl["Real Ginzburg–Landau<br/>v0.6.1 planned"]:::sixone
+        rolls["Newell–Whitehead–Segel<br/>v0.6.1 planned"]:::sixone
         rb["Free-slip Rayleigh–Bénard<br/>v0.7.0 planned"]:::seven
         swift sh1d@-->|1| gl
         swift shrolls@-->|2| rolls
@@ -28,7 +29,7 @@ flowchart TD
     subgraph chemistry["Reaction–diffusion"]
         oregonator["Oregonator<br/>v0.6.1 planned"]:::sixone
         cgl["Stochastic complex Ginzburg–Landau<br/>v0.6.1 planned"]:::sixone
-        brusselator["Brusselator<br/>v0.6.0 implemented, unreleased"]:::six
+        brusselator["Brusselator<br/>implemented in v0.6.0"]:::stable
         brusselator_amp["Brusselator amplitude equations<br/>v0.6.0 reference only"]:::six
         oregonator hopf@-->|5| cgl
         brusselator bramp@-->|6| brusselator_amp
@@ -54,10 +55,10 @@ flowchart TD
 ## Model and link list
 
 1. Swift–Hohenberg (implemented v0.5.0) links to the real Ginzburg–Landau
-   envelope ([planned #187][187], [v0.6.0][060] stretch).
+   envelope ([planned #187][187], [v0.6.1][061]).
    [One-dimensional theorem](reductions.md#swift-hohenberg-1d){data-reduction-edge="sh1d"}
 2. Swift–Hohenberg also links to the Newell–Whitehead–Segel roll envelope
-   ([planned #187][187], [v0.6.0][060] stretch).
+   ([planned #187][187], [v0.6.1][061]).
    [Two-dimensional roll reduction](reductions.md#swift-hohenberg-rolls){data-reduction-edge="shrolls"}
 3. Free-slip Rayleigh–Bénard ([planned #191][191], [v0.7.0][070]) links to
    the same roll equation.
@@ -67,14 +68,16 @@ flowchart TD
 5. Oregonator ([planned #190][190]) links to the stochastic complex
    Ginzburg–Landau equation ([planned #189][189]), both in [v0.6.1][061].
    [Hopf reduction](reductions.md#oregonator-hopf){data-reduction-edge="hopf"}
-6. The Brusselator is implemented for [v0.6.0][060] (unreleased).
+6. The Brusselator is implemented in [v0.6.0][060].
    Its amplitude equations are reference only.
    [Brusselator amplitude equations](reductions.md#brusselator-amplitudes){data-reduction-edge="bramp"}
 7. The v0.5.0 mean-mode multiplicative heat control, configured
    Kardar–Parisi–Zhang height and conservative Burgers are linked by
    [the heat-to-height identity](reductions.md#cole-hopf){data-reduction-edge="coleheat"}
    and [the height-to-velocity identity](reductions.md#cole-hopf){data-reduction-edge="coleburgers"}.
-   Smooth spatial-noise checks are [planned #178][178] for [v0.6.0][060].
+   [#178][178] verified fixed-grid heat-chain moments and smooth-noise
+   heat refinement in [v0.6.0][060]. Height and velocity comparisons
+   are diagnostic.
 8. Kuramoto–Sivashinsky (implemented v0.5.0) links to the height model
    through the [large-scale conjecture](reductions.md#roughening-crossover){data-reduction-edge="crossover"}.
 9. The Oregonator ladder ([planned #190][190], [v0.6.1][061]) also tests
