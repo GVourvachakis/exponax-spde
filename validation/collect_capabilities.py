@@ -232,7 +232,7 @@ def render():
             "**New in 0.6.0 (unreleased):** reaction system, Gray–Scott, Fisher–KPP, "
             "Brusselator, scalar Lie and multiplicative Euler–Maruyama.",
             "",
-            "## Supported combinations and why",
+            "## Supported combinations and why {#supported-combinations-and-why}",
             "",
             '??? info "Scope register"',
             "",

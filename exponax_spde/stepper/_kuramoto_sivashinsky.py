@@ -5,6 +5,7 @@ from typing import Literal
 import jax
 from exponax.stepper import KuramotoSivashinsky, KuramotoSivashinskyConservative
 
+from .._scope import _SCOPE_URL
 from .._warnings import NoiseRegularityWarning, _warn_at_caller
 from ..noise import Spectrum, _resolve_spectrum
 from ..symmetry import Parity
@@ -81,7 +82,7 @@ class StochasticKuramotoSivashinsky(_TaylorStepper, KuramotoSivashinsky):
                 "StochasticKuramotoSivashinsky supports 1-D, 2-D or 3-D. [not yet "
                 "validated] The height dynamics were validated only for the supported "
                 "periodic dimensions. See "
-                "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
+                f"{_SCOPE_URL}"
             )
         concrete = _validate_noise_parameters(
             (("sigma", sigma), ("noise_alpha", noise_alpha))
@@ -200,7 +201,7 @@ class StochasticKuramotoSivashinskyConservative(
                 "StochasticKuramotoSivashinskyConservative is 1-D only. [structural] "
                 "The conservative scalar form has one differentiated flux; use the "
                 "StochasticKuramotoSivashinsky height form for d ≥ 2. See "
-                "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
+                f"{_SCOPE_URL}"
             )
         _validate_noise_parameters((("sigma", sigma), ("noise_alpha", noise_alpha)))
         spectrum = _resolve_spectrum(noise_alpha, noise_spectrum)

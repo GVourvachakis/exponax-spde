@@ -31,8 +31,9 @@ class StochasticAdvectionDiffusion(_BaseStochasticStepper, AdvectionDiffusion):
     and the complex-symbol section of the noise model.
 
     Restrictions
-    The heat symbol uses scalar diffusivity. The complex-symbol forcing is
-    validated only with additive noise and without reflection.
+    Upstream accepts per-axis diffusivities, but the stochastic convolution
+    has been validated only for an isotropic symbol. Complex-symbol forcing
+    is validated only with additive noise and without reflection.
 
     Args:
         num_spatial_dims: Number of spatial dimensions.

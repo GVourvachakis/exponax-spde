@@ -69,5 +69,5 @@ mlmc-fixed-bias,mlmc,Insufficient weak-tail convergence at finest_level,not yet 
 bounded-multiplicative,Bounded steppers,Multiplicative noise keyword,not yet validated,The bounded transforms have no validated pointwise multiplicative forcing or replay.,#174
 rd-milstein,StochasticReactionDiffusion,Milstein keyword,not yet validated,The generic Milstein correction and parity are deferred to #174 PR-3.,#174
 generic-taming,Non-Allen–Cahn steppers,Taming keyword,reaction-specific,Only taming of the Allen–Cahn cubic is validated.,#77
-isotropic-diffusion,Diffusion and advection–diffusion,Per-axis diffusivity,structural,The stochastic heat symbol uses one diffusivity shared by all spatial axes.,#8
+isotropic-diffusion,Diffusion and advection–diffusion,Per-axis diffusivity,not yet validated,The stochastic convolution has been validated only for an isotropic symbol.,#8
 mlmc-variance-range,mlmc,Positive target RMSE whose variance budget is not representable,structural,The variance budget must be positive and representable in floating point.,#137

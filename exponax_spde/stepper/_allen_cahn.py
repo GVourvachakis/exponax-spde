@@ -59,6 +59,7 @@ from exponax.nonlin_fun import ZeroNonlinearFun
 from jaxtyping import Array, Complex
 
 from .._increments import _validate_increment
+from .._scope import _SCOPE_URL
 from .._warnings import SchemeScopeWarning, _warn_at_caller
 from ..noise import Spectrum, _resolve_spectrum
 from ..nonlin_fun import TamedPolynomialNonlinearFun
@@ -249,7 +250,7 @@ class StochasticAllenCahn(_TaylorStepper):
             raise ValueError(
                 "ewp_trace is available only with scheme='ewp'. [structural] Only "
                 "Wagner–Platen uses this trace stage. See "
-                "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
+                f"{_SCOPE_URL}"
             )
         if ewp_trace not in (None, "exact", "increment"):
             raise ValueError("ewp_trace must be 'exact' or 'increment'.")
@@ -275,7 +276,7 @@ class StochasticAllenCahn(_TaylorStepper):
                 "taming='norm' requires taming enabled and unreflected additive "
                 "ETDRK1. [not yet validated] The norm-tamed cubic was validated only "
                 "for unreflected additive ETDRK1 with taming enabled. See "
-                "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
+                f"{_SCOPE_URL}"
             )
         if scheme == "etdrk_taylor":
             _validate_taylor(order, noise_symmetry)
@@ -284,7 +285,7 @@ class StochasticAllenCahn(_TaylorStepper):
                     "etdrk_taylor requires additive noise and no taming. [structural] "
                     "The Taylor corrections use the additive convolution and "
                     "derivatives of the untamed drift. See "
-                    "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
+                    f"{_SCOPE_URL}"
                 )
         if scheme in ("ewp", "erkm15"):
             if noise_type != "multiplicative" or use_taming or use_milstein:
@@ -293,14 +294,14 @@ class StochasticAllenCahn(_TaylorStepper):
                     " without taming or Milstein."
                     " [reaction-specific] These stages use the untamed Allen–Cahn "
                     "cubic and their own multiplicative noise terms. See "
-                    "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
+                    f"{_SCOPE_URL}"
                 )
             if noise_symmetry is not None:
                 raise ValueError(
                     f"{scheme} requires noise_symmetry=None."
                     " [not yet validated] The multiplicative higher-stage noise has "
                     "only been validated without reflection. See "
-                    "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
+                    f"{_SCOPE_URL}"
                 )
             if order != 1:
                 raise ValueError(
@@ -308,14 +309,14 @@ class StochasticAllenCahn(_TaylorStepper):
                         f"{scheme} has fixed stages and requires order=1."
                         " [structural] The number and form of the stages are part of "
                         "the scheme. See "
-                        "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
+                        f"{_SCOPE_URL}"
                     )
                     if scheme == "erkm15"
                     else (
                         "ewp has fixed Wagner–Platen stages and requires order=1. "
                         "[structural] The number and form of the stages are part of "
                         "the scheme. See "
-                        "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
+                        f"{_SCOPE_URL}"
                     )
                 )
         if scheme in ("lie", "strang"):
@@ -324,19 +325,19 @@ class StochasticAllenCahn(_TaylorStepper):
                     "Splitting requires additive noise without Milstein. [structural] "
                     "The split uses an exact additive convolution and has no exact "
                     "multiplicative linear substep. See "
-                    "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
+                    f"{_SCOPE_URL}"
                 )
             if order != 1:
                 raise ValueError(
                     "Splitting requires order=1. [structural] These compositions have "
                     "fixed substeps and no ETDRK stage order to select. See "
-                    "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
+                    f"{_SCOPE_URL}"
                 )
             if use_taming:
                 raise ValueError(
                     "Splitting requires use_taming=False or None. [reaction-specific] "
                     "The exact reaction flow is for the untamed Allen–Cahn cubic. See "
-                    "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
+                    f"{_SCOPE_URL}"
                 )
         if order not in (1, 2, 3, 4):
             raise ValueError("order must be one of 1, 2, 3 or 4.")
@@ -354,7 +355,7 @@ class StochasticAllenCahn(_TaylorStepper):
                 "Milstein requires a concrete spectral decay exponent. [structural] "
                 "The trace-class spectral condition must be checked at construction. "
                 "See "
-                "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
+                f"{_SCOPE_URL}"
             )
         if use_milstein and decay <= num_spatial_dims:
             raise ValueError(
@@ -362,7 +363,7 @@ class StochasticAllenCahn(_TaylorStepper):
                 "num_spatial_dims). See #8 for other noise regularity conditions. "
                 "[mathematical] The pointwise Milstein correction needs a finite "
                 "continuum covariance trace. See "
-                "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
+                f"{_SCOPE_URL}"
             )
 
         if concrete_noise_parameters:

@@ -6,6 +6,7 @@ import jax
 from exponax import spectral
 from exponax.stepper.reaction import CahnHilliard
 
+from .._scope import _SCOPE_URL
 from .._warnings import NoiseRegularityWarning, _warn_at_caller
 from ..noise import Spectrum, _resolve_spectrum
 from ..symmetry import Parity
@@ -77,7 +78,7 @@ class StochasticCahnHilliard(_TaylorStepper, CahnHilliard):
                 "StochasticCahnHilliard requires 1–3 spatial dimensions. [not yet "
                 "validated] The conservative fourth-order model was validated only on "
                 "grids of dimension one through three. See "
-                "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
+                f"{_SCOPE_URL}"
             )
         concrete = _validate_noise_parameters(
             (

@@ -33,7 +33,7 @@
 
 **New in 0.6.0 (unreleased):** reaction system, Gray–Scott, Fisher–KPP, Brusselator, scalar Lie and multiplicative Euler–Maruyama.
 
-## Supported combinations and why
+## Supported combinations and why {#supported-combinations-and-why}
 
 ??? info "Scope register"
 
@@ -111,5 +111,5 @@
     | Bounded steppers | Multiplicative noise keyword | not yet validated | The bounded transforms have no validated pointwise multiplicative forcing or replay. | [#174](https://github.com/GVourvachakis/exponax-spde/issues/174) |
     | StochasticReactionDiffusion | Milstein keyword | not yet validated | The generic Milstein correction and parity are deferred to #174 PR-3. | [#174](https://github.com/GVourvachakis/exponax-spde/issues/174) |
     | Non-Allen–Cahn steppers | Taming keyword | reaction-specific | Only taming of the Allen–Cahn cubic is validated. | [#77](https://github.com/GVourvachakis/exponax-spde/issues/77) |
-    | Diffusion and advection–diffusion | Per-axis diffusivity | structural | The stochastic heat symbol uses one diffusivity shared by all spatial axes. | [#8](https://github.com/GVourvachakis/exponax-spde/issues/8) |
+    | Diffusion and advection–diffusion | Per-axis diffusivity | not yet validated | The stochastic convolution has been validated only for an isotropic symbol. | [#8](https://github.com/GVourvachakis/exponax-spde/issues/8) |
     | mlmc | Positive target RMSE whose variance budget is not representable | structural | The variance budget must be positive and representable in floating point. | [#137](https://github.com/GVourvachakis/exponax-spde/issues/137) |

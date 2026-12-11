@@ -1,6 +1,7 @@
 """Every registered guard must preserve its reason, kind and documentation link."""
 
 from functools import partial
+from pathlib import Path
 from types import SimpleNamespace
 
 import exponax as ex
@@ -14,11 +15,11 @@ from exponax_spde import bounded
 from exponax_spde._adaptive import _output_ticks, _validate_stepper
 from exponax_spde._diagnostics import _validate_richardson_pair
 from exponax_spde._mlmc import _allocation
+from exponax_spde._scope import _SCOPE_URL
 from exponax_spde.experimental import mlmc, wrap_additive
 from exponax_spde.noise import Conservative, Matern, Modes
 from validation.scope_register import SCOPE_REGISTER
 
-LINK = "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
 GEOMETRY = (1, 2 * np.pi, 8, 0.01)
 
 
@@ -244,6 +245,16 @@ IMPLICIT = {
 }
 
 
+def test_scope_url_points_to_capabilities_heading():
+    docs = Path(__file__).resolve().parents[1] / "docs"
+    page, anchor = _SCOPE_URL.split("#", 1)
+    assert page == "https://gvourvachakis.github.io/exponax-spde/capabilities/"
+    headings = (docs / "capabilities.md").read_text().splitlines()
+    assert any(
+        line.startswith("## ") and line.endswith(f" {{#{anchor}}}") for line in headings
+    )
+
+
 def test_scope_register_has_one_probe_per_row():
     ids = {row[0] for row in SCOPE_REGISTER}
     assert len(ids) == len(SCOPE_REGISTER)
@@ -268,4 +279,4 @@ def test_registered_rejection(row, monkeypatch):
     with pytest.raises((ValueError, TypeError, NotImplementedError)) as caught:
         probe()
     assert f"[{kind}] {reason}" in str(caught.value)
-    assert LINK in str(caught.value)
+    assert _SCOPE_URL in str(caught.value)

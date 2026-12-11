@@ -9,6 +9,8 @@ import jax as _jax
 import jax.numpy as _jnp
 from jaxtyping import Array
 
+from ._scope import _SCOPE_URL
+
 __all__ = ["Matern", "Band", "Conservative", "Modes", "Spectrum"]
 
 
@@ -100,7 +102,7 @@ class Conservative(_eqx.Module):
                 "Conservative requires a Matern or Band spectrum. [structural] The "
                 "conservative spectrum is defined here by applying one gradient-power "
                 "factor to Matérn or Band. See "
-                "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
+                f"{_SCOPE_URL}"
             )
         self.inner = inner
 
@@ -216,7 +218,7 @@ class Modes(_eqx.Module):
                 "Directional modes alias to the same mode on this grid. [structural] "
                 "Each stored Fourier mode must have exactly one unambiguous supplied "
                 "power. See "
-                "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
+                f"{_SCOPE_URL}"
             )
         coordinates = tuple(_jnp.asarray(axis) for axis in zip(*positions, strict=True))
         values = _jnp.asarray(self.weights, dtype=k_squared.dtype)[_jnp.asarray(owners)]
@@ -240,7 +242,7 @@ def _resolve_spectrum(
         raise ValueError(
             "noise_alpha must stay at its default with noise_spectrum. [structural] "
             "Use one parameterisation so that covariance has a single source. See "
-            "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
+            f"{_SCOPE_URL}"
         )
     if not isinstance(spectrum, (Matern, Band, Conservative, Modes)):
         raise TypeError("noise_spectrum must be a Matern, Band, Conservative or Modes.")

@@ -11,6 +11,8 @@ import jax.numpy as jnp
 import numpy as np
 from exponax import fft, ifft
 
+from ._scope import _SCOPE_URL
+
 
 class MLMCResult(NamedTuple):
     """Estimate, uncertainty and allocation, with tuples ordered by level."""
@@ -141,7 +143,7 @@ def _allocation(variance, cost, budget, batch, max_paths):
         raise ValueError(
             "MLMC allocation exceeds max_paths [structural] The requested tolerance "
             "exceeds the configured sampling budget. See "
-            "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
+            f"{_SCOPE_URL}"
         )
     return tuple(map(int, counts))
 
@@ -252,7 +254,7 @@ def mlmc(
             "target_rmse gives an unrepresentable variance budget [structural] "
             "The variance budget must be positive and representable in floating "
             "point. See "
-            "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
+            f"{_SCOPE_URL}"
         )
     pilot_key, choice_key, estimate_key = _stage_keys(key)
 
@@ -262,7 +264,7 @@ def mlmc(
             raise ValueError(
                 "too many time steps at this level [structural] The level would "
                 "exceed the integer step-index range of the rollout. See "
-                "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
+                f"{_SCOPE_URL}"
             )
         steps = base_steps << level
         dt = h0 / 2**level
@@ -303,7 +305,7 @@ def mlmc(
                 "MLMC weak-tail budget unresolved through level nine [not yet "
                 "validated] The automatic pilot only validates the bias budget "
                 "through level nine. See "
-                "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
+                f"{_SCOPE_URL}"
             )
     else:
         last = finest_level
@@ -313,7 +315,7 @@ def mlmc(
                 "MLMC weak-tail budget unresolved at finest_level [not yet validated] "
                 "The measured weak tail does not validate the requested bias budget "
                 "at the chosen finest level. See "
-                "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
+                f"{_SCOPE_URL}"
             )
 
     if coarsest_level is None:

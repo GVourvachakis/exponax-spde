@@ -5,6 +5,8 @@ from typing import Literal as _Literal
 import jax.numpy as _jnp
 from jaxtyping import Array
 
+from ._scope import _SCOPE_URL
+
 __all__ = ["extend", "restrict", "project", "Parity"]
 Parity = _Literal["even", "odd"]
 
@@ -85,7 +87,7 @@ def restrict(u_full: Array, parity: Parity) -> Array:
             "Expected a channel-first periodic grid of positive even sizes. "
             "[structural] The reflected half grid includes endpoint pairs from an "
             "even periodic extension. See "
-            "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
+            f"{_SCOPE_URL}"
         )
     slices = (slice(None), *(slice(0, n // 2 + 1) for n in u_full.shape[1:]))
     u_half = u_full[slices]

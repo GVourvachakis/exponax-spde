@@ -11,6 +11,7 @@ from jax.scipy.fft import dctn, idctn
 from jaxtyping import Array
 
 from ._increments import _validate_increment
+from ._scope import _SCOPE_URL
 from ._warnings import NoiseRegularityWarning, _warn_at_caller
 from .noise import Modes, Spectrum, _resolve_spectrum
 from .stepper._base import _coarsen_additive, _validate_noise_parameters, phi1
@@ -130,7 +131,7 @@ def _mode_weights(spectrum, k_squared, low_index, num_points):
             "Directional Modes require a periodic grid. [structural] Directional "
             "periodic pairs are not the sine or cosine eigenbasis of these "
             "boundaries. See "
-            "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
+            f"{_SCOPE_URL}"
         )
     d = k_squared.ndim - 1
     if len(spectrum.indices[0]) != d:
@@ -209,7 +210,7 @@ class _BoundedStepper(eqx.Module):
                 "Bounded steppers require 1–3 spatial dimensions. [not yet validated] "
                 "The cell-centred sine and cosine models were validated only in one "
                 "through three dimensions. See "
-                "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
+                f"{_SCOPE_URL}"
             )
         if not isinstance(m, int) or m < 1:
             raise ValueError("num_points must be a positive integer.")
@@ -642,7 +643,7 @@ class StochasticSwiftHohenberg(_BoundedStepper):
                 "Dirichlet Swift–Hohenberg requires a concrete odd polynomial. "
                 "[reaction-specific] The odd extension representing Dirichlet "
                 "conditions is preserved only by a concrete odd polynomial. See "
-                "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
+                f"{_SCOPE_URL}"
             )
         self.reactivity, self.critical_number = reactivity, critical_number
         self.polynomial_coefficients = tuple(polynomial_coefficients)

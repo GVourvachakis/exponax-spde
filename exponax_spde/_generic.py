@@ -11,6 +11,7 @@ from exponax.stepper.generic import GeneralLinearStepper, GeneralPolynomialStepp
 from jaxtyping import Array, PRNGKeyArray
 
 from ._increments import _validate_increment
+from ._scope import _SCOPE_URL
 from .noise import Spectrum, _resolve_spectrum
 from .stepper._base import _coarsen_additive, phi1
 
@@ -27,7 +28,7 @@ def _check_symbol(symbol, n):
             "linear_symbol must be Hermitian on the stored DC and Nyquist planes. Use "
             "an odd grid for odd derivatives. [mathematical] The Fourier conjugacy "
             "constraints are required for a real-valued field. See "
-            "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
+            f"{_SCOPE_URL}"
         )
 
 
@@ -70,14 +71,14 @@ class StochasticGenericStepper(eqx.Module):
                 "GeneralPolynomialStepper. [not yet validated] The wrapper has only "
                 "been validated with the stock linear and polynomial coefficient "
                 "conventions. See "
-                "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
+                f"{_SCOPE_URL}"
             )
         if stepper.num_channels != 1:
             raise ValueError(
                 "stepper must have one channel. [not yet validated] The generic "
                 "wrapper implements scalar forcing rather than cross-channel "
                 "covariance. See "
-                "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
+                f"{_SCOPE_URL}"
             )
         if not np.isfinite(sigma) or sigma < 0:
             raise ValueError("sigma must be finite and non-negative.")
@@ -130,7 +131,7 @@ class StochasticGenericStepper(eqx.Module):
                     "linear_symbol does not match the stepper's coefficients. "
                     "[structural] The additive convolution must use the same "
                     "generator as the deterministic stepper. See "
-                    "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
+                    f"{_SCOPE_URL}"
                 )
             symbol = jnp.asarray(supplied, dtype=dtype)
 

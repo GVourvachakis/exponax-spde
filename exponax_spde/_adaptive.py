@@ -9,6 +9,7 @@ import jax.numpy as jnp
 import numpy as np
 from exponax import etdrk, fft, ifft, spectral
 
+from ._scope import _SCOPE_URL
 from .noise import Matern
 from .stepper import StochasticAllenCahn, phi1
 
@@ -185,7 +186,7 @@ def _validate_stepper(stepper):
             "adaptive_rollout requires periodic scalar StochasticAllenCahn [not yet "
             "validated] Direct dyadic draws and the backstop were validated only for "
             "the scalar Allen–Cahn model. See "
-            "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
+            f"{_SCOPE_URL}"
         )
     for option, valid in (
         ("scheme (ETDRK required)", stepper.scheme == "etdrk"),
@@ -212,7 +213,7 @@ def _validate_stepper(stepper):
                 f"Unsupported adaptive_rollout {option}"
                 " [not yet validated] The controller, direct draws and backstop were "
                 "validated only for this ETDRK1 combination. See "
-                "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
+                f"{_SCOPE_URL}"
             )
 
 
@@ -227,7 +228,7 @@ def _output_ticks(t_out, h_max, levels):
         raise ValueError(
             "levels must be a positive integer within the tick range [structural] "
             "Step sizes are represented on a 32-bit integer tick grid. See "
-            "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
+            f"{_SCOPE_URL}"
         )
     try:
         times = np.asarray(t_out, dtype=float)
@@ -236,7 +237,7 @@ def _output_ticks(t_out, h_max, levels):
             "t_out must be a static sequence of output times [structural] The "
             "output-time schedule is converted to static ticks before the compiled "
             "loop. See "
-            "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
+            f"{_SCOPE_URL}"
         ) from exc
     if times.ndim != 1 or times.size == 0 or not np.isfinite(times).all():
         raise ValueError("t_out must be a non-empty, finite 1-D sequence")
@@ -251,14 +252,14 @@ def _output_ticks(t_out, h_max, levels):
             "t_out must contain increasing positive multiples of h_max [structural] "
             "The solver must reach every requested output time using an integer tick "
             "schedule. See "
-            "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
+            f"{_SCOPE_URL}"
         )
     scale = 2 ** (levels - 1)
     if rounded[-1] * scale > np.iinfo(np.int32).max or h_max / scale == 0:
         raise ValueError(
             "t_out and levels exceed the dyadic tick range [structural] The finest "
             "width must remain nonzero and the final tick must fit in int32. See "
-            "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
+            f"{_SCOPE_URL}"
         )
     return jnp.asarray(rounded * scale, dtype=jnp.int32), levels
 

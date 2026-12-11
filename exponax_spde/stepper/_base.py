@@ -11,6 +11,7 @@ from exponax import BaseStepper, fft, ifft, spectral
 from jaxtyping import Array, Complex, Float, PRNGKeyArray
 
 from .._increments import _validate_increment
+from .._scope import _SCOPE_URL
 from .._warnings import NoiseRegularityWarning, TamingOrderWarning, _warn_at_caller
 from ..noise import Conservative, Matern, Modes, Spectrum
 from ..symmetry import Parity, project
@@ -159,7 +160,7 @@ class _BaseStochasticStepper(BaseStepper):
                     "noise_symmetry requires additive noise. [not yet validated] No "
                     "reflected multiplicative covariance and replay path has been "
                     "validated. See "
-                    "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
+                    f"{_SCOPE_URL}"
                 )
             if (
                 isinstance(self.noise_spectrum, Modes)
@@ -169,7 +170,7 @@ class _BaseStochasticStepper(BaseStepper):
                     "Directional Modes are not compatible with reflection. "
                     "[structural] A directional pair is not generally invariant under "
                     "the independent axis reflections. See "
-                    "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
+                    f"{_SCOPE_URL}"
                 )
             if noise_symmetry not in self._noise_parities:
                 raise ValueError(
@@ -177,7 +178,7 @@ class _BaseStochasticStepper(BaseStepper):
                     f" noise_symmetry={noise_symmetry!r}."
                     " [structural] The stepper only advertises parities its drift can "
                     "preserve. See "
-                    "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
+                    f"{_SCOPE_URL}"
                 )
         self.noise_symmetry = noise_symmetry
         self.mean_noise = mean_noise
@@ -188,7 +189,7 @@ class _BaseStochasticStepper(BaseStepper):
                 "Complex symbols support additive noise only. [not yet validated] "
                 "Complex-symbol Wiener products and temporal coupling have not been "
                 "validated. See "
-                "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
+                f"{_SCOPE_URL}"
             )
         self._propagator = jnp.exp(dt * self._linear_symbol)
         dx_d = (domain_extent / num_points) ** num_spatial_dims
@@ -262,7 +263,7 @@ class _BaseStochasticStepper(BaseStepper):
             "Use stepper(u, key=key) or stepper.step_fourier(u_hat, key=key)."
             " [structural] A stochastic step requires a key or a supplied increment. "
             "See "
-            "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
+            f"{_SCOPE_URL}"
         )
 
     def __call__(

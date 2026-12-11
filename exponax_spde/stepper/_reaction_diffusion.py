@@ -10,6 +10,7 @@ from exponax import fft, ifft, spectral
 from exponax.nonlin_fun import BaseNonlinearFun, ZeroNonlinearFun
 
 from .._increments import _validate_increment
+from .._scope import _SCOPE_URL
 from .._warnings import NoiseRegularityWarning, _warn_at_caller
 from ..noise import Matern, Spectrum, _resolve_spectrum
 from ._base import _validate_noise_parameters, _warn_for_rough_noise
@@ -132,14 +133,14 @@ class StochasticReactionDiffusion(_TaylorStepper):
                     f"{scheme} requires additive noise."
                     " [structural] These stages use additive convolution and do not "
                     "implement a multiplicative split or Taylor correction. See "
-                    "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
+                    f"{_SCOPE_URL}"
                 )
             if order != 1:
                 raise ValueError(
                     "Multiplicative Euler–Maruyama requires order=1. [not yet "
                     "validated] Generic multiplicative parity above order one is "
                     "deferred to #174 PR-3. See "
-                    "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
+                    f"{_SCOPE_URL}"
                 )
         if scheme == "etdrk_taylor":
             _validate_taylor(order, noise_symmetry)
@@ -147,14 +148,14 @@ class StochasticReactionDiffusion(_TaylorStepper):
             raise ValueError(
                 "Use order=1–4 for ETDRK or leave order=1 for EWP. [structural] The "
                 "additive Wagner–Platen formulas have fixed stages. See "
-                "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
+                f"{_SCOPE_URL}"
             )
         if noise_symmetry is not None or boundary not in (None, "periodic"):
             raise ValueError(
                 "Use a periodic boundary and noise_symmetry=None. [not yet validated] "
                 "Generic scalar forcing has only been validated on unreflected "
                 "periodic grids. See "
-                "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
+                f"{_SCOPE_URL}"
             )
         d, n = num_spatial_dims, num_points
         if scheme == "lie":
@@ -162,42 +163,42 @@ class StochasticReactionDiffusion(_TaylorStepper):
                 raise ValueError(
                     "Lie splitting requires order=1. [structural] Lie composes one "
                     "reaction flow with one exact diffusion step. See "
-                    "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
+                    f"{_SCOPE_URL}"
                 )
             if d not in (1, 2):
                 raise ValueError(
                     "Lie splitting supports only one or two dimensions. [not yet "
                     "validated] Only one- and two-dimensional generic Lie parity "
                     "fixtures are validated. See "
-                    "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
+                    f"{_SCOPE_URL}"
                 )
             if reaction is not None or not callable(reaction_flow):
                 raise ValueError(
                     "Lie splitting requires reaction_flow and no reaction drift. "
                     "[reaction-specific] The supplied flow must advance the entire "
                     "pointwise reaction without an additional reaction drift. See "
-                    "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
+                    f"{_SCOPE_URL}"
                 )
             if first_order_coefficient != 0:
                 raise ValueError(
                     "Lie splitting requires first_order_coefficient=0. [structural] "
                     "The diffusion-only substep must not count any reaction twice. "
                     "See "
-                    "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
+                    f"{_SCOPE_URL}"
                 )
             if dealiasing_fraction is not None:
                 raise ValueError(
                     "Lie splitting requires dealiasing_fraction=None. [structural] "
                     "The reaction substep is a collocation flow rather than a "
                     "projected reaction integrator. See "
-                    "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
+                    f"{_SCOPE_URL}"
                 )
         else:
             if reaction_flow is not None:
                 raise ValueError(
                     "reaction_flow requires scheme='lie'. [structural] ETDRK and "
                     "Wagner–Platen use the reaction drift rather than its flow. See "
-                    "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
+                    f"{_SCOPE_URL}"
                 )
             if not callable(reaction):
                 raise ValueError("reaction must be a pure elementwise JAX callable.")

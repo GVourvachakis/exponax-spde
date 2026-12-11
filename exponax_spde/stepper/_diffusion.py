@@ -4,6 +4,7 @@ import jax
 import jax.numpy as jnp
 from exponax.stepper import Diffusion
 
+from .._scope import _SCOPE_URL
 from ..noise import Spectrum, _resolve_spectrum
 from ..symmetry import Parity
 from ._base import (
@@ -24,9 +25,10 @@ def _isotropic_diffusivity(diffusivity, num_spatial_dims):
         )
     ):
         raise ValueError(
-            "diffusivity must be a positive scalar. [structural] The stochastic "
-            "heat symbol uses one diffusivity shared by all spatial axes. See "
-            "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
+            "diffusivity must be a positive scalar. [not yet validated] "
+            "The stochastic convolution has been validated only for an "
+            "isotropic symbol. See "
+            f"{_SCOPE_URL}"
         )
 
     # Upstream accepts a Python float or an array of per-axis diffusivities.
@@ -49,7 +51,8 @@ class StochasticDiffusion(_BaseStochasticStepper, Diffusion):
     diverges. `mean_noise=True` forces DC. Disable it to preserve the mean.
 
     Restrictions
-    The heat symbol shares one diffusivity across all spatial axes.
+    Upstream accepts per-axis diffusivities, but the stochastic convolution
+    has been validated only for an isotropic symbol.
 
     See exponax's drift API at
     [exponax API](https://fkoehler.site/exponax/api/stepper/linear/diffusion/) and
