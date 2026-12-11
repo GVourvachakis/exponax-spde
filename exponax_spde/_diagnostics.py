@@ -78,6 +78,10 @@ def stochastic_structure_factor(
 
     Returns:
         Callable taking the initial field and key and returning spectral power.
+
+    Restrictions
+    The periodic Fourier estimator does not implement a bounded sine or cosine structure
+    factor.
     """
     _validate_batch_size(batch_size)
     if num_steps < 1 or num_samples < 1:
@@ -87,7 +91,10 @@ def stochastic_structure_factor(
 
     if getattr(stepper, "boundary", None) is not None:
         raise ValueError(
-            "The periodic structure factor is unavailable for bounded steppers."
+            "The periodic structure factor is unavailable for bounded steppers. "
+            "[structural] The structure factor uses a periodic Fourier basis rather "
+            "than bounded eigenmodes. See "
+            "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
         )
 
     burn_in = int(num_steps * burn_in_fraction)
@@ -136,15 +143,29 @@ def _validate_richardson_pair(coarse, fine):
     for name, stepper in (("coarse", coarse), ("fine", fine)):
         for method in methods:
             if not callable(getattr(stepper, method, None)):
-                raise ValueError(f"Coupled Richardson requires {name}.{method}().")
+                raise ValueError(
+                    f"Coupled Richardson requires {name}.{method}()."
+                    " [structural] The fine increments must be sampled, applied and "
+                    "coarsened on the same path. See "
+                    "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
+                )
         if getattr(stepper, "dt", None) is None:
-            raise ValueError(f"Coupled Richardson requires {name}.dt.")
+            raise ValueError(
+                f"Coupled Richardson requires {name}.dt."
+                " [structural] Both step widths are needed to verify the two-to-one "
+                "coupling. See "
+                "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
+            )
 
     traced_dt = any(isinstance(dt, jax.core.Tracer) for dt in (coarse.dt, fine.dt))
     if not traced_dt and not math.isclose(
         float(coarse.dt), 2.0 * float(fine.dt), rel_tol=1e-12
     ):
-        raise ValueError("Coupled Richardson requires coarse dt == 2 × fine dt.")
+        raise ValueError(
+            "Coupled Richardson requires coarse dt == 2 × fine dt. [structural] The "
+            "extrapolator couples exactly two fine steps to each coarse step. See "
+            "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
+        )
 
     for name in (
         "num_spatial_dims",
@@ -165,14 +186,29 @@ def _validate_richardson_pair(coarse, fine):
         ):
             continue
         if a != b:
-            raise ValueError(f"Coupled Richardson requires matching {name}.")
+            raise ValueError(
+                f"Coupled Richardson requires matching {name}."
+                " [structural] A shared increment must describe the same grid, basis, "
+                "scheme and forcing on both levels. See "
+                "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
+            )
 
     for name in ("boundary", "noise_basis"):
         if getattr(coarse, name, None) != getattr(fine, name, None):
-            raise ValueError(f"Coupled Richardson requires matching {name}.")
+            raise ValueError(
+                f"Coupled Richardson requires matching {name}."
+                " [structural] A shared increment must describe the same grid, basis, "
+                "scheme and forcing on both levels. See "
+                "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
+            )
 
     if getattr(coarse, "noise_symmetry", None) != getattr(fine, "noise_symmetry", None):
-        raise ValueError("Coupled Richardson requires matching noise_symmetry.")
+        raise ValueError(
+            "Coupled Richardson requires matching noise_symmetry. [structural] The "
+            "fine and coarse steps must represent the same reflected Wiener process. "
+            "See "
+            "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
+        )
 
     a, b = (getattr(stepper, "noise_spectrum", None) for stepper in (coarse, fine))
     if a is not None and b is not None:
@@ -180,7 +216,11 @@ def _validate_richardson_pair(coarse, fine):
             isinstance(leaf, jax.core.Tracer) for leaf in jax.tree.leaves((a, b))
         )
         if not traced and not eqx.tree_equal(a, b):
-            raise ValueError("Coupled Richardson requires matching noise_spectrum.")
+            raise ValueError(
+                "Coupled Richardson requires matching noise_spectrum. [structural] "
+                "The fine and coarse steps must have the same forcing covariance. See "
+                "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
+            )
 
 
 def richardson_weak_extrapolation(
@@ -242,6 +282,10 @@ def richardson_weak_extrapolation(
 
     Returns:
         Dictionary of coarse, fine and extrapolated statistics and standard errors.
+
+    Restrictions
+    A common path requires the increment protocol, a two-to-one step-width ratio and
+    compatible grid, scheme and noise on both levels.
     """
     _validate_batch_size(batch_size)
     if num_samples < 2:

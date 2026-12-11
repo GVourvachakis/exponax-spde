@@ -23,7 +23,11 @@ def _isotropic_diffusivity(diffusivity, num_spatial_dims):
             and not (0 < diffusivity < float("inf"))
         )
     ):
-        raise ValueError("diffusivity must be a positive scalar.")
+        raise ValueError(
+            "diffusivity must be a positive scalar. [structural] The stochastic "
+            "heat symbol uses one diffusivity shared by all spatial axes. See "
+            "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
+        )
 
     # Upstream accepts a Python float or an array of per-axis diffusivities.
     return (
@@ -43,6 +47,9 @@ class StochasticDiffusion(_BaseStochasticStepper, Diffusion):
     `noise_alpha` gives `q_k = (1+|k|²)^(-alpha)`. Nonzero forcing
     with alpha ≤ d/2−1 warns in d ≥ 2 because the continuum point variance
     diverges. `mean_noise=True` forces DC. Disable it to preserve the mean.
+
+    Restrictions
+    The heat symbol shares one diffusivity across all spatial axes.
 
     See exponax's drift API at
     [exponax API](https://fkoehler.site/exponax/api/stepper/linear/diffusion/) and

@@ -41,6 +41,10 @@ class StochasticSwiftHohenberg(_TaylorStepper, SwiftHohenberg):
             supplied.
         noise_symmetry: Even reflection, or odd reflection with an odd polynomial.
         mean_noise: Whether to force the constant mode when it exists.
+
+    Restrictions
+    The fourth-order model covers dimensions one through three. Odd reflection or
+    Dirichlet boundaries require a concrete odd polynomial to preserve the odd subspace.
     """
 
     _noise_parities = ("even", "odd")
@@ -69,15 +73,21 @@ class StochasticSwiftHohenberg(_TaylorStepper, SwiftHohenberg):
         self._set_taylor_scheme(scheme, order, noise_symmetry)
         if num_spatial_dims not in (1, 2, 3):
             raise ValueError(
-                "StochasticSwiftHohenberg requires 1–3 spatial dimensions."
+                "StochasticSwiftHohenberg requires 1–3 spatial dimensions. [not yet "
+                "validated] The fourth-order Swift–Hohenberg model was validated only "
+                "on grids of dimension one through three. See "
+                "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
             )
         if noise_symmetry == "odd" and any(
             isinstance(c, jax.core.Tracer) or c != 0
             for c in polynomial_coefficients[::2]
         ):
             raise ValueError(
-                "Odd noise_symmetry in Swift–Hohenberg requires a polynomial "
-                "with only odd powers and concrete even-power coefficients."
+                "Odd noise_symmetry in Swift–Hohenberg requires a polynomial with "
+                "only odd powers and concrete even-power coefficients. "
+                "[reaction-specific] Only an odd polynomial preserves the odd "
+                "subspace and its coefficients must be known to verify this. See "
+                "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
             )
         concrete = _validate_noise_parameters(
             (("sigma", sigma), ("noise_alpha", noise_alpha))

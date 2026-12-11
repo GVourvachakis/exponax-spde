@@ -138,7 +138,11 @@ def _allocation(variance, cost, budget, batch, max_paths):
     )
     counts = np.maximum(counts, ((2 + batch - 1) // batch) * batch)
     if not np.all(np.isfinite(counts) & (counts <= max_paths)):
-        raise ValueError("MLMC allocation exceeds max_paths")
+        raise ValueError(
+            "MLMC allocation exceeds max_paths [structural] The requested tolerance "
+            "exceeds the configured sampling budget. See "
+            "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
+        )
     return tuple(map(int, counts))
 
 
@@ -218,6 +222,10 @@ def mlmc(
     Raises:
         ValueError: Invalid inputs, an unresolved bias budget, a non-finite
             payoff, or an allocation greater than max_paths.
+
+    Restrictions
+    The rollout uses bounded integer step indices, a configured path budget, and a weak-
+    tail check at the selected finest level or through automatic level nine.
     """
     t_final, h0, target_rmse = map(float, (t_final, h0, target_rmse))
     if not all(isfinite(x) and x > 0 for x in (t_final, h0, target_rmse)):
@@ -240,13 +248,22 @@ def mlmc(
     half_target = target_rmse / 2
     budget = half_target * half_target
     if not isfinite(budget) or budget <= 0:
-        raise ValueError("target_rmse gives an unrepresentable variance budget")
+        raise ValueError(
+            "target_rmse gives an unrepresentable variance budget [structural] "
+            "The variance budget must be positive and representable in floating "
+            "point. See "
+            "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
+        )
     pilot_key, choice_key, estimate_key = _stage_keys(key)
 
     @cache
     def kernel(level, paired):
         if level >= 31 or base_steps << level >= 2**31:
-            raise ValueError("too many time steps at this level")
+            raise ValueError(
+                "too many time steps at this level [structural] The level would "
+                "exceed the integer step-index range of the rollout. See "
+                "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
+            )
         steps = base_steps << level
         dt = h0 / 2**level
         return _kernel(make_stepper, sample_initial, payoff, dt, steps, paired)
@@ -282,12 +299,22 @@ def mlmc(
             if bias <= target_rmse / 2:
                 break
         else:
-            raise ValueError("MLMC weak-tail budget unresolved through level nine")
+            raise ValueError(
+                "MLMC weak-tail budget unresolved through level nine [not yet "
+                "validated] The automatic pilot only validates the bias budget "
+                "through level nine. See "
+                "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
+            )
     else:
         last = finest_level
         bias = weak_bound(last)
         if bias > target_rmse / 2:
-            raise ValueError("MLMC weak-tail budget unresolved at finest_level")
+            raise ValueError(
+                "MLMC weak-tail budget unresolved at finest_level [not yet validated] "
+                "The measured weak tail does not validate the requested bias budget "
+                "at the chosen finest level. See "
+                "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
+            )
 
     if coarsest_level is None:
         singles = [

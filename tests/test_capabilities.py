@@ -46,6 +46,11 @@ def test_stepper_feature(cls, d, feature):
         )
         if cls in TAYLOR and feature in ("Lie", "Strang"):
             match = "scheme must be"
+        if cls is spde.StochasticReactionDiffusion:
+            if feature == "Multiplicative Wagner–Platen":
+                match = "requires additive noise"
+            elif feature == "ERKM 1.5":
+                match = "scheme must be"
         with pytest.raises((TypeError, ValueError), match=match):
             cls(d, 2 * np.pi, n, 0.002, **options)
         return

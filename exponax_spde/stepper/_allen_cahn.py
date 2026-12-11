@@ -197,6 +197,13 @@ class StochasticAllenCahn(_TaylorStepper):
     ([Hutzenthaler, Jentzen & Kloeden](https://doi.org/10.1098/rspa.2010.0348)).
     [Funaki (1995)](https://doi.org/10.1007/BF01213390) studies stochastic
     phase separation.
+
+    Restrictions
+    Lie and Strang require the untamed cubic and the exact additive convolution. Taylor
+    corrections use untamed additive forcing. Wagner–Platen and ERKM 1.5 have fixed
+    multiplicative cubic stages, without reflection, taming or Milstein. The trace
+    option belongs to Wagner–Platen. Milstein needs known trace-class decay for a finite
+    correction. Norm taming is validated only for unreflected additive ETDRK1.
     """
 
     # ── Scalar hyperparameters ─────────────────────────────────────────
@@ -237,7 +244,11 @@ class StochasticAllenCahn(_TaylorStepper):
         taming: Literal["pointwise", "norm"] = "pointwise",
     ) -> None:
         if ewp_trace is not None and scheme != "ewp":
-            raise ValueError("ewp_trace is available only with scheme='ewp'.")
+            raise ValueError(
+                "ewp_trace is available only with scheme='ewp'. [structural] Only "
+                "Wagner–Platen uses this trace stage. See "
+                "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
+            )
         if ewp_trace not in (None, "exact", "increment"):
             raise ValueError("ewp_trace must be 'exact' or 'increment'.")
         self._increment_trace = ewp_trace == "increment"
@@ -259,33 +270,72 @@ class StochasticAllenCahn(_TaylorStepper):
             or use_milstein
         ):
             raise ValueError(
-                "taming='norm' requires taming enabled and unreflected additive ETDRK1."
+                "taming='norm' requires taming enabled and unreflected additive "
+                "ETDRK1. [not yet validated] The norm-tamed cubic was validated only "
+                "for unreflected additive ETDRK1 with taming enabled. See "
+                "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
             )
         if scheme == "etdrk_taylor":
             _validate_taylor(order, noise_symmetry)
             if noise_type != "additive" or use_milstein or use_taming:
-                raise ValueError("etdrk_taylor requires additive noise and no taming.")
+                raise ValueError(
+                    "etdrk_taylor requires additive noise and no taming. [structural] "
+                    "The Taylor corrections use the additive convolution and "
+                    "derivatives of the untamed drift. See "
+                    "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
+                )
         if scheme in ("ewp", "erkm15"):
             if noise_type != "multiplicative" or use_taming or use_milstein:
                 raise ValueError(
-                    f"{scheme} requires multiplicative noise "
-                    "without taming or Milstein."
+                    f"{scheme} requires multiplicative noise"
+                    " without taming or Milstein."
+                    " [reaction-specific] These stages use the untamed Allen–Cahn "
+                    "cubic and their own multiplicative noise terms. See "
+                    "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
                 )
             if noise_symmetry is not None:
-                raise ValueError(f"{scheme} requires noise_symmetry=None.")
+                raise ValueError(
+                    f"{scheme} requires noise_symmetry=None."
+                    " [not yet validated] The multiplicative higher-stage noise has "
+                    "only been validated without reflection. See "
+                    "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
+                )
             if order != 1:
                 raise ValueError(
-                    f"{scheme} has fixed stages and requires order=1."
+                    (
+                        f"{scheme} has fixed stages and requires order=1."
+                        " [structural] The number and form of the stages are part of "
+                        "the scheme. See "
+                        "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
+                    )
                     if scheme == "erkm15"
-                    else "ewp has fixed Wagner–Platen stages and requires order=1."
+                    else (
+                        "ewp has fixed Wagner–Platen stages and requires order=1. "
+                        "[structural] The number and form of the stages are part of "
+                        "the scheme. See "
+                        "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
+                    )
                 )
         if scheme in ("lie", "strang"):
             if noise_type != "additive" or use_milstein:
-                raise ValueError("Splitting requires additive noise without Milstein.")
+                raise ValueError(
+                    "Splitting requires additive noise without Milstein. [structural] "
+                    "The split uses an exact additive convolution and has no exact "
+                    "multiplicative linear substep. See "
+                    "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
+                )
             if order != 1:
-                raise ValueError("Splitting requires order=1.")
+                raise ValueError(
+                    "Splitting requires order=1. [structural] These compositions have "
+                    "fixed substeps and no ETDRK stage order to select. See "
+                    "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
+                )
             if use_taming:
-                raise ValueError("Splitting requires use_taming=False or None.")
+                raise ValueError(
+                    "Splitting requires use_taming=False or None. [reaction-specific] "
+                    "The exact reaction flow is for the untamed Allen–Cahn cubic. See "
+                    "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
+                )
         if order not in (1, 2, 3, 4):
             raise ValueError("order must be one of 1, 2, 3 or 4.")
 
@@ -298,12 +348,19 @@ class StochasticAllenCahn(_TaylorStepper):
         spectrum = _resolve_spectrum(noise_alpha, noise_spectrum)
         decay = spectrum.decay_exponent
         if use_milstein and isinstance(decay, jax.core.Tracer):
-            raise ValueError("Milstein requires a concrete spectral decay exponent.")
+            raise ValueError(
+                "Milstein requires a concrete spectral decay exponent. [structural] "
+                "The trace-class spectral condition must be checked at construction. "
+                "See "
+                "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
+            )
         if use_milstein and decay <= num_spatial_dims:
             raise ValueError(
                 "Milstein requires trace-class noise (decay exponent > "
-                "num_spatial_dims). "
-                "See #8 for other noise regularity conditions."
+                "num_spatial_dims). See #8 for other noise regularity conditions. "
+                "[mathematical] The pointwise Milstein correction needs a finite "
+                "continuum covariance trace. See "
+                "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
             )
 
         if concrete_noise_parameters:

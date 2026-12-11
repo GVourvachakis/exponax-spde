@@ -75,11 +75,17 @@ def restrict(u_full: Array, parity: Parity) -> Array:
 
     Returns:
         Channel-first half-grid field.
+
+    Restrictions
+    The reflected half grid is defined using endpoint pairs of an even periodic grid.
     """
     sign = _sign(parity)
     if u_full.ndim < 2 or any(n < 2 or n % 2 for n in u_full.shape[1:]):
         raise ValueError(
-            "Expected a channel-first periodic grid of positive even sizes."
+            "Expected a channel-first periodic grid of positive even sizes. "
+            "[structural] The reflected half grid includes endpoint pairs from an "
+            "even periodic extension. See "
+            "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
         )
     slices = (slice(None), *(slice(0, n // 2 + 1) for n in u_full.shape[1:]))
     u_half = u_full[slices]

@@ -21,11 +21,18 @@ from ._joint_noise import (
 def _validate_taylor(order, noise_symmetry):
     if order not in (2, 3, 4):
         raise ValueError(
-            "etdrk_taylor requires order=2, 3 or 4. "
-            "An order-one drift retains a first-order deterministic error."
+            "etdrk_taylor requires order=2, 3 or 4. An order-one drift retains a "
+            "first-order deterministic error. [mathematical] A first-order "
+            "deterministic drift would still limit the combined order. See "
+            "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
         )
     if noise_symmetry is not None:
-        raise ValueError("etdrk_taylor requires noise_symmetry=None.")
+        raise ValueError(
+            "etdrk_taylor requires noise_symmetry=None. [not yet validated] The "
+            "Taylor covariance and trace corrections are validated only without "
+            "reflection. See "
+            "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
+        )
 
 
 class _TaylorCorrection(eqx.Module):
@@ -38,6 +45,11 @@ class _TaylorCorrection(eqx.Module):
 
 
 class _TaylorStepper(_BaseStochasticStepper):
+    """Restrictions
+
+    Taylor corrections need ETDRK2–4 and have not been validated with reflection.
+    """
+
     scheme: str = eqx.field(static=True)
     _taylor: _TaylorCorrection | None
 

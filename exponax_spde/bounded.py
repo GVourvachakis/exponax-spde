@@ -126,7 +126,12 @@ def _mode_weights(spectrum, k_squared, low_index, num_points):
     if not isinstance(spectrum, Modes):
         return spectrum(k_squared)
     if not spectrum.reflect:
-        raise ValueError("Directional Modes require a periodic grid.")
+        raise ValueError(
+            "Directional Modes require a periodic grid. [structural] Directional "
+            "periodic pairs are not the sine or cosine eigenbasis of these "
+            "boundaries. See "
+            "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
+        )
     d = k_squared.ndim - 1
     if len(spectrum.indices[0]) != d:
         raise ValueError("Modes index dimension must match the bounded grid.")
@@ -147,7 +152,13 @@ def _mode_weights(spectrum, k_squared, low_index, num_points):
 
 
 class _BoundedStepper(eqx.Module):
-    """Shared real-coefficient solver and exact additive OU increments."""
+    """Shared real-coefficient solver and exact additive OU increments.
+
+    Restrictions
+    The sine and cosine transforms cover dimensions one through three. Directional
+    periodic Modes and pointwise multiplicative forcing are not supported in these
+    bases.
+    """
 
     _parent: ClassVar[type[ex.BaseStepper]]
     _linear_order: ClassVar[int] = 2
@@ -194,7 +205,12 @@ class _BoundedStepper(eqx.Module):
         conservative=False,
     ):
         if d not in (1, 2, 3):
-            raise ValueError("Bounded steppers require 1–3 spatial dimensions.")
+            raise ValueError(
+                "Bounded steppers require 1–3 spatial dimensions. [not yet validated] "
+                "The cell-centred sine and cosine models were validated only in one "
+                "through three dimensions. See "
+                "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
+            )
         if not isinstance(m, int) or m < 1:
             raise ValueError("num_points must be a positive integer.")
         if boundary not in ("neumann", "dirichlet"):
@@ -341,6 +357,9 @@ class StochasticDiffusion(_BoundedStepper):
         num_circle_points (int): Number of quadrature points for the ETDRK contour
             integral.
         circle_radius (float): Radius of the ETDRK contour integral.
+
+    Restrictions
+    Periodic directional Modes and multiplicative noise have no bounded covariance path.
     """
 
     _parent = ex.stepper.Diffusion
@@ -416,6 +435,10 @@ class StochasticAllenCahn(_BoundedStepper):
         num_circle_points (int): Number of quadrature points for the ETDRK contour
             integral.
         circle_radius (float): Radius of the ETDRK contour integral.
+
+    Restrictions
+    The bounded sine/cosine implementation is additive-only and has no
+    multiplicative replay.
     """
 
     _parent = ex.stepper.reaction.AllenCahn
@@ -496,6 +519,9 @@ class StochasticCahnHilliard(_BoundedStepper):
         num_circle_points (int): Number of quadrature points for the ETDRK contour
             integral.
         circle_radius (float): Radius of the ETDRK contour integral.
+
+    Restrictions
+    Bounded forcing uses the sine or cosine eigenbasis and is additive-only.
     """
 
     _parent = ex.stepper.reaction.CahnHilliard
@@ -576,6 +602,9 @@ class StochasticSwiftHohenberg(_BoundedStepper):
         num_circle_points (int): Number of quadrature points for the ETDRK contour
             integral.
         circle_radius (float): Radius of the ETDRK contour integral.
+
+    Restrictions
+    Dirichlet needs a concrete odd polynomial to preserve the odd extension.
     """
 
     _parent = ex.stepper.reaction.SwiftHohenberg
@@ -610,7 +639,10 @@ class StochasticSwiftHohenberg(_BoundedStepper):
             for c in polynomial_coefficients[::2]
         ):
             raise ValueError(
-                "Dirichlet Swift–Hohenberg requires a concrete odd polynomial."
+                "Dirichlet Swift–Hohenberg requires a concrete odd polynomial. "
+                "[reaction-specific] The odd extension representing Dirichlet "
+                "conditions is preserved only by a concrete odd polynomial. See "
+                "https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why"
             )
         self.reactivity, self.critical_number = reactivity, critical_number
         self.polynomial_coefficients = tuple(polynomial_coefficients)

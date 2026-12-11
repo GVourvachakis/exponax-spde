@@ -30,6 +30,10 @@ class StochasticAdvectionDiffusion(_BaseStochasticStepper, AdvectionDiffusion):
     See [exponax API](https://fkoehler.site/exponax/api/stepper/linear/advection_diffusion/)
     and the complex-symbol section of the noise model.
 
+    Restrictions
+    The heat symbol uses scalar diffusivity. The complex-symbol forcing is
+    validated only with additive noise and without reflection.
+
     Args:
         num_spatial_dims: Number of spatial dimensions.
         domain_extent: Side length of the domain on every axis.
