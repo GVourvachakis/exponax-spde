@@ -45,7 +45,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.12", "3.14"]
+        python-version: ["3.12", "3.13"]
     env:
       JAX_ENABLE_X64: "1"
     steps:
@@ -54,11 +54,22 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - run: poetry install --extras test
+      - name: Restore and save JAX compilation cache
+        if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: .jax-compilation-cache
+          key: jax-ci-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('poetry.lock') }}-py${{ matrix.python-version }}
       - run: poetry run python -m pytest -m "not slow" -q
+        env:
+          JAX_COMPILATION_CACHE_DIR: .jax-compilation-cache
+          JAX_PERSISTENT_CACHE_MIN_COMPILE_TIME_SECS: "0.1"
 
-  # The coverage job owns the Python 3.13 matrix entry and the only OIDC grant.
+  # Python 3.14 supports branch coverage with sys.monitoring.
+  # https://coverage.readthedocs.io/en/7.17.5/config.html#run-core
+  # Keep the existing check names and the single Codecov OIDC grant.
   test-coverage:
-    name: test (3.13)
+    name: test (3.14)
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -69,9 +80,21 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup-poetry
         with:
-          python-version: "3.13"
+          python-version: "3.14"
       - run: poetry install --extras test
+      - name: Restore and save JAX compilation cache
+        if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: .jax-compilation-cache
+          key: jax-ci-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('poetry.lock') }}-py3.14-cov
       - run: poetry run python -m pytest -m "not slow" --cov --cov-report=xml --cov-report=term
+        env:
+          COVERAGE_CORE: sysmon
+          COVERAGE_DEBUG: sys
+          JAX_COMPILATION_CACHE_DIR: .jax-compilation-cache
+          JAX_PERSISTENT_CACHE_MIN_COMPILE_TIME_SECS: "0.1"
+      - run: poetry run coverage report --precision=3 | tail -n 1
       - uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           files: coverage.xml
@@ -79,6 +102,32 @@ jobs:
           flags: unit
           use_oidc: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
           fail_ci_if_error: ${{ github.event_name == 'push' }}
+
+  # Temporary same-head controls. Remove before keeping any experiment change.
+  coverage-timing-control:
+    if: github.event_name == 'pull_request' && github.head_ref == 'chore/ci-timing' && github.event.pull_request.head.repo.full_name == github.repository
+    name: coverage control (${{ matrix.python-version }}, ${{ matrix.core }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - python-version: "3.13"
+            core: ctrace
+          - python-version: "3.14"
+            core: sysmon
+    env:
+      JAX_ENABLE_X64: "1"
+      COVERAGE_CORE: ${{ matrix.core }}
+      COVERAGE_DEBUG: sys
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup-poetry
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: poetry install --extras test
+      - run: poetry run python -m pytest -m "not slow" --cov --cov-report=xml --cov-report=term
+      - run: poetry run coverage report --precision=3 | tail -n 1
 
   test-python-floor:
     runs-on: ubuntu-latest
@@ -93,7 +142,16 @@ jobs:
       - run: uv pip install --system --require-hashes -r requirements/floor/test.txt
       - run: uv pip install --system --no-deps --no-build-isolation -e .
       - run: uv pip freeze --system
+      - name: Restore and save JAX compilation cache
+        if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: .jax-compilation-cache
+          key: jax-ci-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('poetry.lock', 'requirements/floor/test.txt') }}-floor
       - run: python -m pytest -m "not slow" -q
+        env:
+          JAX_COMPILATION_CACHE_DIR: .jax-compilation-cache
+          JAX_PERSISTENT_CACHE_MIN_COMPILE_TIME_SECS: "0.1"
 
   test-float32:
     runs-on: ubuntu-latest
