@@ -5,7 +5,7 @@
 | Area | PASS | DIAGNOSTIC | INCONCLUSIVE | FAIL |
 | --- | --- | --- | --- | --- |
 | Allen–Cahn notebook | 49 | 2 | 0 | 0 |
-| Frozen tests | 807 | 63 | 0 | 0 |
+| Frozen tests | 823 | 63 | 0 | 0 |
 | Gallery smoke | 0 | 10 | 0 | 0 |
 
 **PASS** meets the gate. **DIAGNOSTIC** is descriptive. **INCONCLUSIVE** leaves the signal or resolution unresolved. **FAIL** misses the gate.
@@ -160,6 +160,10 @@ At equal path count and confidence, coupling narrowed additive Allen–Cahn inte
 
     Executed commit `ae4b42c32192a30420c77b67f36a3ee3e0625403` · executed library tree `3d23ec8ca6711cf1e1ccf6734ee21df201e9da48` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.5.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.
 
+    The appended scalar multiplicative Euler–Maruyama rows were executed separately.
+
+    Executed commit `1fb3221c9492f876c22cae7f12e666cb30bfb8dd` · executed library tree `6614cfec3e4d8bce0a4baff00af55c43b0ea10fa` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.5.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.
+
 ??? example "Frozen tests by module"
 
     | Module | PASS | DIAGNOSTIC | INCONCLUSIVE | FAIL |
@@ -208,5 +212,6 @@ At equal path count and confidence, coupling narrowed additive Allen–Cahn inte
     | test_reaction_diffusion_system | 25 | 1 | 0 | 0 |
     | test_brusselator | 7 | 4 | 0 | 0 |
     | test_reaction_diffusion_lie | 15 | 1 | 0 | 0 |
+    | test_reaction_diffusion_multiplicative | 16 | 0 | 0 | 0 |
 
 The CSV preserves each pytest node id. An em dash records empty output.
