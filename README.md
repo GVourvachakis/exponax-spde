@@ -22,7 +22,7 @@
 
 ## Installation
 
-Install the 0.5.0 release from PyPI. It supports Python 3.12–3.14.
+Install the 0.6.0 release from PyPI. It supports Python 3.12–3.14.
 
 ```bash
 pip install exponax-spde
@@ -52,23 +52,21 @@ spectrum = jax.jit(spde.stochastic_structure_factor(step, 200, 16))
 power = spectrum(initial, jax.random.key(2))
 ```
 
-## New in 0.6.0 (unreleased)
+## New in 0.6.0
 
-These features are on the development branch and are not in the PyPI 0.5.0 release.
-
-- Experimental [multi-field reaction–diffusion](https://gvourvachakis.github.io/exponax-spde/dev/steppers/reaction/#multi-field-reactiondiffusion)
+- Experimental [multi-field reaction–diffusion](https://gvourvachakis.github.io/exponax-spde/steppers/reaction/#multi-field-reactiondiffusion)
   with Gray–Scott, Fisher–KPP and Brusselator presets and independent or
   correlated additive forcing.
-- Experimental [generic Lie splitting](https://gvourvachakis.github.io/exponax-spde/dev/steppers/reaction/#lie-splitting)
+- Experimental [generic Lie splitting](https://gvourvachakis.github.io/exponax-spde/steppers/reaction/#lie-splitting)
   for scalar additive reaction–diffusion with a user-supplied exact reaction flow.
-- Periodic scalar [Itô Euler–Maruyama and Milstein](https://gvourvachakis.github.io/exponax-spde/dev/steppers/reaction/#multiplicative-eulermaruyama-ito)
+- Periodic scalar [Itô Euler–Maruyama and Milstein](https://gvourvachakis.github.io/exponax-spde/steppers/reaction/#multiplicative-eulermaruyama-ito)
   with exponential time-differencing Runge–Kutta drift orders 1–4. Milstein
   requires trace-class noise. The drift order is not a stochastic convergence rate.
-- A [scope register](https://gvourvachakis.github.io/exponax-spde/dev/capabilities/#supported-combinations-and-why)
+- A [scope register](https://gvourvachakis.github.io/exponax-spde/capabilities/#supported-combinations-and-why)
   explaining which combinations are rejected and why.
-- Explanation pages for [choosing an equation](https://gvourvachakis.github.io/exponax-spde/dev/choosing_an_equation/),
-  [regularity](https://gvourvachakis.github.io/exponax-spde/dev/regularity/) and
-  [model reductions](https://gvourvachakis.github.io/exponax-spde/dev/reductions/).
+- Explanation pages for [choosing an equation](https://gvourvachakis.github.io/exponax-spde/choosing_an_equation/),
+  [regularity](https://gvourvachakis.github.io/exponax-spde/regularity/) and
+  [model reductions](https://gvourvachakis.github.io/exponax-spde/reductions/).
 
 ## What's new in 0.5.0
 
@@ -114,29 +112,28 @@ Single-mode Cahn–Hilliard forcing on the 512 × 512 paper grid at h = 2 × 10�
 
 Band-forced vorticity on a 64 × 64 grid at T = 20, with h = 0.005 and forcing in shells 7–9. The shell-energy spectrum averages eight terminal fields.
 
-### Development gallery
+### Gallery
 
-The [development gallery](https://gvourvachakis.github.io/exponax-spde/dev/gallery/)
-links runnable examples to their validation checks and marks unreleased and planned
-items separately.
+The [demonstration gallery](https://gvourvachakis.github.io/exponax-spde/gallery/)
+links runnable examples to their validation checks and identifies planned
+items.
 
 <p align="center">
-  <a href="https://gvourvachakis.github.io/exponax-spde/dev/examples/exact_diffusion/"><img src="https://gvourvachakis.github.io/exponax-spde/dev/images/gallery/exact_diffusion.png" alt="Exact diffusion notebook: modal means and variances" width="200"></a>
-  <a href="https://gvourvachakis.github.io/exponax-spde/dev/examples/gray_scott_covariance/"><img src="https://gvourvachakis.github.io/exponax-spde/dev/images/gallery/gray_scott_covariance.png" alt="Gray–Scott notebook (unreleased): correlated kick covariance" width="200"></a>
-  <a href="https://gvourvachakis.github.io/exponax-spde/dev/examples/brusselator_modes/"><img src="https://gvourvachakis.github.io/exponax-spde/dev/images/gallery/brusselator_modes.png" alt="Brusselator notebook (unreleased): linear growth and modal power" width="200"></a>
+  <a href="https://gvourvachakis.github.io/exponax-spde/examples/exact_diffusion/"><img src="https://gvourvachakis.github.io/exponax-spde/images/gallery/exact_diffusion.png" alt="Exact diffusion notebook: modal means and variances" width="200"></a>
+  <a href="https://gvourvachakis.github.io/exponax-spde/examples/gray_scott_covariance/"><img src="https://gvourvachakis.github.io/exponax-spde/images/gallery/gray_scott_covariance.png" alt="Gray–Scott notebook: correlated kick covariance" width="200"></a>
+  <a href="https://gvourvachakis.github.io/exponax-spde/examples/brusselator_modes/"><img src="https://gvourvachakis.github.io/exponax-spde/images/gallery/brusselator_modes.png" alt="Brusselator notebook: linear growth and modal power" width="200"></a>
 </p>
 
-- [Exact diffusion](https://gvourvachakis.github.io/exponax-spde/dev/examples/exact_diffusion/)
+- [Exact diffusion](https://gvourvachakis.github.io/exponax-spde/examples/exact_diffusion/)
   compares modal moments with the exact convolution. It uses the 0.5.0 API.
-- [Gray–Scott](https://gvourvachakis.github.io/exponax-spde/dev/examples/gray_scott_covariance/)
-  and [Brusselator](https://gvourvachakis.github.io/exponax-spde/dev/examples/brusselator_modes/)
-  are unreleased. The examples compare the signed cross-covariance of the Gray–Scott
-  increment and the discrete linear-noise covariance of the Brusselator with
-  analytic references. Neither is a general nonlinear pattern prediction.
+- [Gray–Scott](https://gvourvachakis.github.io/exponax-spde/examples/gray_scott_covariance/)
+  and [Brusselator](https://gvourvachakis.github.io/exponax-spde/examples/brusselator_modes/)
+  compare the signed cross-covariance of the Gray–Scott increment and the
+  discrete linear-noise covariance of the Brusselator with analytic references.
 
 ## Validation highlights
 
-The [development validation summary](https://gvourvachakis.github.io/exponax-spde/dev/validation_summary/)
+The [validation summary](https://gvourvachakis.github.io/exponax-spde/validation_summary/)
 separates fixed-grid acceptance checks from diagnostics. It records
 noise-free parity and modal covariance for the multi-field steppers, the exact
 Gaussian law of the Lie chain in the linear control, and paired strong-order

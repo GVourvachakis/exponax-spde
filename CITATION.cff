@@ -6,8 +6,8 @@ authors:
   - given-names: Georgios
     family-names: Vourvachakis
     orcid: "https://orcid.org/0009-0003-4940-4508"
-version: "0.5.0"
-date-released: "2026-12-06"
+version: "0.6.0"
+date-released: "2026-12-12"
 license: MIT
 repository-code: "https://github.com/GVourvachakis/exponax-spde"
 identifiers:
@@ -47,6 +47,11 @@ abstract: >-
   ERKM1.5 schemes for periodic multiplicative Allen–Cahn. Experimental
   interfaces provide scalar additive reaction–diffusion, generic additive
   wrapping, adaptive Allen–Cahn rollouts and multilevel Monte Carlo.
+  Version 0.6 adds experimental periodic multi-field reaction–diffusion with
+  diagonal diffusion, pointwise reactions, independent or correlated additive
+  forcing, and Gray–Scott, Fisher–KPP and Brusselator presets. It extends
+  scalar reaction–diffusion with additive Lie splitting and periodic
+  multiplicative Euler–Maruyama and Milstein stepping.
   Keyed rollouts, coupled increments,
   Richardson extrapolation and ensemble diagnostics support reproducible
   convergence and validation studies.

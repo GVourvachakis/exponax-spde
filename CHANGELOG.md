@@ -3,16 +3,17 @@
 All notable changes to this project are documented in this file. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-<a id="unreleased"></a>
+## [Unreleased]
 
-## [0.6.0] - Unreleased
+## [0.6.0] - 2026-12-12
 
 ### Added
 
 #### Experimental steppers
 
 - Added `StochasticReactionDiffusionSystem` for periodic multi-field drift
-  with independent or correlated additive forcing, joint replay and coarsening.
+  with diagonal (per-channel) diffusion, a pointwise reaction, independent
+  or correlated additive forcing, joint replay and coarsening.
 - Added Gray–Scott and Fisher–KPP presets with stock exponax deterministic
   splits and a Brusselator preset with discrete linear-noise covariance
   verification. [#97](https://github.com/GVourvachakis/exponax-spde/issues/97)
@@ -27,8 +28,12 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Verified fixed-grid Cole–Hopf heat-chain moments and the smooth-noise
   heat refinement, with height and velocity comparisons kept diagnostic.
   [#178](https://github.com/GVourvachakis/exponax-spde/issues/178)
-- Added a scope register for rejected stepper configurations, with no change
-  in what the guards accept. [#207](https://github.com/GVourvachakis/exponax-spde/pull/207)
+
+### Changed
+
+- Error messages for rejected configurations now state the reason class and
+  link to the scope register. The guards accept the same configurations as
+  before. [#207](https://github.com/GVourvachakis/exponax-spde/pull/207)
 
 ### Documentation
 
@@ -330,7 +335,8 @@ removed deterministic names. Default stochastic paths stayed identical.
   [#7](https://github.com/GVourvachakis/exponax-spde/issues/7),
   [PR #23](https://github.com/GVourvachakis/exponax-spde/pull/23).
 
-[Unreleased]: https://github.com/GVourvachakis/exponax-spde/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/GVourvachakis/exponax-spde/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/GVourvachakis/exponax-spde/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/GVourvachakis/exponax-spde/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/GVourvachakis/exponax-spde/releases/tag/v0.4.0
 [0.3.0]: https://github.com/GVourvachakis/exponax-spde/releases/tag/v0.3.0

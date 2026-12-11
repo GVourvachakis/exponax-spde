@@ -79,6 +79,30 @@ float32 was 1.3–3.4× faster than float64 on the T4.
     | Allen–Cahn (unmasked ERKM1.5) | 32^2, 16 | 5,058 | 16,846 | 7,565 | 32,405 |
     | Stiff adaptive Allen–Cahn | 256^1, 32 | 54,409 | 32,969 | 61,336 | 151,822 |
 
+??? example "0.6.0 additions"
+
+    NVIDIA T4, CUDA 12.9 libraries (CUDA Runtime 12.9.79 and cuFFT 11.4.1.4),
+    driver 580.82.07, JAX 0.12.1, 2026-12-11. Rates are member steps/s on the
+    T4 and a 2.00 GHz Intel Xeon CPU (two logical CPUs). Each value is the
+    median of seven synchronised 30-step samples after JIT warm-up.
+
+    Across 37 cases, the maximum normwise CPU–T4 differences were
+    1.58 × 10⁻¹⁵ in float64 and 8.62 × 10⁻⁷ in float32. Adaptive width
+    counts, backstops and MLMC allocations matched.
+
+    | Stepper | Grid, batch | CPU float64 | T4 float64 | CPU float32 | T4 float32 |
+    | --- | --- | ---: | ---: | ---: | ---: |
+    | Diffusion | 256^1, 64 | 106,147 | 436,069 | 150,287 | 1,257,912 |
+    | Allen–Cahn | 64^2, 16 | 5,028 | 18,459 | 8,333 | 103,736 |
+    | Bounded Cahn–Hilliard | 64^2, 16 | 2,280 | 14,636 | 2,823 | 75,126 |
+    | Gray–Scott | 64^2, 16 | 1,714 | 12,407 | 2,482 | 39,143 |
+    | Brusselator | 64^2, 16 | 1,108 | 16,599 | 2,559 | 38,636 |
+    | Fisher–KPP | 256^1, 64 | 64,832 | 240,214 | 78,658 | 595,789 |
+    | Reaction–diffusion system (correlated) | 64^2, 16 | 1,731 | 11,625 | 2,587 | 38,840 |
+    | Reaction–diffusion (Lie) | 64^2, 16 | 5,361 | 19,756 | 8,144 | 107,142 |
+    | Reaction–diffusion (multiplicative ETDRK4) | 256^1, 64 | 38,741 | 134,402 | 62,989 | 307,595 |
+    | Reaction–diffusion (Milstein) | 32^2, 16 | 9,146 | 24,014 | 16,235 | 69,767 |
+
 ## CPU work–precision for additive schemes
 
 The CPU run used AMD Ryzen 7 5800H with Radeon Graphics, 16 schedulable logical CPUs, JAX 0.12.1, float64. Each time is the median of seven

@@ -11,7 +11,7 @@ tags:
 
 # Demonstration gallery
 
-New in 0.6.0 (unreleased). Each card identifies the version that provides its
+Each card identifies the version that provides its
 stepper. The runtime class describes the full preset's execution budget.
 
 ## Numerical methods
@@ -221,7 +221,7 @@ stepper. The runtime class describes the full preset's execution budget.
 
     **[Gray–Scott](examples/gray_scott_covariance.ipynb)**
 
-    <span class="gallery-status gallery-status-unreleased">New in 0.6.0 (unreleased)</span> · Standard
+    <span class="gallery-status">Implemented · v0.6.0</span> · Standard
 
     What does correlated forcing inject? Compare kick variances and the
     signed cross-covariance. [Frozen covariance test and refinement diagnostic](../tests/test_stochastic/test_reaction_diffusion_system.py).
@@ -238,7 +238,7 @@ stepper. The runtime class describes the full preset's execution budget.
 
     **[Brusselator](examples/brusselator_modes.ipynb)**
 
-    <span class="gallery-status gallery-status-unreleased">New in 0.6.0 (unreleased)</span> · Standard
+    <span class="gallery-status">Implemented · v0.6.0</span> · Standard
 
     Which modes grow near onset? Compare linear growth and stationary
     powers. [Frozen modal and discrete Lyapunov tests](../tests/test_stochastic/test_brusselator.py).
@@ -299,7 +299,7 @@ stepper. The runtime class describes the full preset's execution budget.
 
     **[Fisher–Kolmogorov–Petrovsky–Piskunov](examples/fisher_kpp_front.ipynb)**
 
-    <span class="gallery-status gallery-status-unreleased">New in 0.6.0 (unreleased)</span> · Quick
+    <span class="gallery-status">Implemented · v0.6.0</span> · Quick
 
     Which deterministic limit does the preset reproduce? Compare the
     noise-free state and a replayed kick. [Frozen parity and supplied-increment tests](../tests/test_stochastic/test_reaction_diffusion_system.py).
