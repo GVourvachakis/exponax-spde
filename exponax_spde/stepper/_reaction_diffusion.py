@@ -1,4 +1,4 @@
-"""Experimental fixed-grid additive reaction–diffusion steppers."""
+"""Experimental fixed-grid stochastic reaction–diffusion."""
 
 from collections.abc import Callable
 from typing import Literal
@@ -12,7 +12,7 @@ from exponax.nonlin_fun import BaseNonlinearFun, ZeroNonlinearFun
 from .._increments import _validate_increment
 from .._warnings import NoiseRegularityWarning, _warn_at_caller
 from ..noise import Matern, Spectrum, _resolve_spectrum
-from ._base import _validate_noise_parameters
+from ._base import _validate_noise_parameters, _warn_for_rough_noise
 from ._joint_noise import (
     _coarsen_wiener,
     _ou_weights,
@@ -37,10 +37,12 @@ class _Reaction(BaseNonlinearFun):
 
 
 class StochasticReactionDiffusion(_TaylorStepper):
-    r"""Experimental scalar reaction–diffusion with additive periodic forcing.
+    r"""Experimental scalar reaction–diffusion with periodic forcing.
 
     The drift is $\nu\Delta u+c u+f(u)$. ETDRK integrates the drift with orders
-    1–4 and adds the exact linear stochastic convolution. The two
+    1–4 and adds the exact linear stochastic convolution for additive noise.
+    Multiplicative noise uses ETDRK order 1 with an unprojected Itô
+    Euler–Maruyama kick advanced by the full linear propagator. The two
     Wagner–Platen choices use the first two derivatives of the reaction and
     correlated substep noise. Both are experimental at a fixed spectral grid.
     The Lie option for periodic 1-D and 2-D applies the pointwise reaction
@@ -67,11 +69,13 @@ class StochasticReactionDiffusion(_TaylorStepper):
         dealiasing_fraction: Fraction retained on input and output of
             nonlinear evaluations. Use None for unmasked products. Lie splitting
             requires None and applies an unprojected collocation flow.
-        sigma: Physical noise intensity.
+        sigma: Physical noise intensity. For multiplicative noise this scales
+            the kick, not the sampled increment.
         noise_alpha: Matérn exponent if no explicit spectrum is supplied.
         noise_spectrum: Explicit noise spectrum.
         mean_noise: Whether to force the spatial mean.
-        noise_type: Must be "additive".
+        noise_type: "additive" or "multiplicative". Multiplicative noise
+            requires scheme="etdrk" and order=1, without taming or Milstein.
         noise_symmetry: Must be None.
         boundary: Must be None or "periodic".
     """
@@ -111,12 +115,17 @@ class StochasticReactionDiffusion(_TaylorStepper):
             raise ValueError(
                 "scheme must be 'etdrk', 'ewp', 'ewp_ou', 'lie' or 'etdrk_taylor'."
             )
+        if noise_type not in ("additive", "multiplicative"):
+            raise ValueError("noise_type must be 'additive' or 'multiplicative'.")
+        if noise_type == "multiplicative":
+            if scheme in ("lie", "ewp", "ewp_ou", "etdrk_taylor"):
+                raise ValueError(f"{scheme} requires additive noise.")
+            if order != 1:
+                raise ValueError("Multiplicative Euler–Maruyama requires order=1.")
         if scheme == "etdrk_taylor":
             _validate_taylor(order, noise_symmetry)
         if order not in (1, 2, 3, 4) or (scheme in ("ewp", "ewp_ou") and order != 1):
             raise ValueError("Use order=1–4 for ETDRK or leave order=1 for EWP.")
-        if noise_type != "additive":
-            raise ValueError("StochasticReactionDiffusion requires additive noise.")
         if noise_symmetry is not None or boundary not in (None, "periodic"):
             raise ValueError("Use a periodic boundary and noise_symmetry=None.")
         d, n = num_spatial_dims, num_points
@@ -176,7 +185,33 @@ class StochasticReactionDiffusion(_TaylorStepper):
             num_channels=1,
             order=0 if scheme in ("ewp", "ewp_ou", "lie") else order,
         )
-        self._prepare_additive_noise(sigma, spectrum, mean_noise=mean_noise)
+        if noise_type == "additive":
+            self._prepare_additive_noise(sigma, spectrum, mean_noise=mean_noise)
+        else:
+            if concrete:
+                _warn_for_rough_noise(
+                    d,
+                    sigma,
+                    diffusivity,
+                    spectrum.decay_exponent,
+                    "This multiplicative spectrum is too rough for the classical "
+                    "continuum product. A finite-grid collocation model is available.",
+                )
+            self.sigma = sigma
+            self.noise_type = noise_type
+            self.use_milstein = False
+            self._set_noise_spectrum(spectrum)
+            derivative = spectral.build_derivative_operator(d, domain_extent, n)
+            self._prepare_noise(
+                self._build_linear_operator(derivative).real,
+                derivative,
+                d,
+                domain_extent,
+                n,
+                dt,
+                mean_noise=mean_noise,
+                noise_symmetry=None,
+            )
         self._prepare_taylor()
         self._wiener_amplitude = None
         self._point_rate = None
@@ -220,8 +255,8 @@ class StochasticReactionDiffusion(_TaylorStepper):
         return leaf
 
     def sample_increment(self, key):
-        """Draw the OU array or a tuple of correlated raw rFFT increments."""
-        if self.scheme not in ("ewp", "ewp_ou"):
+        """Draw an OU array, a sigma-free Wiener array or joint raw rFFT increments."""
+        if self.scheme in ("etdrk", "lie", "etdrk_taylor"):
             return super().sample_increment(key)
 
         d, n, h = self.num_spatial_dims, self.num_points, self.dt
@@ -229,7 +264,7 @@ class StochasticReactionDiffusion(_TaylorStepper):
 
     def coarsen_increments(self, increments):
         """Combine successive fine increments along every leaf's leading axis."""
-        if self.scheme not in ("ewp", "ewp_ou"):
+        if self.scheme in ("etdrk", "lie", "etdrk_taylor"):
             return super().coarsen_increments(increments)
 
         _validate_increment(increments, self._increment_signature(), stacked=True)
@@ -237,12 +272,12 @@ class StochasticReactionDiffusion(_TaylorStepper):
 
     def step_with_increment(self, u_hat, increment):
         """Advance the spectral state with the supplied increment."""
-        if self._reaction_flow is not None:
+        if self.scheme == "lie":
             d, n = self.num_spatial_dims, self.num_points
             u = ifft(u_hat, num_spatial_dims=d, num_points=n)
             u_hat = fft(self._reaction_flow(u, self.dt), num_spatial_dims=d)
 
-        if self.scheme not in ("ewp", "ewp_ou"):
+        if self.scheme in ("etdrk", "lie", "etdrk_taylor"):
             return super().step_with_increment(u_hat, increment)
 
         _validate_increment(increment, self._increment_signature())

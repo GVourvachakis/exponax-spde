@@ -109,4 +109,5 @@ jobs:
           tests/test_stochastic/test_reaction_diffusion_system.py
           tests/test_stochastic/test_brusselator.py
           tests/test_stochastic/test_reaction_diffusion_lie.py
+          tests/test_stochastic/test_reaction_diffusion_multiplicative.py
           -k "float32 or supplied_increment_oracle"
