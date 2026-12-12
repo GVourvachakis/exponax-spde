@@ -5,7 +5,7 @@
 | Area | PASS | DIAGNOSTIC | INCONCLUSIVE | FAIL |
 | --- | --- | --- | --- | --- |
 | Allen–Cahn notebook | 49 | 2 | 0 | 0 |
-| Frozen tests | 849 | 66 | 0 | 0 |
+| Frozen tests | 869 | 67 | 0 | 0 |
 | Gallery smoke | 0 | 10 | 0 | 0 |
 
 **PASS** meets the gate. **DIAGNOSTIC** is descriptive. **INCONCLUSIVE** leaves the signal or resolution unresolved. **FAIL** misses the gate.
@@ -176,6 +176,10 @@ At equal path count and confidence, coupling narrowed additive Allen–Cahn inte
 
     Executed commit `3c255eecff99e5cdd502cd6a55da563219015a13` · executed library tree `bea34d83d7c30628de3d257cfd288178f5e36e9c` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.
 
+    The appended block and complex Ginzburg–Landau tests ran separately.
+
+    Executed commit `4c5cc7f71d1642d0c196a33a4b4528d80899e899` · executed library tree `d4af2f2683e859498f86d35bef33d1750d3fb9c1` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.
+
 ??? example "Frozen tests by module"
 
     | Module | PASS | DIAGNOSTIC | INCONCLUSIVE | FAIL |
@@ -228,5 +232,7 @@ At equal path count and confidence, coupling narrowed additive Allen–Cahn inte
     | test_reaction_diffusion_milstein | 14 | 0 | 0 | 0 |
     | test_cole_hopf_spatial_noise | 2 | 1 | 0 | 0 |
     | test_real_ginzburg_landau | 10 | 2 | 0 | 0 |
+    | test_block_linear | 5 | 0 | 0 | 0 |
+    | test_complex_ginzburg_landau | 15 | 1 | 0 | 0 |
 
 The CSV preserves each pytest node id. An em dash records empty output.
