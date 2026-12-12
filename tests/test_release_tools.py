@@ -5,6 +5,7 @@ import runpy
 import subprocess
 import sys
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
 
 import pytest
 
@@ -54,6 +55,47 @@ def test_release_preserves_absolute_badge_links():
 def test_release_rewrite_is_idempotent():
     once = rewrite("[Guide](docs/noise_model.md)", REF)
     assert rewrite(once, REF) == once
+
+
+def test_readme_avoids_main_file_links():
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert not re.search(
+        r"github\.com/GVourvachakis/exponax-spde/(blob|tree)/main\b",
+        readme,
+        re.IGNORECASE,
+    )
+
+
+def test_release_pins_readme_repository_file_links():
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    links = re.compile(
+        r"""(?:\]\(|^\[[^\]\n]+\]:[ \t]*|\b(?:href|src)=["'])<?([^\s)"'<>]+)""",
+        re.MULTILINE,
+    )
+    targets = set()
+    for source, pinned in zip(
+        links.findall(readme), links.findall(rewrite(readme, REF)), strict=True
+    ):
+        url = urlsplit(source)
+        path = (ROOT / unquote(url.path)).resolve()
+        if (
+            url.scheme
+            or url.netloc
+            or not path.is_relative_to(ROOT)
+            or not path.is_file()
+        ):
+            assert pinned == source
+            continue
+        local = path.relative_to(ROOT).as_posix()
+        targets.add(local)
+        rewritten = urlsplit(pinned)
+        assert rewritten.scheme == "https"
+        assert (rewritten.netloc, unquote(rewritten.path)) in {
+            ("github.com", f"/GVourvachakis/exponax-spde/blob/{REF}/{local}"),
+            ("raw.githubusercontent.com", f"/GVourvachakis/exponax-spde/{REF}/{local}"),
+        }
+        assert (rewritten.query, rewritten.fragment) == (url.query, url.fragment)
+    assert {"CHANGELOG.md", "CONTRIBUTING.md", "SECURITY.md", "LICENSE.txt"} <= targets
 
 
 def test_readme_citation_versions_match_project():

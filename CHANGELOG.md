@@ -5,6 +5,10 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- Pin README repository-file links to the release commit in package metadata.
+
 ## [0.6.0] - 2026-12-12
 
 ### Added
