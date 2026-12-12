@@ -21,6 +21,7 @@ ROOT_API = [
     "StochasticNavierStokesVorticity",
     "StochasticReactionDiffusion",
     "StochasticReactionDiffusionSystem",
+    "StochasticRealGinzburgLandau",
     "StochasticSwiftHohenberg",
     "StochasticVectorBurgers",
     "TamedPolynomialNonlinearFun",
@@ -65,6 +66,7 @@ ROOT_API = [
                 "StochasticNavierStokesVorticity",
                 "StochasticReactionDiffusion",
                 "StochasticReactionDiffusionSystem",
+                "StochasticRealGinzburgLandau",
                 "StochasticSwiftHohenberg",
                 "StochasticVectorBurgers",
                 "phi1",
@@ -141,6 +143,32 @@ def test_brusselator_signature():
         diffusivity_2=Parameter.empty,
         a=Parameter.empty,
         b=Parameter.empty,
+        order=2,
+        dealiasing_fraction=0.5,
+        sigma=None,
+        mean_noise=False,
+        noise_alpha=None,
+        noise_spectrum=None,
+        noise_factor=None,
+    )
+    assert tuple(params) == (
+        "num_spatial_dims",
+        "domain_extent",
+        "num_points",
+        "dt",
+        *expected,
+    )
+    for name, default in expected.items():
+        assert params[name].kind is Parameter.KEYWORD_ONLY
+        assert params[name].default == default
+
+
+def test_real_ginzburg_landau_signature():
+    params = signature(spde.StochasticRealGinzburgLandau).parameters
+    expected = dict(
+        mu=0.0,
+        diffusivity=4.0,
+        g=3.0,
         order=2,
         dealiasing_fraction=0.5,
         sigma=None,

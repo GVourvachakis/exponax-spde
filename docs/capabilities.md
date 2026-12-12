@@ -26,12 +26,15 @@
 | StochasticGrayScott | ETDRK 1–4 (experimental) | — | Switchable mean, independent or correlated channels |
 | StochasticFisherKPP | ETDRK 1–4 (experimental) | — | Switchable mean |
 | StochasticBrusselator | ETDRK 1–4 (experimental) | — | Switchable mean, independent or correlated channels |
+| StochasticRealGinzburgLandau | ETDRK 1–4 (experimental) | — | Switchable mean, independent or correlated channels |
 | StochasticCahnHilliard | ETDRK 1–4, experimental ETDRK Taylor 2–4 | Reflected (even/odd), Bounded Neumann, Bounded Dirichlet | DC unforced |
 | StochasticSwiftHohenberg | ETDRK 1–4, experimental ETDRK Taylor 2–4 | Reflected (even/odd), Bounded Neumann, Bounded Dirichlet | Switchable mean |
 | StochasticNavierStokesVorticity | ETDRK 1–4, experimental ETDRK Taylor 2–4 | — | DC unforced |
 | StochasticKolmogorovFlowVorticity | ETDRK 1–4, experimental ETDRK Taylor 2–4 | — | DC unforced |
 
 **New in 0.6.0:** reaction system, Gray–Scott, Fisher–KPP, Brusselator, scalar Lie and multiplicative Euler–Maruyama and Milstein.
+
+**New in 0.6.1 (unreleased):** real Ginzburg–Landau amplitude preset.
 
 ## Supported combinations and why {#supported-combinations-and-why}
 
@@ -101,6 +104,8 @@
     | StochasticReactionDiffusionSystem | Explicit channel spectra together with per-channel Matérn exponents | structural | Each channel needs one unambiguous spectral specification. | [#97](https://github.com/GVourvachakis/exponax-spde/issues/97) |
     | StochasticReactionDiffusionSystem | Incomplete or mixed correlated and independent forcing | structural | A shared spectrum and mixing factor define covariance without a separate per-channel amplitude. | [#97](https://github.com/GVourvachakis/exponax-spde/issues/97) |
     | StochasticReactionDiffusionSystem | Non-supported dimensions or order | not yet validated | The reaction-system integrator covers dimensions one through three and ETDRK orders one through four. | [#97](https://github.com/GVourvachakis/exponax-spde/issues/97) |
+    | StochasticRealGinzburgLandau | Negative cubic saturation coefficient | reaction-specific | The amplitude preset uses cubic saturation or its linear limit. | [#187](https://github.com/GVourvachakis/exponax-spde/issues/187) |
+    | StochasticRealGinzburgLandau | Incomplete or mixed correlated and independent forcing | structural | A shared spectrum and mixing factor define covariance without a separate per-channel amplitude. | [#187](https://github.com/GVourvachakis/exponax-spde/issues/187) |
     | Conservative | Conservative wrapper around a directional or nested spectrum | structural | The conservative spectrum is defined here by applying one gradient-power factor to Matérn or Band. | [#8](https://github.com/GVourvachakis/exponax-spde/issues/8) |
     | Modes | Distinct listed directions alias on the chosen grid | structural | Each stored Fourier mode must have exactly one unambiguous supplied power. | [#8](https://github.com/GVourvachakis/exponax-spde/issues/8) |
     | Explicit spectra | Nondefault noise_alpha and an explicit spectrum together | structural | Use one parameterisation so that covariance has a single source. | [#8](https://github.com/GVourvachakis/exponax-spde/issues/8) |

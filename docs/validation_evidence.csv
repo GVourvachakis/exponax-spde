@@ -1517,3 +1517,96 @@ family=70, max |z|=1.58804181 (limit 3.80406611), max RSE=0.00757208169; min exa
 Executed commit `6b7f0f53fe00a443f9f3c72dffeffc63fbc474fe` · executed library tree `30551aab85340b648a1f4a0eee90eed0b982c8ec` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.5.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_reaction_diffusion_milstein.py::test_milstein_diagonal_chain_moments
 Frozen tests,test_milstein_diagonal_paired_strong_order,PASS,"RMS=[0.004711300714430885, 0.002339855718444941, 0.0011574153847763407, 0.0005776875884085223, 0.00029567809963116184], RSE=[0.03399178583429684, 0.02179842694403795, 0.011753273342742194, 0.010362425112409613, 0.011918448469476742], slope=1.00061104, 99% CI=[0.972900368, 1.03456052]
 Executed commit `6b7f0f53fe00a443f9f3c72dffeffc63fbc474fe` · executed library tree `30551aab85340b648a1f4a0eee90eed0b982c8ec` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.5.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_reaction_diffusion_milstein.py::test_milstein_diagonal_paired_strong_order
+Frozen tests,test_amplitude_linear_modal_law[zero-independent],PASS,"max |z|=1.91328/3.76482, max RSE=1.110%
+DC Re: 0.018203261, target 0.018443875, analytic SE 0.00020378, observed SE 0.00020206, z -1.18077
+DC Im: 0.073767152, target 0.073775501, analytic SE 0.00081511, observed SE 0.00081783, z -0.01024
+cos1 Re: 0.0034147808, target 0.0034336493, analytic SE 3.7937e-05, observed SE 3.7747e-05, z -0.49737
+cos1 Im: 0.013444262, target 0.013734597, analytic SE 0.00015175, observed SE 0.00014824, z -1.91328
+sin1 Re: 0.0034834685, target 0.0034336493, analytic SE 3.7937e-05, observed SE 3.8344e-05, z +1.31321
+sin1 Im: 0.013736133, target 0.013734597, analytic SE 0.00015175, observed SE 0.00015059, z +0.01012
+cos2 Re: 0.0019323194, target 0.0018939393, analytic SE 2.0925e-05, observed SE 2.14e-05, z +1.83415
+cos2 Im: 0.0075066778, target 0.0075757571, analytic SE 8.3701e-05, observed SE 8.2942e-05, z -0.82531
+sin2 Re: 0.0019178988, target 0.0018939393, analytic SE 2.0925e-05, observed SE 2.1095e-05, z +1.14500
+sin2 Im: 0.0075240981, target 0.0075757571, analytic SE 8.3701e-05, observed SE 8.2399e-05, z -0.61718
+Nyquist Re: 0.000610705, target 0.00060562016, analytic SE 6.6912e-06, observed SE 6.7282e-06, z +0.75993
+Nyquist Im: 0.0024320447, target 0.0024224806, analytic SE 2.6765e-05, observed SE 2.6649e-05, z +0.35734
+Executed commit `b0f22334e01d990c244213aa14de04f845964650` · executed library tree `bea34d83d7c30628de3d257cfd288178f5e36e9c` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.5.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_real_ginzburg_landau.py::test_amplitude_linear_modal_law[zero-independent]
+Frozen tests,test_amplitude_linear_modal_law[zero-circular],PASS,"max |z|=1.71050/3.76482, max RSE=1.121%
+DC Re: 0.073790173, target 0.073775501, analytic SE 0.00081511, observed SE 0.00082406, z +0.01800
+DC Im: 0.074160325, target 0.073775501, analytic SE 0.00081511, observed SE 0.00082131, z +0.47211
+DC Re·Im: -4.3986084e-05, target 0, analytic SE 0.00057637, observed SE 0.00058079, z -0.07632
+cos1 Re: 0.013574846, target 0.013734597, analytic SE 0.00015175, observed SE 0.00015139, z -1.05274
+cos1 Im: 0.013888832, target 0.013734597, analytic SE 0.00015175, observed SE 0.00015236, z +1.01640
+cos1 Re·Im: 0.00010813113, target 0, analytic SE 0.0001073, observed SE 0.00010755, z +1.00773
+sin1 Re: 0.013681848, target 0.013734597, analytic SE 0.00015175, observed SE 0.00015266, z -0.34761
+sin1 Im: 0.013707533, target 0.013734597, analytic SE 0.00015175, observed SE 0.00015024, z -0.17835
+sin1 Re·Im: 1.428118e-05, target 0, analytic SE 0.0001073, observed SE 0.00010763, z +0.13309
+cos2 Re: 0.0075147207, target 0.0075757571, analytic SE 8.3701e-05, observed SE 8.3317e-05, z -0.72922
+cos2 Im: 0.0076851417, target 0.0075757571, analytic SE 8.3701e-05, observed SE 8.5284e-05, z +1.30685
+cos2 Re·Im: 9.4434903e-06, target 0, analytic SE 5.9186e-05, observed SE 5.8609e-05, z +0.15956
+sin2 Re: 0.0076507766, target 0.0075757571, analytic SE 8.3701e-05, observed SE 8.5046e-05, z +0.89628
+sin2 Im: 0.0075461273, target 0.0075757571, analytic SE 8.3701e-05, observed SE 8.3506e-05, z -0.35399
+sin2 Re·Im: -1.7059587e-06, target 0, analytic SE 5.9186e-05, observed SE 5.9123e-05, z -0.02882
+Nyquist Re: 0.002440593, target 0.0024224806, analytic SE 2.6765e-05, observed SE 2.7325e-05, z +0.67672
+Nyquist Im: 0.0023766994, target 0.0024224806, analytic SE 2.6765e-05, observed SE 2.6652e-05, z -1.71050
+Nyquist Re·Im: 3.8880936e-06, target 0, analytic SE 1.8926e-05, observed SE 1.9256e-05, z +0.20544
+Executed commit `b0f22334e01d990c244213aa14de04f845964650` · executed library tree `bea34d83d7c30628de3d257cfd288178f5e36e9c` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.5.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_real_ginzburg_landau.py::test_amplitude_linear_modal_law[zero-circular]
+Frozen tests,test_amplitude_linear_modal_law[stationary-independent],PASS,"max |z|=2.85458/3.76482, max RSE=1.122%
+DC Re: 0.047230248, target 0.046875, analytic SE 0.0005179, observed SE 0.00052631, z +0.68594
+DC Im: 0.18516321, target 0.1875, analytic SE 0.0020716, observed SE 0.0020303, z -1.12801
+cos1 Re: 0.0035400546, target 0.0034722222, analytic SE 3.8363e-05, observed SE 3.9199e-05, z +1.76817
+cos1 Im: 0.013820157, target 0.013888889, analytic SE 0.00015345, observed SE 0.00015202, z -0.44791
+sin1 Re: 0.003362712, target 0.0034722222, analytic SE 3.8363e-05, observed SE 3.7379e-05, z -2.85458
+sin1 Im: 0.014161332, target 0.013888889, analytic SE 0.00015345, observed SE 0.00015662, z +1.77543
+cos2 Re: 0.0018845505, target 0.0018939394, analytic SE 2.0925e-05, observed SE 2.0915e-05, z -0.44869
+cos2 Im: 0.0076248507, target 0.0075757576, analytic SE 8.3701e-05, observed SE 8.5564e-05, z +0.58653
+sin2 Re: 0.0019508615, target 0.0018939394, analytic SE 2.0925e-05, observed SE 2.1698e-05, z +2.72026
+sin2 Im: 0.0075984596, target 0.0075757576, analytic SE 8.3701e-05, observed SE 8.4679e-05, z +0.27123
+Nyquist Re: 0.00060815365, target 0.00060562016, analytic SE 6.6912e-06, observed SE 6.707e-06, z +0.37863
+Nyquist Im: 0.0024250868, target 0.0024224806, analytic SE 2.6765e-05, observed SE 2.6647e-05, z +0.09737
+Executed commit `b0f22334e01d990c244213aa14de04f845964650` · executed library tree `bea34d83d7c30628de3d257cfd288178f5e36e9c` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.5.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_real_ginzburg_landau.py::test_amplitude_linear_modal_law[stationary-independent]
+Frozen tests,test_amplitude_linear_modal_law[stationary-circular],PASS,"max |z|=2.38659/3.76482, max RSE=1.117%
+DC Re: 0.18933304, target 0.1875, analytic SE 0.0020716, observed SE 0.0020897, z +0.88484
+DC Im: 0.18974931, target 0.1875, analytic SE 0.0020716, observed SE 0.0020886, z +1.08578
+DC Re·Im: 0.00077071807, target 0, analytic SE 0.0014648, observed SE 0.00149, z +0.52614
+cos1 Re: 0.014255117, target 0.013888889, analytic SE 0.00015345, observed SE 0.00015809, z +2.38659
+cos1 Im: 0.013989812, target 0.013888889, analytic SE 0.00015345, observed SE 0.00015293, z +0.65768
+cos1 Re·Im: 0.0001512935, target 0, analytic SE 0.00010851, observed SE 0.00010991, z +1.39432
+sin1 Re: 0.013990415, target 0.013888889, analytic SE 0.00015345, observed SE 0.00015625, z +0.66161
+sin1 Im: 0.014143488, target 0.013888889, analytic SE 0.00015345, observed SE 0.00015715, z +1.65914
+sin1 Re·Im: 0.00019676824, target 0, analytic SE 0.00010851, observed SE 0.00011168, z +1.81342
+cos2 Re: 0.0075127142, target 0.0075757576, analytic SE 8.3701e-05, observed SE 8.2496e-05, z -0.75320
+cos2 Im: 0.0076102941, target 0.0075757576, analytic SE 8.3701e-05, observed SE 8.4497e-05, z +0.41262
+cos2 Re·Im: 4.9985531e-06, target 0, analytic SE 5.9186e-05, observed SE 5.803e-05, z +0.08446
+sin2 Re: 0.0075341234, target 0.0075757576, analytic SE 8.3701e-05, observed SE 8.3664e-05, z -0.49742
+sin2 Im: 0.0076678973, target 0.0075757576, analytic SE 8.3701e-05, observed SE 8.5523e-05, z +1.10082
+sin2 Re·Im: -1.1274954e-06, target 0, analytic SE 5.9186e-05, observed SE 5.9366e-05, z -0.01905
+Nyquist Re: 0.0024150839, target 0.0024224806, analytic SE 2.6765e-05, observed SE 2.6852e-05, z -0.27636
+Nyquist Im: 0.0024638232, target 0.0024224806, analytic SE 2.6765e-05, observed SE 2.6836e-05, z +1.54466
+Nyquist Re·Im: 5.2645003e-06, target 0, analytic SE 1.8926e-05, observed SE 1.9207e-05, z +0.27817
+Executed commit `b0f22334e01d990c244213aa14de04f845964650` · executed library tree `bea34d83d7c30628de3d257cfd288178f5e36e9c` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.5.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_real_ginzburg_landau.py::test_amplitude_linear_modal_law[stationary-circular]
+Frozen tests,test_complex_etdrk2_oracle,PASS,"complex Fourier ETDRK2 oracle relative error 1.4471e-16
+Executed commit `b0f22334e01d990c244213aa14de04f845964650` · executed library tree `bea34d83d7c30628de3d257cfd288178f5e36e9c` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.5.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_real_ginzburg_landau.py::test_complex_etdrk2_oracle
+Frozen tests,test_uniform_squared_amplitude[0.0625],PASS,"h=0.0625, T=1: |A|²=0.2367266235, exact=0.2370781981, error=0.000351575
+h=0.0625, T=6: |A|²=0.3333266834, exact=0.3333271892, error=5.05845e-07
+Executed commit `b0f22334e01d990c244213aa14de04f845964650` · executed library tree `bea34d83d7c30628de3d257cfd288178f5e36e9c` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.5.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_real_ginzburg_landau.py::test_uniform_squared_amplitude[0.0625]
+Frozen tests,test_uniform_squared_amplitude[0.03125],PASS,"h=0.03125, T=1: |A|²=0.2369939297, exact=0.2370781981, error=8.42684e-05
+h=0.03125, T=6: |A|²=0.3333270742, exact=0.3333271892, error=1.15075e-07
+Executed commit `b0f22334e01d990c244213aa14de04f845964650` · executed library tree `bea34d83d7c30628de3d257cfd288178f5e36e9c` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.5.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_real_ginzburg_landau.py::test_uniform_squared_amplitude[0.03125]
+Frozen tests,test_amplitude_replay_and_coarsening,PASS,"combined kick relative error 2.47836e-16; coarse/fine 1.46181e-16; replay exact
+Executed commit `b0f22334e01d990c244213aa14de04f845964650` · executed library tree `bea34d83d7c30628de3d257cfd288178f5e36e9c` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.5.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_real_ginzburg_landau.py::test_amplitude_replay_and_coarsening
+Frozen tests,test_amplitude_dimensions_float32_and_float64[2],PASS,"—
+Executed commit `b0f22334e01d990c244213aa14de04f845964650` · executed library tree `bea34d83d7c30628de3d257cfd288178f5e36e9c` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.5.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_real_ginzburg_landau.py::test_amplitude_dimensions_float32_and_float64[2]
+Frozen tests,test_amplitude_dimensions_float32_and_float64[3],PASS,"—
+Executed commit `b0f22334e01d990c244213aa14de04f845964650` · executed library tree `bea34d83d7c30628de3d257cfd288178f5e36e9c` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.5.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_real_ginzburg_landau.py::test_amplitude_dimensions_float32_and_float64[3]
+Frozen tests,test_swift_hohenberg_linear_consistency_diagnostic,DIAGNOSTIC,"epsilon=0.125: maximum Lorentzian relative difference 0.28302
+epsilon=0.0625: maximum Lorentzian relative difference 0.12863
+epsilon=0.03125: maximum Lorentzian relative difference 0.061463
+dk=1/32: sums [4.420235280191811, 10.592989705913812, 23.136139368894288, 48.67684312492483], radial fractions [0.7035022944717158, 0.8429633369088729, 0.9205577361556324, 0.968395024680066], slope=-0.575508
+dk=1/64: sums [4.410287254587485, 10.580969535174113, 23.115007080688496, 48.24961841723653], radial fractions [0.7019190170227825, 0.8420068021138571, 0.9197169091239339, 0.9598956591751182], slope=-0.574104
+dk=1/128: sums [4.408844652796873, 10.579082098255466, 23.112957882621252, 48.237270871074756], radial fractions [0.7016894198168934, 0.8418566046561687, 0.9196353741234898, 0.9596500125492805], slope=-0.574126
+Executed commit `b0f22334e01d990c244213aa14de04f845964650` · executed library tree `bea34d83d7c30628de3d257cfd288178f5e36e9c` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.5.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_real_ginzburg_landau.py::test_swift_hohenberg_linear_consistency_diagnostic
+Frozen tests,test_swift_hohenberg_envelope_diagnostic,DIAGNOSTIC,"epsilon=0.125, N=256: defect RMS 0.0007174744, relative 0.01441881
+epsilon=0.0625, N=512: defect RMS 0.0001795325, relative 0.007205445
+epsilon=0.03125, N=1024: defect RMS 4.489302e-05, relative 0.003600816
+Executed commit `b0f22334e01d990c244213aa14de04f845964650` · executed library tree `bea34d83d7c30628de3d257cfd288178f5e36e9c` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.5.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_real_ginzburg_landau.py::test_swift_hohenberg_envelope_diagnostic

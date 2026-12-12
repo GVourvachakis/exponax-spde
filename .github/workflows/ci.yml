@@ -108,6 +108,7 @@ jobs:
           tests/test_float32_smoke.py tests/test_stochastic/test_contracts.py
           tests/test_stochastic/test_reaction_diffusion_system.py
           tests/test_stochastic/test_brusselator.py
+          tests/test_stochastic/test_real_ginzburg_landau.py
           tests/test_stochastic/test_reaction_diffusion_lie.py
           tests/test_stochastic/test_reaction_diffusion_multiplicative.py
           tests/test_stochastic/test_reaction_diffusion_milstein.py

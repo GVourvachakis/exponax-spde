@@ -200,3 +200,38 @@ does not implement intrinsic chemical noise or cross diffusion.
 [Elf and Ehrenberg (2003)](https://doi.org/10.1101/gr.1196503)
 
 ::: exponax_spde.StochasticBrusselator
+
+### Real Ginzburg–Landau amplitude
+
+**New in 0.6.1 (unreleased).** This experimental preset stores $A$ as the
+two channels $(\operatorname{Re} A,\operatorname{Im} A)$. Both use the
+diagonal symbol $\lambda_k=\mu-D|k|^2$. The pointwise drift
+$-g|A|^2 A$ couples the channels. Defaults are $D=4$ and $g=3$ for the
+Swift–Hohenberg $-u^3$ convention. The periodic isotropic model supports
+dimensions one through three. The [Swift–Hohenberg reduction](../reductions.md#swift-hohenberg-1d)
+covered here is one-dimensional.
+
+Use the system's independent noise inputs or a shared spectrum with
+`noise_factor`. A factor $\sqrt{a/2}\,I_2$ with spectrum $q(k)$ and equal
+mean switches gives circular forcing of complex rate $q_C(k)=a q(k)$.
+The per-real-channel rate is $q_R(k)=q_C(k)/2$. For the linear control
+`g=0` and $\mu<0$, a real orthonormal Fourier coordinate in either
+channel has stationary variance $q_R(k)/(-2\lambda_k)$. Its step kick
+has variance $q_R(k)h\varphi_1(2h\lambda_k)$. The complex power is the
+sum over the two channels. Use the same regularity screen as the
+[multi-field system](#multi-field-reactiondiffusion).
+
+The [verification tests](../../tests/test_stochastic/test_real_ginzburg_landau.py)
+cover the linear law, circular covariance, complex-field drift parity,
+uniform saturation and joint replay. The one-dimensional envelope
+example and ring sums are finite-grid diagnostics. They do not prove
+the continuum reduction. The [two-dimensional roll operator](../reductions.md#swift-hohenberg-rolls)
+needs coupled Fourier blocks.
+
+[Swift and Hohenberg (1977)](https://doi.org/10.1103/PhysRevA.15.319) ·
+[Newell and Whitehead (1969)](https://doi.org/10.1017/S0022112069000176) ·
+[Segel (1969)](https://doi.org/10.1017/S0022112069000127) ·
+[Cross and Hohenberg (1993)](https://doi.org/10.1103/RevModPhys.65.851) ·
+[Blömker, Hairer and Pavliotis (2005)](https://doi.org/10.1007/s00220-005-1368-8)
+
+::: exponax_spde.StochasticRealGinzburgLandau

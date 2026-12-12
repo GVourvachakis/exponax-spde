@@ -232,6 +232,14 @@ PROBES = {
         diffusivity=(0.1,),
         reaction=jnp.sin,
     ),
+    "real-gl-cubic": partial(spde.StochasticRealGinzburgLandau, *GEOMETRY, g=-1),
+    "real-gl-mixing": partial(
+        spde.StochasticRealGinzburgLandau,
+        *GEOMETRY,
+        noise_factor=((1.0, 0), (0, 1.0)),
+        noise_spectrum=Matern(1),
+        sigma=(0.1, 0.1),
+    ),
     "noise-conservative": partial(Conservative, Modes([(1,)])),
     "noise-alias": lambda: Modes([(1, -4), (1, 4)], reflect=False)(
         jnp.zeros((1, 8, 5))
