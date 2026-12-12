@@ -14,6 +14,7 @@ SYSTEM_CHANNELS = {
     spde.StochasticReactionDiffusionSystem: 2,
     spde.StochasticGrayScott: 2,
     spde.StochasticFisherKPP: 1,
+    spde.StochasticRealGinzburgLandau: 2,
 }
 
 STEPPERS = (
@@ -29,6 +30,7 @@ STEPPERS = (
     (spde.StochasticGrayScott, 1),
     (spde.StochasticFisherKPP, 1),
     (spde.StochasticBrusselator, 1),
+    (spde.StochasticRealGinzburgLandau, 1),
     (spde.StochasticCahnHilliard, 1),
     (spde.StochasticSwiftHohenberg, 1),
     (spde.StochasticNavierStokesVorticity, 2),
@@ -239,6 +241,8 @@ def render():
             "",
             "**New in 0.6.0:** reaction system, Gray–Scott, Fisher–KPP, "
             "Brusselator, scalar Lie and multiplicative Euler–Maruyama and Milstein.",
+            "",
+            "**New in 0.6.1 (unreleased):** real Ginzburg–Landau amplitude preset.",
             "",
             "## Supported combinations and why {#supported-combinations-and-why}",
             "",

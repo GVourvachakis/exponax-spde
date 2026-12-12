@@ -60,8 +60,11 @@ TEST_FILES = (
     "test_reaction_diffusion_multiplicative.py",
     "test_reaction_diffusion_milstein.py",
     "test_cole_hopf_spatial_noise.py",
+    "test_real_ginzburg_landau.py",
 )
 DIAGNOSTICS = {
+    "test_swift_hohenberg_linear_consistency_diagnostic",
+    "test_swift_hohenberg_envelope_diagnostic",
     "test_cole_hopf_three_way_diagnostic",
     "test_direct_geometric_control",
     "test_direct_historical_output_normalisation",
