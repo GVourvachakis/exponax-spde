@@ -209,20 +209,20 @@ class StochasticComplexGinzburgLandau(_BlockReactionDiffusion):
     real channel. The common mean switch controls both channels.
 
     Args:
-        num_spatial_dims: Number of spatial dimensions (one through three).
-        domain_extent: Side length of the periodic box.
-        num_points: Points along each axis.
-        dt: Time step width.
-        mu: Real linear growth coefficient.
-        alpha: Imaginary part of the diffusion coefficient.
-        beta: Imaginary part of the cubic relative to its real part.
-        g: Non-negative cubic saturation coefficient. Zero gives the linear limit.
-        order: Deterministic exponential Runge–Kutta order (one through four).
-        dealiasing_fraction: Fraction of modes retained for evaluating the cubic.
-        sigma: Non-negative complex noise amplitude.
-        mean_noise: Whether to force the zero mode in both channels.
-        noise_alpha: Matérn exponent used without an explicit spectrum.
-        noise_spectrum: Shared spectrum for the circular additive noise.
+        num_spatial_dims (int): Number of spatial dimensions (one through three).
+        domain_extent (float): Side length of the periodic box.
+        num_points (int): Points along each axis.
+        dt (float): Time step width.
+        mu (float): Real linear growth coefficient.
+        alpha (float): Imaginary part of the diffusion coefficient.
+        beta (float): Imaginary part of the cubic relative to its real part.
+        g (float): Non-negative cubic saturation. Zero gives the linear limit.
+        order (int): Deterministic exponential Runge–Kutta order (one through four).
+        dealiasing_fraction (float or None): Fraction of modes retained for the cubic.
+        sigma (float): Non-negative complex noise amplitude.
+        mean_noise (bool): Whether to force the zero mode in both channels.
+        noise_alpha (float): Matérn exponent used without an explicit spectrum.
+        noise_spectrum (Spectrum or None): Shared spectrum for circular additive noise.
 
     Restrictions
     The cubic must saturate or be absent. For positive linear regularity in d
