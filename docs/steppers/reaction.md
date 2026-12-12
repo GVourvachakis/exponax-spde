@@ -230,8 +230,8 @@ and [Kirrmann, Schneider and Mielke (1992)](https://doi.org/10.1017/S03082105000
 for deterministic validity results.
 The [finite-annulus comparison](../../validation/compare_swift_hohenberg_ring.py)
 uses the recorded ring sums.
-The [two-dimensional roll operator](../reductions.md#swift-hohenberg-rolls)
-needs coupled Fourier blocks.
+The [two-dimensional roll preset](#newellwhiteheadsegel-roll-amplitude)
+uses coupled Fourier blocks.
 
 [Swift and Hohenberg (1977)](https://doi.org/10.1103/PhysRevA.15.319) ·
 [Newell and Whitehead (1969)](https://doi.org/10.1017/S0022112069000176) ·
@@ -240,6 +240,46 @@ needs coupled Fourier blocks.
 [Blömker, Hairer and Pavliotis (2005)](https://doi.org/10.1007/s00220-005-1368-8)
 
 ::: exponax_spde.StochasticRealGinzburgLandau
+
+### Newell–Whitehead–Segel roll amplitude
+
+**New in 0.6.1 (unreleased).** This experimental preset describes rolls
+along the first axis on a square periodic grid in $(X,Y)$. The real and
+imaginary channels of $A$ use the generator
+$\mu+4(\partial_X-(i/2)\partial_Y^2)^2$ and the pointwise cubic $-g|A|^2A$,
+with $g=3$ by default. The two-channel Fourier block has diagonal
+$d=\mu-4q^2-p^4$ and off-diagonal entries $-4iqp^2$ and $4iqp^2$.
+The odd first-axis term vanishes at its Nyquist index.
+
+The shared spectrum $s(k)$ gives $q_C(k)=\sigma^2s(k)$ and
+$q_R(k)=q_C(k)/2$ in either real channel. With `g=0` and $\mu<0$,
+the stationary modal covariance is $-q_R(k)(2B_k)^{-1}$ for block $B_k$.
+The exact linear convolution gives the one-step covariance. The
+[public-path gates](../../tests/test_stochastic/test_newell_whitehead_segel.py)
+check both laws, interference between channels, deterministic parity,
+realness, replay and coarsening.
+
+Along the weakly damped parabola $q\approx-p^2/2$, the Matérn power
+decays as $|p|^{-4\alpha_{\mathrm{noise}}}$, so the stationary linear
+sum requires $\alpha_{\mathrm{noise}}>1/4$. The preset warns at or below
+that threshold. The cubic is a finite-grid update without
+renormalisation. Related renormalised equations have different
+operators and hypotheses. [Da Prato and Debussche (2003)](https://doi.org/10.1214/aop/1068646370) ·
+[Hoshino, Inahama and Naganuma (2017)](https://doi.org/10.1214/17-EJP125).
+
+The formal slow variables $X=\varepsilon x$ and $Y=\sqrt{\varepsilon}\,y$
+map a square of side $L$ to a physical Swift–Hohenberg box of
+$L/\varepsilon \times L/\sqrt{\varepsilon}$. Exponax steppers use square
+boxes, which precludes an end-to-end two-dimensional comparison at
+these scales. The [one-dimensional envelope diagnostic](#real-ginzburglandau-amplitude)
+illustrates modulation. The one-dimensional stochastic theorem uses
+its own assumptions and joint noise realisations.
+[Newell and Whitehead (1969)](https://doi.org/10.1017/S0022112069000176) ·
+[Segel (1969)](https://doi.org/10.1017/S0022112069000127) ·
+[Cross and Hohenberg (1993)](https://doi.org/10.1103/RevModPhys.65.851) ·
+[Blömker, Hairer and Pavliotis (2005)](https://doi.org/10.1007/s00220-005-1368-8).
+
+::: exponax_spde.StochasticNewellWhiteheadSegel
 
 ### Complex Ginzburg–Landau amplitude
 

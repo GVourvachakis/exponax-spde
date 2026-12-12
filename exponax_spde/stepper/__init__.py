@@ -3,7 +3,10 @@
 from ._advection_diffusion import StochasticAdvectionDiffusion
 from ._allen_cahn import StochasticAllenCahn
 from ._base import phi1
-from ._block_reaction_diffusion import StochasticComplexGinzburgLandau
+from ._block_reaction_diffusion import (
+    StochasticComplexGinzburgLandau,
+    StochasticNewellWhiteheadSegel,
+)
 from ._burgers import StochasticBurgers, StochasticVectorBurgers
 from ._cahn_hilliard import StochasticCahnHilliard
 from ._diffusion import StochasticDiffusion
@@ -39,6 +42,7 @@ __all__ = [
     "StochasticKuramotoSivashinsky",
     "StochasticKuramotoSivashinskyConservative",
     "StochasticNavierStokesVorticity",
+    "StochasticNewellWhiteheadSegel",
     "StochasticReactionDiffusion",
     "StochasticReactionDiffusionSystem",
     "StochasticRealGinzburgLandau",

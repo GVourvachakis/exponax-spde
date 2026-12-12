@@ -14,6 +14,9 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Experimental `StochasticRealGinzburgLandau` preset with two real amplitude
   channels, exact diagonal additive kicks, and a one-dimensional
   Swift–Hohenberg envelope diagnostic. [#187](https://github.com/GVourvachakis/exponax-spde/issues/187)
+- Experimental `StochasticNewellWhiteheadSegel` for two-dimensional rolls,
+  with circular block kicks and matrix-weighted coarsening.
+  [#187](https://github.com/GVourvachakis/exponax-spde/issues/187)
 
 ### Fixed
 

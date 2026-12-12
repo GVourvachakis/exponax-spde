@@ -20,6 +20,7 @@ ROOT_API = [
     "StochasticKuramotoSivashinsky",
     "StochasticKuramotoSivashinskyConservative",
     "StochasticNavierStokesVorticity",
+    "StochasticNewellWhiteheadSegel",
     "StochasticReactionDiffusion",
     "StochasticReactionDiffusionSystem",
     "StochasticRealGinzburgLandau",
@@ -66,6 +67,7 @@ ROOT_API = [
                 "StochasticKuramotoSivashinsky",
                 "StochasticKuramotoSivashinskyConservative",
                 "StochasticNavierStokesVorticity",
+                "StochasticNewellWhiteheadSegel",
                 "StochasticReactionDiffusion",
                 "StochasticReactionDiffusionSystem",
                 "StochasticRealGinzburgLandau",
@@ -198,6 +200,30 @@ def test_complex_ginzburg_landau_signature():
         alpha=0.0,
         beta=0.0,
         g=1.0,
+        order=2,
+        dealiasing_fraction=0.5,
+        sigma=0.1,
+        mean_noise=False,
+        noise_alpha=1.0,
+        noise_spectrum=None,
+    )
+    assert tuple(params) == (
+        "num_spatial_dims",
+        "domain_extent",
+        "num_points",
+        "dt",
+        *expected,
+    )
+    for name, default in expected.items():
+        assert params[name].kind is Parameter.KEYWORD_ONLY
+        assert params[name].default == default
+
+
+def test_newell_whitehead_segel_signature():
+    params = signature(spde.StochasticNewellWhiteheadSegel).parameters
+    expected = dict(
+        mu=0.0,
+        g=3.0,
         order=2,
         dealiasing_fraction=0.5,
         sigma=0.1,

@@ -9,12 +9,17 @@ import exponax_spde as spde
 from exponax_spde.noise import Band, Conservative, Matern, Modes
 from validation.scope_register import SCOPE_REGISTER
 
+CIRCULAR_PRESETS = {
+    spde.StochasticComplexGinzburgLandau,
+    spde.StochasticNewellWhiteheadSegel,
+}
 SYSTEM_CHANNELS = {
     spde.StochasticBrusselator: 2,
     spde.StochasticComplexGinzburgLandau: 2,
     spde.StochasticReactionDiffusionSystem: 2,
     spde.StochasticGrayScott: 2,
     spde.StochasticFisherKPP: 1,
+    spde.StochasticNewellWhiteheadSegel: 2,
     spde.StochasticRealGinzburgLandau: 2,
 }
 
@@ -33,6 +38,7 @@ STEPPERS = (
     (spde.StochasticBrusselator, 1),
     (spde.StochasticRealGinzburgLandau, 1),
     (spde.StochasticComplexGinzburgLandau, 1),
+    (spde.StochasticNewellWhiteheadSegel, 2),
     (spde.StochasticCahnHilliard, 1),
     (spde.StochasticSwiftHohenberg, 1),
     (spde.StochasticNavierStokesVorticity, 2),
@@ -157,6 +163,8 @@ def feature_case(cls, d, feature):
     if feature == "ETDRK Taylor":
         return cls in TAYLOR, {"scheme": "etdrk_taylor", "order": 2}
     if feature == "Complex symbol":
+        if cls is spde.StochasticNewellWhiteheadSegel:
+            return True, {}
         return cls is spde.StochasticAdvectionDiffusion, {"velocity": 0.5}
     if feature == "Mean switch":
         return cls not in FIXED_DC, {"mean_noise": False}
@@ -177,7 +185,7 @@ def feature_case(cls, d, feature):
         "Modes": Modes([(1,) * d]),
     }
     spectrum = spectra[feature]
-    if cls in SYSTEM_CHANNELS and cls is not spde.StochasticComplexGinzburgLandau:
+    if cls in SYSTEM_CHANNELS and cls not in CIRCULAR_PRESETS:
         spectrum = (spectrum,) * SYSTEM_CHANNELS[cls]
     return True, {"noise_spectrum": spectrum}
 
@@ -233,7 +241,7 @@ def render():
             noise += ", Wagner–Platen, ERKM 1.5"
         if cls is spde.StochasticVectorBurgers:
             noise += ", potential forcing"
-        if cls is spde.StochasticComplexGinzburgLandau:
+        if cls in CIRCULAR_PRESETS:
             noise += ", circular forcing"
         elif SYSTEM_CHANNELS.get(cls, 0) > 1:
             noise += ", independent or correlated channels"
@@ -246,7 +254,8 @@ def render():
             "**New in 0.6.0:** reaction system, Gray–Scott, Fisher–KPP, "
             "Brusselator, scalar Lie and multiplicative Euler–Maruyama and Milstein.",
             "",
-            "**New in 0.6.1 (unreleased):** real and complex Ginzburg–Landau.",
+            "**New in 0.6.1 (unreleased):** real and complex Ginzburg–Landau, "
+            "and two-dimensional Newell–Whitehead–Segel.",
             "",
             "## Supported combinations and why {#supported-combinations-and-why}",
             "",

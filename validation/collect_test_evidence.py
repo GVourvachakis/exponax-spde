@@ -65,6 +65,7 @@ TEST_FILES = (
     "test_real_ginzburg_landau.py",
     "test_block_linear.py",
     "test_complex_ginzburg_landau.py",
+    "test_newell_whitehead_segel.py",
 )
 DIAGNOSTICS = {
     "test_cgl_finite_box_diagnostic",
