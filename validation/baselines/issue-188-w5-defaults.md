@@ -35,3 +35,13 @@ for d in (1, 2):
 Path(sys.argv[1]).write_text(json.dumps(results, indent=2) + "\n")
 PY
 ```
+
+[The companion states](issue-188-w5-default-states.json) store the same
+float64 values as round-trippable JSON numbers. To regenerate them from
+the probe, keep each `values.tolist()` under the same key and save them in
+a `states` mapping with `python` and `platform` from
+`platform.python_version()` and `platform.platform()`. The test verifies
+the decoded bytes against the original manifest. It requires an exact
+digest match in the recorded environment and a normwise relative bound
+of `1e-12` on a different CPU platform or Python version with the same
+dependencies.

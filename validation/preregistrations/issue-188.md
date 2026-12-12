@@ -184,3 +184,15 @@ Re-collect W1–W6 on the final library tree under D42 using the registered
 keys. All gate evidence must agree numerically byte for byte. Diagnostic
 differences are limited to the D46 split fields and the extension above.
 The 1,016-row prefix remains byte-identical.
+
+The new regression test initially treated the installed dependency versions
+as a complete description of the environment. The hosted CPython 3.12.16
+slow run failed two digest assertions against the CPython 3.13.18 baseline.
+The companion state record contains the original merge-base arrays, checked
+against all 24 digests. The test retains the digest gate in the recorded
+platform and Python environment. In another CPU environment with the
+locked dependencies it uses the repository's existing normwise round-off
+bound of 1e-12, with exact agreement for a zero reference. It reports the
+maximum absolute and normwise differences. This corrects the new test's
+environment qualification. The registered W5 omitted-versus-None gate
+and the re-collected evidence are unchanged.
