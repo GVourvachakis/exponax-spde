@@ -66,7 +66,12 @@ def test_stepper_feature(cls, d, feature):
         )
     result = jax.jit(lambda u, k: model(u, key=k))(initial, jax.random.key(313000))
     assert result.shape == initial.shape and np.isfinite(np.asarray(result)).all()
-    if feature == "Complex symbol":
+    if feature == "Complex symbol" and cls is spde.StochasticNewellWhiteheadSegel:
+        carrier = 0.1 * jnp.cos(points[:, None] + points[None, :])
+        state = ex.fft(jnp.stack((carrier, jnp.zeros_like(carrier))))
+        drift = model.step_with_increment(state, jnp.zeros_like(state))
+        assert abs(complex(drift[1, 1, 1]).imag) > 1e-8
+    elif feature == "Complex symbol":
         state = ex.fft(initial)
         drift = model.step_with_increment(state, jnp.zeros_like(state))
         assert abs(complex(drift[0, 1]).real) > 1e-8
