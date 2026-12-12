@@ -61,6 +61,9 @@ system-mixing,StochasticReactionDiffusionSystem,Incomplete or mixed correlated a
 system-dimension-order,StochasticReactionDiffusionSystem,Non-supported dimensions or order,not yet validated,The reaction-system integrator covers dimensions one through three and ETDRK orders one through four.,#97
 real-gl-cubic,StochasticRealGinzburgLandau,Negative cubic saturation coefficient,reaction-specific,The amplitude preset uses cubic saturation or its linear limit.,#187
 real-gl-mixing,StochasticRealGinzburgLandau,Incomplete or mixed correlated and independent forcing,structural,A shared spectrum and mixing factor define covariance without a separate per-channel amplitude.,#187
+cgl-cubic,StochasticComplexGinzburgLandau,Negative cubic saturation coefficient,reaction-specific,The amplitude preset uses cubic saturation or its linear limit.,#189
+cgl-dimension-order,StochasticComplexGinzburgLandau,Non-supported dimensions or order,not yet validated,The block path covers periodic dimensions one through three and ETDRK orders one through four.,#189
+cgl-rough-noise,StochasticComplexGinzburgLandau,Rough additive noise in d ≥ 2 (warning),mathematical,"Rough forcing can require renormalisation of the cubic (Hoshino, Inahama and Naganuma, 2017).",#189
 noise-conservative,Conservative,Conservative wrapper around a directional or nested spectrum,structural,The conservative spectrum is defined here by applying one gradient-power factor to Matérn or Band.,#8
 noise-alias,Modes,Distinct listed directions alias on the chosen grid,structural,Each stored Fourier mode must have exactly one unambiguous supplied power.,#8
 noise-duplicate-source,Explicit spectra,Nondefault noise_alpha and an explicit spectrum together,structural,Use one parameterisation so that covariance has a single source.,#8

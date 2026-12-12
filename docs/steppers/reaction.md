@@ -240,3 +240,44 @@ needs coupled Fourier blocks.
 [Blömker, Hairer and Pavliotis (2005)](https://doi.org/10.1007/s00220-005-1368-8)
 
 ::: exponax_spde.StochasticRealGinzburgLandau
+
+### Complex Ginzburg–Landau amplitude
+
+**New in 0.6.1 (unreleased).** This experimental periodic preset advances
+two real channels for $A=u+iv$ in one through three dimensions. Its
+generator is $\mu+(1+i\alpha)\Delta$ and the reaction is
+$-g(1+i\beta)|A|^2A$, with $g=1$ by default. It uses exponential
+Runge–Kutta drift orders 1–4 and an exact linear additive kick. The
+deterministic order does not imply the same stochastic order.
+
+The shared spectrum $q(k)$ and scalar `sigma` give complex forcing rate
+$q_C(k)=\sigma^2 q(k)$. Each real channel carries $q_R(k)=q_C(k)/2$.
+A single mean switch controls both channels. In the linear limit
+`g=0` with $\mu<0$, the complex stationary power is
+$q_C(k)/[2(|k|^2-\mu)]$ and the lag correlation is
+$\exp[(\mu-|k|^2-i\alpha|k|^2)\tau]$. Joint raw-rFFT replay uses matrix
+weights when coarsening. The block kernel stays internal.
+
+For Matérn forcing with exponent $\alpha_{\mathrm{noise}}\le d/2-1$
+in $d\ge2$, the preset warns about rough forcing. The finite-grid cubic
+has no renormalisation. [Hoshino, Inahama and Naganuma (2017)](https://doi.org/10.1214/17-EJP125).
+
+The [verification tests](../../tests/test_stochastic/test_complex_ginzburg_landau.py)
+cover the linear law, deterministic plane waves and the sideband growth
+test on both sides of the Benjamin–Feir boundary. The shorter sideband
+outside the long-wave band is diagnostic.
+[Lange and Newell (1974)](https://doi.org/10.1137/0127034) ·
+[Aranson and Kramer (2002)](https://doi.org/10.1103/RevModPhys.74.99).
+
+The [block checks](../../tests/test_stochastic/test_block_linear.py)
+use independent augmented exponentials and covariance quadrature.
+Construction evaluates the two-by-two exponential and the exponential
+integrator coefficients, including the confluent limit. It samples
+the integrated covariance with a positive semidefinite square root.
+[Van Loan (1978)](https://doi.org/10.1109/TAC.1978.1101743) ·
+[Kassam and Trefethen (2005)](https://doi.org/10.1137/S1064827502410633) ·
+[Higham (2008)](https://doi.org/10.1137/1.9780898717778) ·
+[Hochbruck and Ostermann (2010)](https://doi.org/10.1017/S0962492910000048) ·
+[Al-Mohy and Higham (2011)](https://doi.org/10.1137/100788860).
+
+::: exponax_spde.StochasticComplexGinzburgLandau

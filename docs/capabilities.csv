@@ -324,6 +324,31 @@ StochasticRealGinzburgLandau,Domain,Periodic,True
 StochasticRealGinzburgLandau,Domain,Reflected,False
 StochasticRealGinzburgLandau,Domain,Bounded Neumann,False
 StochasticRealGinzburgLandau,Domain,Bounded Dirichlet,False
+StochasticComplexGinzburgLandau,Feature,Order 1,True
+StochasticComplexGinzburgLandau,Feature,Order 2,True
+StochasticComplexGinzburgLandau,Feature,Order 3,True
+StochasticComplexGinzburgLandau,Feature,Order 4,True
+StochasticComplexGinzburgLandau,Feature,Taming,False
+StochasticComplexGinzburgLandau,Feature,Lie,False
+StochasticComplexGinzburgLandau,Feature,Strang,False
+StochasticComplexGinzburgLandau,Feature,Complex symbol,False
+StochasticComplexGinzburgLandau,Feature,ETDRK Taylor,False
+StochasticComplexGinzburgLandau,Feature,Additive,True
+StochasticComplexGinzburgLandau,Feature,Multiplicative EM,False
+StochasticComplexGinzburgLandau,Feature,Milstein,False
+StochasticComplexGinzburgLandau,Feature,Multiplicative Wagner–Platen,False
+StochasticComplexGinzburgLandau,Feature,ERKM 1.5,False
+StochasticComplexGinzburgLandau,Feature,Matérn,True
+StochasticComplexGinzburgLandau,Feature,Band,True
+StochasticComplexGinzburgLandau,Feature,Conservative,True
+StochasticComplexGinzburgLandau,Feature,Modes,True
+StochasticComplexGinzburgLandau,Feature,Mean switch,True
+StochasticComplexGinzburgLandau,Feature,Even,False
+StochasticComplexGinzburgLandau,Feature,Odd,False
+StochasticComplexGinzburgLandau,Domain,Periodic,True
+StochasticComplexGinzburgLandau,Domain,Reflected,False
+StochasticComplexGinzburgLandau,Domain,Bounded Neumann,False
+StochasticComplexGinzburgLandau,Domain,Bounded Dirichlet,False
 StochasticCahnHilliard,Feature,Order 1,True
 StochasticCahnHilliard,Feature,Order 2,True
 StochasticCahnHilliard,Feature,Order 3,True

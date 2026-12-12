@@ -1,12 +1,12 @@
 # Stepper capabilities
 
-[Download the full probe matrix (CSV)](capabilities.csv).
+[Download probe matrix (CSV)](capabilities.csv).
 
 ## Supported everywhere
 
 - Periodic stepping with explicit JAX keys.
 - Noise support: Additive, Matérn, Band, Conservative, Modes.
-- Noise sampling, replay, coarsening, rollouts and ensembles.
+- Replay, coarsening, rollouts and ensembles.
 
 ## Exceptions and extensions
 
@@ -27,6 +27,7 @@
 | StochasticFisherKPP | ETDRK 1–4 (experimental) | — | Switchable mean |
 | StochasticBrusselator | ETDRK 1–4 (experimental) | — | Switchable mean, independent or correlated channels |
 | StochasticRealGinzburgLandau | ETDRK 1–4 (experimental) | — | Switchable mean, independent or correlated channels |
+| StochasticComplexGinzburgLandau | ETDRK 1–4 (experimental) | — | Switchable mean, circular forcing |
 | StochasticCahnHilliard | ETDRK 1–4, experimental ETDRK Taylor 2–4 | Reflected (even/odd), Bounded Neumann, Bounded Dirichlet | DC unforced |
 | StochasticSwiftHohenberg | ETDRK 1–4, experimental ETDRK Taylor 2–4 | Reflected (even/odd), Bounded Neumann, Bounded Dirichlet | Switchable mean |
 | StochasticNavierStokesVorticity | ETDRK 1–4, experimental ETDRK Taylor 2–4 | — | DC unforced |
@@ -34,13 +35,13 @@
 
 **New in 0.6.0:** reaction system, Gray–Scott, Fisher–KPP, Brusselator, scalar Lie and multiplicative Euler–Maruyama and Milstein.
 
-**New in 0.6.1 (unreleased):** real Ginzburg–Landau amplitude preset.
+**New in 0.6.1 (unreleased):** real and complex Ginzburg–Landau.
 
 ## Supported combinations and why {#supported-combinations-and-why}
 
 ??? info "Scope register"
 
-    Signature-only exclusions keep the standard unexpected-keyword error.
+    Signature exclusions use the usual unexpected-keyword error.
 
     | Stepper or function | Rejected combination | Kind | Reason | Evidence |
     | --- | --- | --- | --- | --- |
@@ -106,6 +107,9 @@
     | StochasticReactionDiffusionSystem | Non-supported dimensions or order | not yet validated | The reaction-system integrator covers dimensions one through three and ETDRK orders one through four. | [#97](https://github.com/GVourvachakis/exponax-spde/issues/97) |
     | StochasticRealGinzburgLandau | Negative cubic saturation coefficient | reaction-specific | The amplitude preset uses cubic saturation or its linear limit. | [#187](https://github.com/GVourvachakis/exponax-spde/issues/187) |
     | StochasticRealGinzburgLandau | Incomplete or mixed correlated and independent forcing | structural | A shared spectrum and mixing factor define covariance without a separate per-channel amplitude. | [#187](https://github.com/GVourvachakis/exponax-spde/issues/187) |
+    | StochasticComplexGinzburgLandau | Negative cubic saturation coefficient | reaction-specific | The amplitude preset uses cubic saturation or its linear limit. | [#189](https://github.com/GVourvachakis/exponax-spde/issues/189) |
+    | StochasticComplexGinzburgLandau | Non-supported dimensions or order | not yet validated | The block path covers periodic dimensions one through three and ETDRK orders one through four. | [#189](https://github.com/GVourvachakis/exponax-spde/issues/189) |
+    | StochasticComplexGinzburgLandau | Rough additive noise in d ≥ 2 (warning) | mathematical | Rough forcing can require renormalisation of the cubic (Hoshino, Inahama and Naganuma, 2017). | [#189](https://github.com/GVourvachakis/exponax-spde/issues/189) |
     | Conservative | Conservative wrapper around a directional or nested spectrum | structural | The conservative spectrum is defined here by applying one gradient-power factor to Matérn or Band. | [#8](https://github.com/GVourvachakis/exponax-spde/issues/8) |
     | Modes | Distinct listed directions alias on the chosen grid | structural | Each stored Fourier mode must have exactly one unambiguous supplied power. | [#8](https://github.com/GVourvachakis/exponax-spde/issues/8) |
     | Explicit spectra | Nondefault noise_alpha and an explicit spectrum together | structural | Use one parameterisation so that covariance has a single source. | [#8](https://github.com/GVourvachakis/exponax-spde/issues/8) |
