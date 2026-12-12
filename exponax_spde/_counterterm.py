@@ -8,7 +8,7 @@ import jax.numpy as jnp
 import numpy as np
 
 from ._scope import _SCOPE_URL
-from .noise import Matern, Spectrum, _resolve_spectrum
+from .noise import Band, Matern, Modes, Spectrum, _resolve_spectrum
 from .stepper._allen_cahn import StochasticAllenCahn
 from .stepper._diffusion import StochasticDiffusion
 
@@ -32,8 +32,8 @@ class _LatticeCounterterm:
     cutoff: tuple[range, ...]
     noise_profile: _NoiseProfile
     reference_symbol: _ReferenceSymbol
-    divergent_part: float
-    finite_part: float
+    divergent_part: float | None
+    finite_part: float | None
     domain_extent: float
     volume: float
     rfft_multiplicities: tuple[int, ...]
@@ -69,12 +69,15 @@ def lattice_counterterm(
     Its zero and even-grid Nyquist planes have weight one. DC follows
     the selected mean switch.
 
-    The two-dimensional divergent part is the white-noise reference
-    subtraction $\sigma^2\log(N)/(4\pi\nu)$, with the natural logarithm
-    at fixed $L$ and the square cutoff. It is reported even for a
-    coloured profile. Dimensions one and three have zero subtraction
-    and report the full variance as the finite part. The three-dimensional
-    variance is a linear diagnostic. The sum does not use a cubic mask.
+    In two dimensions the divergent part is
+    $\sigma^2 q_\infty\log(N)/(4\pi\nu)$, with the natural logarithm at
+    fixed $L$ and the square cutoff. The high-wavenumber power limit
+    $q_\infty$ is one for white Matérn and zero for decaying Matérn,
+    Band and Modes. Other profiles are unsupported for this split.
+    In one dimension the divergent part is zero. The finite part is
+    the variance minus the divergent part. In three dimensions both
+    parts are None: the variance is a linear diagnostic and Wick
+    ordering alone is insufficient. The sum does not use a cubic mask.
     """
     if stepper is not None:
         if (
@@ -133,6 +136,18 @@ def lattice_counterterm(
         Matern(0.0) if noise_spectrum is None else _resolve_spectrum(1, noise_spectrum)
     )
 
+    divergent = None if d == 3 else 0.0
+    if d == 2:
+        if type(spectrum) is Matern:
+            if spectrum.alpha == 0:
+                divergent = (sigma**2 / (4 * pi * diffusivity)) * log(n)
+        elif type(spectrum) not in (Band, Modes):
+            raise ValueError(
+                "Unsupported counterterm spectrum. [not yet validated] "
+                "The two-dimensional split requires an established "
+                f"high-wavenumber power limit. See {_SCOPE_URL}"
+            )
+
     fft_axis = 2 * pi * np.fft.fftfreq(n, length / n)
     rfft_axis = 2 * pi * np.fft.rfftfreq(n, length / n)
     axes = np.ix_(*((fft_axis**2,) * (d - 1)), rfft_axis**2)
@@ -147,14 +162,13 @@ def lattice_counterterm(
     volume = length**d
     spectral_sum = np.sum(power * weights / (2 * (diffusivity * wave_sq + mass)))
     variance = float((sigma**2 / volume) * spectral_sum)
-    divergent = (sigma**2 / (4 * pi * diffusivity)) * log(n) if d == 2 else 0.0
     return _LatticeCounterterm(
         variance=variance,
         cutoff=(range(-(n // 2), (n + 1) // 2),) * d,
         noise_profile=_NoiseProfile(sigma, spectrum, bool(has_mean)),
         reference_symbol=_ReferenceSymbol(diffusivity, mass),
         divergent_part=divergent,
-        finite_part=variance - divergent,
+        finite_part=None if divergent is None else variance - divergent,
         domain_extent=length,
         volume=volume,
         rfft_multiplicities=weights,

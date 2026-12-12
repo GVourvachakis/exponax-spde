@@ -75,6 +75,7 @@ ac-wick-scheme,StochasticAllenCahn,Wick drift outside untamed additive ETDRK ord
 nws-wick,StochasticNewellWhiteheadSegel,Wick drift for the degenerate roll symbol,mathematical,There is no established Wick renormalisation for the degenerate roll operator.,#188
 counterterm-stepper,lattice_counterterm,Unsupported stepper input,not yet validated,Stepper inputs use the unreflected scalar additive forcing of periodic Allen–Cahn or diffusion.,#188
 counterterm-duplicate,lattice_counterterm,Stepper mixed with explicit geometry or forcing,structural,The grid and forcing must each have one source.,#188
+counterterm-spectrum,lattice_counterterm,Unrecognised two-dimensional asymptotic spectrum,not yet validated,The two-dimensional split requires an established high-wavenumber power limit.,#188
 noise-conservative,Conservative,Conservative wrapper around a directional or nested spectrum,structural,The conservative spectrum is defined here by applying one gradient-power factor to Matérn or Band.,#8
 noise-alias,Modes,Distinct listed directions alias on the chosen grid,structural,Each stored Fourier mode must have exactly one unambiguous supplied power.,#8
 noise-duplicate-source,Explicit spectra,Nondefault noise_alpha and an explicit spectrum together,structural,Use one parameterisation so that covariance has a single source.,#8

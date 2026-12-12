@@ -267,6 +267,16 @@ PROBES = {
     "counterterm-duplicate": lambda: spde.experimental.lattice_counterterm(
         spde.StochasticDiffusion(*GEOMETRY), diffusivity=1, mass=1, sigma=0.2
     ),
+    "counterterm-spectrum": partial(
+        spde.experimental.lattice_counterterm,
+        num_spatial_dims=2,
+        domain_extent=1,
+        num_points=8,
+        diffusivity=1,
+        mass=1,
+        sigma=1,
+        noise_spectrum=Conservative(Matern(0)),
+    ),
     "real-gl-mixing": partial(
         spde.StochasticRealGinzburgLandau,
         *GEOMETRY,

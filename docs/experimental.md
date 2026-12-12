@@ -133,7 +133,8 @@ No stochastic rate is established for this wrapper.
 ## Lattice counterterm
 
 **New in 0.6.1 (unreleased).** Compute the exact stationary point variance
-for a stable periodic reference. See the [normalisation and Wick drift
-example](steppers/reaction.md#finite-lattice-wick-drifts).
+for a stable periodic reference. The two-dimensional subtraction uses
+the noise profile's limiting power. In three dimensions the record gives
+the variance alone. See the [normalisation and Wick drift example](steppers/reaction.md#finite-lattice-wick-drifts).
 
 ::: exponax_spde.experimental.lattice_counterterm

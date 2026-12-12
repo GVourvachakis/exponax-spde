@@ -143,3 +143,44 @@ sqrt(42)c², so ceil(((5+3.09)sqrt(42)/0.15)²) is below 131,072.
 The real third and complex fourth contractions retain their 0.1
 contrasts. No sample count, key, reference, tolerance or verdict changes.
 This clarification precedes all sampling.
+
+## Addendum, 2026-12-13
+
+### W5 archive
+
+The merge-base probe's 24 omitted-keyword states are stored at
+`validation/baselines/issue-188-w5-defaults.json`
+(SHA-256 `b000893699d025dd45973b75f7d80e7401bfe751fab194f77dbbeb07962a8752`).
+The adjacent Markdown record gives the source tree
+`4b57fdceee843484150a2f612a8220a97dd322f5` and probe command.
+`test_locked_w5_default_path` checks all 24 digests in the locked float64
+CPU environment. The existing omitted-versus-`None` exact comparison and
+102 locked fingerprints remain required.
+
+### Counterterm split
+
+> D46: In lattice_counterterm, divergent_part is the profile's leading term: σ²q∞ log N/(4πν) in two dimensions, where q∞ is the spectrum's high-wavenumber limit (1 for white noise, 0 for decaying or finite-support spectra); zero in one dimension; and None in three dimensions, where finite_part is also None. finite_part is variance minus divergent_part whenever that is defined.
+
+White Matérn has unit limiting power. Decaying Matérn, Band and Modes
+have zero limiting power. The two-dimensional split rejects other
+profiles. The variance calculation and the Wick drift are unchanged.
+W1 keeps the original independent variance target and updates its record
+field assertions under D46. Separate regression tests cover the split.
+
+### Renormalised-square diagnostic
+
+Keep the registered nonlinear fixture, horizon, 128 paths, chunks of 32
+and the two subkeys of 980204 for N = 16 and 32. Add N = 64 with
+independent key 990301. At each resolution the plain and Wick runs share
+the same path. Across resolutions the samples are independent. Retain
+the raw mean-square and paired-difference lines. Report each treatment's
+mean square minus the exact deterministic counterterm c_N, with the
+original mean-square standard error. For each adjacent resolution pair,
+report the change and its standard error, the square root of the sum of
+the two squared standard errors. The comparison remains diagnostic and
+has no acceptance band or continuum convergence claim.
+
+Re-collect W1–W6 on the final library tree under D42 using the registered
+keys. All gate evidence must agree numerically byte for byte. Diagnostic
+differences are limited to the D46 split fields and the extension above.
+The 1,016-row prefix remains byte-identical.

@@ -334,12 +334,13 @@ Every interior plane has multiplicity two. The mean switch controls
 DC. The cutoff is the entire Cartesian Fourier grid for $N$ points
 per axis on $[0,L)^d$, independently of the cubic mask.
 
-In two dimensions the record reports the white-noise subtraction
-$\sigma^2\ln N/(4\pi\nu)$ at fixed $L$ for this square cutoff and the
-remaining finite part $c_N-\sigma^2\ln N/(4\pi\nu)$. The logarithm is
-natural. A coloured profile still returns this white reference
-subtraction. The one-dimensional subtraction is zero. In three
-dimensions the helper returns the unsubtracted linear variance.
+In two dimensions the divergent part is $\sigma^2q_\infty\ln N/(4\pi\nu)$
+at fixed $L$ for the square cutoff. The power limit $q_\infty$ is one
+for white Matérn and zero for decaying Matérn, Band and Modes. In one
+dimension the divergent part is zero. The finite part is the variance
+minus the divergent part. In three dimensions both parts are `None`
+because Wick ordering alone is insufficient. The linear variance is
+still available.
 
 ```python
 from math import pi
@@ -357,6 +358,9 @@ reference = spde.experimental.lattice_counterterm(
     noise_spectrum=noise,
     mean_noise=False,
 )
+# For white forcing, the record splits variance into the logarithmic
+# term (divergent_part) and the remainder (finite_part).
+c_n = reference.variance
 stepper = spde.StochasticAllenCahn(
     2,
     2 * pi,
@@ -367,7 +371,7 @@ stepper = spde.StochasticAllenCahn(
     noise_spectrum=noise,
     mean_noise=False,
     use_taming=False,
-    wick_variance=reference.variance,
+    wick_variance=c_n,
 )
 ```
 
@@ -391,7 +395,10 @@ The degenerate roll symbol has no established Wick renormalisation.
 The [verification tests](../../tests/test_stochastic/test_wick.py)
 compare the finite sum, stationary Gaussian laws and shifted
 one-step update against independent references. The nonlinear
-comparison is diagnostic and establishes no continuum convergence.
+diagnostic measures $\mathbb E[u^2]-c_N$ with each drift. It establishes
+no continuum convergence. [Hairer, Ryser and Weber (2012)](https://doi.org/10.1214/EJP.v17-1731)
+proved triviality for the unrenormalised two-dimensional equation in
+the limit of removed spatial regularisation at fixed noise intensity.
 [Da Prato and Debussche (2003)](https://doi.org/10.1214/aop/1068646370) ·
 [Hoshino, Inahama and Naganuma (2017)](https://doi.org/10.1214/17-EJP125) ·
 [Hairer (2014)](https://doi.org/10.1007/s00222-014-0505-4) ·

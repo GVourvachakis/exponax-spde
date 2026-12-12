@@ -43,7 +43,6 @@ def test_lattice_sum(d, n):
     for mode, value in zip(indices, weights, strict=True):
         powers[1][tuple(k % n for k in mode)] = value
         powers[1][tuple(-k % n for k in mode)] = value
-    expected_subtraction = sigma**2 * math.log(n) / (4 * math.pi * nu) if d == 2 else 0
     for spectrum, q in zip(spectra, powers, strict=True):
         for mean_noise in (True, False):
             power = q.copy()
@@ -83,9 +82,13 @@ def test_lattice_sum(d, n):
             assert sum(result.rfft_multiplicities) == n
             assert result.rfft_multiplicities[0] == 1
             assert result.rfft_multiplicities[-1] == (1 if n % 2 == 0 else 2)
-            normwise(result.divergent_part, expected_subtraction, 1e-13)
             error = normwise(result.variance, expected, 1e-13)
-            assert result.finite_part == result.variance - result.divergent_part
+            if d == 3:
+                assert result.divergent_part is None
+                assert result.finite_part is None
+            else:
+                assert result.divergent_part == 0.0
+                assert result.finite_part == result.variance
             print(
                 f"W1 d={d} N={n} {type(spectrum).__name__} DC={mean_noise}: "
                 f"c_N {result.variance:.9g}, relative error {error:.6g}"
@@ -417,14 +420,17 @@ def test_lattice_growth_diagnostic():
             )
             increment = "—" if last is None else f"{result.variance - last:.9g}"
             last = result.variance
+            finite = (
+                "None" if result.finite_part is None else f"{result.finite_part:.9g}"
+            )
             print(
                 f"d={d} nu={nu:g} sigma={sigma:g} N={n}: c_N {last:.9g}, "
-                f"doubling {increment}, finite part {result.finite_part:.9g}, "
+                f"doubling {increment}, finite part {finite}, "
                 f"c_N/N {last / n:.9g}"
             )
 
 
-@pytest.mark.parametrize("n", [16, 32])
+@pytest.mark.parametrize("n", [16, 32, pytest.param(64, marks=pytest.mark.slow)])
 @requires_x64
 def test_nonlinear_wick_comparison_diagnostic(n):
     """Paired finite-grid mean-square comparison without a continuum verdict."""
@@ -454,7 +460,10 @@ def test_nonlinear_wick_comparison_diagnostic(n):
     run_plain = spde.stochastic_rollout(plain, 16, include_init=False)
     run_wick = spde.stochastic_rollout(wick, 16, include_init=False)
     initial = jnp.full((1, n, n), 0.2)
-    key = jax.random.split(jax.random.key(980204), 2)[int(n == 32)]
+    if n == 64:
+        key = jax.random.key(990301)
+    else:
+        key = jax.random.split(jax.random.key(980204), 2)[int(n == 32)]
 
     @jax.jit
     @jax.vmap
@@ -473,4 +482,9 @@ def test_nonlinear_wick_comparison_diagnostic(n):
         f"N={n}: c_N {result.variance:.9g}, plain {means[0]:.9g} (SE {se[0]:.6g}), "
         f"Wick {means[1]:.9g} (SE {se[1]:.6g}), "
         f"paired difference {means[2]:+.9g} (SE {se[2]:.6g})"
+    )
+    print(
+        f"N={n}: renormalised square plain {means[0] - result.variance:+.9g} "
+        f"(SE {se[0]:.6g}), Wick {means[1] - result.variance:+.9g} "
+        f"(SE {se[1]:.6g})"
     )
