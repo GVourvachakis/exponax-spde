@@ -5,7 +5,7 @@
 | Area | PASS | DIAGNOSTIC | INCONCLUSIVE | FAIL |
 | --- | --- | --- | --- | --- |
 | Allen–Cahn notebook | 49 | 2 | 0 | 0 |
-| Frozen tests | 928 | 70 | 0 | 0 |
+| Frozen tests | 928 | 71 | 0 | 0 |
 | Gallery smoke | 0 | 10 | 0 | 0 |
 
 **PASS** meets the gate. **DIAGNOSTIC** is descriptive. **INCONCLUSIVE** leaves the signal or resolution unresolved. **FAIL** misses the gate.
@@ -186,7 +186,7 @@ At equal path count and confidence, coupling narrowed additive Allen–Cahn inte
 
     The appended lattice counterterm and Wick gates ran separately.
 
-    Executed commit `3df466726f6f3648ac08128166593592406086cf` · executed library tree `e41aaf56260d3d72db65f74753b41357e1ee0eef` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.
+    Executed commit `4f6b61f3f63f36e2e9bc37915e23a7c688fd241b` · executed library tree `4c83453fd27abec52000a67aee751e5d489d15fb` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.
 
 ??? example "Frozen tests by module"
 
@@ -243,6 +243,6 @@ At equal path count and confidence, coupling narrowed additive Allen–Cahn inte
     | test_block_linear | 5 | 0 | 0 | 0 |
     | test_complex_ginzburg_landau | 15 | 1 | 0 | 0 |
     | test_newell_whitehead_segel | 19 | 0 | 0 | 0 |
-    | test_wick | 40 | 3 | 0 | 0 |
+    | test_wick | 40 | 4 | 0 | 0 |
 
 The CSV preserves each pytest node id. An em dash records empty output.
