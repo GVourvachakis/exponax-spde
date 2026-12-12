@@ -14,7 +14,7 @@
 
 | Stepper | Drift | Domains beyond periodic | Extra noise options |
 | --- | --- | --- | --- |
-| StochasticAllenCahn | ETDRK 1–4, taming, Lie and Strang, experimental ETDRK Taylor 2–4 | Reflected (even/odd), Bounded Neumann, Bounded Dirichlet | Switchable mean, multiplicative Euler–Maruyama and Milstein, Wagner–Platen, ERKM 1.5 |
+| StochasticAllenCahn | ETDRK 1–4, taming, Lie and Strang, experimental ETDRK Taylor 2–4, Wick drift (1-D and 2-D) | Reflected (even/odd), Bounded Neumann, Bounded Dirichlet | Switchable mean, multiplicative Euler–Maruyama and Milstein, Wagner–Platen, ERKM 1.5 |
 | StochasticDiffusion | Exact linear | Reflected (even/odd), Bounded Neumann, Bounded Dirichlet | Switchable mean |
 | StochasticAdvectionDiffusion | Exact linear, complex symbol | — | Switchable mean |
 | StochasticBurgers | ETDRK 1–4, experimental ETDRK Taylor 2–4 | Reflected (odd) | Switchable mean |
@@ -26,8 +26,8 @@
 | StochasticGrayScott | ETDRK 1–4 (experimental) | — | Switchable mean, independent or correlated channels |
 | StochasticFisherKPP | ETDRK 1–4 (experimental) | — | Switchable mean |
 | StochasticBrusselator | ETDRK 1–4 (experimental) | — | Switchable mean, independent or correlated channels |
-| StochasticRealGinzburgLandau | ETDRK 1–4 (experimental) | — | Switchable mean, independent or correlated channels |
-| StochasticComplexGinzburgLandau | ETDRK 1–4 (experimental) | — | Switchable mean, circular forcing |
+| StochasticRealGinzburgLandau | ETDRK 1–4 (experimental), Wick drift (1-D and 2-D) | — | Switchable mean, independent or correlated channels |
+| StochasticComplexGinzburgLandau | ETDRK 1–4 (experimental), Wick drift (1-D and 2-D) | — | Switchable mean, circular forcing |
 | StochasticNewellWhiteheadSegel | ETDRK 1–4 (experimental), complex symbol | — | Switchable mean, circular forcing |
 | StochasticCahnHilliard | ETDRK 1–4, experimental ETDRK Taylor 2–4 | Reflected (even/odd), Bounded Neumann, Bounded Dirichlet | DC unforced |
 | StochasticSwiftHohenberg | ETDRK 1–4, experimental ETDRK Taylor 2–4 | Reflected (even/odd), Bounded Neumann, Bounded Dirichlet | Switchable mean |
@@ -115,6 +115,13 @@
     | StochasticNewellWhiteheadSegel | Negative cubic saturation coefficient | reaction-specific | The amplitude preset uses cubic saturation or its linear limit. | [#187](https://github.com/GVourvachakis/exponax-spde/issues/187) |
     | StochasticNewellWhiteheadSegel | Exponential Runge–Kutta order outside 1–4 | not yet validated | The block path covers periodic dimensions one through three and ETDRK orders one through four. | [#187](https://github.com/GVourvachakis/exponax-spde/issues/187) |
     | StochasticNewellWhiteheadSegel | Rough additive noise (warning) | mathematical | Weakly damped roll modes require spectral decay faster than power 1/2. | [#187](https://github.com/GVourvachakis/exponax-spde/issues/187) |
+    | StochasticAllenCahn | Wick drift in three dimensions | mathematical | In three dimensions Wick ordering alone is insufficient. | [#188](https://github.com/GVourvachakis/exponax-spde/issues/188) |
+    | StochasticRealGinzburgLandau | Wick drift in three dimensions | mathematical | In three dimensions Wick ordering alone is insufficient. | [#188](https://github.com/GVourvachakis/exponax-spde/issues/188) |
+    | StochasticComplexGinzburgLandau | Wick drift in three dimensions | mathematical | In three dimensions Wick ordering alone is insufficient. | [#188](https://github.com/GVourvachakis/exponax-spde/issues/188) |
+    | StochasticAllenCahn | Wick drift outside untamed additive ETDRK orders 1–4 | not yet validated | Wick drifts are validated for untamed additive ETDRK orders one through four. | [#188](https://github.com/GVourvachakis/exponax-spde/issues/188) |
+    | StochasticNewellWhiteheadSegel | Wick drift for the degenerate roll symbol | mathematical | There is no established Wick renormalisation for the degenerate roll operator. | [#188](https://github.com/GVourvachakis/exponax-spde/issues/188) |
+    | lattice_counterterm | Unsupported stepper input | not yet validated | Stepper inputs use the unreflected scalar additive forcing of periodic Allen–Cahn or diffusion. | [#188](https://github.com/GVourvachakis/exponax-spde/issues/188) |
+    | lattice_counterterm | Stepper mixed with explicit geometry or forcing | structural | The grid and forcing must each have one source. | [#188](https://github.com/GVourvachakis/exponax-spde/issues/188) |
     | Conservative | Conservative wrapper around a directional or nested spectrum | structural | The conservative spectrum is defined here by applying one gradient-power factor to Matérn or Band. | [#8](https://github.com/GVourvachakis/exponax-spde/issues/8) |
     | Modes | Distinct listed directions alias on the chosen grid | structural | Each stored Fourier mode must have exactly one unambiguous supplied power. | [#8](https://github.com/GVourvachakis/exponax-spde/issues/8) |
     | Explicit spectra | Nondefault noise_alpha and an explicit spectrum together | structural | Use one parameterisation so that covariance has a single source. | [#8](https://github.com/GVourvachakis/exponax-spde/issues/8) |

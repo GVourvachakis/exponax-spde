@@ -134,3 +134,12 @@ plain and Wick runs with common Gaussian draws at each resolution.
 Report endpoint spatial mean-square and the paired difference with
 its SE. There is no acceptance band or claim of continuum
 convergence.
+
+## 2026-12-12 addendum — clarify the null contrast
+
+The two different fractional contrasts stated for the real fourth
+contraction should read 0.15 c² throughout. Its analytic SD is
+sqrt(42)c², so ceil(((5+3.09)sqrt(42)/0.15)²) is below 131,072.
+The real third and complex fourth contractions retain their 0.1
+contrasts. No sample count, key, reference, tolerance or verdict changes.
+This clarification precedes all sampling.

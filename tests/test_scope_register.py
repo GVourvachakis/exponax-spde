@@ -248,6 +248,25 @@ PROBES = {
     "nws-rough-noise": partial(
         spde.StochasticNewellWhiteheadSegel, 2, *GEOMETRY[1:], noise_alpha=0.25
     ),
+    "ac-wick-dimension": partial(
+        spde.StochasticAllenCahn, 3, *GEOMETRY[1:], wick_variance=0.1
+    ),
+    "rgl-wick-dimension": partial(
+        spde.StochasticRealGinzburgLandau, 3, *GEOMETRY[1:], wick_variance=0.1
+    ),
+    "cgl-wick-dimension": partial(
+        spde.StochasticComplexGinzburgLandau, 3, *GEOMETRY[1:], wick_variance=0.1
+    ),
+    "ac-wick-scheme": partial(ac, wick_variance=0.1, use_taming=True),
+    "nws-wick": partial(
+        spde.StochasticNewellWhiteheadSegel, 2, *GEOMETRY[1:], wick_variance=0.1
+    ),
+    "counterterm-stepper": partial(
+        spde.experimental.lattice_counterterm, object(), diffusivity=1, mass=1
+    ),
+    "counterterm-duplicate": lambda: spde.experimental.lattice_counterterm(
+        spde.StochasticDiffusion(*GEOMETRY), diffusivity=1, mass=1, sigma=0.2
+    ),
     "real-gl-mixing": partial(
         spde.StochasticRealGinzburgLandau,
         *GEOMETRY,

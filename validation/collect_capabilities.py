@@ -13,6 +13,11 @@ CIRCULAR_PRESETS = {
     spde.StochasticComplexGinzburgLandau,
     spde.StochasticNewellWhiteheadSegel,
 }
+WICK_DRIFT = {
+    spde.StochasticAllenCahn,
+    spde.StochasticRealGinzburgLandau,
+    spde.StochasticComplexGinzburgLandau,
+}
 SYSTEM_CHANNELS = {
     spde.StochasticBrusselator: 2,
     spde.StochasticComplexGinzburgLandau: 2,
@@ -90,6 +95,7 @@ DRIFT_FEATURES = (
     "Strang",
     "Complex symbol",
     "ETDRK Taylor",
+    "Wick drift",
 )
 NOISE_FEATURES = (
     "Additive",
@@ -129,6 +135,11 @@ def feature_case(cls, d, feature):
     """Return the declared outcome and concrete constructor probe."""
     if feature.startswith("Order "):
         return cls not in EXACT_LINEAR, {"order": int(feature[-1])}
+    if feature == "Wick drift":
+        options = {"wick_variance": 0.1}
+        if cls is spde.StochasticAllenCahn:
+            options["use_taming"] = False
+        return cls in WICK_DRIFT, options
     if feature in ("Multiplicative Wagner–Platen", "ERKM 1.5"):
         scheme = "ewp" if feature.startswith("Multiplicative") else "erkm15"
         return cls is spde.StochasticAllenCahn, {
@@ -227,6 +238,8 @@ def render():
             drift += ", experimental ETDRK Taylor 2–4"
         if "Complex symbol" in available:
             drift += ", complex symbol"
+        if "Wick drift" in available:
+            drift += ", Wick drift (1-D and 2-D)"
         domains = [domain for domain in DOMAINS[1:] if domain_case(cls, domain)[0]]
         if "Reflected" in domains:
             parities = "/".join(p.lower() for p in ("Even", "Odd") if p in available)

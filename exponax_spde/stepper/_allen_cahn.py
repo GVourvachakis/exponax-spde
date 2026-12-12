@@ -61,6 +61,7 @@ from jaxtyping import Array, Complex
 from .._increments import _validate_increment
 from .._scope import _SCOPE_URL
 from .._warnings import SchemeScopeWarning, _warn_at_caller
+from .._wick import _validate_wick_variance
 from ..noise import Spectrum, _resolve_spectrum
 from ..nonlin_fun import TamedPolynomialNonlinearFun
 from ..nonlin_fun._tamed_polynomial import _NormTamedPolynomialNonlinearFun
@@ -148,6 +149,9 @@ class StochasticAllenCahn(_TaylorStepper):
             taming enabled.
         use_milstein: Add the multiplicative Milstein term. This needs trace-class
             noise. For a Matérn spectrum the threshold is $\alpha>d/2$.
+        wick_variance: Optional finite Gaussian variance $c$. The cubic becomes
+            $u^3-3cu$, with $3\lambda c$ added to the linear generator.
+            Available for untamed additive ETDRK in one and two dimensions.
         order: Order 1–4 of the exponential drift integrator. The noise treatment
             sets the stochastic order. Taming caps the drift accuracy at first order
             relative to the untamed model.
@@ -215,6 +219,7 @@ class StochasticAllenCahn(_TaylorStepper):
     lambda_: float
     use_taming: bool
     _adaptive_order: int = eqx.field(static=True)
+    _wick_variance: float | None = eqx.field(static=True)
     taming: Literal["pointwise", "norm"] = eqx.field(static=True)
     _dealiasing_fraction_stoch: float
     _ewp: _MultiplicativeEWP | None
@@ -246,6 +251,7 @@ class StochasticAllenCahn(_TaylorStepper):
         mean_noise: bool = True,
         ewp_trace: Literal["exact", "increment"] | None = None,
         taming: Literal["pointwise", "norm"] = "pointwise",
+        wick_variance: float | None = None,
     ) -> None:
         if ewp_trace is not None and scheme != "ewp":
             raise ValueError(
@@ -263,6 +269,19 @@ class StochasticAllenCahn(_TaylorStepper):
             )
         if use_taming is None:
             use_taming = scheme == "etdrk"
+        self._wick_variance = _validate_wick_variance(wick_variance, num_spatial_dims)
+        if self._wick_variance is not None and (
+            scheme != "etdrk"
+            or noise_type != "additive"
+            or use_taming
+            or use_milstein
+            or order not in (1, 2, 3, 4)
+        ):
+            raise ValueError(
+                "Unsupported Allen–Cahn Wick drift. [not yet validated] "
+                "Wick drifts are validated for untamed additive ETDRK orders "
+                f"one through four. See {_SCOPE_URL}"
+            )
         if taming not in ("pointwise", "norm"):
             raise ValueError("taming must be 'pointwise' or 'norm'.")
         if taming == "norm" and (
@@ -482,6 +501,10 @@ class StochasticAllenCahn(_TaylorStepper):
         laplacian = jnp.sum(derivative_operator**2, axis=0, keepdims=True)
         if self.scheme in ("lie", "strang"):
             return self.diffusivity * laplacian
+        if self._wick_variance:
+            return self.diffusivity * laplacian + (
+                self.lambda_ + 3 * self.lambda_ * self._wick_variance
+            )
         return self.diffusivity * laplacian + self.lambda_
 
     def _build_nonlinear_fun(

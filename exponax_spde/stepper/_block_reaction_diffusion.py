@@ -12,6 +12,7 @@ from jaxtyping import Array, PRNGKeyArray
 from .._increments import _validate_increment
 from .._scope import _SCOPE_URL
 from .._warnings import NoiseRegularityWarning, _warn_at_caller
+from .._wick import _validate_wick_variance
 from ..noise import _resolve_spectrum
 from ._block_linear import (
     _adjoint,
@@ -224,11 +225,13 @@ class StochasticComplexGinzburgLandau(_BlockReactionDiffusion):
         mean_noise (bool): Whether to force the zero mode in both channels.
         noise_alpha (float): Matérn exponent used without an explicit spectrum.
         noise_spectrum (Spectrum or None): Shared spectrum for circular additive noise.
+        wick_variance (float or None): Total complex variance for the opt-in Wick drift.
 
     Restrictions
     The cubic must saturate or be absent. For positive linear regularity in d
     dimensions require a Matérn exponent above d/2 − 1. This warning screen
-    does not establish a nonlinear continuum limit or add a counterterm.
+    does not establish a nonlinear continuum limit. The opt-in Wick drift
+    shifts the generator by $2gc(1+i\beta)$ in one or two dimensions.
     """
 
     def __init__(
@@ -248,7 +251,9 @@ class StochasticComplexGinzburgLandau(_BlockReactionDiffusion):
         mean_noise=False,
         noise_alpha=1.0,
         noise_spectrum=None,
+        wick_variance=None,
     ):
+        wick_variance = _validate_wick_variance(wick_variance, num_spatial_dims)
         for name, value in (
             ("mu", mu),
             ("alpha", alpha),
@@ -273,6 +278,7 @@ class StochasticComplexGinzburgLandau(_BlockReactionDiffusion):
                 "sigma must be non-negative and mean_noise must be a bool."
             )
         mu, alpha, beta, g, sigma = map(float, (mu, alpha, beta, g, sigma))
+        shift = 2 * g * wick_variance if wick_variance else 0
         spectrum = _resolve_spectrum(noise_alpha, noise_spectrum)
 
         def coefficients(wave):
@@ -280,6 +286,8 @@ class StochasticComplexGinzburgLandau(_BlockReactionDiffusion):
             rotation = np.array([[0, 1], [-1, 0]])
             symbol = (mu - k_sq)[..., None, None] * np.eye(2)
             symbol += (alpha * k_sq)[..., None, None] * rotation
+            if shift:
+                symbol += shift * (np.eye(2) - beta * rotation)
             power = np.asarray(spectrum(wave)[0], dtype=float) * (sigma**2 / 2)
             if not np.isfinite(power).all() or np.any(power < 0):
                 raise ValueError("noise_spectrum must have finite non-negative power.")
@@ -341,7 +349,8 @@ class StochasticNewellWhiteheadSegel(_BlockReactionDiffusion):
     The operator uses distinct longitudinal and transverse axes. The
     cubic uses saturation or its linear limit. The linear regularity
     screen requires Matérn exponent above 1/4 along the weakly damped
-    parabola. The finite-grid cubic has no renormalisation.
+    parabola. The degenerate roll symbol has no established Wick renormalisation,
+    so `wick_variance` must stay at its default `None`.
     """
 
     def __init__(
@@ -359,7 +368,14 @@ class StochasticNewellWhiteheadSegel(_BlockReactionDiffusion):
         mean_noise=False,
         noise_alpha=1.0,
         noise_spectrum=None,
+        wick_variance=None,
     ):
+        if wick_variance is not None:
+            raise ValueError(
+                "Newell–Whitehead–Segel Wick drift is unsupported. [mathematical] "
+                "There is no established Wick renormalisation for the degenerate "
+                f"roll operator. See {_SCOPE_URL}"
+            )
         if index(num_spatial_dims) != 2:
             raise ValueError(
                 "StochasticNewellWhiteheadSegel requires two dimensions. "

@@ -129,3 +129,11 @@ No stochastic rate is established for this wrapper.
 ::: exponax_spde.experimental.wrap_additive
 
 ::: exponax_spde.experimental.StochasticGenericStepper
+
+## Lattice counterterm
+
+**New in 0.6.1 (unreleased).** Compute the exact stationary point variance
+for a stable periodic reference. See the [normalisation and Wick drift
+example](steppers/reaction.md#finite-lattice-wick-drifts).
+
+::: exponax_spde.experimental.lattice_counterterm

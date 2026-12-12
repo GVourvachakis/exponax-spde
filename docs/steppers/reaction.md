@@ -321,3 +321,78 @@ the integrated covariance with a positive semidefinite square root.
 [Al-Mohy and Higham (2011)](https://doi.org/10.1137/100788860).
 
 ::: exponax_spde.StochasticComplexGinzburgLandau
+
+### Finite-lattice Wick drifts
+
+**New in 0.6.1 (unreleased).** The experimental counterterm computes the
+stationary point variance of the stable reference
+$-\nu|k|^2-m$, with $\nu,m>0$ and volume $L^d$. In the real
+$L^2$-orthonormal Fourier basis, divide the sum of modal powers
+$\sigma^2 q_k/[2(\nu|k|^2+m)]$ by $L^d$. The zero and even Nyquist
+planes along the compressed last FFT axis have multiplicity one.
+Every interior plane has multiplicity two. The mean switch controls
+DC. The cutoff is the entire Cartesian Fourier grid for $N$ points
+per axis on $[0,L)^d$, independently of the cubic mask.
+
+In two dimensions the record reports the white-noise subtraction
+$\sigma^2\ln N/(4\pi\nu)$ at fixed $L$ for this square cutoff and the
+remaining finite part $c_N-\sigma^2\ln N/(4\pi\nu)$. The logarithm is
+natural. A coloured profile still returns this white reference
+subtraction. The one-dimensional subtraction is zero. In three
+dimensions the helper returns the unsubtracted linear variance.
+
+```python
+from math import pi
+
+import exponax_spde as spde
+
+noise = spde.noise.Matern(0)
+reference = spde.experimental.lattice_counterterm(
+    diffusivity=0.5,
+    mass=1.0,
+    num_spatial_dims=2,
+    domain_extent=2 * pi,
+    num_points=32,
+    sigma=0.3,
+    noise_spectrum=noise,
+    mean_noise=False,
+)
+stepper = spde.StochasticAllenCahn(
+    2,
+    2 * pi,
+    32,
+    1 / 32,
+    diffusivity=0.5,
+    sigma=0.3,
+    noise_spectrum=noise,
+    mean_noise=False,
+    use_taming=False,
+    wick_variance=reference.variance,
+)
+```
+
+Alternatively, pass a periodic unreflected additive Allen–Cahn or
+diffusion stepper to the helper for its geometry and forcing. Specify
+the stable reference diffusivity and mass in either form. For a
+circular complex amplitude, use the explicit total complex forcing
+rate: $\sigma^2q_k$ is the sum of the two real-channel rates and
+$c_N=\mathbb E|A|^2$.
+
+The opt-in Allen–Cahn cubic uses $u^3-3c_Nu$. The real and complex
+amplitude presets use $|A|^2A-2c_NA$, with the complete coefficient
+$-g(1+i\beta)$ in the complex preset. The linear correction enters the
+generator used for propagation and noise integration. The cubic
+keeps its existing mask. Allen–Cahn supports untamed additive
+exponential time differencing orders 1–4, and the amplitude presets
+support the same drift orders. These options cover one and two
+dimensions. Wick ordering alone is insufficient in three dimensions.
+The degenerate roll symbol has no established Wick renormalisation.
+
+The [verification tests](../../tests/test_stochastic/test_wick.py)
+compare the finite sum, stationary Gaussian laws and shifted
+one-step update against independent references. The nonlinear
+comparison is diagnostic and establishes no continuum convergence.
+[Da Prato and Debussche (2003)](https://doi.org/10.1214/aop/1068646370) ·
+[Hoshino, Inahama and Naganuma (2017)](https://doi.org/10.1214/17-EJP125) ·
+[Hairer (2014)](https://doi.org/10.1007/s00222-014-0505-4) ·
+[Catellier and Chouk (2018)](https://doi.org/10.1214/17-AOP1235).
