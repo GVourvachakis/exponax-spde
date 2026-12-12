@@ -553,3 +553,74 @@ class StochasticBrusselator(StochasticReactionDiffusionSystem):
             noise_spectrum=noise_spectrum,
             noise_factor=noise_factor,
         )
+
+
+class StochasticRealGinzburgLandau(StochasticReactionDiffusionSystem):
+    r"""Experimental real-coefficient Ginzburg–Landau amplitude preset.
+
+    Channels are $(\operatorname{Re} A,\operatorname{Im} A)$. Both use the
+    symbol $\mu-D|k|^2$ and the reaction is $-g|A|^2 A$. The default
+    `diffusivity=4` is $D$ and `g=3` follows the $-u^3$ Swift–Hohenberg
+    convention. Use `g=0` for the linear control.
+
+    Noise arguments follow the multi-field system. For circular forcing
+    use a common spectrum and a scaled identity as `noise_factor`, with
+    both mean switches equal. The complex rate is twice the rate in
+    either real channel.
+
+    Restrictions
+    The cubic must saturate or be absent. The diagonal kernel supports
+    periodic grids in dimensions 1–3 and ETDRK orders 1–4. The
+    Swift–Hohenberg reduction documented here is one-dimensional. The
+    anisotropic two-dimensional roll operator needs a coupled symbol.
+    """
+
+    def __init__(
+        self,
+        num_spatial_dims,
+        domain_extent,
+        num_points,
+        dt,
+        *,
+        mu=0.0,
+        diffusivity=4.0,
+        g=3.0,
+        order=2,
+        dealiasing_fraction=0.5,
+        sigma=None,
+        mean_noise=False,
+        noise_alpha=None,
+        noise_spectrum=None,
+        noise_factor=None,
+    ):
+        cubic = np.asarray(g)
+        if cubic.ndim != 0 or cubic.dtype.kind not in "iuf" or not np.isfinite(cubic):
+            raise ValueError("g must be a finite real scalar.")
+        if cubic < 0:
+            raise ValueError(
+                "g must be non-negative. [reaction-specific] The amplitude preset "
+                "uses cubic saturation or its linear limit. See "
+                f"{_SCOPE_URL}"
+            )
+        g = float(cubic)
+
+        def reaction(state):
+            real, imag = state
+            return (-g * (real**2 + imag**2)) * state
+
+        super().__init__(
+            num_spatial_dims,
+            domain_extent,
+            num_points,
+            dt,
+            diffusivity=(diffusivity, diffusivity),
+            first_order_coefficient=(mu, mu),
+            reaction=reaction,
+            order=order,
+            dealiasing_fraction=dealiasing_fraction,
+            sigma=sigma,
+            mean_noise=mean_noise,
+            noise_alpha=noise_alpha,
+            noise_spectrum=noise_spectrum,
+            noise_factor=noise_factor,
+        )

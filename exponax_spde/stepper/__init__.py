@@ -20,6 +20,7 @@ from ._reaction_diffusion_system import (
     StochasticFisherKPP,
     StochasticGrayScott,
     StochasticReactionDiffusionSystem,
+    StochasticRealGinzburgLandau,
 )
 from ._swift_hohenberg import StochasticSwiftHohenberg
 
@@ -38,6 +39,7 @@ __all__ = [
     "StochasticNavierStokesVorticity",
     "StochasticReactionDiffusion",
     "StochasticReactionDiffusionSystem",
+    "StochasticRealGinzburgLandau",
     "StochasticSwiftHohenberg",
     "StochasticVectorBurgers",
     "phi1",

@@ -5,6 +5,12 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- Experimental `StochasticRealGinzburgLandau` preset with two real amplitude
+  channels, exact diagonal additive kicks, and a one-dimensional
+  Swift–Hohenberg envelope diagnostic. [#187](https://github.com/GVourvachakis/exponax-spde/issues/187)
+
 ### Fixed
 
 - Pin README repository-file links to the release commit in package metadata.
