@@ -378,8 +378,8 @@ circular complex amplitude, use the explicit total complex forcing
 rate: $\sigma^2q_k$ is the sum of the two real-channel rates and
 $c_N=\mathbb E|A|^2$.
 
-The opt-in Allen–Cahn cubic uses $u^3-3c_Nu$. The real and complex
-amplitude presets use $|A|^2A-2c_NA$, with the complete coefficient
+The opt-in Allen–Cahn cubic uses $u^3-3c_N\,u$. The real and complex
+amplitude presets use $|A|^2A-2c_N\,A$, with the complete coefficient
 $-g(1+i\beta)$ in the complex preset. The linear correction enters the
 generator used for propagation and noise integration. The cubic
 keeps its existing mask. Allen–Cahn supports untamed additive
