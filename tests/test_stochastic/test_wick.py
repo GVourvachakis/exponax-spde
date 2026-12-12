@@ -357,6 +357,7 @@ def _default_step(d, order, case, **kwargs):
     return np.asarray(advance(_channels(_initial(d, case), case), key))
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("case", [0, 1, 2], ids=MODELS)
 @requires_x64
 def test_wick_default_path(case):
