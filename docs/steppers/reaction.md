@@ -223,9 +223,14 @@ sum over the two channels. Use the same regularity screen as the
 
 The [verification tests](../../tests/test_stochastic/test_real_ginzburg_landau.py)
 cover the linear law, circular covariance, complex-field drift parity,
-uniform saturation and joint replay. The one-dimensional envelope
-example and ring sums are finite-grid diagnostics. They do not prove
-the continuum reduction. The [two-dimensional roll operator](../reductions.md#swift-hohenberg-rolls)
+uniform saturation and joint replay. The ring sums and one-dimensional envelope
+are finite-grid diagnostics. The envelope example is not a proof of the
+continuum reduction. See [van Harten (1991)](https://doi.org/10.1007/BF02429847)
+and [Kirrmann, Schneider and Mielke (1992)](https://doi.org/10.1017/S0308210500020989)
+for deterministic validity results.
+The [finite-annulus comparison](../../validation/compare_swift_hohenberg_ring.py)
+uses the recorded ring sums.
+The [two-dimensional roll operator](../reductions.md#swift-hohenberg-rolls)
 needs coupled Fourier blocks.
 
 [Swift and Hohenberg (1977)](https://doi.org/10.1103/PhysRevA.15.319) ·

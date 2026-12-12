@@ -11,6 +11,8 @@ from collections import Counter, defaultdict
 from importlib.metadata import version
 from pathlib import Path
 
+import tomllib
+
 ROOT = Path(__file__).resolve().parents[1]
 TEST_FILES = (
     "test_contracts.py",
@@ -320,6 +322,23 @@ def append_gallery_smoke(summary, rows, provenance):
     summary.write_text(text, encoding="utf-8")
 
 
+def verify_checkout_installation(root, package_file):
+    """Reject an import or installed version from a different checkout."""
+    origin = Path(package_file).resolve().parent
+    if origin != root.resolve() / "exponax_spde":
+        raise RuntimeError(f"Validation requires the checkout library: {origin}")
+
+    with (root / "pyproject.toml").open("rb") as stream:
+        expected = tomllib.load(stream)["project"]["version"]
+    installed = version("exponax-spde")
+    if installed != expected:
+        raise RuntimeError(
+            f"Installed exponax-spde version {installed} does not match "
+            f"pyproject.toml version {expected}. "
+            "Reinstall the checkout in development mode."
+        )
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -351,9 +370,7 @@ def main():
 
     import exponax_spde
 
-    origin = Path(exponax_spde.__file__).resolve().parent
-    if origin != (ROOT / "exponax_spde").resolve():
-        raise RuntimeError(f"Validation requires the checkout library: {origin}")
+    verify_checkout_installation(ROOT, exponax_spde.__file__)
     if jax.default_backend() != "cpu" or not jax.config.jax_enable_x64:
         raise RuntimeError("The evidence requires CPU float64.")
 

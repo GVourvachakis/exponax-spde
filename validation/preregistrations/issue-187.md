@@ -113,3 +113,27 @@ and exports.
 
 If a gate fails, retain the result as FAIL, specification error.
 No tuning. Any repeat requires a dated amendment and fresh keys.
+
+## 2026-12-12 addendum — installation provenance and finite-annulus diagnostic
+
+> D40: Evidence rows that are not yet on main may be regenerated only to correct provenance, using the registered keys and code, and only if every numerical field is byte-identical; the regeneration is recorded as a dated addendum. Rows on main are never rewritten.
+
+The original registration has SHA-256
+`38ebce5d26852323d08b0de7f533c7e4f945ac8fe8a24d8275e6efe65a64ef09`.
+The 12 rows on PR #215 identify the correct executed library tree.
+The installed version label reflects stale development metadata. Reinstall
+from the checkout and re-collect the same tests with the original keys.
+Replace only the provenance after comparing the complete evidence
+output of every row byte for byte. Preserve the 964 rows on main.
+
+For the ring diagnostic, retain the original lattice sums and slope.
+With the ring normalised by `1/(2π)`, polar integration over
+`3/4 ≤ |k| ≤ 5/4` and the substitution `u = |k|²−1` give the
+finite-annulus integral
+`[arctan(0.5625/√|r|) + arctan(0.4375/√|r|)]/(2√|r|)`.
+For each registered spacing and damping, report the signed relative
+deviation of the lattice sum from this integral. Divide each sum by
+the annulus fraction
+`[arctan(0.5625/√|r|) + arctan(0.4375/√|r|)]/π`
+and fit the log-log slope on the same ladder. The supplementary
+calculation uses the evidence row as input and remains diagnostic.
