@@ -115,7 +115,9 @@ def _kick_covariance(blocks, power, dt):
     tau, centred, delta_sq = _split(matrix)
     delta = np.sqrt(delta_sq)
     size = np.max(np.abs(centred), axis=(-2, -1))
-    separate = (np.abs(delta) > 0.25) & (size <= 4 * np.abs(delta))
+    # Zero power gives zero covariance even when a projector weight overflows.
+    active = np.any(power != 0, axis=(-2, -1))
+    separate = active & (np.abs(delta) > 0.25) & (size <= 4 * np.abs(delta))
     covariance = np.zeros_like(matrix)
 
     gap = delta[separate]
@@ -128,7 +130,7 @@ def _kick_covariance(blocks, power, dt):
             covariance[separate] += weight[:, None, None] * (
                 left @ power[separate] @ _adjoint(right)
             )
-    confluent = ~separate & np.any(power != 0, axis=(-2, -1))
+    confluent = active & ~separate
     if np.any(confluent):
         covariance[confluent] = _confluent_covariance(
             matrix[confluent], power[confluent]

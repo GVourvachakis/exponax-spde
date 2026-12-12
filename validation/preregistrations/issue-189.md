@@ -132,3 +132,22 @@ products and their squares to the host without storing trajectories.
   key 950110 folded by dimension, in float32 and float64. Test the
   d≥2 rough covariance warning and the constructor scope. All defaults
   and frozen evidence from the diagonal classes stay unchanged.
+
+## 2026-12-12 addendum for zero-power modes and final-tree provenance
+
+> D42: After a library change proven not to alter any registered computation, evidence rows not yet on main are regenerated on the final tree under D40, with the registered keys and tests; every numerical field must be byte-identical, or the change is treated as a new specification.
+
+For exactly zero modal power the stochastic convolution covariance is
+exactly zero, including when a projector weight would overflow. Exclude
+these modes from the projector calculation, as the confluent calculation
+already does. With nonzero power the same branch and arithmetic apply.
+The intervening library docstring edits affect no computation.
+
+Under D40, collect the same 21 registered records in scratch using the
+original keys, tests and locked CPU float64 environment, with the
+installation guard enabled. Require byte identity of the complete
+evidence text before replacing only the executed commit and library tree
+in the provenance. Require the 976-row prefix to remain byte-identical.
+Stop if any numerical field differs. The two constructor regression
+checks use separate tests and add no evidence rows. The gate
+specification remains unchanged.
