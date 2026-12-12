@@ -178,7 +178,7 @@ At equal path count and confidence, coupling narrowed additive Allen–Cahn inte
 
     The appended block and complex Ginzburg–Landau tests ran separately.
 
-    Executed commit `4c5cc7f71d1642d0c196a33a4b4528d80899e899` · executed library tree `d4af2f2683e859498f86d35bef33d1750d3fb9c1` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.
+    Executed commit `d4ce3b73863b717a2000ceaf9b92ca06947855c2` · executed library tree `47e1b7f73a56aff82bac6ba701af1eff4d8582a7` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.
 
 ??? example "Frozen tests by module"
 
