@@ -43,7 +43,7 @@ dimensions, the modal sum grows logarithmically in the cut-off.
 The package currently implements no counterterms. A lattice diagnostic
 and opt-in Wick drift are planned in
 [#188](https://github.com/GVourvachakis/exponax-spde/issues/188)
-for [v0.6.0](https://github.com/GVourvachakis/exponax-spde/milestone/6).
+for [v0.6.1](https://github.com/GVourvachakis/exponax-spde/milestone/10).
 
 **Nonlinear continuum.** Da Prato and Debussche construct the
 renormalised two-dimensional stochastic quantisation equation by

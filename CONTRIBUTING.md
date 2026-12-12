@@ -45,9 +45,9 @@ the docs checks rely on notebook cell IDs.
 
 ### Unreleased documentation
 
-Label pages and sections describing unreleased 0.6.0 features
-**New in 0.6.0 (unreleased)**. Keep installation instructions on the
-latest published PyPI release until 0.6.0 is released.
+Label pages and sections describing features not yet on PyPI
+**New in X.Y.Z (unreleased)**. Keep installation instructions on the
+latest PyPI release until X.Y.Z ships.
 
 ### Documentation versions
 

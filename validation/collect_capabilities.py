@@ -237,7 +237,7 @@ def render():
     lines.extend(
         (
             "",
-            "**New in 0.6.0 (unreleased):** reaction system, Gray–Scott, Fisher–KPP, "
+            "**New in 0.6.0:** reaction system, Gray–Scott, Fisher–KPP, "
             "Brusselator, scalar Lie and multiplicative Euler–Maruyama and Milstein.",
             "",
             "## Supported combinations and why {#supported-combinations-and-why}",

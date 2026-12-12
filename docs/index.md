@@ -26,7 +26,7 @@ Build and verify stochastic PDE simulations with JAX. exponax-spde adds Gaussian
 
 ## Install
 
-Install the 0.5.0 release from PyPI. It supports Python 3.12–3.14.
+Install the 0.6.0 release from PyPI. It supports Python 3.12–3.14.
 
 ```bash
 pip install exponax-spde
@@ -78,7 +78,7 @@ The [quickstart notebook](examples/quickstart.ipynb) adds ensembles, spectra and
 | [Linear](steppers/linear.md) | Diffusion, advection–diffusion | Periodic, reflected or bounded | Additive |
 | [Nonlinear](steppers/nonlinear.md) | Burgers, Kuramoto–Sivashinsky, vorticity | Periodic or reflected | Additive |
 | [Reaction](steppers/reaction.md) | Allen–Cahn, Cahn–Hilliard, Swift–Hohenberg | Periodic, reflected or bounded | Additive, plus periodic multiplicative Allen–Cahn |
-| [Multi-field reaction–diffusion](steppers/reaction.md#multi-field-reactiondiffusion) · **New in 0.6.0 (unreleased)** | Coupled fields, Gray–Scott and Brusselator | Periodic | Independent or correlated additive |
+| [Multi-field reaction–diffusion](steppers/reaction.md#multi-field-reactiondiffusion) | Coupled fields, Gray–Scott and Brusselator | Periodic | Independent or correlated additive |
 
 See the [capabilities](capabilities.md) for model-specific limits and the
 [validation summary](validation_summary.md) for independently checked laws.

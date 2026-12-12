@@ -77,7 +77,7 @@ $$
 
 ### Lie splitting
 
-**New in 0.6.0 (unreleased).** For scalar additive forcing on a periodic 1-D or 2-D grid,
+**New in 0.6.0.** For scalar additive forcing on a periodic 1-D or 2-D grid,
 pass `scheme="lie", reaction_flow=phi, first_order_coefficient=0, dealiasing_fraction=None`.
 The pure, elementwise callable `phi(u, h)` must give the flow of the **whole** reaction
 for every real initial value and every forward time. Do not supply a separate `reaction`.
@@ -98,7 +98,7 @@ See the [registered checks](https://github.com/GVourvachakis/exponax-spde/issues
 
 ### Multiplicative Euler–Maruyama and Milstein (Itô) {#multiplicative-eulermaruyama-ito}
 
-**New in 0.6.0 (unreleased).** For scalar periodic reaction–diffusion, pass
+**New in 0.6.0.** For scalar periodic reaction–diffusion, pass
 `noise_type="multiplicative", scheme="etdrk"` with drift order 1–4. The spectral step adds
 $e^{hA}\mathcal{F}(\sigma u\,\Delta W_Q)$ to the ETDRK drift, with
 $A=\nu\Delta+c$. The kick uses the old, unprojected grid state even if the
@@ -132,7 +132,7 @@ and [Milstein checks](https://github.com/GVourvachakis/exponax-spde/issues/174#i
 
 ## Multi-field reaction–diffusion
 
-**New in 0.6.0 (unreleased).** These APIs are experimental. The periodic system evolves channel-first arrays of shape `(channels, N, …, N)`. Its diagonal symbol represents $\nu_i\Delta u_i+a_i u_i$, with a user-supplied pointwise reaction coupling channels. The ETDRK order applies to the deterministic drift. The additive kick integrates the diagonal linear part exactly, not the nonlinear dynamics.
+**New in 0.6.0.** These APIs are experimental. The periodic system evolves channel-first arrays of shape `(channels, N, …, N)`. Its diagonal symbol represents $\nu_i\Delta u_i+a_i u_i$, with a user-supplied pointwise reaction coupling channels. The ETDRK order applies to the deterministic drift. The additive kick integrates the diagonal linear part exactly, not the nonlinear dynamics.
 
 - **Gray–Scott.** `feed_rate` is $f$, `kill_rate` is $k$, and the diffusion contrast is $\nu_1/\nu_2$. The stock split leaves $f(1-u)-uv^2$ and $uv^2-(f+k)v$ in the reaction. [Gray and Scott (1984)](https://doi.org/10.1016/0009-2509(84)87017-7).
 - **Fisher–KPP.** The stock split puts the linear growth $r$ in the propagator and $-ru^2$ in the reaction. The deterministic minimum planar front speed is $2\sqrt{\nu r}$ for $\nu,r>0$ on an unbounded line. It is not a prediction for the noisy periodic preset. Use one-element channel tuples.
@@ -171,7 +171,7 @@ For Matérn forcing with positive diffusivity, a positive linear regularity marg
 
 ### Brusselator
 
-**New in 0.6.0 (unreleased).** This experimental periodic preset requires
+**New in 0.6.0.** This experimental periodic preset requires
 the four physical parameters. The symbol contains only diffusion, with
 `diffusivity_1` and `diffusivity_2` giving $D_u$ and $D_v$.
 
