@@ -191,7 +191,7 @@ def render():
     lines = [
         "# Stepper capabilities",
         "",
-        "[Download the full probe matrix (CSV)](capabilities.csv).",
+        "[Download probe matrix (CSV)](capabilities.csv).",
         "",
         "## Supported everywhere",
         "",
