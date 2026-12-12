@@ -11,6 +11,7 @@ from validation.scope_register import SCOPE_REGISTER
 
 SYSTEM_CHANNELS = {
     spde.StochasticBrusselator: 2,
+    spde.StochasticComplexGinzburgLandau: 2,
     spde.StochasticReactionDiffusionSystem: 2,
     spde.StochasticGrayScott: 2,
     spde.StochasticFisherKPP: 1,
@@ -31,6 +32,7 @@ STEPPERS = (
     (spde.StochasticFisherKPP, 1),
     (spde.StochasticBrusselator, 1),
     (spde.StochasticRealGinzburgLandau, 1),
+    (spde.StochasticComplexGinzburgLandau, 1),
     (spde.StochasticCahnHilliard, 1),
     (spde.StochasticSwiftHohenberg, 1),
     (spde.StochasticNavierStokesVorticity, 2),
@@ -175,7 +177,7 @@ def feature_case(cls, d, feature):
         "Modes": Modes([(1,) * d]),
     }
     spectrum = spectra[feature]
-    if cls in SYSTEM_CHANNELS:
+    if cls in SYSTEM_CHANNELS and cls is not spde.StochasticComplexGinzburgLandau:
         spectrum = (spectrum,) * SYSTEM_CHANNELS[cls]
     return True, {"noise_spectrum": spectrum}
 
@@ -195,7 +197,7 @@ def render():
         "",
         "- Periodic stepping with explicit JAX keys.",
         "- Noise support: " + ", ".join(common) + ".",
-        "- Noise sampling, replay, coarsening, rollouts and ensembles.",
+        "- Replay, coarsening, rollouts and ensembles.",
         "",
         "## Exceptions and extensions",
         "",
@@ -231,7 +233,9 @@ def render():
             noise += ", Wagner–Platen, ERKM 1.5"
         if cls is spde.StochasticVectorBurgers:
             noise += ", potential forcing"
-        if SYSTEM_CHANNELS.get(cls, 0) > 1:
+        if cls is spde.StochasticComplexGinzburgLandau:
+            noise += ", circular forcing"
+        elif SYSTEM_CHANNELS.get(cls, 0) > 1:
             noise += ", independent or correlated channels"
         lines.append(
             f"| {cls.__name__} | {drift} | {', '.join(domains) or '—'} | {noise} |"
@@ -242,13 +246,13 @@ def render():
             "**New in 0.6.0:** reaction system, Gray–Scott, Fisher–KPP, "
             "Brusselator, scalar Lie and multiplicative Euler–Maruyama and Milstein.",
             "",
-            "**New in 0.6.1 (unreleased):** real Ginzburg–Landau amplitude preset.",
+            "**New in 0.6.1 (unreleased):** real and complex Ginzburg–Landau.",
             "",
             "## Supported combinations and why {#supported-combinations-and-why}",
             "",
             '??? info "Scope register"',
             "",
-            "    Signature-only exclusions keep the standard unexpected-keyword error.",
+            "    Signature exclusions use the usual unexpected-keyword error.",
             "",
             "    | Stepper or function | Rejected combination | Kind | "
             "Reason | Evidence |",

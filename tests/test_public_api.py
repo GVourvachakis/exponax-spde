@@ -12,6 +12,7 @@ ROOT_API = [
     "StochasticBrusselator",
     "StochasticBurgers",
     "StochasticCahnHilliard",
+    "StochasticComplexGinzburgLandau",
     "StochasticDiffusion",
     "StochasticFisherKPP",
     "StochasticGrayScott",
@@ -57,6 +58,7 @@ ROOT_API = [
                 "StochasticBrusselator",
                 "StochasticBurgers",
                 "StochasticCahnHilliard",
+                "StochasticComplexGinzburgLandau",
                 "StochasticDiffusion",
                 "StochasticFisherKPP",
                 "StochasticGrayScott",
@@ -176,6 +178,32 @@ def test_real_ginzburg_landau_signature():
         noise_alpha=None,
         noise_spectrum=None,
         noise_factor=None,
+    )
+    assert tuple(params) == (
+        "num_spatial_dims",
+        "domain_extent",
+        "num_points",
+        "dt",
+        *expected,
+    )
+    for name, default in expected.items():
+        assert params[name].kind is Parameter.KEYWORD_ONLY
+        assert params[name].default == default
+
+
+def test_complex_ginzburg_landau_signature():
+    params = signature(spde.StochasticComplexGinzburgLandau).parameters
+    expected = dict(
+        mu=0.0,
+        alpha=0.0,
+        beta=0.0,
+        g=1.0,
+        order=2,
+        dealiasing_fraction=0.5,
+        sigma=0.1,
+        mean_noise=False,
+        noise_alpha=1.0,
+        noise_spectrum=None,
     )
     assert tuple(params) == (
         "num_spatial_dims",

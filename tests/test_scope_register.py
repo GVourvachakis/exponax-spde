@@ -233,6 +233,13 @@ PROBES = {
         reaction=jnp.sin,
     ),
     "real-gl-cubic": partial(spde.StochasticRealGinzburgLandau, *GEOMETRY, g=-1),
+    "cgl-cubic": partial(spde.StochasticComplexGinzburgLandau, *GEOMETRY, g=-1),
+    "cgl-dimension-order": partial(
+        spde.StochasticComplexGinzburgLandau, 4, *GEOMETRY[1:]
+    ),
+    "cgl-rough-noise": partial(
+        spde.StochasticComplexGinzburgLandau, 2, *GEOMETRY[1:], noise_alpha=0
+    ),
     "real-gl-mixing": partial(
         spde.StochasticRealGinzburgLandau,
         *GEOMETRY,
@@ -293,7 +300,13 @@ def test_registered_rejection(row, monkeypatch):
         with pytest.raises(TypeError, match=IMPLICIT[name]):
             probe()
         return
-    with pytest.raises((ValueError, TypeError, NotImplementedError)) as caught:
-        probe()
-    assert f"[{kind}] {reason}" in str(caught.value)
-    assert _SCOPE_URL in str(caught.value)
+    if name == "cgl-rough-noise":
+        with pytest.warns(spde.NoiseRegularityWarning) as warnings:
+            probe()
+        message = str(warnings[0].message)
+    else:
+        with pytest.raises((ValueError, TypeError, NotImplementedError)) as caught:
+            probe()
+        message = str(caught.value)
+    assert f"[{kind}] {reason}" in message
+    assert _SCOPE_URL in message
