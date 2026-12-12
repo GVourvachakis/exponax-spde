@@ -3,6 +3,7 @@
 import hashlib
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 from unittest.mock import Mock
@@ -12,6 +13,7 @@ import pytest
 import yaml
 from build_docs import FULL_SECONDS, execution_limit, render_citation, run_with_budget
 from pages_site import (
+    BASELINE_PATH,
     DEV,
     MARKER,
     ROOT,
@@ -24,6 +26,7 @@ from pages_site import (
     compose,
     inventory,
 )
+from pages_site import main as compose_site
 from pages_timing import main as report_timings
 from pages_timing import timing_summary
 
@@ -130,6 +133,7 @@ def test_plan_pins_sources_and_keys_cache_by_lock(monkeypatch):
     assert plan["latest"] == "v0.5.0"
     assert plan["stable_tag"] == "v0.4.0"
     assert plan["development_sha"] == rollback
+    assert plan["rollback_baseline_ref"] == rollback
     assert plan["cache_key"].endswith(
         sha + "-" + hashlib.sha256(b"tagged lock").hexdigest()
     )
@@ -138,6 +142,21 @@ def test_plan_pins_sources_and_keys_cache_by_lock(monkeypatch):
         pages_release.plan(rollback, "")
     with pytest.raises(ValueError, match="full commit SHA"):
         pages_release.plan("arbitrary", "v0.5.0")
+
+
+@pytest.mark.parametrize("pr_head", [None, "b" * 40])
+def test_normal_source_plan_uses_current_baseline(monkeypatch, pr_head):
+    head = "c" * 40
+    monkeypatch.setattr(pages_release, "resolve", lambda: "v0.6.0")
+    values = (
+        [b"", b"a" * 40, b"tagged lock"]
+        if pr_head
+        else [b"a" * 40, b"tagged lock", head.encode()]
+    )
+    monkeypatch.setattr(pages_release, "git", Mock(side_effect=values))
+    plan = pages_release.plan("", "", pr_head=pr_head)
+    assert plan["development_sha"] == (pr_head or head)
+    assert plan["rollback_baseline_ref"] == ""
 
 
 def write_tree(tree, files, *, development):
@@ -205,6 +224,100 @@ def test_composition_keeps_routes_anchors_and_manifest(tmp_path):
         check_routes(site)
     with pytest.raises(ValueError, match="lost anchors"):
         check_inventory(site / "dev", expected)
+
+
+@pytest.fixture
+def rollback_sources(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+
+    def git(*args):
+        return subprocess.check_output(
+            [
+                "git",
+                "-c",
+                "user.name=Pages test",
+                "-c",
+                "user.email=pages@example.org",
+                "-c",
+                "commit.gpgsign=false",
+                *args,
+            ],
+            text=True,
+        ).strip()
+
+    git("init", "-q")
+    git("commit", "-qm", "Before the baseline", "--allow-empty")
+    missing_baseline = git("rev-parse", "HEAD")
+    baseline = tmp_path / BASELINE_PATH
+    baseline.parent.mkdir(parents=True)
+    changelog = "changelog/index.html"
+    shared = {"index.html": ["preserved"], changelog: ["preserved"]}
+    baseline.write_text(json.dumps({"shared": shared, "development_only": {}}))
+    git("add", BASELINE_PATH)
+    git("commit", "-qm", "Historical baseline")
+    historical = git("rev-parse", "HEAD")
+    shared[changelog].append("060-2026-12-12")
+    baseline.write_text(json.dumps({"shared": shared, "development_only": {}}))
+    for tree in ("stable", "development"):
+        write_tree(tmp_path / tree, shared, development=(tree == "development"))
+
+    def run(*, rollback_ref="", stable_tag="v0.5.0", output="site"):
+        monkeypatch.setattr(
+            sys,
+            "argv",
+            [
+                "pages_site.py",
+                "stable",
+                "development",
+                output,
+                "--stable-tag",
+                stable_tag,
+                "--stable-sha",
+                "a" * 40,
+                "--development-sha",
+                rollback_ref or "b" * 40,
+                "--baseline",
+                BASELINE_PATH,
+                "--baseline-ref",
+                rollback_ref,
+            ],
+        )
+        compose_site()
+
+    return run, historical, missing_baseline
+
+
+def test_rollback_pair_passes_its_historical_baseline(rollback_sources):
+    run, historical, _ = rollback_sources
+    run(rollback_ref=historical)
+
+
+def test_rollback_pair_fails_current_baseline(rollback_sources):
+    run, _, _ = rollback_sources
+    with pytest.raises(ValueError, match="060-2026-12-12"):
+        run()
+
+
+def test_current_pair_missing_new_development_anchor_fails(rollback_sources):
+    run, _, _ = rollback_sources
+    changelog = Path("stable/changelog/index.html")
+    changelog.write_text(
+        changelog.read_text().replace(
+            "</article>", '<h2 id="060-2026-12-12"></h2></article>'
+        )
+    )
+    with pytest.raises(ValueError, match="060-2026-12-12"):
+        run(stable_tag="v0.6.0")
+
+
+def test_rollback_without_baseline_warns_and_still_crawls(rollback_sources, capsys):
+    run, _, missing_baseline = rollback_sources
+    run(rollback_ref=missing_baseline)
+    assert "has no anchor baseline" in capsys.readouterr().out
+    path = Path("development/index.html")
+    path.write_text(path.read_text().replace('href="#preserved"', 'href="#absent"'))
+    with pytest.raises(ValueError, match="missing fragment"):
+        run(rollback_ref=missing_baseline, output="broken-site")
 
 
 @pytest.mark.parametrize(

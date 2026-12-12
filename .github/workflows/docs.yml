@@ -33,6 +33,7 @@ jobs:
       stable_tag: ${{ steps.plan.outputs.stable_tag }}
       stable_sha: ${{ steps.plan.outputs.stable_sha }}
       development_sha: ${{ steps.plan.outputs.development_sha }}
+      rollback_baseline_ref: ${{ steps.plan.outputs.rollback_baseline_ref }}
       latest: ${{ steps.plan.outputs.latest }}
       cache_key: ${{ steps.plan.outputs.cache_key }}
     steps:
@@ -328,6 +329,7 @@ jobs:
           STABLE_SHA: ${{ needs.resolve.outputs.stable_sha }}
           STABLE_TAG: ${{ needs.resolve.outputs.stable_tag }}
           DEV_SHA: ${{ needs.resolve.outputs.development_sha }}
+          ROLLBACK_BASELINE_REF: ${{ needs.resolve.outputs.rollback_baseline_ref }}
         run: |
           compose() {
             local preview=()
@@ -336,7 +338,8 @@ jobs:
             fi
             python .github/scripts/pages_site.py stable-build/site "$1" "$2" \
               --stable-tag "$STABLE_TAG" --stable-sha "$STABLE_SHA" --development-sha "$3" \
-              --baseline .github/scripts/pages_inventory.json --http "${preview[@]}"
+              --baseline .github/scripts/pages_inventory.json \
+              --baseline-ref "$ROLLBACK_BASELINE_REF" --http "${preview[@]}"
           }
           compose dev-build/site site "$DEV_SHA" | tee -a "$GITHUB_STEP_SUMMARY"
           if [[ -f dev-build/previous-sha ]]; then
