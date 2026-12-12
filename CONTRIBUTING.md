@@ -92,7 +92,8 @@ redirect stub at the old path. Stable URLs must not redirect to development.
 
 To roll back the site, dispatch **Documentation** from `main` and supply the
 previous manifest's `development_sha` as `dev_ref` and its `stable_tag` as
-`stable_tag`. Confirm that both manifests name that pair. The workflow rechecks
-the current latest release before deployment, even for a rollback. A new
-deployment event supersedes an in-progress deployment. A completed rollback
-lasts until the next deploying event.
+`stable_tag`. The rollback checks the anchor baseline recorded at `dev_ref`
+and still crawls links if that commit has no baseline. Confirm that both
+manifests name that pair. The workflow rechecks the current latest release
+before deployment, even for a rollback. A new deployment event supersedes an
+in-progress deployment. A completed rollback lasts until the next deploying event.

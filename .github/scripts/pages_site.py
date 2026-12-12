@@ -4,7 +4,9 @@ import argparse
 import gzip
 import hashlib
 import json
+import re
 import shutil
+import subprocess
 from functools import partial
 from html import escape
 from html.parser import HTMLParser
@@ -22,6 +24,9 @@ MARKER = "<!-- pages-version-selector -->"
 ANNOUNCE = '<div data-md-component="announce">'
 MANIFEST = "manifest.json"
 FILE_HASHES = "manifest-files.sha256"
+BASELINE_PATH = ".github/scripts/pages_inventory.json"
+VALIDATION_PAGE = "validation/validate_stochastic_allen_cahn/index.html"
+VALIDATION_REPORT_ID = "stochastic-allencahn-validation"
 
 
 class Page(HTMLParser):
@@ -153,9 +158,35 @@ def write_manifest(site, stable_tag, stable_sha, development_sha):
     return manifest
 
 
-def compose(stable, development, site, stable_tag, stable_sha, development_sha):
+def preserve_static_report_anchor(tree):
+    """Keep the executed report's fragment usable in a static PR preview."""
+    path = tree / VALIDATION_PAGE
+    if path.is_file():
+        text = path.read_text(encoding="utf-8")
+        verdicts = '<h2 id="14-verdicts">'
+        report_id = f'id="{VALIDATION_REPORT_ID}"'
+        if report_id not in text and verdicts in text:
+            path.write_text(
+                text.replace(verdicts, f"<span {report_id}></span>{verdicts}", 1),
+                encoding="utf-8",
+            )
+
+
+def compose(
+    stable,
+    development,
+    site,
+    stable_tag,
+    stable_sha,
+    development_sha,
+    *,
+    static_preview=False,
+):
     shutil.copytree(stable, site)
     shutil.copytree(development, site / "dev")
+    if static_preview:
+        preserve_static_report_anchor(site)
+        preserve_static_report_anchor(site / "dev")
     stable_paths = html_files(site, root_only=True)
     dev_paths = html_files(site / "dev")
     for file, path in stable_paths.items():
@@ -253,6 +284,33 @@ def check_http(site, links):
     print(f"PASS {len(urls)} HTTP routes under {ROOT}")
 
 
+def load_baseline(path, rollback_ref):
+    if not rollback_ref:
+        return json.loads(path.read_text(encoding="utf-8")) if path else None
+    if not re.fullmatch(r"[a-f0-9]{40}", rollback_ref):
+        raise ValueError("Rollback baseline ref must be a full commit SHA")
+    available = subprocess.check_output(
+        [
+            "git",
+            "ls-tree",
+            "--full-tree",
+            "--name-only",
+            rollback_ref,
+            "--",
+            BASELINE_PATH,
+        ]
+    )
+    if not available:
+        print(
+            f"Warning: rollback commit {rollback_ref} has no anchor baseline. "
+            "Skipping the anchor-baseline check and still crawling links."
+        )
+        return None
+    return json.loads(
+        subprocess.check_output(["git", "show", f"{rollback_ref}:{BASELINE_PATH}"])
+    )
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("stable", type=Path)
@@ -262,7 +320,11 @@ def main():
     parser.add_argument("--stable-sha", required=True)
     parser.add_argument("--development-sha", required=True)
     parser.add_argument("--baseline", type=Path)
+    parser.add_argument(
+        "--baseline-ref", help="Load the anchor baseline at this rollback SHA"
+    )
     parser.add_argument("--http", action="store_true")
+    parser.add_argument("--static-preview", action="store_true")
     args = parser.parse_args()
     manifest = compose(
         args.stable,
@@ -271,9 +333,10 @@ def main():
         args.stable_tag,
         args.stable_sha,
         args.development_sha,
+        static_preview=args.static_preview,
     )
-    if args.baseline:
-        baseline = json.loads(args.baseline.read_text(encoding="utf-8"))
+    baseline = load_baseline(args.baseline, args.baseline_ref)
+    if baseline is not None:
         shared = baseline["shared"]
         development = {
             file: anchors + baseline["development_only"].get(file, [])

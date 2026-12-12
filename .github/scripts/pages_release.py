@@ -74,6 +74,7 @@ def plan(dev_ref, stable_tag, pr_head=None):
         "development_sha": dev_ref
         or pr_head
         or git("rev-parse", "HEAD").decode().strip(),
+        "rollback_baseline_ref": dev_ref or "",
         "latest": latest,
         "cache_key": f"pages-stable-{BUILD_SCHEMA}-{sha}-{lock}",
     }

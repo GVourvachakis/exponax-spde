@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <a href="#installation">Installation</a> • <a href="#quickstart">Quickstart</a> • <a href="#equations">Equations</a> • <a href="#notebooks">Notebooks</a> • <a href="#documentation">Documentation</a> • <a href="https://github.com/GVourvachakis/exponax-spde/blob/main/CHANGELOG.md">Changelog</a> • <a href="#citation">Citation</a>
+  <a href="#installation">Installation</a> • <a href="#quickstart">Quickstart</a> • <a href="#equations">Equations</a> • <a href="#notebooks">Notebooks</a> • <a href="#documentation">Documentation</a> • <a href="CHANGELOG.md">Changelog</a> • <a href="#citation">Citation</a>
 </p>
 
 <p align="center"><img src="https://raw.githubusercontent.com/GVourvachakis/exponax-spde/v0.5.0/docs/imgs/nucleation_white.webp" alt="Four Cahn–Hilliard concentration snapshots under white noise" width="660"></p>
@@ -144,13 +144,13 @@ checks for the diagonal Euler–Maruyama and Milstein controls.
 - [Documentation site](https://gvourvachakis.github.io/exponax-spde/) and [steppers](https://gvourvachakis.github.io/exponax-spde/steppers/)
 - [Noise model](https://gvourvachakis.github.io/exponax-spde/noise_model/) and [capability matrix](https://gvourvachakis.github.io/exponax-spde/capabilities/)
 - [Validation summary](https://gvourvachakis.github.io/exponax-spde/validation_summary/) and [migration guide](https://gvourvachakis.github.io/exponax-spde/migration-0.3/)
-- [CHANGELOG](https://github.com/GVourvachakis/exponax-spde/blob/main/CHANGELOG.md)
+- [CHANGELOG](CHANGELOG.md)
 
 ## Contributing and support
 
 Report bugs and request features in [GitHub Issues](https://github.com/GVourvachakis/exponax-spde/issues).
-See the [contribution guide](https://github.com/GVourvachakis/exponax-spde/blob/main/CONTRIBUTING.md) to submit changes and the
-[security policy](https://github.com/GVourvachakis/exponax-spde/blob/main/SECURITY.md) to report vulnerabilities privately.
+See the [contribution guide](CONTRIBUTING.md) to submit changes and the
+[security policy](SECURITY.md) to report vulnerabilities privately.
 
 ## Citation
 
@@ -180,4 +180,4 @@ Please also cite exponax.
 
 ## License
 
-[MIT](https://github.com/GVourvachakis/exponax-spde/blob/main/LICENSE.txt).
+[MIT](LICENSE.txt).
