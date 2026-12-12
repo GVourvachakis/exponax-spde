@@ -330,9 +330,13 @@ jobs:
           DEV_SHA: ${{ needs.resolve.outputs.development_sha }}
         run: |
           compose() {
+            local preview=()
+            if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+              preview=(--static-preview)
+            fi
             python .github/scripts/pages_site.py stable-build/site "$1" "$2" \
               --stable-tag "$STABLE_TAG" --stable-sha "$STABLE_SHA" --development-sha "$3" \
-              --baseline .github/scripts/pages_inventory.json --http
+              --baseline .github/scripts/pages_inventory.json --http "${preview[@]}"
           }
           compose dev-build/site site "$DEV_SHA" | tee -a "$GITHUB_STEP_SUMMARY"
           if [[ -f dev-build/previous-sha ]]; then

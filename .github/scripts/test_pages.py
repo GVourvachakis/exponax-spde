@@ -15,6 +15,8 @@ from pages_site import (
     DEV,
     MARKER,
     ROOT,
+    VALIDATION_PAGE,
+    VALIDATION_REPORT_ID,
     Page,
     check_http,
     check_inventory,
@@ -149,6 +151,22 @@ def write_tree(tree, files, *, development):
             '<a href="#preserved">Jump</a></article><footer></footer>',
             encoding="utf-8",
         )
+
+
+@pytest.mark.parametrize("static_preview", [False, True])
+def test_composition_preserves_static_report_anchor(tmp_path, static_preview):
+    stable, dev, site = (tmp_path / name for name in ("stable", "dev", "site"))
+    for tree, development in ((stable, False), (dev, True)):
+        write_tree(tree, [VALIDATION_PAGE], development=development)
+        path = tree / VALIDATION_PAGE
+        path.write_text(
+            path.read_text().replace('id="preserved"', 'id="14-verdicts"'),
+            encoding="utf-8",
+        )
+    compose(stable, dev, site, "v0.6.0", "stable", "dev", static_preview=static_preview)
+    for tree in (site, site / "dev"):
+        page = Page(tree / VALIDATION_PAGE)
+        assert (VALIDATION_REPORT_ID in page.content_anchors) is static_preview
 
 
 def test_composition_keeps_routes_anchors_and_manifest(tmp_path):

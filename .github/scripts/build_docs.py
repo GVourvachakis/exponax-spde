@@ -302,7 +302,6 @@ def main():
         if args.execute:
             full_environment(stage / "_validation_output")
         has_gallery = (stage / "gallery.md").is_file()
-        validation_notebook = root / "validation/validate_stochastic_allen_cahn.ipynb"
         spent = 0.0
         for path in notebooks:
             dest = sources[path]
@@ -315,16 +314,6 @@ def main():
                     cell.source = relocate(
                         cell.source, path, dest, sources, revision, root
                     )
-                    # Preserve the report heading's public anchor in static previews.
-                    if (
-                        not has_outputs
-                        and path == validation_notebook
-                        and cell.source.startswith("## 14 · Verdicts\n")
-                    ):
-                        cell.source = (
-                            '<span id="stochastic-allencahn-validation"></span>\n\n'
-                            + cell.source
-                        )
             if args.execute:
                 nbformat.write(notebook, dest)
                 elapsed = execute_full(
