@@ -1,4 +1,4 @@
-"""Experimental complex Ginzburg–Landau on the private Fourier block kernel."""
+"""Experimental amplitude equations on the private Fourier block kernel."""
 
 from operator import index
 
@@ -19,6 +19,7 @@ from ._block_linear import (
     _kick_covariance,
     _kick_factor,
     _phi,
+    _roll_blocks,
     _validate_reality,
 )
 from ._reaction_diffusion_system import _SystemReaction
@@ -309,5 +310,111 @@ class StochasticComplexGinzburgLandau(_BlockReactionDiffusion):
                 "Complex Ginzburg–Landau forcing fails the continuum regularity "
                 "screen. [mathematical] Rough forcing can require renormalisation "
                 f"of the cubic (Hoshino, Inahama and Naganuma, 2017). See {_SCOPE_URL}",
+                NoiseRegularityWarning,
+            )
+
+
+class StochasticNewellWhiteheadSegel(_BlockReactionDiffusion):
+    r"""Experimental two-dimensional roll envelope along the first axis.
+
+    The real and imaginary channels represent $A$ with generator
+    $\mu+4(\partial_X-(i/2)\partial_Y^2)^2$ and cubic $-g|A|^2A$.
+    The first-axis odd symbol vanishes at its Nyquist index. One shared
+    spectrum $s(k)$ gives complex forcing rate $q_C(k)=\sigma^2s(k)$ and
+    real-channel rate $q_R(k)=q_C(k)/2$.
+
+    Args:
+        num_spatial_dims (int): Spatial dimension, which must be two.
+        domain_extent (float): Side length of the square periodic box.
+        num_points (int): Points along each axis.
+        dt (float): Time step width.
+        mu (float): Linear growth coefficient.
+        g (float): Non-negative cubic saturation. Zero gives the linear limit.
+        order (int): Deterministic exponential Runge–Kutta order (one through four).
+        dealiasing_fraction (float or None): Fraction of modes retained for the cubic.
+        sigma (float): Non-negative complex noise amplitude.
+        mean_noise (bool): Whether to force the zero mode in both channels.
+        noise_alpha (float): Matérn exponent used without an explicit spectrum.
+        noise_spectrum (Spectrum or None): Shared spectrum for circular additive noise.
+
+    Restrictions
+    The operator uses distinct longitudinal and transverse axes. The
+    cubic uses saturation or its linear limit. The linear regularity
+    screen requires Matérn exponent above 1/4 along the weakly damped
+    parabola. The finite-grid cubic has no renormalisation.
+    """
+
+    def __init__(
+        self,
+        num_spatial_dims,
+        domain_extent,
+        num_points,
+        dt,
+        *,
+        mu=0.0,
+        g=3.0,
+        order=2,
+        dealiasing_fraction=0.5,
+        sigma=0.1,
+        mean_noise=False,
+        noise_alpha=1.0,
+        noise_spectrum=None,
+    ):
+        if index(num_spatial_dims) != 2:
+            raise ValueError(
+                "StochasticNewellWhiteheadSegel requires two dimensions. "
+                "[structural] The roll operator uses distinct longitudinal and "
+                f"transverse axes. See {_SCOPE_URL}"
+            )
+        for name, value in (("mu", mu), ("g", g), ("sigma", sigma)):
+            scalar = np.asarray(value)
+            if (
+                scalar.ndim != 0
+                or scalar.dtype.kind not in "iuf"
+                or not np.isfinite(scalar)
+            ):
+                raise ValueError(f"{name} must be a finite real scalar.")
+        if g < 0:
+            raise ValueError(
+                "g must be non-negative. [reaction-specific] The amplitude preset "
+                f"uses cubic saturation or its linear limit. See {_SCOPE_URL}"
+            )
+        if sigma < 0 or not isinstance(mean_noise, (bool, np.bool_)):
+            raise ValueError(
+                "sigma must be non-negative and mean_noise must be a bool."
+            )
+        mu, g, sigma = map(float, (mu, g, sigma))
+        spectrum = _resolve_spectrum(noise_alpha, noise_spectrum)
+
+        def coefficients(wave):
+            blocks = _roll_blocks(wave.shape[1], domain_extent, mu)
+            power = np.asarray(spectrum(wave)[0], dtype=float) * (sigma**2 / 2)
+            if not np.isfinite(power).all() or np.any(power < 0):
+                raise ValueError("noise_spectrum must have finite non-negative power.")
+            if not mean_noise:
+                power[0, 0] = 0
+            return blocks, power[..., None, None] * np.eye(2)
+
+        def cubic(state):
+            u, v = state
+            return -g * (u**2 + v**2) * state
+
+        super().__init__(
+            2,
+            domain_extent,
+            num_points,
+            dt,
+            coefficients,
+            cubic if g else None,
+            order,
+            dealiasing_fraction,
+        )
+        if sigma != 0 and spectrum.decay_exponent <= 0.5:
+            _warn_at_caller(
+                "Newell–Whitehead–Segel forcing fails the linear regularity screen. "
+                "[mathematical] Weakly damped roll modes require spectral decay "
+                "faster than power 1/2. For related renormalised equations see "
+                "Da Prato and Debussche (2003) and Hoshino, Inahama and Naganuma "
+                f"(2017). See {_SCOPE_URL}",
                 NoiseRegularityWarning,
             )

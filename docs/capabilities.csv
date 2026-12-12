@@ -349,6 +349,31 @@ StochasticComplexGinzburgLandau,Domain,Periodic,True
 StochasticComplexGinzburgLandau,Domain,Reflected,False
 StochasticComplexGinzburgLandau,Domain,Bounded Neumann,False
 StochasticComplexGinzburgLandau,Domain,Bounded Dirichlet,False
+StochasticNewellWhiteheadSegel,Feature,Order 1,True
+StochasticNewellWhiteheadSegel,Feature,Order 2,True
+StochasticNewellWhiteheadSegel,Feature,Order 3,True
+StochasticNewellWhiteheadSegel,Feature,Order 4,True
+StochasticNewellWhiteheadSegel,Feature,Taming,False
+StochasticNewellWhiteheadSegel,Feature,Lie,False
+StochasticNewellWhiteheadSegel,Feature,Strang,False
+StochasticNewellWhiteheadSegel,Feature,Complex symbol,True
+StochasticNewellWhiteheadSegel,Feature,ETDRK Taylor,False
+StochasticNewellWhiteheadSegel,Feature,Additive,True
+StochasticNewellWhiteheadSegel,Feature,Multiplicative EM,False
+StochasticNewellWhiteheadSegel,Feature,Milstein,False
+StochasticNewellWhiteheadSegel,Feature,Multiplicative Wagner–Platen,False
+StochasticNewellWhiteheadSegel,Feature,ERKM 1.5,False
+StochasticNewellWhiteheadSegel,Feature,Matérn,True
+StochasticNewellWhiteheadSegel,Feature,Band,True
+StochasticNewellWhiteheadSegel,Feature,Conservative,True
+StochasticNewellWhiteheadSegel,Feature,Modes,True
+StochasticNewellWhiteheadSegel,Feature,Mean switch,True
+StochasticNewellWhiteheadSegel,Feature,Even,False
+StochasticNewellWhiteheadSegel,Feature,Odd,False
+StochasticNewellWhiteheadSegel,Domain,Periodic,True
+StochasticNewellWhiteheadSegel,Domain,Reflected,False
+StochasticNewellWhiteheadSegel,Domain,Bounded Neumann,False
+StochasticNewellWhiteheadSegel,Domain,Bounded Dirichlet,False
 StochasticCahnHilliard,Feature,Order 1,True
 StochasticCahnHilliard,Feature,Order 2,True
 StochasticCahnHilliard,Feature,Order 3,True

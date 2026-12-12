@@ -1698,3 +1698,227 @@ Frozen tests,test_cgl_float32_and_float64[3],PASS,"—
 Executed commit `d4ce3b73863b717a2000ceaf9b92ca06947855c2` · executed library tree `47e1b7f73a56aff82bac6ba701af1eff4d8582a7` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_complex_ginzburg_landau.py::test_cgl_float32_and_float64[3]
 Frozen tests,test_cgl_rough_noise_warning,PASS,"—
 Executed commit `d4ce3b73863b717a2000ceaf9b92ca06947855c2` · executed library tree `47e1b7f73a56aff82bac6ba701af1eff4d8582a7` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_complex_ginzburg_landau.py::test_cgl_rough_noise_warning
+Frozen tests,test_roll_public_realness_and_spectrum[7],PASS,"R1 N=7: propagator conjugacy 0, planes 0, FFT round trip 2.84472e-16, real step 3.55711e-16
+R2 N=7: relative propagator eigenvalue error 1.34969e-16
+Executed commit `d9afb19ab700e0b359d6830aae7085eeb8531f88` · executed library tree `c55352dd1f0ca94e0c0b8abbe11dacce9a6198ef` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_newell_whitehead_segel.py::test_roll_public_realness_and_spectrum[7]
+Frozen tests,test_roll_public_realness_and_spectrum[8],PASS,"R1 N=8: propagator conjugacy 0, planes 0, FFT round trip 2.39475e-16, real step 1.69547e-16
+R2 N=8: relative propagator eigenvalue error 1.34969e-16
+Executed commit `d9afb19ab700e0b359d6830aae7085eeb8531f88` · executed library tree `c55352dd1f0ca94e0c0b8abbe11dacce9a6198ef` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_newell_whitehead_segel.py::test_roll_public_realness_and_spectrum[8]
+Frozen tests,test_roll_public_modal_covariance[stationary-7],PASS,"R3 N=7, 33 comparisons: max |z| 2.389039/4.036097, max RSE 0.706%
+(0,0) [0,0]: 0.0630209543, target 0.0625, SE 0.000345267, observed SE 0.000349711, z +1.508845
+(0,0) [1,0]: 8.8885391e-05, target 0, SE 0.000244141, observed SE 0.000244343, z +0.364075
+(0,0) [1,1]: 0.0622748907, target 0.0625, SE 0.000345267, observed SE 0.000342726, z -0.651986
+(1,0) [0,0]: 0.00624862333, target 0.00625, SE 3.45267e-05, observed SE 3.4388e-05, z -0.039873
+(1,0) [1,0]: 2.47470055e-06, target 0, SE 2.44141e-05, observed SE 2.44361e-05, z +0.101364
+(1,0) [1,1]: 0.00623211642, target 0.00625, SE 3.45267e-05, observed SE 3.44348e-05, z -0.517964
+(1,0) [2,0]: -1.55297838e-05, target 0, SE 2.44141e-05, observed SE 2.44705e-05, z -0.636100
+(1,0) [2,1]: 1.99253557e-06, target 0, SE 2.44141e-05, observed SE 2.43169e-05, z +0.081614
+(1,0) [2,2]: 0.00626408992, target 0.00625, SE 3.45267e-05, observed SE 3.46482e-05, z +0.408088
+(1,0) [3,0]: -1.10475523e-05, target 0, SE 2.44141e-05, observed SE 2.44329e-05, z -0.452508
+(1,0) [3,1]: 7.37266724e-06, target 0, SE 2.44141e-05, observed SE 2.45333e-05, z +0.301984
+(1,0) [3,2]: 2.98319706e-06, target 0, SE 2.44141e-05, observed SE 2.46993e-05, z +0.122192
+(1,0) [3,3]: 0.00624699051, target 0.00625, SE 3.45267e-05, observed SE 3.46705e-05, z -0.087164
+(1,1) [0,0]: 0.00945823268, target 0.009375, SE 5.179e-05, observed SE 5.20132e-05, z +1.607117
+(1,1) [1,0]: 4.53332184e-05, target 0, SE 3.66211e-05, observed SE 3.66511e-05, z +1.237899
+(1,1) [1,1]: 0.00931637503, target 0.009375, SE 5.179e-05, observed SE 5.1184e-05, z -1.131974
+(1,1) [2,0]: -9.73742644e-06, target 0, SE 3.66211e-05, observed SE 3.66149e-05, z -0.265897
+(1,1) [2,1]: -0.00617943965, target -0.00625, SE 4.40131e-05, observed SE 4.34639e-05, z +1.603168
+(1,1) [2,2]: 0.00933328761, target 0.009375, SE 5.179e-05, observed SE 5.14714e-05, z -0.805413
+(1,1) [3,0]: 0.00630174947, target 0.00625, SE 4.40131e-05, observed SE 4.41108e-05, z +1.175775
+(1,1) [3,1]: 6.27338088e-05, target 0, SE 3.66211e-05, observed SE 3.64971e-05, z +1.713051
+(1,1) [3,2]: -2.84301167e-05, target 0, SE 3.66211e-05, observed SE 3.65231e-05, z -0.776332
+(1,1) [3,3]: 0.00939259858, target 0.009375, SE 5.179e-05, observed SE 5.18659e-05, z +0.339806
+(-1,1) [0,0]: 0.00937855713, target 0.009375, SE 5.179e-05, observed SE 5.19625e-05, z +0.068684
+(-1,1) [1,0]: -2.99389241e-05, target 0, SE 3.66211e-05, observed SE 3.66609e-05, z -0.817532
+(-1,1) [1,1]: 0.00949872843, target 0.009375, SE 5.179e-05, observed SE 5.24336e-05, z +2.389039
+(-1,1) [2,0]: -4.61392015e-05, target 0, SE 3.66211e-05, observed SE 3.66579e-05, z -1.259908
+(-1,1) [2,1]: 0.00634146878, target 0.00625, SE 4.40131e-05, observed SE 4.47787e-05, z +2.078218
+(-1,1) [2,2]: 0.00942952343, target 0.009375, SE 5.179e-05, observed SE 5.22402e-05, z +1.052778
+(-1,1) [3,0]: -0.00626303334, target -0.00625, SE 4.40131e-05, observed SE 4.39252e-05, z -0.296124
+(-1,1) [3,1]: 1.31391962e-05, target 0, SE 3.66211e-05, observed SE 3.65935e-05, z +0.358788
+(-1,1) [3,2]: -1.73465696e-05, target 0, SE 3.66211e-05, observed SE 3.67328e-05, z -0.473677
+(-1,1) [3,3]: 0.00935213097, target 0.009375, SE 5.179e-05, observed SE 5.15073e-05, z -0.441572
+Executed commit `d9afb19ab700e0b359d6830aae7085eeb8531f88` · executed library tree `c55352dd1f0ca94e0c0b8abbe11dacce9a6198ef` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_newell_whitehead_segel.py::test_roll_public_modal_covariance[stationary-7]
+Frozen tests,test_roll_public_modal_covariance[stationary-8],PASS,"R3 N=8, 59 comparisons: max |z| 3.107324/4.036097, max RSE 0.920%
+(0,0) [0,0]: 0.0626634724, target 0.0625, SE 0.000345267, observed SE 0.000349488, z +0.473467
+(0,0) [1,0]: -6.50768594e-05, target 0, SE 0.000244141, observed SE 0.000245399, z -0.266555
+(0,0) [1,1]: 0.0626566917, target 0.0625, SE 0.000345267, observed SE 0.000343126, z +0.453827
+(1,0) [0,0]: 0.00624758748, target 0.00625, SE 3.45267e-05, observed SE 3.44515e-05, z -0.069874
+(1,0) [1,0]: 1.5066412e-05, target 0, SE 2.44141e-05, observed SE 2.46276e-05, z +0.617120
+(1,0) [1,1]: 0.00625755872, target 0.00625, SE 3.45267e-05, observed SE 3.45318e-05, z +0.218924
+(1,0) [2,0]: 5.2096493e-05, target 0, SE 2.44141e-05, observed SE 2.45498e-05, z +2.133872
+(1,0) [2,1]: 2.26120785e-05, target 0, SE 2.44141e-05, observed SE 2.46605e-05, z +0.926191
+(1,0) [2,2]: 0.0062498105, target 0.00625, SE 3.45267e-05, observed SE 3.44802e-05, z -0.005489
+(1,0) [3,0]: -1.32554569e-06, target 0, SE 2.44141e-05, observed SE 2.45448e-05, z -0.054294
+(1,0) [3,1]: -1.20651477e-05, target 0, SE 2.44141e-05, observed SE 2.43588e-05, z -0.494188
+(1,0) [3,2]: 5.24172591e-06, target 0, SE 2.44141e-05, observed SE 2.43963e-05, z +0.214701
+(1,0) [3,3]: 0.00628763401, target 0.00625, SE 3.45267e-05, observed SE 3.46037e-05, z +1.089997
+(1,1) [0,0]: 0.00941457052, target 0.009375, SE 5.179e-05, observed SE 5.2285e-05, z +0.764056
+(1,1) [1,0]: -3.01433864e-05, target 0, SE 3.66211e-05, observed SE 3.63977e-05, z -0.823115
+(1,1) [1,1]: 0.00928531197, target 0.009375, SE 5.179e-05, observed SE 5.10566e-05, z -1.731762
+(1,1) [2,0]: -9.15672312e-06, target 0, SE 3.66211e-05, observed SE 3.65083e-05, z -0.250040
+(1,1) [2,1]: -0.00620938068, target -0.00625, SE 4.40131e-05, observed SE 4.35588e-05, z +0.922892
+(1,1) [2,2]: 0.0093707914, target 0.009375, SE 5.179e-05, observed SE 5.10477e-05, z -0.081263
+(1,1) [3,0]: 0.00628438647, target 0.00625, SE 4.40131e-05, observed SE 4.42963e-05, z +0.781278
+(1,1) [3,1]: -1.71915765e-05, target 0, SE 3.66211e-05, observed SE 3.61853e-05, z -0.469445
+(1,1) [3,2]: 2.43841934e-05, target 0, SE 3.66211e-05, observed SE 3.64082e-05, z +0.665851
+(1,1) [3,3]: 0.00938540215, target 0.009375, SE 5.179e-05, observed SE 5.17481e-05, z +0.200852
+(-1,1) [0,0]: 0.00925233502, target 0.009375, SE 5.179e-05, observed SE 5.11927e-05, z -2.368505
+(-1,1) [1,0]: 2.57580912e-05, target 0, SE 3.66211e-05, observed SE 3.63507e-05, z +0.703368
+(-1,1) [1,1]: 0.00943062283, target 0.009375, SE 5.179e-05, observed SE 5.16548e-05, z +1.074006
+(-1,1) [2,0]: 1.04978201e-05, target 0, SE 3.66211e-05, observed SE 3.62157e-05, z +0.286660
+(-1,1) [2,1]: 0.00625144786, target 0.00625, SE 4.40131e-05, observed SE 4.40792e-05, z +0.032896
+(-1,1) [2,2]: 0.00936559837, target 0.009375, SE 5.179e-05, observed SE 5.17575e-05, z -0.181533
+(-1,1) [3,0]: -0.00621981238, target -0.00625, SE 4.40131e-05, observed SE 4.38321e-05, z +0.685878
+(-1,1) [3,1]: -1.20525206e-05, target 0, SE 3.66211e-05, observed SE 3.66582e-05, z -0.329114
+(-1,1) [3,2]: -3.52239934e-05, target 0, SE 3.66211e-05, observed SE 3.66722e-05, z -0.961850
+(-1,1) [3,3]: 0.00940992438, target 0.009375, SE 5.179e-05, observed SE 5.22165e-05, z +0.674345
+(2,4) [0,0]: 0.000147746262, target 0.000146723708, SE 8.10542e-07, observed SE 8.10424e-07, z +1.261568
+(2,4) [1,0]: 8.37778437e-07, target 0, SE 5.73139e-07, observed SE 5.7573e-07, z +1.461736
+(2,4) [1,1]: 0.000146934509, target 0.000146723708, SE 8.10542e-07, observed SE 8.0855e-07, z +0.260074
+(2,4) [2,0]: -5.78220822e-07, target 0, SE 5.73139e-07, observed SE 5.76005e-07, z -1.008866
+(2,4) [2,1]: -6.89916891e-05, target -6.87935334e-05, SE 6.3301e-07, observed SE 6.30236e-07, z -0.313037
+(2,4) [2,2]: 0.000146195254, target 0.000146723708, SE 8.10542e-07, observed SE 8.06096e-07, z -0.651976
+(2,4) [3,0]: 6.89367191e-05, target 6.87935334e-05, SE 6.3301e-07, observed SE 6.34517e-07, z +0.226198
+(2,4) [3,1]: 1.78093011e-06, target 0, SE 5.73139e-07, observed SE 5.72488e-07, z +3.107324
+(2,4) [3,2]: -9.44060019e-07, target 0, SE 5.73139e-07, observed SE 5.7264e-07, z -1.647173
+(2,4) [3,3]: 0.000146294361, target 0.000146723708, SE 8.10542e-07, observed SE 8.10947e-07, z -0.529704
+(-4,1) [0,0]: 0.000477616886, target 0.000473484848, SE 2.61566e-06, observed SE 2.64698e-06, z +1.579731
+(-4,1) [1,0]: 4.81213971e-08, target 0, SE 1.84955e-06, observed SE 1.85079e-06, z +0.026018
+(-4,1) [1,1]: 0.000473248933, target 0.000473484848, SE 2.61566e-06, observed SE 2.61642e-06, z -0.090193
+(-4,1) [2,0]: -4.59576666e-07, target 0, SE 1.84955e-06, observed SE 1.8492e-06, z -0.248480
+(-4,1) [2,1]: -3.37720885e-07, target 0, SE 1.84955e-06, observed SE 1.84403e-06, z -0.182596
+(-4,1) [2,2]: 0.000473537838, target 0.000473484848, SE 2.61566e-06, observed SE 2.59837e-06, z +0.020258
+(-4,1) [3,0]: -2.08637771e-06, target 0, SE 1.84955e-06, observed SE 1.85888e-06, z -1.128046
+(-4,1) [3,1]: -9.92576506e-07, target 0, SE 1.84955e-06, observed SE 1.85769e-06, z -0.536658
+(-4,1) [3,2]: -2.29672289e-06, target 0, SE 1.84955e-06, observed SE 1.85305e-06, z -1.241774
+(-4,1) [3,3]: 0.000474357186, target 0.000473484848, SE 2.61566e-06, observed SE 2.62079e-06, z +0.333506
+(0,4) [0,0]: 0.000242325009, target 0.000243190661, SE 1.34345e-06, observed SE 1.33104e-06, z -0.644350
+(0,4) [1,0]: -2.08950938e-08, target 0, SE 9.49964e-07, observed SE 9.39527e-07, z -0.021996
+(0,4) [1,1]: 0.000242448089, target 0.000243190661, SE 1.34345e-06, observed SE 1.34131e-06, z -0.552735
+(-4,4) [0,0]: 0.000195175902, target 0.00019470405, SE 1.0756e-06, observed SE 1.08706e-06, z +0.438689
+(-4,4) [1,0]: 7.99570024e-07, target 0, SE 7.60563e-07, observed SE 7.58059e-07, z +1.051287
+(-4,4) [1,1]: 0.000194694396, target 0.00019470405, SE 1.0756e-06, observed SE 1.09472e-06, z -0.008975
+Executed commit `d9afb19ab700e0b359d6830aae7085eeb8531f88` · executed library tree `c55352dd1f0ca94e0c0b8abbe11dacce9a6198ef` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_newell_whitehead_segel.py::test_roll_public_modal_covariance[stationary-8]
+Frozen tests,test_roll_public_modal_covariance[zero-7],PASS,"R4 N=7, 33 comparisons: max |z| 2.221657/4.036097, max RSE 1.161%
+(0,0) [0,0]: 0.0139585913, target 0.0138249511, SE 7.63728e-05, observed SE 7.71922e-05, z +1.749841
+(0,0) [1,0]: 7.9533383e-05, target 0, SE 5.40037e-05, observed SE 5.45035e-05, z +1.472739
+(0,0) [1,1]: 0.0138858337, target 0.0138249511, SE 7.63728e-05, observed SE 7.68576e-05, z +0.797177
+(1,0) [0,0]: 0.00448114394, target 0.00445934502, SE 2.46346e-05, observed SE 2.46221e-05, z +0.884889
+(1,0) [1,0]: 6.9101978e-06, target 0, SE 1.74193e-05, observed SE 1.745e-05, z +0.396697
+(1,0) [1,1]: 0.00447125008, target 0.00445934502, SE 2.46346e-05, observed SE 2.47889e-05, z +0.483265
+(1,0) [2,0]: -7.61669821e-06, target 0, SE 1.74193e-05, observed SE 1.749e-05, z -0.437256
+(1,0) [2,1]: 1.10163104e-05, target 0, SE 1.74193e-05, observed SE 1.75824e-05, z +0.632419
+(1,0) [2,2]: 0.00448845795, target 0.00445934502, SE 2.46346e-05, observed SE 2.46197e-05, z +1.181789
+(1,0) [3,0]: 2.31453141e-05, target 0, SE 1.74193e-05, observed SE 1.74404e-05, z +1.328715
+(1,0) [3,1]: 1.28535375e-06, target 0, SE 1.74193e-05, observed SE 1.74829e-05, z +0.073789
+(1,0) [3,2]: 1.41909207e-06, target 0, SE 1.74193e-05, observed SE 1.75486e-05, z +0.081467
+(1,0) [3,3]: 0.0044865974, target 0.00445934502, SE 2.46346e-05, observed SE 2.48121e-05, z +1.106263
+(1,1) [0,0]: 0.00449889788, target 0.00450822141, SE 2.49046e-05, observed SE 2.48435e-05, z -0.374369
+(1,1) [1,0]: 2.16288925e-06, target 0, SE 1.76102e-05, observed SE 1.75369e-05, z +0.122820
+(1,1) [1,1]: 0.00445289185, target 0.00450822141, SE 2.49046e-05, observed SE 2.45221e-05, z -2.221657
+(1,1) [2,0]: -5.29959653e-06, target 0, SE 1.76102e-05, observed SE 1.75162e-05, z -0.300938
+(1,1) [2,1]: -0.0016163031, target -0.00163973703, SE 1.87389e-05, observed SE 1.86212e-05, z +1.250548
+(1,1) [2,2]: 0.00451590167, target 0.00450822141, SE 2.49046e-05, observed SE 2.49754e-05, z +0.308387
+(1,1) [3,0]: 0.00160045886, target 0.00163973703, SE 1.87389e-05, observed SE 1.85826e-05, z -2.096074
+(1,1) [3,1]: 2.0231564e-06, target 0, SE 1.76102e-05, observed SE 1.74373e-05, z +0.114885
+(1,1) [3,2]: 1.31664111e-05, target 0, SE 1.76102e-05, observed SE 1.74716e-05, z +0.747657
+(1,1) [3,3]: 0.00447064595, target 0.00450822141, SE 2.49046e-05, observed SE 2.47054e-05, z -1.508774
+(-1,1) [0,0]: 0.00446029151, target 0.00450822141, SE 2.49046e-05, observed SE 2.44025e-05, z -1.924537
+(-1,1) [1,0]: -4.92997181e-06, target 0, SE 1.76102e-05, observed SE 1.74812e-05, z -0.279949
+(-1,1) [1,1]: 0.00449241615, target 0.00450822141, SE 2.49046e-05, observed SE 2.48082e-05, z -0.634631
+(-1,1) [2,0]: -8.05670517e-06, target 0, SE 1.76102e-05, observed SE 1.75477e-05, z -0.457501
+(-1,1) [2,1]: 0.00161556683, target 0.00163973703, SE 1.87389e-05, observed SE 1.87035e-05, z -1.289839
+(-1,1) [2,2]: 0.00450455762, target 0.00450822141, SE 2.49046e-05, observed SE 2.49069e-05, z -0.147113
+(-1,1) [3,0]: -0.00164078631, target -0.00163973703, SE 1.87389e-05, observed SE 1.86224e-05, z -0.055995
+(-1,1) [3,1]: -5.38842059e-06, target 0, SE 1.76102e-05, observed SE 1.76699e-05, z -0.305982
+(-1,1) [3,2]: -1.10727358e-06, target 0, SE 1.76102e-05, observed SE 1.75853e-05, z -0.062877
+(-1,1) [3,3]: 0.00451687843, target 0.00450822141, SE 2.49046e-05, observed SE 2.48719e-05, z +0.347607
+Executed commit `d9afb19ab700e0b359d6830aae7085eeb8531f88` · executed library tree `c55352dd1f0ca94e0c0b8abbe11dacce9a6198ef` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_newell_whitehead_segel.py::test_roll_public_modal_covariance[zero-7]
+Frozen tests,test_roll_public_modal_covariance[zero-8],PASS,"R4 N=8, 59 comparisons: max |z| 2.550253/4.036097, max RSE 1.147%
+(0,0) [0,0]: 0.0138766114, target 0.0138249511, SE 7.63728e-05, observed SE 7.668e-05, z +0.676424
+(0,0) [1,0]: 8.97104473e-05, target 0, SE 5.40037e-05, observed SE 5.42303e-05, z +1.661190
+(0,0) [1,1]: 0.0138245326, target 0.0138249511, SE 7.63728e-05, observed SE 7.67574e-05, z -0.005479
+(1,0) [0,0]: 0.00447439834, target 0.00445934502, SE 2.46346e-05, observed SE 2.49039e-05, z +0.611063
+(1,0) [1,0]: 2.72702881e-06, target 0, SE 1.74193e-05, observed SE 1.7442e-05, z +0.156552
+(1,0) [1,1]: 0.00442096557, target 0.00445934502, SE 2.46346e-05, observed SE 2.43177e-05, z -1.557947
+(1,0) [2,0]: 1.14145476e-05, target 0, SE 1.74193e-05, observed SE 1.73878e-05, z +0.655281
+(1,0) [2,1]: -2.271696e-05, target 0, SE 1.74193e-05, observed SE 1.73868e-05, z -1.304125
+(1,0) [2,2]: 0.00443619725, target 0.00445934502, SE 2.46346e-05, observed SE 2.44782e-05, z -0.939643
+(1,0) [3,0]: -2.31941271e-06, target 0, SE 1.74193e-05, observed SE 1.74668e-05, z -0.133152
+(1,0) [3,1]: -1.9778229e-05, target 0, SE 1.74193e-05, observed SE 1.73844e-05, z -1.135419
+(1,0) [3,2]: -3.93179257e-05, target 0, SE 1.74193e-05, observed SE 1.74088e-05, z -2.257145
+(1,0) [3,3]: 0.00448099756, target 0.00445934502, SE 2.46346e-05, observed SE 2.47596e-05, z +0.878947
+(1,1) [0,0]: 0.00452657233, target 0.00450822141, SE 2.49046e-05, observed SE 2.48546e-05, z +0.736848
+(1,1) [1,0]: -4.7480743e-06, target 0, SE 1.76102e-05, observed SE 1.76136e-05, z -0.269620
+(1,1) [1,1]: 0.00448809674, target 0.00450822141, SE 2.49046e-05, observed SE 2.47073e-05, z -0.808069
+(1,1) [2,0]: 1.18503126e-06, target 0, SE 1.76102e-05, observed SE 1.7644e-05, z +0.067292
+(1,1) [2,1]: -0.00162391767, target -0.00163973703, SE 1.87389e-05, observed SE 1.86238e-05, z +0.844198
+(1,1) [2,2]: 0.00447902713, target 0.00450822141, SE 2.49046e-05, observed SE 2.46848e-05, z -1.172243
+(1,1) [3,0]: 0.0016432603, target 0.00163973703, SE 1.87389e-05, observed SE 1.88356e-05, z +0.188019
+(1,1) [3,1]: 4.00605477e-06, target 0, SE 1.76102e-05, observed SE 1.76181e-05, z +0.227484
+(1,1) [3,2]: 2.32714242e-06, target 0, SE 1.76102e-05, observed SE 1.76877e-05, z +0.132147
+(1,1) [3,3]: 0.00450654158, target 0.00450822141, SE 2.49046e-05, observed SE 2.4819e-05, z -0.067450
+(-1,1) [0,0]: 0.00454187094, target 0.00450822141, SE 2.49046e-05, observed SE 2.50809e-05, z +1.351135
+(-1,1) [1,0]: -2.26644385e-05, target 0, SE 1.76102e-05, observed SE 1.77004e-05, z -1.287003
+(-1,1) [1,1]: 0.00450046991, target 0.00450822141, SE 2.49046e-05, observed SE 2.49536e-05, z -0.311247
+(-1,1) [2,0]: -8.41990816e-06, target 0, SE 1.76102e-05, observed SE 1.77584e-05, z -0.478126
+(-1,1) [2,1]: 0.0016370271, target 0.00163973703, SE 1.87389e-05, observed SE 1.86469e-05, z -0.144615
+(-1,1) [2,2]: 0.00450666686, target 0.00450822141, SE 2.49046e-05, observed SE 2.47637e-05, z -0.062420
+(-1,1) [3,0]: -0.00163139656, target -0.00163973703, SE 1.87389e-05, observed SE 1.86577e-05, z +0.445088
+(-1,1) [3,1]: -4.10125048e-07, target 0, SE 1.76102e-05, observed SE 1.76065e-05, z -0.023289
+(-1,1) [3,2]: -6.55343834e-06, target 0, SE 1.76102e-05, observed SE 1.75099e-05, z -0.372138
+(-1,1) [3,3]: 0.00446822588, target 0.00450822141, SE 2.49046e-05, observed SE 2.4743e-05, z -1.605947
+(2,4) [0,0]: 0.000146071376, target 0.000146723708, SE 8.10542e-07, observed SE 8.08796e-07, z -0.804810
+(2,4) [1,0]: 1.19957948e-06, target 0, SE 5.73139e-07, observed SE 5.68956e-07, z +2.092997
+(2,4) [1,1]: 0.000146007738, target 0.000146723708, SE 8.10542e-07, observed SE 7.99549e-07, z -0.883323
+(2,4) [2,0]: -4.91193428e-07, target 0, SE 5.73139e-07, observed SE 5.68329e-07, z -0.857022
+(2,4) [2,1]: -6.80551833e-05, target -6.87935334e-05, SE 6.3301e-07, observed SE 6.34161e-07, z +1.166411
+(2,4) [2,2]: 0.000146926917, target 0.000146723708, SE 8.10542e-07, observed SE 8.17516e-07, z +0.250708
+(2,4) [3,0]: 6.71791972e-05, target 6.87935334e-05, SE 6.3301e-07, observed SE 6.23897e-07, z -2.550253
+(2,4) [3,1]: 4.96831327e-07, target 0, SE 5.73139e-07, observed SE 5.68281e-07, z +0.866859
+(2,4) [3,2]: -8.19216164e-07, target 0, SE 5.73139e-07, observed SE 5.6774e-07, z -1.429349
+(2,4) [3,3]: 0.000144721585, target 0.000146723708, SE 8.10542e-07, observed SE 7.9696e-07, z -2.470105
+(-4,1) [0,0]: 0.000471913743, target 0.000473484816, SE 2.61566e-06, observed SE 2.59562e-06, z -0.600642
+(-4,1) [1,0]: 3.94941566e-06, target 0, SE 1.84955e-06, observed SE 1.84747e-06, z +2.135339
+(-4,1) [1,1]: 0.000471504065, target 0.000473484816, SE 2.61566e-06, observed SE 2.59328e-06, z -0.757267
+(-4,1) [2,0]: -8.92635329e-07, target 0, SE 1.84955e-06, observed SE 1.85254e-06, z -0.482623
+(-4,1) [2,1]: 5.96860688e-07, target 0, SE 1.84955e-06, observed SE 1.83634e-06, z +0.322706
+(-4,1) [2,2]: 0.00047453713, target 0.000473484816, SE 2.61566e-06, observed SE 2.62283e-06, z +0.402313
+(-4,1) [3,0]: 1.32133467e-06, target 0, SE 1.84955e-06, observed SE 1.83675e-06, z +0.714409
+(-4,1) [3,1]: 2.1433311e-06, target 0, SE 1.84955e-06, observed SE 1.83983e-06, z +1.158839
+(-4,1) [3,2]: 2.49741395e-06, target 0, SE 1.84955e-06, observed SE 1.84413e-06, z +1.350282
+(-4,1) [3,3]: 0.000468155716, target 0.000473484816, SE 2.61566e-06, observed SE 2.59317e-06, z -2.037384
+(0,4) [0,0]: 0.000240911583, target 0.000243190661, SE 1.34345e-06, observed SE 1.317e-06, z -1.696435
+(0,4) [1,0]: -4.99140046e-07, target 0, SE 9.49964e-07, observed SE 9.41851e-07, z -0.525431
+(0,4) [1,1]: 0.00024170499, target 0.000243190661, SE 1.34345e-06, observed SE 1.33506e-06, z -1.105862
+(-4,4) [0,0]: 0.000195939221, target 0.00019470405, SE 1.0756e-06, observed SE 1.09153e-06, z +1.148357
+(-4,4) [1,0]: -2.65789209e-07, target 0, SE 7.60563e-07, observed SE 7.71069e-07, z -0.349464
+(-4,4) [1,1]: 0.000196284497, target 0.00019470405, SE 1.0756e-06, observed SE 1.08758e-06, z +1.469366
+Executed commit `d9afb19ab700e0b359d6830aae7085eeb8531f88` · executed library tree `c55352dd1f0ca94e0c0b8abbe11dacce9a6198ef` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_newell_whitehead_segel.py::test_roll_public_modal_covariance[zero-8]
+Frozen tests,test_roll_complex_drift_oracle[1-9],PASS,"R5 N=9, order 1: complex drift error 3.38817e-16
+Executed commit `d9afb19ab700e0b359d6830aae7085eeb8531f88` · executed library tree `c55352dd1f0ca94e0c0b8abbe11dacce9a6198ef` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_newell_whitehead_segel.py::test_roll_complex_drift_oracle[1-9]
+Frozen tests,test_roll_complex_drift_oracle[1-10],PASS,"R5 N=10, order 1: complex drift error 3.39623e-16
+Executed commit `d9afb19ab700e0b359d6830aae7085eeb8531f88` · executed library tree `c55352dd1f0ca94e0c0b8abbe11dacce9a6198ef` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_newell_whitehead_segel.py::test_roll_complex_drift_oracle[1-10]
+Frozen tests,test_roll_complex_drift_oracle[2-9],PASS,"R5 N=9, order 2: complex drift error 3.37057e-16
+Executed commit `d9afb19ab700e0b359d6830aae7085eeb8531f88` · executed library tree `c55352dd1f0ca94e0c0b8abbe11dacce9a6198ef` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_newell_whitehead_segel.py::test_roll_complex_drift_oracle[2-9]
+Frozen tests,test_roll_complex_drift_oracle[2-10],PASS,"R5 N=10, order 2: complex drift error 3.37907e-16
+Executed commit `d9afb19ab700e0b359d6830aae7085eeb8531f88` · executed library tree `c55352dd1f0ca94e0c0b8abbe11dacce9a6198ef` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_newell_whitehead_segel.py::test_roll_complex_drift_oracle[2-10]
+Frozen tests,test_roll_complex_drift_oracle[3-9],PASS,"R5 N=9, order 3: complex drift error 2.48694e-16
+Executed commit `d9afb19ab700e0b359d6830aae7085eeb8531f88` · executed library tree `c55352dd1f0ca94e0c0b8abbe11dacce9a6198ef` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_newell_whitehead_segel.py::test_roll_complex_drift_oracle[3-9]
+Frozen tests,test_roll_complex_drift_oracle[3-10],PASS,"R5 N=10, order 3: complex drift error 3.30182e-16
+Executed commit `d9afb19ab700e0b359d6830aae7085eeb8531f88` · executed library tree `c55352dd1f0ca94e0c0b8abbe11dacce9a6198ef` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_newell_whitehead_segel.py::test_roll_complex_drift_oracle[3-10]
+Frozen tests,test_roll_complex_drift_oracle[4-9],PASS,"R5 N=9, order 4: complex drift error 4.16598e-16
+Executed commit `d9afb19ab700e0b359d6830aae7085eeb8531f88` · executed library tree `c55352dd1f0ca94e0c0b8abbe11dacce9a6198ef` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_newell_whitehead_segel.py::test_roll_complex_drift_oracle[4-9]
+Frozen tests,test_roll_complex_drift_oracle[4-10],PASS,"R5 N=10, order 4: complex drift error 4.09543e-16
+Executed commit `d9afb19ab700e0b359d6830aae7085eeb8531f88` · executed library tree `c55352dd1f0ca94e0c0b8abbe11dacce9a6198ef` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_newell_whitehead_segel.py::test_roll_complex_drift_oracle[4-10]
+Frozen tests,test_roll_covariance_replay_and_coarsening,PASS,"R6: weight error 1.94983e-16, path error 1.45705e-16, exact replay
+Executed commit `d9afb19ab700e0b359d6830aae7085eeb8531f88` · executed library tree `c55352dd1f0ca94e0c0b8abbe11dacce9a6198ef` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_newell_whitehead_segel.py::test_roll_covariance_replay_and_coarsening
+Frozen tests,test_roll_float32_and_float64,PASS,"R7: finite jitted step in float64
+Executed commit `d9afb19ab700e0b359d6830aae7085eeb8531f88` · executed library tree `c55352dd1f0ca94e0c0b8abbe11dacce9a6198ef` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_newell_whitehead_segel.py::test_roll_float32_and_float64
+Frozen tests,test_roll_rejects_other_dimensions[1],PASS,"—
+Executed commit `d9afb19ab700e0b359d6830aae7085eeb8531f88` · executed library tree `c55352dd1f0ca94e0c0b8abbe11dacce9a6198ef` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_newell_whitehead_segel.py::test_roll_rejects_other_dimensions[1]
+Frozen tests,test_roll_rejects_other_dimensions[3],PASS,"—
+Executed commit `d9afb19ab700e0b359d6830aae7085eeb8531f88` · executed library tree `c55352dd1f0ca94e0c0b8abbe11dacce9a6198ef` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_newell_whitehead_segel.py::test_roll_rejects_other_dimensions[3]
+Frozen tests,test_roll_roughness_screen,PASS,"—
+Executed commit `d9afb19ab700e0b359d6830aae7085eeb8531f88` · executed library tree `c55352dd1f0ca94e0c0b8abbe11dacce9a6198ef` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_newell_whitehead_segel.py::test_roll_roughness_screen

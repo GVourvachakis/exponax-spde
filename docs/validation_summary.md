@@ -5,7 +5,7 @@
 | Area | PASS | DIAGNOSTIC | INCONCLUSIVE | FAIL |
 | --- | --- | --- | --- | --- |
 | Allen–Cahn notebook | 49 | 2 | 0 | 0 |
-| Frozen tests | 869 | 67 | 0 | 0 |
+| Frozen tests | 888 | 67 | 0 | 0 |
 | Gallery smoke | 0 | 10 | 0 | 0 |
 
 **PASS** meets the gate. **DIAGNOSTIC** is descriptive. **INCONCLUSIVE** leaves the signal or resolution unresolved. **FAIL** misses the gate.
@@ -180,6 +180,10 @@ At equal path count and confidence, coupling narrowed additive Allen–Cahn inte
 
     Executed commit `d4ce3b73863b717a2000ceaf9b92ca06947855c2` · executed library tree `47e1b7f73a56aff82bac6ba701af1eff4d8582a7` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.
 
+    The appended two-dimensional roll gates ran separately.
+
+    Executed commit `d9afb19ab700e0b359d6830aae7085eeb8531f88` · executed library tree `c55352dd1f0ca94e0c0b8abbe11dacce9a6198ef` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.
+
 ??? example "Frozen tests by module"
 
     | Module | PASS | DIAGNOSTIC | INCONCLUSIVE | FAIL |
@@ -234,5 +238,6 @@ At equal path count and confidence, coupling narrowed additive Allen–Cahn inte
     | test_real_ginzburg_landau | 10 | 2 | 0 | 0 |
     | test_block_linear | 5 | 0 | 0 | 0 |
     | test_complex_ginzburg_landau | 15 | 1 | 0 | 0 |
+    | test_newell_whitehead_segel | 19 | 0 | 0 | 0 |
 
 The CSV preserves each pytest node id. An em dash records empty output.

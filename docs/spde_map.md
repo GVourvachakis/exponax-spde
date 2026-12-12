@@ -17,8 +17,8 @@ flowchart TD
 
     subgraph pattern["Pattern formation and convection"]
         swift["Swift–Hohenberg<br/>v0.5.0 implemented"]:::stable
-        gl["Real Ginzburg–Landau<br/>v0.6.1 planned"]:::sixone
-        rolls["Newell–Whitehead–Segel<br/>v0.6.1 planned"]:::sixone
+        gl["Real Ginzburg–Landau<br/>v0.6.1 implemented"]:::sixone
+        rolls["Newell–Whitehead–Segel<br/>v0.6.1 implemented"]:::sixone
         rb["Free-slip Rayleigh–Bénard<br/>v0.7.0 planned"]:::seven
         swift sh1d@-->|1| gl
         swift shrolls@-->|2| rolls
@@ -28,7 +28,7 @@ flowchart TD
 
     subgraph chemistry["Reaction–diffusion"]
         oregonator["Oregonator<br/>v0.6.1 planned"]:::sixone
-        cgl["Stochastic complex Ginzburg–Landau<br/>v0.6.1 planned"]:::sixone
+        cgl["Stochastic complex Ginzburg–Landau<br/>v0.6.1 implemented"]:::sixone
         brusselator["Brusselator<br/>implemented in v0.6.0"]:::stable
         brusselator_amp["Brusselator amplitude equations<br/>v0.6.0 reference only"]:::six
         oregonator hopf@-->|5| cgl
@@ -55,10 +55,10 @@ flowchart TD
 ## Model and link list
 
 1. Swift–Hohenberg (implemented v0.5.0) links to the real Ginzburg–Landau
-   envelope ([planned #187][187], [v0.6.1][061]).
+   envelope (implemented in [v0.6.1][061], [#187][187]).
    [One-dimensional theorem](reductions.md#swift-hohenberg-1d){data-reduction-edge="sh1d"}
 2. Swift–Hohenberg also links to the Newell–Whitehead–Segel roll envelope
-   ([planned #187][187], [v0.6.1][061]).
+   (implemented in [v0.6.1][061], [#187][187]).
    [Two-dimensional roll reduction](reductions.md#swift-hohenberg-rolls){data-reduction-edge="shrolls"}
 3. Free-slip Rayleigh–Bénard ([planned #191][191], [v0.7.0][070]) links to
    the same roll equation.
@@ -66,7 +66,7 @@ flowchart TD
 4. Rayleigh–Bénard and Swift–Hohenberg also share a modelling correspondence.
    [Convection approximation](reductions.md#convection-model){data-reduction-edge="convection"}
 5. Oregonator ([planned #190][190]) links to the stochastic complex
-   Ginzburg–Landau equation ([planned #189][189]), both in [v0.6.1][061].
+   Ginzburg–Landau equation (implemented in [v0.6.1][061], [#189][189]).
    [Hopf reduction](reductions.md#oregonator-hopf){data-reduction-edge="hopf"}
 6. The Brusselator is implemented in [v0.6.0][060].
    Its amplitude equations are reference only.

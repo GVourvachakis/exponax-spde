@@ -240,6 +240,14 @@ PROBES = {
     "cgl-rough-noise": partial(
         spde.StochasticComplexGinzburgLandau, 2, *GEOMETRY[1:], noise_alpha=0
     ),
+    "nws-dimension": partial(spde.StochasticNewellWhiteheadSegel, *GEOMETRY),
+    "nws-cubic": partial(spde.StochasticNewellWhiteheadSegel, 2, *GEOMETRY[1:], g=-1),
+    "nws-order": partial(
+        spde.StochasticNewellWhiteheadSegel, 2, *GEOMETRY[1:], order=5
+    ),
+    "nws-rough-noise": partial(
+        spde.StochasticNewellWhiteheadSegel, 2, *GEOMETRY[1:], noise_alpha=0.25
+    ),
     "real-gl-mixing": partial(
         spde.StochasticRealGinzburgLandau,
         *GEOMETRY,
@@ -300,7 +308,7 @@ def test_registered_rejection(row, monkeypatch):
         with pytest.raises(TypeError, match=IMPLICIT[name]):
             probe()
         return
-    if name == "cgl-rough-noise":
+    if name in {"cgl-rough-noise", "nws-rough-noise"}:
         with pytest.warns(spde.NoiseRegularityWarning) as warnings:
             probe()
         message = str(warnings[0].message)
