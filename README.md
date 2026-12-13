@@ -52,6 +52,20 @@ spectrum = jax.jit(spde.stochastic_structure_factor(step, 200, 16))
 power = spectrum(initial, jax.random.key(2))
 ```
 
+## New in 0.6.1 (unreleased)
+
+- Experimental [real Ginzburg–Landau](docs/steppers/reaction.md#real-ginzburglandau-amplitude)
+  and [complex Ginzburg–Landau](docs/steppers/reaction.md#complex-ginzburglandau-amplitude)
+  amplitude steppers with exact additive Fourier kicks.
+- Experimental [Newell–Whitehead–Segel](docs/steppers/reaction.md#newellwhiteheadsegel-roll-amplitude)
+  dynamics for two-dimensional rolls and the [Oregonator](docs/steppers/reaction.md#oregonator)
+  with constant photosensitivity and coloured forcing.
+- Experimental [finite-lattice counterterm and opt-in Wick variance](docs/steppers/reaction.md#finite-lattice-wick-drifts)
+  for supported Allen–Cahn and Ginzburg–Landau configurations.
+- A [coupled one-dimensional amplitude ladder](docs/steppers/reaction.md#one-dimensional-coupled-amplitude-study)
+  with joint Swift–Hohenberg and Ginzburg–Landau forcing and fixed-observation
+  refinement controls.
+
 ## New in 0.6.0
 
 - Experimental [multi-field reaction–diffusion](https://gvourvachakis.github.io/exponax-spde/steppers/reaction/#multi-field-reactiondiffusion)
