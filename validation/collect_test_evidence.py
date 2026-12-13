@@ -66,8 +66,11 @@ TEST_FILES = (
     "test_block_linear.py",
     "test_complex_ginzburg_landau.py",
     "test_newell_whitehead_segel.py",
+    "test_wick.py",
 )
 DIAGNOSTICS = {
+    "test_lattice_growth_diagnostic",
+    "test_nonlinear_wick_comparison_diagnostic",
     "test_cgl_finite_box_diagnostic",
     "test_swift_hohenberg_linear_consistency_diagnostic",
     "test_swift_hohenberg_envelope_diagnostic",

@@ -34,16 +34,14 @@ forcing with that high-frequency decay. These are linear statements.
 
 ## Finite grids and continuum limits
 
-**Finite lattice.** On a fixed periodic grid, the point variance $c_N$
-of the retained stationary Gaussian field is the sum of its modal
-powers divided by the domain volume, counting both directions of
-conjugate pairs. A Gaussian cubic contraction would replace $u^3$ by
-$u^3-3c_N\,u$. With white forcing and second-order dissipation in two
-dimensions, the modal sum grows logarithmically in the cut-off.
-The package currently implements no counterterms. A lattice diagnostic
-and opt-in Wick drift are planned in
-[#188](https://github.com/GVourvachakis/exponax-spde/issues/188)
-for [v0.6.1](https://github.com/GVourvachakis/exponax-spde/milestone/10).
+**New in 0.6.1 (unreleased).** The experimental
+[finite-lattice counterterm](steppers/reaction.md#finite-lattice-wick-drifts)
+sums retained Gaussian modal powers and divides by the domain volume.
+It counts both members of conjugate pairs and respects the mean switch.
+White forcing with second-order dissipation in two dimensions gives a
+logarithmic divergence. Opt-in Wick drifts use a supplied variance on
+the finite grid. A finite counterterm does not establish convergence of
+a nonlinear continuum model.
 
 **Nonlinear continuum.** Da Prato and Debussche construct the
 renormalised two-dimensional stochastic quantisation equation by
@@ -56,6 +54,7 @@ An unrenormalised finite-grid run is not evidence for any of these
 limits.
 [Da Prato & Debussche (2003)](https://doi.org/10.1214/aop/1068646370) ·
 [Hairer (2014)](https://doi.org/10.1007/s00222-014-0505-4) ·
+[Catellier and Chouk (2018)](https://doi.org/10.1214/17-AOP1235) ·
 [Hairer (2013)](https://doi.org/10.4007/annals.2013.178.2.4)
 
 **[T]** Under diffusive power counting, stochastic Burgers with conservative noise is critical in $d=2$ and supercritical in $d\ge3$, while the proved weak-coupling Gaussian fluctuation limit does not give a classical solution of the unscaled equation. [Cannizzaro, Gubinelli & Toninelli (2024)](https://doi.org/10.1007/s00220-024-04966-z)

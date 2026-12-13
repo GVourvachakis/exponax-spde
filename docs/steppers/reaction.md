@@ -321,3 +321,121 @@ the integrated covariance with a positive semidefinite square root.
 [Al-Mohy and Higham (2011)](https://doi.org/10.1137/100788860).
 
 ::: exponax_spde.StochasticComplexGinzburgLandau
+
+### Finite-lattice Wick drifts
+
+**New in 0.6.1 (unreleased).** The experimental counterterm computes the
+stationary point variance of the stable reference
+$-\nu|k|^2-m$, with $\nu,m>0$ and volume $L^d$. In the real
+$L^2$-orthonormal Fourier basis, divide the sum of modal powers
+$\sigma^2 q_k/[2(\nu|k|^2+m)]$ by $L^d$. The zero and even Nyquist
+planes along the compressed last FFT axis have multiplicity one.
+Every interior plane has multiplicity two. The mean switch controls
+DC. The cutoff is the entire Cartesian Fourier grid for $N$ points
+per axis on $[0,L)^d$, independently of the cubic mask.
+
+In two dimensions the divergent part is $\sigma^2q_\infty\ln N/(4\pi\nu)$
+at fixed $L$ for the square cutoff. The power limit $q_\infty$ is one
+for white Matérn and zero for decaying Matérn, Band and Modes. In one
+dimension the divergent part is zero. The finite part is the variance
+minus the divergent part. In three dimensions both parts are `None`
+because Wick ordering alone is insufficient. The linear variance is
+still available.
+
+```python
+from math import pi
+
+import exponax_spde as spde
+
+noise = spde.noise.Matern(0)
+reference = spde.experimental.lattice_counterterm(
+    diffusivity=0.5,
+    mass=1.0,
+    num_spatial_dims=2,
+    domain_extent=2 * pi,
+    num_points=32,
+    sigma=0.3,
+    noise_spectrum=noise,
+    mean_noise=False,
+)
+# For white forcing, the record splits variance into the logarithmic
+# term (divergent_part) and the remainder (finite_part).
+c_n = reference.variance
+stepper = spde.StochasticAllenCahn(
+    2,
+    2 * pi,
+    32,
+    1 / 32,
+    diffusivity=0.5,
+    sigma=0.3,
+    noise_spectrum=noise,
+    mean_noise=False,
+    use_taming=False,
+    wick_variance=c_n,
+)
+```
+
+Alternatively, pass a periodic unreflected additive Allen–Cahn or
+diffusion stepper to the helper for its geometry and forcing. Specify
+the stable reference diffusivity and mass in either form. For a
+circular complex amplitude, use the explicit total complex forcing
+rate: $\sigma^2q_k$ is the sum of the two real-channel rates and
+$c_N=\mathbb E|A|^2$.
+
+In Allen–Cahn the cubic acts on the dealiased field, while the Wick
+correction $+3\lambda c_N$ shifts the linear symbol on every mode.
+For white noise in two dimensions, the full-grid variance $c_N$
+exceeds the masked variance $c_{\mathrm{mask}}$. At a fixed per-axis
+retained fraction $f$, the extra Wick subtraction is
+$c_N-c_{\mathrm{mask}}\approx\sigma^2\ln(1/f)/(4\pi\nu)$ at large $N$.
+This gives a finite additional mass shift
+$+3\lambda(c_N-c_{\mathrm{mask}})$. The full-grid choice remains
+a valid finite renormalisation.
+
+The [exponax 0.2.1 mask](https://github.com/Ceyron/exponax/blob/440082404ccc1d8906c6ea66382edf2f202e66bd/exponax/_spectral.py#L331-L338)
+cuts each axis separately. With a configured fraction $f$ the
+[inclusive cutoff](https://github.com/Ceyron/exponax/blob/440082404ccc1d8906c6ea66382edf2f202e66bd/exponax/nonlin_fun/_base.py#L62-L71)
+is $K=\lfloor f\lfloor N/2\rfloor-1\rfloor$. For $K\ge 1$ below the
+original Nyquist frequency, a grid with $2K+1$ points per axis counts
+both signs of the outer mode. An even replacement grid counts its
+Nyquist mode once. Keep the physical box and the forcing parameters
+fixed. For the white reference above with $N=32$ and the half-rule mask,
+$K=7$ and the exact masked variance is
+
+```python
+c_mask = spde.experimental.lattice_counterterm(
+    diffusivity=0.5,
+    mass=1.0,
+    num_spatial_dims=2,
+    domain_extent=2 * pi,
+    num_points=15,
+    sigma=0.3,
+    noise_spectrum=noise,
+    mean_noise=False,
+).variance
+```
+
+The real and complex amplitude presets use $|A|^2A-2c_N\,A$, with
+coefficient $-g(1+i\beta)$ in the complex preset. The linear correction
+enters propagation and noise integration. Allen–Cahn supports untamed
+additive exponential time differencing orders 1–4, and the amplitude
+presets support the same drift orders. These options cover one and two
+dimensions. Wick ordering alone is insufficient in three dimensions.
+The degenerate roll symbol has no established Wick renormalisation.
+
+The [verification tests](../../tests/test_stochastic/test_wick.py)
+compare the finite sum, stationary Gaussian laws and shifted
+one-step update against independent references. The nonlinear
+diagnostic measures $\mathbb E[u^2]-c_N$ with each drift. A fit across
+$N=16,32,64$, weighted by inverse squared standard errors, gives
+$-0.00191\pm0.00032$ per doubling for the plain drift and
+$+0.00114\pm0.00033$ for Wick. The uncertainties are one standard
+error. Both drifts vary with resolution in this descriptive comparison
+at one time step. No continuum convergence is established.
+[Hairer, Ryser and Weber (2012)](https://doi.org/10.1214/EJP.v17-1731)
+proved triviality for the unrenormalised two-dimensional equation in
+the limit of removed spatial regularisation at fixed noise intensity.
+[Da Prato and Debussche (2003)](https://doi.org/10.1214/aop/1068646370) ·
+[Hoshino, Inahama and Naganuma (2017)](https://doi.org/10.1214/17-EJP125) ·
+[Hairer (2014)](https://doi.org/10.1007/s00222-014-0505-4) ·
+[Catellier and Chouk (2018)](https://doi.org/10.1214/17-AOP1235).

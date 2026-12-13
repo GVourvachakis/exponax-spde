@@ -17,6 +17,7 @@ from jaxtyping import Array, PRNGKeyArray
 from .._increments import _validate_increment
 from .._scope import _SCOPE_URL
 from .._warnings import NoiseRegularityWarning, _warn_at_caller
+from .._wick import _validate_wick_variance
 from ..noise import _resolve_spectrum
 from ._base import _coarsen_additive
 
@@ -568,6 +569,10 @@ class StochasticRealGinzburgLandau(StochasticReactionDiffusionSystem):
     both mean switches equal. The complex rate is twice the rate in
     either real channel.
 
+    In one and two dimensions, `wick_variance=c` subtracts $2cA$
+    from $|A|^2A$ by moving $2gcA$ into the linear generator. Under
+    circular forcing use $c=\mathbb E|A|^2$. The default is `None`.
+
     Restrictions
     The cubic must saturate or be absent. The diagonal kernel supports
     periodic grids in dimensions 1–3 and ETDRK orders 1–4. The
@@ -592,7 +597,9 @@ class StochasticRealGinzburgLandau(StochasticReactionDiffusionSystem):
         noise_alpha=None,
         noise_spectrum=None,
         noise_factor=None,
+        wick_variance=None,
     ):
+        wick_variance = _validate_wick_variance(wick_variance, num_spatial_dims)
         cubic = np.asarray(g)
         if cubic.ndim != 0 or cubic.dtype.kind not in "iuf" or not np.isfinite(cubic):
             raise ValueError("g must be a finite real scalar.")
@@ -603,6 +610,8 @@ class StochasticRealGinzburgLandau(StochasticReactionDiffusionSystem):
                 f"{_SCOPE_URL}"
             )
         g = float(cubic)
+        if wick_variance:
+            mu = mu + 2 * g * wick_variance
 
         def reaction(state):
             real, imag = state

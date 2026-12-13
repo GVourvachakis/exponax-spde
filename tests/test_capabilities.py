@@ -51,6 +51,8 @@ def test_stepper_feature(cls, d, feature):
                 match = "requires additive noise"
             elif feature == "ERKM 1.5":
                 match = "scheme must be"
+        if cls is spde.StochasticNewellWhiteheadSegel and feature == "Wick drift":
+            match = "degenerate roll operator"
         with pytest.raises((TypeError, ValueError), match=match):
             cls(d, 2 * np.pi, n, 0.002, **options)
         return

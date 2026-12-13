@@ -83,6 +83,7 @@ ROOT_API = [
                 "MLMCResult",
                 "StochasticGenericStepper",
                 "adaptive_rollout",
+                "lattice_counterterm",
                 "mlmc",
                 "wrap_additive",
             ],
@@ -180,6 +181,7 @@ def test_real_ginzburg_landau_signature():
         noise_alpha=None,
         noise_spectrum=None,
         noise_factor=None,
+        wick_variance=None,
     )
     assert tuple(params) == (
         "num_spatial_dims",
@@ -206,6 +208,7 @@ def test_complex_ginzburg_landau_signature():
         mean_noise=False,
         noise_alpha=1.0,
         noise_spectrum=None,
+        wick_variance=None,
     )
     assert tuple(params) == (
         "num_spatial_dims",
@@ -230,6 +233,7 @@ def test_newell_whitehead_segel_signature():
         mean_noise=False,
         noise_alpha=1.0,
         noise_spectrum=None,
+        wick_variance=None,
     )
     assert tuple(params) == (
         "num_spatial_dims",
@@ -328,6 +332,7 @@ def test_allen_cahn_scheme_keyword_defaults():
         ("scheme", "etdrk"),
         ("mean_noise", True),
         ("use_taming", None),
+        ("wick_variance", None),
     ):
         assert params[name].kind == Parameter.KEYWORD_ONLY
         assert params[name].default is default or params[name].default == default

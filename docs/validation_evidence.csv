@@ -1922,3 +1922,153 @@ Frozen tests,test_roll_rejects_other_dimensions[3],PASS,"—
 Executed commit `d9afb19ab700e0b359d6830aae7085eeb8531f88` · executed library tree `c55352dd1f0ca94e0c0b8abbe11dacce9a6198ef` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_newell_whitehead_segel.py::test_roll_rejects_other_dimensions[3]
 Frozen tests,test_roll_roughness_screen,PASS,"—
 Executed commit `d9afb19ab700e0b359d6830aae7085eeb8531f88` · executed library tree `c55352dd1f0ca94e0c0b8abbe11dacce9a6198ef` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_newell_whitehead_segel.py::test_roll_roughness_screen
+Frozen tests,test_lattice_sum[7-1],PASS,"W1 d=1 N=7 Matern DC=True: c_N 0.0401602888, relative error 3.4556e-16
+W1 d=1 N=7 Matern DC=False: c_N 0.0134936221, relative error 0
+W1 d=1 N=7 Modes DC=True: c_N 0.0414863348, relative error 0
+W1 d=1 N=7 Modes DC=False: c_N 0.0214863348, relative error 0
+Executed commit `4f6b61f3f63f36e2e9bc37915e23a7c688fd241b` · executed library tree `4c83453fd27abec52000a67aee751e5d489d15fb` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_wick.py::test_lattice_sum[7-1]
+Frozen tests,test_lattice_sum[7-2],PASS,"W1 d=2 N=7 Matern DC=True: c_N 0.0148090879, relative error 0
+W1 d=2 N=7 Matern DC=False: c_N 0.00947575454, relative error 1.8307e-16
+W1 d=2 N=7 Modes DC=True: c_N 0.00652081316, relative error 0
+W1 d=2 N=7 Modes DC=False: c_N 0.00252081316, relative error 0
+Executed commit `4f6b61f3f63f36e2e9bc37915e23a7c688fd241b` · executed library tree `4c83453fd27abec52000a67aee751e5d489d15fb` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_wick.py::test_lattice_sum[7-2]
+Frozen tests,test_lattice_sum[7-3],PASS,"W1 d=3 N=7 Matern DC=True: c_N 0.00715266511, relative error 0
+W1 d=3 N=7 Matern DC=False: c_N 0.00608599844, relative error 0
+W1 d=3 N=7 Modes DC=True: c_N 0.00115732028, relative error 0
+W1 d=3 N=7 Modes DC=False: c_N 0.000357320283, relative error 1.51713e-16
+Executed commit `4f6b61f3f63f36e2e9bc37915e23a7c688fd241b` · executed library tree `4c83453fd27abec52000a67aee751e5d489d15fb` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_wick.py::test_lattice_sum[7-3]
+Frozen tests,test_lattice_sum[8-1],PASS,"W1 d=1 N=8 Matern DC=True: c_N 0.0402721387, relative error 1.723e-16
+W1 d=1 N=8 Matern DC=False: c_N 0.013605472, relative error 0
+W1 d=1 N=8 Modes DC=True: c_N 0.0389567127, relative error 0
+W1 d=1 N=8 Modes DC=False: c_N 0.0189567127, relative error 1.83019e-16
+Executed commit `4f6b61f3f63f36e2e9bc37915e23a7c688fd241b` · executed library tree `4c83453fd27abec52000a67aee751e5d489d15fb` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_wick.py::test_lattice_sum[8-1]
+Frozen tests,test_lattice_sum[8-2],PASS,"W1 d=2 N=8 Matern DC=True: c_N 0.0150471447, relative error 4.61144e-16
+W1 d=2 N=8 Matern DC=False: c_N 0.0097138114, relative error 1.78583e-16
+W1 d=2 N=8 Modes DC=True: c_N 0.00625972016, relative error 0
+W1 d=2 N=8 Modes DC=False: c_N 0.00225972016, relative error 1.91918e-16
+Executed commit `4f6b61f3f63f36e2e9bc37915e23a7c688fd241b` · executed library tree `4c83453fd27abec52000a67aee751e5d489d15fb` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_wick.py::test_lattice_sum[8-2]
+Frozen tests,test_lattice_sum[8-3],PASS,"W1 d=3 N=8 Matern DC=True: c_N 0.00754854917, relative error 2.29809e-16
+W1 d=3 N=8 Matern DC=False: c_N 0.0064818825, relative error 0
+W1 d=3 N=8 Modes DC=True: c_N 0.00112213207, relative error 0
+W1 d=3 N=8 Modes DC=False: c_N 0.000322132072, relative error 0
+Executed commit `4f6b61f3f63f36e2e9bc37915e23a7c688fd241b` · executed library tree `4c83453fd27abec52000a67aee751e5d489d15fb` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_wick.py::test_lattice_sum[8-3]
+Frozen tests,test_stationary_wick_contractions[real-1],PASS,"d=1 case=0: limit 3.480756, max RSE 0.876%
+W2 real power: 0.0474733604, target 0.0476395122, SE 0.000186092, observed SE 0.000185771, z -0.892849
+W3 real fourth: 0.00677710394, target 0.00680856937, SE 6.14208e-05, observed SE 5.93857e-05, z -0.512293
+W3 real contraction: -7.71924602e-06, target 0, SE 4.0626e-05, observed SE 3.82443e-05, z -0.190007
+W3 real cubic: -2.45926174e-07, target 0, SE 7.03512e-05, observed SE 6.89966e-05, z -0.003496
+Executed commit `4f6b61f3f63f36e2e9bc37915e23a7c688fd241b` · executed library tree `4c83453fd27abec52000a67aee751e5d489d15fb` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_wick.py::test_stationary_wick_contractions[real-1]
+Frozen tests,test_stationary_wick_contractions[real-2],PASS,"d=2 case=0: limit 3.480756, max RSE 0.885%
+W2 real power: 0.01778245, target 0.0177464533, SE 6.93221e-05, observed SE 6.91637e-05, z +0.519267
+W3 real fourth: 0.000943209557, target 0.000944809815, SE 8.52322e-06, observed SE 8.34348e-06, z -0.187753
+W3 real contraction: -3.51669823e-06, target 0, SE 5.63758e-06, observed SE 5.44936e-06, z -0.623796
+W3 real cubic: -7.86902392e-06, target 0, SE 1.59951e-05, observed SE 1.5764e-05, z -0.491963
+Executed commit `4f6b61f3f63f36e2e9bc37915e23a7c688fd241b` · executed library tree `4c83453fd27abec52000a67aee751e5d489d15fb` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_wick.py::test_stationary_wick_contractions[real-2]
+Frozen tests,test_stationary_wick_contractions[real-amplitude-1],PASS,"d=1 case=1: limit 3.480756, max RSE 0.612%
+W2 complex power: 0.0478711923, target 0.0476395122, SE 0.000131587, observed SE 0.000132218, z +1.760664
+W3 complex fourth: 0.00458298676, target 0.00453904624, SE 2.80346e-05, observed SE 2.80306e-05, z +1.567366
+W3 complex contraction: 2.18662605e-05, target 0, SE 1.77306e-05, observed SE 1.76152e-05, z +1.233246
+Executed commit `4f6b61f3f63f36e2e9bc37915e23a7c688fd241b` · executed library tree `4c83453fd27abec52000a67aee751e5d489d15fb` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_wick.py::test_stationary_wick_contractions[real-amplitude-1]
+Frozen tests,test_stationary_wick_contractions[real-amplitude-2],PASS,"d=2 case=1: limit 3.480756, max RSE 0.612%
+W2 complex power: 0.0177333387, target 0.0177464533, SE 4.90181e-05, observed SE 4.88625e-05, z -0.267547
+W3 complex fourth: 0.00062740917, target 0.00062987321, SE 3.8903e-06, observed SE 3.84156e-06, z -0.633380
+W3 complex contraction: -1.99856386e-06, target 0, SE 2.46044e-06, observed SE 2.4117e-06, z -0.812278
+Executed commit `4f6b61f3f63f36e2e9bc37915e23a7c688fd241b` · executed library tree `4c83453fd27abec52000a67aee751e5d489d15fb` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_wick.py::test_stationary_wick_contractions[real-amplitude-2]
+Frozen tests,test_stationary_wick_contractions[complex-1],PASS,"d=1 case=2: limit 3.480756, max RSE 0.608%
+W2 complex power: 0.0478238538, target 0.0476395122, SE 0.000131587, observed SE 0.000131025, z +1.400912
+W3 complex fourth: 0.00453728123, target 0.00453904624, SE 2.80346e-05, observed SE 2.76014e-05, z -0.062958
+W3 complex contraction: -1.93288991e-05, target 0, SE 1.77306e-05, observed SE 1.73365e-05, z -1.090141
+Executed commit `4f6b61f3f63f36e2e9bc37915e23a7c688fd241b` · executed library tree `4c83453fd27abec52000a67aee751e5d489d15fb` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_wick.py::test_stationary_wick_contractions[complex-1]
+Frozen tests,test_stationary_wick_contractions[complex-2],PASS,"d=2 case=2: limit 3.480756, max RSE 0.615%
+W2 complex power: 0.0177776467, target 0.0177464533, SE 4.90181e-05, observed SE 4.90313e-05, z +0.636365
+W3 complex fourth: 0.000631148613, target 0.00062987321, SE 3.8903e-06, observed SE 3.88329e-06, z +0.327842
+W3 complex contraction: 1.68258954e-07, target 0, SE 2.46044e-06, observed SE 2.4519e-06, z +0.068386
+Executed commit `4f6b61f3f63f36e2e9bc37915e23a7c688fd241b` · executed library tree `4c83453fd27abec52000a67aee751e5d489d15fb` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_wick.py::test_stationary_wick_contractions[complex-2]
+Frozen tests,test_wick_shifted_step[allen-cahn-1-1],PASS,"W4 allen-cahn d=1 order=1: relative error 8.78627e-17
+Executed commit `4f6b61f3f63f36e2e9bc37915e23a7c688fd241b` · executed library tree `4c83453fd27abec52000a67aee751e5d489d15fb` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_wick.py::test_wick_shifted_step[allen-cahn-1-1]
+Frozen tests,test_wick_shifted_step[allen-cahn-1-2],PASS,"W4 allen-cahn d=2 order=1: relative error 1.49197e-16
+Executed commit `4f6b61f3f63f36e2e9bc37915e23a7c688fd241b` · executed library tree `4c83453fd27abec52000a67aee751e5d489d15fb` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_wick.py::test_wick_shifted_step[allen-cahn-1-2]
+Frozen tests,test_wick_shifted_step[allen-cahn-2-1],PASS,"W4 allen-cahn d=1 order=2: relative error 1.75442e-16
+Executed commit `4f6b61f3f63f36e2e9bc37915e23a7c688fd241b` · executed library tree `4c83453fd27abec52000a67aee751e5d489d15fb` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_wick.py::test_wick_shifted_step[allen-cahn-2-1]
+Frozen tests,test_wick_shifted_step[allen-cahn-2-2],PASS,"W4 allen-cahn d=2 order=2: relative error 1.16985e-16
+Executed commit `4f6b61f3f63f36e2e9bc37915e23a7c688fd241b` · executed library tree `4c83453fd27abec52000a67aee751e5d489d15fb` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_wick.py::test_wick_shifted_step[allen-cahn-2-2]
+Frozen tests,test_wick_shifted_step[allen-cahn-3-1],PASS,"W4 allen-cahn d=1 order=3: relative error 8.95349e-17
+Executed commit `4f6b61f3f63f36e2e9bc37915e23a7c688fd241b` · executed library tree `4c83453fd27abec52000a67aee751e5d489d15fb` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_wick.py::test_wick_shifted_step[allen-cahn-3-1]
+Frozen tests,test_wick_shifted_step[allen-cahn-3-2],PASS,"W4 allen-cahn d=2 order=3: relative error 1.16969e-16
+Executed commit `4f6b61f3f63f36e2e9bc37915e23a7c688fd241b` · executed library tree `4c83453fd27abec52000a67aee751e5d489d15fb` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_wick.py::test_wick_shifted_step[allen-cahn-3-2]
+Frozen tests,test_wick_shifted_step[allen-cahn-4-1],PASS,"W4 allen-cahn d=1 order=4: relative error 5.29844e-17
+Executed commit `4f6b61f3f63f36e2e9bc37915e23a7c688fd241b` · executed library tree `4c83453fd27abec52000a67aee751e5d489d15fb` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_wick.py::test_wick_shifted_step[allen-cahn-4-1]
+Frozen tests,test_wick_shifted_step[allen-cahn-4-2],PASS,"W4 allen-cahn d=2 order=4: relative error 1.16991e-16
+Executed commit `4f6b61f3f63f36e2e9bc37915e23a7c688fd241b` · executed library tree `4c83453fd27abec52000a67aee751e5d489d15fb` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_wick.py::test_wick_shifted_step[allen-cahn-4-2]
+Frozen tests,test_wick_shifted_step[real-amplitude-1-1],PASS,"W4 real-amplitude d=1 order=1: relative error 9.5177e-17
+Executed commit `4f6b61f3f63f36e2e9bc37915e23a7c688fd241b` · executed library tree `4c83453fd27abec52000a67aee751e5d489d15fb` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_wick.py::test_wick_shifted_step[real-amplitude-1-1]
+Frozen tests,test_wick_shifted_step[real-amplitude-1-2],PASS,"W4 real-amplitude d=2 order=1: relative error 1.8824e-16
+Executed commit `4f6b61f3f63f36e2e9bc37915e23a7c688fd241b` · executed library tree `4c83453fd27abec52000a67aee751e5d489d15fb` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_wick.py::test_wick_shifted_step[real-amplitude-1-2]
+Frozen tests,test_wick_shifted_step[real-amplitude-2-1],PASS,"W4 real-amplitude d=1 order=2: relative error 9.48219e-17
+Executed commit `4f6b61f3f63f36e2e9bc37915e23a7c688fd241b` · executed library tree `4c83453fd27abec52000a67aee751e5d489d15fb` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_wick.py::test_wick_shifted_step[real-amplitude-2-1]
+Frozen tests,test_wick_shifted_step[real-amplitude-2-2],PASS,"W4 real-amplitude d=2 order=2: relative error 1.88486e-16
+Executed commit `4f6b61f3f63f36e2e9bc37915e23a7c688fd241b` · executed library tree `4c83453fd27abec52000a67aee751e5d489d15fb` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_wick.py::test_wick_shifted_step[real-amplitude-2-2]
+Frozen tests,test_wick_shifted_step[real-amplitude-3-1],PASS,"W4 real-amplitude d=1 order=3: relative error 3.75592e-16
+Executed commit `4f6b61f3f63f36e2e9bc37915e23a7c688fd241b` · executed library tree `4c83453fd27abec52000a67aee751e5d489d15fb` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_wick.py::test_wick_shifted_step[real-amplitude-3-1]
+Frozen tests,test_wick_shifted_step[real-amplitude-3-2],PASS,"W4 real-amplitude d=2 order=3: relative error 1.28334e-16
+Executed commit `4f6b61f3f63f36e2e9bc37915e23a7c688fd241b` · executed library tree `4c83453fd27abec52000a67aee751e5d489d15fb` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_wick.py::test_wick_shifted_step[real-amplitude-3-2]
+Frozen tests,test_wick_shifted_step[real-amplitude-4-1],PASS,"W4 real-amplitude d=1 order=4: relative error 3.75592e-16
+Executed commit `4f6b61f3f63f36e2e9bc37915e23a7c688fd241b` · executed library tree `4c83453fd27abec52000a67aee751e5d489d15fb` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_wick.py::test_wick_shifted_step[real-amplitude-4-1]
+Frozen tests,test_wick_shifted_step[real-amplitude-4-2],PASS,"W4 real-amplitude d=2 order=4: relative error 2.50395e-16
+Executed commit `4f6b61f3f63f36e2e9bc37915e23a7c688fd241b` · executed library tree `4c83453fd27abec52000a67aee751e5d489d15fb` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_wick.py::test_wick_shifted_step[real-amplitude-4-2]
+Frozen tests,test_wick_shifted_step[complex-amplitude-1-1],PASS,"W4 complex-amplitude d=1 order=1: relative error 9.54396e-17
+Executed commit `4f6b61f3f63f36e2e9bc37915e23a7c688fd241b` · executed library tree `4c83453fd27abec52000a67aee751e5d489d15fb` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_wick.py::test_wick_shifted_step[complex-amplitude-1-1]
+Frozen tests,test_wick_shifted_step[complex-amplitude-1-2],PASS,"W4 complex-amplitude d=2 order=1: relative error 1.88978e-16
+Executed commit `4f6b61f3f63f36e2e9bc37915e23a7c688fd241b` · executed library tree `4c83453fd27abec52000a67aee751e5d489d15fb` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_wick.py::test_wick_shifted_step[complex-amplitude-1-2]
+Frozen tests,test_wick_shifted_step[complex-amplitude-2-1],PASS,"W4 complex-amplitude d=1 order=2: relative error 1.88425e-16
+Executed commit `4f6b61f3f63f36e2e9bc37915e23a7c688fd241b` · executed library tree `4c83453fd27abec52000a67aee751e5d489d15fb` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_wick.py::test_wick_shifted_step[complex-amplitude-2-1]
+Frozen tests,test_wick_shifted_step[complex-amplitude-2-2],PASS,"W4 complex-amplitude d=2 order=2: relative error 1.25791e-16
+Executed commit `4f6b61f3f63f36e2e9bc37915e23a7c688fd241b` · executed library tree `4c83453fd27abec52000a67aee751e5d489d15fb` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_wick.py::test_wick_shifted_step[complex-amplitude-2-2]
+Frozen tests,test_wick_shifted_step[complex-amplitude-3-1],PASS,"W4 complex-amplitude d=1 order=3: relative error 1.01279e-16
+Executed commit `4f6b61f3f63f36e2e9bc37915e23a7c688fd241b` · executed library tree `4c83453fd27abec52000a67aee751e5d489d15fb` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_wick.py::test_wick_shifted_step[complex-amplitude-3-1]
+Frozen tests,test_wick_shifted_step[complex-amplitude-3-2],PASS,"W4 complex-amplitude d=2 order=3: relative error 1.27444e-16
+Executed commit `4f6b61f3f63f36e2e9bc37915e23a7c688fd241b` · executed library tree `4c83453fd27abec52000a67aee751e5d489d15fb` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_wick.py::test_wick_shifted_step[complex-amplitude-3-2]
+Frozen tests,test_wick_shifted_step[complex-amplitude-4-1],PASS,"W4 complex-amplitude d=1 order=4: relative error 1.88424e-16
+Executed commit `4f6b61f3f63f36e2e9bc37915e23a7c688fd241b` · executed library tree `4c83453fd27abec52000a67aee751e5d489d15fb` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_wick.py::test_wick_shifted_step[complex-amplitude-4-1]
+Frozen tests,test_wick_shifted_step[complex-amplitude-4-2],PASS,"W4 complex-amplitude d=2 order=4: relative error 1.2579e-16
+Executed commit `4f6b61f3f63f36e2e9bc37915e23a7c688fd241b` · executed library tree `4c83453fd27abec52000a67aee751e5d489d15fb` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_wick.py::test_wick_shifted_step[complex-amplitude-4-2]
+Frozen tests,test_wick_default_path[allen-cahn],PASS,"W5 allen-cahn: eight exact default comparisons
+Executed commit `4f6b61f3f63f36e2e9bc37915e23a7c688fd241b` · executed library tree `4c83453fd27abec52000a67aee751e5d489d15fb` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_wick.py::test_wick_default_path[allen-cahn]
+Frozen tests,test_wick_default_path[real-amplitude],PASS,"W5 real-amplitude: eight exact default comparisons
+Executed commit `4f6b61f3f63f36e2e9bc37915e23a7c688fd241b` · executed library tree `4c83453fd27abec52000a67aee751e5d489d15fb` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_wick.py::test_wick_default_path[real-amplitude]
+Frozen tests,test_wick_default_path[complex-amplitude],PASS,"W5 complex-amplitude: eight exact default comparisons
+Executed commit `4f6b61f3f63f36e2e9bc37915e23a7c688fd241b` · executed library tree `4c83453fd27abec52000a67aee751e5d489d15fb` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_wick.py::test_wick_default_path[complex-amplitude]
+Frozen tests,test_wick_scope,PASS,"—
+Executed commit `4f6b61f3f63f36e2e9bc37915e23a7c688fd241b` · executed library tree `4c83453fd27abec52000a67aee751e5d489d15fb` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_wick.py::test_wick_scope
+Frozen tests,test_lattice_growth_diagnostic,DIAGNOSTIC,"d=1 nu=1 sigma=1 N=16: c_N 0.151516207, doubling —, finite part 0.151516207, c_N/N 0.00946976291
+d=1 nu=1 sigma=1 N=32: c_N 0.161417314, doubling 0.0099011073, finite part 0.161417314, c_N/N 0.00504429106
+d=1 nu=1 sigma=1 N=64: c_N 0.166385215, doubling 0.00496790126, finite part 0.166385215, c_N/N 0.00259976899
+d=1 nu=1 sigma=1 N=128: c_N 0.168871302, doubling 0.00248608691, finite part 0.168871302, c_N/N 0.00131930705
+d=1 nu=1 sigma=1 N=256: c_N 0.170114611, doubling 0.00124330943, finite part 0.170114611, c_N/N 0.000664510201
+d=2 nu=1 sigma=1 N=16: c_N 0.162218294, doubling —, finite part -0.0584173058, c_N/N 0.0101386434
+d=2 nu=1 sigma=1 N=32: c_N 0.217121464, doubling 0.0549031699, finite part -0.0586730359, c_N/N 0.00678504576
+d=2 nu=1 sigma=1 N=64: c_N 0.272216683, doubling 0.0550952183, finite part -0.0587367177, c_N/N 0.00425338567
+d=2 nu=1 sigma=1 N=128: c_N 0.327359679, doubling 0.0551429962, finite part -0.0587526215, c_N/N 0.00255749749
+d=2 nu=1 sigma=1 N=256: c_N 0.382514604, doubling 0.0551549251, finite part -0.0587565964, c_N/N 0.00149419767
+d=2 nu=0.5 sigma=0.3 N=16: c_N 0.025412858, doubling —, finite part -0.01430155, c_N/N 0.00158830363
+d=2 nu=0.5 sigma=0.3 N=32: c_N 0.0352277093, doubling 0.0098148513, finite part -0.0144153007, c_N/N 0.00110086592
+d=2 nu=0.5 sigma=0.3 N=64: c_N 0.045127738, doubling 0.00990002866, finite part -0.0144438741, c_N/N 0.000705120906
+d=2 nu=0.5 sigma=0.3 N=128: c_N 0.0550491885, doubling 0.00992145051, finite part -0.0144510255, c_N/N 0.000430071785
+d=2 nu=0.5 sigma=0.3 N=256: c_N 0.0649760021, doubling 0.00992681363, finite part -0.0144528139, c_N/N 0.000253812508
+d=3 nu=1 sigma=1 N=8: c_N 0.0864152524, doubling —, finite part None, c_N/N 0.0108019066
+d=3 nu=1 sigma=1 N=16: c_N 0.207970859, doubling 0.121555607, finite part None, c_N/N 0.0129981787
+d=3 nu=1 sigma=1 N=32: c_N 0.45437587, doubling 0.246405011, finite part None, c_N/N 0.0141992459
+d=3 nu=1 sigma=1 N=64: c_N 0.948832044, doubling 0.494456174, finite part None, c_N/N 0.0148255007
+d=3 nu=1 sigma=1 N=128: c_N 1.93856701, doubling 0.989734969, finite part None, c_N/N 0.0151450548
+Executed commit `4f6b61f3f63f36e2e9bc37915e23a7c688fd241b` · executed library tree `4c83453fd27abec52000a67aee751e5d489d15fb` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_wick.py::test_lattice_growth_diagnostic
+Frozen tests,test_nonlinear_wick_comparison_diagnostic[16],DIAGNOSTIC,"N=16: c_N 0.025412858, plain 0.133337261 (SE 0.000419902), Wick 0.141346902 (SE 0.00042887), paired difference +0.00800964131 (SE 1.01474e-05)
+N=16: renormalised square plain +0.107924403 (SE 0.000419902), Wick +0.115934044 (SE 0.00042887)
+Executed commit `4f6b61f3f63f36e2e9bc37915e23a7c688fd241b` · executed library tree `4c83453fd27abec52000a67aee751e5d489d15fb` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_wick.py::test_nonlinear_wick_comparison_diagnostic[16]
+Frozen tests,test_nonlinear_wick_comparison_diagnostic[32],DIAGNOSTIC,"N=32: c_N 0.0352277093, plain 0.140864189 (SE 0.000513755), Wick 0.151894978 (SE 0.000527522), paired difference +0.011030789 (SE 1.57455e-05)
+N=32: renormalised square plain +0.10563648 (SE 0.000513755), Wick +0.116667269 (SE 0.000527522)
+N=16→32: renormalised square change plain -0.00228792321 (SE 0.000663522), Wick +0.000733224495 (SE 0.000679859)
+Executed commit `4f6b61f3f63f36e2e9bc37915e23a7c688fd241b` · executed library tree `4c83453fd27abec52000a67aee751e5d489d15fb` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_wick.py::test_nonlinear_wick_comparison_diagnostic[32]
+Frozen tests,test_nonlinear_wick_comparison_diagnostic[64],DIAGNOSTIC,"N=64: c_N 0.045127738, plain 0.149263005 (SE 0.000490101), Wick 0.16337586 (SE 0.000508005), paired difference +0.0141128553 (SE 2.12045e-05)
+N=64: renormalised square plain +0.104135267 (SE 0.000490101), Wick +0.118248122 (SE 0.000508005)
+N=32→64: renormalised square change plain -0.00150121285 (SE 0.00071003), Wick +0.0015808534 (SE 0.000732358)
+Executed commit `4f6b61f3f63f36e2e9bc37915e23a7c688fd241b` · executed library tree `4c83453fd27abec52000a67aee751e5d489d15fb` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_wick.py::test_nonlinear_wick_comparison_diagnostic[64]

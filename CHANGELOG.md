@@ -7,6 +7,9 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Experimental `lattice_counterterm` and opt-in Wick drifts for Allen–Cahn
+  and Ginzburg–Landau. [#188](https://github.com/GVourvachakis/exponax-spde/issues/188)
+
 - Experimental `StochasticComplexGinzburgLandau` with circular additive forcing,
   exact linear block kicks, and weighted replay and coarsening.
   [#189](https://github.com/GVourvachakis/exponax-spde/issues/189)
