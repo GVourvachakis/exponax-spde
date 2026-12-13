@@ -7,6 +7,10 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Experimental `StochasticOregonator` with constant photosensitivity,
+  an equilibrium-centred linear block and independent coloured forcing.
+  [#190](https://github.com/GVourvachakis/exponax-spde/issues/190)
+
 - Experimental `lattice_counterterm` and opt-in Wick drifts for Allen–Cahn
   and Ginzburg–Landau. [#188](https://github.com/GVourvachakis/exponax-spde/issues/188)
 

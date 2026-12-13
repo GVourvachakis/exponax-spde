@@ -13,6 +13,7 @@ CIRCULAR_PRESETS = {
     spde.StochasticComplexGinzburgLandau,
     spde.StochasticNewellWhiteheadSegel,
 }
+SHARED_SPECTRUM = CIRCULAR_PRESETS | {spde.StochasticOregonator}
 WICK_DRIFT = {
     spde.StochasticAllenCahn,
     spde.StochasticRealGinzburgLandau,
@@ -25,6 +26,7 @@ SYSTEM_CHANNELS = {
     spde.StochasticGrayScott: 2,
     spde.StochasticFisherKPP: 1,
     spde.StochasticNewellWhiteheadSegel: 2,
+    spde.StochasticOregonator: 2,
     spde.StochasticRealGinzburgLandau: 2,
 }
 
@@ -44,6 +46,7 @@ STEPPERS = (
     (spde.StochasticRealGinzburgLandau, 1),
     (spde.StochasticComplexGinzburgLandau, 1),
     (spde.StochasticNewellWhiteheadSegel, 2),
+    (spde.StochasticOregonator, 1),
     (spde.StochasticCahnHilliard, 1),
     (spde.StochasticSwiftHohenberg, 1),
     (spde.StochasticNavierStokesVorticity, 2),
@@ -196,7 +199,7 @@ def feature_case(cls, d, feature):
         "Modes": Modes([(1,) * d]),
     }
     spectrum = spectra[feature]
-    if cls in SYSTEM_CHANNELS and cls not in CIRCULAR_PRESETS:
+    if cls in SYSTEM_CHANNELS and cls not in SHARED_SPECTRUM:
         spectrum = (spectrum,) * SYSTEM_CHANNELS[cls]
     return True, {"noise_spectrum": spectrum}
 
@@ -256,6 +259,8 @@ def render():
             noise += ", potential forcing"
         if cls in CIRCULAR_PRESETS:
             noise += ", circular forcing"
+        elif cls is spde.StochasticOregonator:
+            noise += ", independent channels"
         elif SYSTEM_CHANNELS.get(cls, 0) > 1:
             noise += ", independent or correlated channels"
         lines.append(
@@ -268,7 +273,7 @@ def render():
             "Brusselator, scalar Lie and multiplicative Euler–Maruyama and Milstein.",
             "",
             "**New in 0.6.1 (unreleased):** real and complex Ginzburg–Landau, "
-            "and two-dimensional Newell–Whitehead–Segel.",
+            "two-dimensional Newell–Whitehead–Segel, and Oregonator.",
             "",
             "## Supported combinations and why {#supported-combinations-and-why}",
             "",

@@ -210,3 +210,12 @@ def test_float32_vector_burgers_replay(d):
     assert np.isfinite(np.asarray(inc)).all()
     assert np.isfinite(np.asarray(out)).all()
     np.testing.assert_allclose(out, ex.ifft(inc, num_points=8), atol=2e-7, rtol=2e-7)
+
+
+@pytest.mark.parametrize("d", [1, 2, 3])
+def test_float32_oregonator(d):
+    model = spde.StochasticOregonator(d, 2 * np.pi, 8, 1 / 16)
+    state = jnp.full((2,) + (8,) * d, model.equilibrium[0] + 0.0002)
+    key = jax.random.fold_in(jax.random.key(101019004), d)
+    result = jax.jit(lambda u, k: model(u, key=k))(state, key)
+    assert result.dtype == jnp.float32 and np.isfinite(np.asarray(result)).all()
