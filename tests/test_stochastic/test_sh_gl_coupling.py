@@ -173,3 +173,43 @@ def test_sh_gl_coupled_raw_replay():
         actual = advance_coarse(initial, fast.coarsen_increments(supplied))
         absolute = np.max(np.abs(np.asarray(expected - actual)))
         assert absolute <= 1e-12 * np.max(np.abs(np.asarray(expected)))
+
+
+@requires_x64
+@pytest.mark.parametrize("epsilon", EPSILONS)
+def test_sh_gl_s0_propagators(epsilon):
+    """S0. Exponentiate both independently derived diagonal symbols.
+
+    SH wavenumber mε/2 becomes 1+εK/2 when m=Nε+K. Dividing
+    (1−(1+εK/2)²)² by ε² gives (K+εK²/4)² in slow time.
+    GL wavenumber K/2 and diffusion 4 give K². Include the extreme
+    Fourier modes in the max-norm test, even when their exponentials
+    underflow.
+    """
+    for nu in (-1, 1):
+        setup = fixture(epsilon, nu=nu)
+        swift, amplitude = setup.steppers(nonlinear=False)
+        offset = np.arange(setup.swift_points // 2 + 1) - setup.carrier
+        k = np.arange(setup.amplitude_points // 2 + 1)
+        r_sh = nu - (offset + epsilon * offset**2 / 4) ** 2
+        swift_expected = np.exp(setup.duration * r_sh)
+        gl_expected = np.exp(setup.duration * (nu - k**2))
+
+        def compare(stepper, expected, channels):
+            target = np.broadcast_to(expected, (channels, len(expected)))
+            state = jnp.ones(target.shape, dtype=jnp.complex128)
+            advance = jax.jit(lambda u, kick: stepper.step_with_increment(u, kick))
+            output = np.asarray(advance(state, jnp.zeros_like(state)))
+            absolute = float(np.max(np.abs(output - target)))
+            relative = absolute / float(np.max(np.abs(target)))
+            return absolute, relative
+
+        swift_absolute, swift_relative = compare(swift, swift_expected, 1)
+        gl_absolute, gl_relative = compare(amplitude, gl_expected, 2)
+        print(
+            f"S0 ε={epsilon}, ν={nu:+}, "
+            f"SH abs={swift_absolute:.16g} rel={swift_relative:.16g}, "
+            f"GL abs={gl_absolute:.16g} rel={gl_relative:.16g}"
+        )
+        assert swift_relative <= 1e-12
+        assert gl_relative <= 1e-12
