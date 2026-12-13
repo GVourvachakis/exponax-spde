@@ -264,6 +264,7 @@ On 1,024 paths per row, measure the defect of $U/\varepsilon$ relative
 to the exactly interpolated and modulated amplitude. S₂ is the root
 mean square of the maximum spatial and temporal defect magnitude. R₂
 uses the maximum over time of its spatial mean square and is diagnostic.
+The [sizing record](../../validation/preregistrations/issue-190b.md#2026-12-13-addendum-stage-a-sizing-disclosure) gives the per-rung pilot and production relative standard errors.
 
 | ε | Swift–Hohenberg points | Ginzburg–Landau points | S₂ | R₂ |
 | ---: | ---: | ---: | ---: | ---: |
@@ -277,9 +278,10 @@ The log–log slope over ε = 0.1, 0.05 and 0.025 is 0.455, with
 a one-sided 99% lower bound of 0.451. The diagnostic R₂ slope
 over the same rungs is 0.600.
 
-At ε = 0.025, doubling the physical grid, halving the time step and
-doubling the amplitude grid change S₂ by +0.04%, -0.02% and
--0.00%, respectively, on the baseline points, times and amplitude band.
+At ε = 0.025, doubling the physical grid changes S₂ by +0.04% and
+halving the time step changes it by −0.02%. The change from doubling the
+amplitude grid is below 0.01% in magnitude. All three comparisons use
+the baseline points, times and amplitude band.
 Changing the observation set as well gives +1.07%, +2.70% and
 +9.98%. The observation set fixes the measured S₂ constant for the
 registered rate study. Keeping it fixed isolates refinement of the

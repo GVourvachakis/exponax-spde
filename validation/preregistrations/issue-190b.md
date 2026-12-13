@@ -223,3 +223,22 @@ relative errors.
 Re-run C1 with its registered keys on the final executable tree and
 compare all emitted numbers to Stage A. Attribute the C1 evidence to
 that re-run. Attribute S0 and the production rows to their own runs.
+
+## 2026-12-13 addendum: Stage A sizing disclosure
+
+> D53: The #190b Stage A sizing pilot used 64 paths per ε, below the AGENTS.md minimum of 1,024 paths for statistics of unknown law, because the round-104 prompt specified that size. The registration discloses the deviation and records the pilot's per-ε sizing results. Production used 1,024 paths per ε and asserted the registered 4% relative-SE bound directly, with observed values of at most 0.245%, so no row is resized. The AGENTS.md minimum stays in force for later studies.
+
+The 64-path sizing result is provisional. The reviewed Stage B addendum
+set the production count independently to 1,024 paths per ε. The
+production implied CV of the squared error is 2√1024 × RSE, using
+the observed relative standard error of S₂ as a fraction.
+
+| ε | Pilot S₂ | Pilot RSE | Pilot bootstrap CV₉₅ | Provisional paths | Production RSE | Production implied CV |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 0.2 | 0.619665344 | 1.015850% | 0.184496720 | 64 | 0.244559% | 0.156517986 |
+| 0.1 | 0.452103235 | 0.733688% | 0.138311445 | 64 | 0.190596% | 0.121981472 |
+| 0.05 | 0.329604797 | 0.733010% | 0.131573297 | 64 | 0.171164% | 0.109544709 |
+| 0.025 | 0.244230983 | 0.671127% | 0.132828001 | 64 | 0.164986% | 0.105591000 |
+
+The production rows stand. No row is resized. The 1,024-path minimum
+for pilots of unknown laws applies to later studies.
