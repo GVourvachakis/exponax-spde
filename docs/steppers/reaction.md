@@ -203,7 +203,7 @@ does not implement intrinsic chemical noise or cross diffusion.
 
 ### Real Ginzburg–Landau amplitude
 
-**New in 0.6.1 (unreleased).** This experimental preset stores $A$ as the
+**New in 0.6.1.** This experimental preset stores $A$ as the
 two channels $(\operatorname{Re} A,\operatorname{Im} A)$. Both use the
 diagonal symbol $\lambda_k=\mu-D|k|^2$. The pointwise drift
 $-g|A|^2 A$ couples the channels. Defaults are $D=4$ and $g=3$ for the
@@ -243,7 +243,7 @@ uses coupled Fourier blocks.
 
 #### One-dimensional coupled amplitude study
 
-**New in 0.6.1 (unreleased).** The registered ladder uses the periodic
+**New in 0.6.1.** The registered ladder uses the periodic
 Swift–Hohenberg box $[-L/\varepsilon,L/\varepsilon]$ with $L=2\pi$ and
 $L\in\varepsilon\pi\mathbb N$, growth $\varepsilon^2\nu$ with $\nu=1$,
 and real white forcing $\varepsilon^{3/2}\xi_\varepsilon$. The envelope
@@ -296,7 +296,7 @@ The numerical ladder measures a discrete supremum.
 
 ### Newell–Whitehead–Segel roll amplitude
 
-**New in 0.6.1 (unreleased).** This experimental preset describes rolls
+**New in 0.6.1.** This experimental preset describes rolls
 along the first axis on a square periodic grid in $(X,Y)$. The real and
 imaginary channels of $A$ use the generator
 $\mu+4(\partial_X-(i/2)\partial_Y^2)^2$ and the pointwise cubic $-g|A|^2A$,
@@ -336,7 +336,7 @@ its own assumptions and joint noise realisations.
 
 ### Complex Ginzburg–Landau amplitude
 
-**New in 0.6.1 (unreleased).** This experimental periodic preset advances
+**New in 0.6.1.** This experimental periodic preset advances
 two real channels for $A=u+iv$ in one through three dimensions. Its
 generator is $\mu+(1+i\alpha)\Delta$ and the reaction is
 $-g(1+i\beta)|A|^2A$, with $g=1$ by default. It uses exponential
@@ -377,7 +377,7 @@ the integrated covariance with a positive semidefinite square root.
 
 ### Finite-lattice Wick drifts
 
-**New in 0.6.1 (unreleased).** The experimental counterterm computes the
+**New in 0.6.1.** The experimental counterterm computes the
 stationary point variance of the stable reference
 $-\nu|k|^2-m$, with $\nu,m>0$ and volume $L^d$. In the real
 $L^2$-orthonormal Fourier basis, divide the sum of modal powers
@@ -495,7 +495,7 @@ the limit of removed spatial regularisation at fixed noise intensity.
 
 ### Oregonator
 
-**New in 0.6.1 (unreleased).** The experimental periodic preset integrates
+**New in 0.6.1.** The experimental periodic preset integrates
 the two-variable Tyson–Fife model in one to three dimensions.
 
 $$

@@ -29,13 +29,13 @@ The concentration presets do not clip. Do not interpret a negative
 concentration as a reaction count.
 [Leite & Williams (2019)](https://doi.org/10.1214/18-AAP1421)
 
-## Planned models
+For oscillations near Hopf onset, the experimental
+[complex Ginzburg–Landau](steppers/reaction.md#complex-ginzburglandau-amplitude)
+and [Oregonator](steppers/reaction.md#oregonator) presets ship in
+[v0.6.1](https://github.com/GVourvachakis/exponax-spde/milestone/10).
+Their [Hopf reduction](reductions.md#oregonator-hopf) is diagnostic.
 
-- **Stochastic complex Ginzburg–Landau** and the **Oregonator** are planned
-  for [v0.6.1](https://github.com/GVourvachakis/exponax-spde/milestone/10),
-  tracked in [#189](https://github.com/GVourvachakis/exponax-spde/issues/189)
-  and [#190](https://github.com/GVourvachakis/exponax-spde/issues/190).
-  See the [Hopf reduction row](reductions.md#oregonator-hopf).
+## Planned models
 - **Free-slip Rayleigh–Bénard** is planned for
   [v0.7.0](https://github.com/GVourvachakis/exponax-spde/milestone/8)
   in [#191](https://github.com/GVourvachakis/exponax-spde/issues/191).

@@ -13,9 +13,8 @@ checks target CPU float64. Use float32 for production workloads once the
 statistics and precision meet your requirements. TPUs lack native
 float64 arithmetic.
 
-Measure both throughput and numerical error on the target hardware.
-Warm up or compile the workloads before timing, and synchronise device
-execution with `block_until_ready()`.
+Measure throughput and numerical error on target hardware. Warm up before timing,
+and synchronise with `block_until_ready()`.
 
 For GPU memory pressure, set `XLA_PYTHON_CLIENT_PREALLOCATE=false`
 before importing JAX to allocate on demand, or limit the pool with
@@ -24,6 +23,8 @@ before importing JAX to allocate on demand, or limit the pool with
 [JAX GPU memory settings](https://docs.jax.dev/en/latest/gpu_memory_allocation.html)
 
 ## NVIDIA T4 benchmark
+
+See [Accelerator results](accelerator_results.md) for v0.6.1 onward.
 
 NVIDIA T4, CUDA 12.9 libraries, driver 580.82.07, JAX 0.12.1, 2026-12-01.
 Rates are member steps/s

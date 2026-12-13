@@ -272,7 +272,7 @@ def render():
             "**New in 0.6.0:** reaction system, Gray–Scott, Fisher–KPP, "
             "Brusselator, scalar Lie and multiplicative Euler–Maruyama and Milstein.",
             "",
-            "**New in 0.6.1 (unreleased):** real and complex Ginzburg–Landau, "
+            "**New in 0.6.1:** real and complex Ginzburg–Landau, "
             "two-dimensional Newell–Whitehead–Segel, and Oregonator.",
             "",
             "## Supported combinations and why {#supported-combinations-and-why}",

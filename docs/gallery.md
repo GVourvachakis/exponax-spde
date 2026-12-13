@@ -321,9 +321,9 @@ stepper. The runtime class describes the full preset's execution budget.
 
 -   **Stochastic complex amplitude**
 
-    <span class="gallery-status gallery-status-planned-sixone">Planned · v0.6.1</span>
+    <span class="gallery-status">Preset implemented · v0.6.1</span>
 
-    [Block-linear amplitude model #189](https://github.com/GVourvachakis/exponax-spde/issues/189).
+    The [complex amplitude preset](steppers/reaction.md#complex-ginzburglandau-amplitude) shipped in [#189](https://github.com/GVourvachakis/exponax-spde/issues/189).
     See the [Oregonator reduction](reductions.md#oregonator-hopf) and
     [amplitude-noise projection](reductions.md#amplitude-noise).
     [Nearby control: exact complex Ornstein–Uhlenbeck power](../tests/test_stochastic/test_complex_advection_diffusion.py)

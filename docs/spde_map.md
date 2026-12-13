@@ -6,8 +6,7 @@ the [reduction register](reductions.md) for its assumptions, status and
 verification. An arrow does not add a claim.
 
 **Legend.** Gold marks released implementations and verified controls,
-blue marks v0.6.0 reference material, violet marks v0.6.1 and green marks
-v0.7.0. The words **implemented**, **planned** and **reference only**
+blue marks reference material and green marks planned models. The words **implemented**, **planned** and **reference only**
 distinguish software from mathematical descriptions.
 
 ```mermaid
@@ -17,8 +16,8 @@ flowchart TD
 
     subgraph pattern["Pattern formation and convection"]
         swift["Swift–Hohenberg<br/>v0.5.0 implemented"]:::stable
-        gl["Real Ginzburg–Landau<br/>v0.6.1 implemented"]:::sixone
-        rolls["Newell–Whitehead–Segel<br/>v0.6.1 implemented"]:::sixone
+        gl["Real Ginzburg–Landau<br/>v0.6.1 implemented"]:::stable
+        rolls["Newell–Whitehead–Segel<br/>v0.6.1 implemented"]:::stable
         rb["Free-slip Rayleigh–Bénard<br/>v0.7.0 planned"]:::seven
         swift sh1d@-->|1| gl
         swift shrolls@-->|2| rolls
@@ -27,8 +26,8 @@ flowchart TD
     end
 
     subgraph chemistry["Reaction–diffusion"]
-        oregonator["Oregonator<br/>v0.6.1 implemented"]:::sixone
-        cgl["Stochastic complex Ginzburg–Landau<br/>v0.6.1 implemented"]:::sixone
+        oregonator["Oregonator<br/>v0.6.1 implemented"]:::stable
+        cgl["Stochastic complex Ginzburg–Landau<br/>v0.6.1 implemented"]:::stable
         brusselator["Brusselator<br/>implemented in v0.6.0"]:::stable
         brusselator_amp["Brusselator amplitude equations<br/>v0.6.0 reference only"]:::six
         oregonator hopf@-->|5| cgl
@@ -48,7 +47,6 @@ flowchart TD
 
     classDef stable fill:#f9e3a9,color:#171a1f,stroke:#795400
     classDef six fill:#c9e6f4,color:#171a1f,stroke:#1e587a
-    classDef sixone fill:#eadcf4,color:#171a1f,stroke:#653780
     classDef seven fill:#cce9d5,color:#171a1f,stroke:#2c6543
 ```
 
