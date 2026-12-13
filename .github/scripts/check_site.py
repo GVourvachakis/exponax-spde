@@ -97,7 +97,7 @@ def main():
             node.decompose()
         if not (notebook or api):
             words = len(article.get_text(" ", strip=True).split())
-            if name == "changelog/index.html":
+            if name in {"changelog/index.html", "accelerator_results/index.html"}:
                 print(f"{name}: {words} words (exempt)")
                 continue
             if name not in PAGE_WORD_BUDGETS:

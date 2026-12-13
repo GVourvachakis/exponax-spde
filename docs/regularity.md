@@ -34,7 +34,7 @@ forcing with that high-frequency decay. These are linear statements.
 
 ## Finite grids and continuum limits
 
-**New in 0.6.1 (unreleased).** The experimental
+**New in 0.6.1.** The experimental
 [finite-lattice counterterm](steppers/reaction.md#finite-lattice-wick-drifts)
 sums retained Gaussian modal powers and divides by the domain volume.
 It counts both members of conjugate pairs and respects the mean switch.

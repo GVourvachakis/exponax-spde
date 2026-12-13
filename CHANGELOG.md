@@ -2,9 +2,9 @@
 
 This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-<a id="unreleased"></a>
+## [Unreleased]
 
-## [0.6.1rc1] - 2026-12-13
+## [0.6.1] - 2026-12-14
 
 ### Added
 
@@ -26,11 +26,14 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   forcing and fixed-observation refinement controls.
   [#223](https://github.com/GVourvachakis/exponax-spde/pull/223)
 
+### Changed
+
+- Exempt the changelog from the page word budget and document Oregonator pulse
+  resolution limits. [#222](https://github.com/GVourvachakis/exponax-spde/pull/222)
+
 ### Fixed
 
 - Pin README repository-file links to the release commit in package metadata.
-- Exempt the changelog from the page word budget and document Oregonator pulse
-  resolution limits. [#222](https://github.com/GVourvachakis/exponax-spde/pull/222)
 
 ## [0.6.0] - 2026-12-12
 
@@ -362,8 +365,8 @@ removed deterministic names. Default stochastic paths stayed identical.
   [#7](https://github.com/GVourvachakis/exponax-spde/issues/7),
   [PR #23](https://github.com/GVourvachakis/exponax-spde/pull/23).
 
-[Unreleased]: https://github.com/GVourvachakis/exponax-spde/compare/v0.6.0...HEAD
-[0.6.1rc1]: https://github.com/GVourvachakis/exponax-spde/compare/v0.6.0...v0.6.1rc1
+[Unreleased]: https://github.com/GVourvachakis/exponax-spde/compare/v0.6.1...HEAD
+[0.6.1]: https://github.com/GVourvachakis/exponax-spde/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/GVourvachakis/exponax-spde/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/GVourvachakis/exponax-spde/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/GVourvachakis/exponax-spde/releases/tag/v0.4.0

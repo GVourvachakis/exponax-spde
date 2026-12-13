@@ -128,4 +128,5 @@ nav:
       - Validation summary: validation_summary.md
       - Allen–Cahn notebook: validation/validate_stochastic_allen_cahn.ipynb
       - Performance: performance.md
+      - Accelerator results: accelerator_results.md
       - Chen–StocBench pilot: benchmarks/stocbench.md

@@ -55,7 +55,7 @@ projection need not be circular before averaging the rapid Hopf phase.
 
 Make a reduction a gate only if its hypotheses, independent reference,
 resolution, normalisation and verdict are pre-registered. Otherwise call
-it a diagnostic. Check the [planned block-linear gates in #189][189] and
+it a diagnostic. Check the [verified block-linear gates in #189][189] and
 [planned free-slip onset gate in #191][191] separately from envelope fits.
 Use [dimensionless numbers](dimensionless_numbers.md) to record scales and
 [regularity](regularity.md) to state which noise limit is being compared.

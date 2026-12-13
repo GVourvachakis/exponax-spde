@@ -39,7 +39,7 @@ def test_rendered_maths_code_and_plain_dollars_pass(site):
     main()
 
 
-def test_page_word_budgets_only_remove_changelog():
+def test_page_word_budgets_match_baseline():
     assert PAGE_WORD_BUDGETS == {
         "404.html": 20,
         "index.html": 330,
@@ -69,14 +69,21 @@ def test_page_word_budgets_only_remove_changelog():
     ("route", "error"),
     [
         ("changelog/index.html", None),
+        ("accelerator_results/index.html", None),
         ("index.html", "index.html: 1700 words, budget 330"),
         (
             "other/changelog/index.html",
             "other/changelog/index.html: height budget missing",
         ),
+        (
+            "other/accelerator_results/index.html",
+            "other/accelerator_results/index.html: height budget missing",
+        ),
     ],
 )
-def test_changelog_word_budget_exemption(site, tmp_path, capsys, route, error):
+def test_word_budget_exemptions_match_exact_routes(
+    site, tmp_path, capsys, route, error
+):
     site("<p>Notebook content.</p>")
     page = tmp_path / route
     page.parent.mkdir(parents=True, exist_ok=True)
@@ -84,7 +91,7 @@ def test_changelog_word_budget_exemption(site, tmp_path, capsys, route, error):
     page.write_text(f"<article><p>{words}</p></article>", encoding="utf-8")
     if error is None:
         main()
-        assert "changelog/index.html: 1700 words (exempt)" in capsys.readouterr().out
+        assert f"{route}: 1700 words (exempt)" in capsys.readouterr().out
     else:
         with pytest.raises(SystemExit) as exc:
             main()
