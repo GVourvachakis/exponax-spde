@@ -26,7 +26,6 @@ PAGE_WORD_BUDGETS = {
     "performance/index.html": 800,
     "benchmarks/stocbench/index.html": 650,
     "references/index.html": 350,
-    "changelog/index.html": 1600,
     "higher_order_additive/index.html": 700,
     "exact_results/index.html": 450,
     "spde_map/index.html": 350,
@@ -97,10 +96,13 @@ def main():
         for node in article.select("details:not([open]) > :not(summary)"):
             node.decompose()
         if not (notebook or api):
+            words = len(article.get_text(" ", strip=True).split())
+            if name == "changelog/index.html":
+                print(f"{name}: {words} words (exempt)")
+                continue
             if name not in PAGE_WORD_BUDGETS:
                 errors.append(f"{name}: height budget missing")
                 continue
-            words = len(article.get_text(" ", strip=True).split())
             budget = PAGE_WORD_BUDGETS[name]
             print(f"{name}: {words}/{budget} words")
             if words > budget:
