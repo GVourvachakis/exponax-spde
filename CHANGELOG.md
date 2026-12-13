@@ -22,6 +22,8 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Experimental `StochasticNewellWhiteheadSegel` for two-dimensional rolls,
   with circular block kicks and matrix-weighted coarsening.
   [#187](https://github.com/GVourvachakis/exponax-spde/issues/187)
+- Registered coupled Swift–Hohenberg → Ginzburg–Landau ladder with joint forcing
+  and fixed-observation refinement controls. [#190](https://github.com/GVourvachakis/exponax-spde/issues/190)
 
 ### Fixed
 

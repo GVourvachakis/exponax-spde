@@ -2148,3 +2148,281 @@ Small-cycle f_H−f=0.016: formal sigma/sigma_tilde=(0.10181197813806628, 0.2180
 Small-cycle f_H−f=0.032: formal sigma/sigma_tilde=(0.1713650606287962, 0.30851871888431187, 0.555444613696372)
 Small-cycle f_H−f=0.064: formal sigma/sigma_tilde=(0.28867480061132933, 0.4367898954709848, 0.6609008212061661)
 Executed commit `dcbab0f884721709d740799b2ed2fe90b603e0df` · executed library tree `585f62a4a5aa20d3417eb483c0319cbf731e79d1` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_oregonator.py::test_oregonator_hopf_reduction_diagnostic
+Frozen tests,test_sh_gl_s0_propagators[0.2],PASS,"S0 ε=0.2, ν=-1, SH abs=1.665334536937735e-16 rel=1.669503081790028e-16, GL abs=1.110223024625157e-16 rel=1.113002054526685e-16
+S0 ε=0.2, ν=+1, SH abs=1.665334536937735e-16 rel=1.661176400431719e-16, GL abs=1.110223024625157e-16 rel=1.107450933621146e-16
+S0 exact propagator run. Executed commit `a96fcccfb21f05c4c504cb519731b717b6e8383e` · executed library tree `585f62a4a5aa20d3417eb483c0319cbf731e79d1` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_sh_gl_coupling.py::test_sh_gl_s0_propagators[0.2]
+Frozen tests,test_sh_gl_s0_propagators[0.1],PASS,"S0 ε=0.1, ν=-1, SH abs=2.220446049250313e-16 rel=2.22600410905337e-16, GL abs=1.110223024625157e-16 rel=1.113002054526685e-16
+S0 ε=0.1, ν=+1, SH abs=2.220446049250313e-16 rel=2.214901867242291e-16, GL abs=1.110223024625157e-16 rel=1.107450933621146e-16
+S0 exact propagator run. Executed commit `a96fcccfb21f05c4c504cb519731b717b6e8383e` · executed library tree `585f62a4a5aa20d3417eb483c0319cbf731e79d1` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_sh_gl_coupling.py::test_sh_gl_s0_propagators[0.1]
+Frozen tests,test_sh_gl_s0_propagators[0.05],PASS,"S0 ε=0.05, ν=-1, SH abs=2.220446049250313e-16 rel=2.22600410905337e-16, GL abs=1.110223024625157e-16 rel=1.113002054526685e-16
+S0 ε=0.05, ν=+1, SH abs=3.33066907387547e-16 rel=3.322352800863437e-16, GL abs=1.110223024625157e-16 rel=1.107450933621146e-16
+S0 exact propagator run. Executed commit `a96fcccfb21f05c4c504cb519731b717b6e8383e` · executed library tree `585f62a4a5aa20d3417eb483c0319cbf731e79d1` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_sh_gl_coupling.py::test_sh_gl_s0_propagators[0.05]
+Frozen tests,test_sh_gl_s0_propagators[0.025],PASS,"S0 ε=0.025, ν=-1, SH abs=4.996003610813204e-16 rel=5.008509245370083e-16, GL abs=1.110223024625157e-16 rel=1.113002054526685e-16
+S0 ε=0.025, ν=+1, SH abs=5.551115123125783e-16 rel=5.537254668105729e-16, GL abs=1.110223024625157e-16 rel=1.107450933621146e-16
+S0 exact propagator run. Executed commit `a96fcccfb21f05c4c504cb519731b717b6e8383e` · executed library tree `585f62a4a5aa20d3417eb483c0319cbf731e79d1` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_sh_gl_coupling.py::test_sh_gl_s0_propagators[0.025]
+Frozen tests,test_sh_gl_c1_linear_coupling[eps20],PASS,"C1 epsilon=0.2, paths=4096, max |z|=1.940091/4.077848, max RSE=2.258710%, K=0 relative defect=2.09448e-16
+C1 K=+0 SH: estimate=0.0343169992463, target=0.0344039159475, SE=0.00053619267, reference SE=0.00053756119
+C1 K=+0 GL: estimate=0.0343169992463, target=0.0344039159475, SE=0.00053619267, reference SE=0.00053756119
+C1 K=+0 SH Re: estimate=0.0173899985633, target=0.0172019579738, SE=0.00038534992, reference SE=0.00038011316
+C1 K=+0 SH Im: estimate=0.0169270006831, target=0.0172019579738, SE=0.00037426968, reference SE=0.00038011316
+C1 K=+0 GL Re: estimate=0.0173899985633, target=0.0172019579738, SE=0.00038534992, reference SE=0.00038011316
+C1 K=+0 GL Im: estimate=0.0169270006831, target=0.0172019579738, SE=0.00037426968, reference SE=0.00038011316
+C1 K=+0 cross: estimate=0.0343169992463, target=0.0344039159475, SE=0.00053619267, reference SE=0.00053756119
+C1 K=+1 SH: estimate=0.018873909662, target=0.0186421196473, SE=0.00030036439, reference SE=0.00029128312
+C1 K=+1 GL: estimate=0.0197600767257, target=0.0195299898284, SE=0.00031438799, reference SE=0.00030515609
+C1 K=+1 SH Re: estimate=0.0095393130358, target=0.00932105982367, SE=0.00020949784, reference SE=0.00020596827
+C1 K=+1 SH Im: estimate=0.00933459662623, target=0.00932105982367, SE=0.00020341905, reference SE=0.00020596827
+C1 K=+1 GL Re: estimate=0.00998176942035, target=0.00976499491418, SE=0.00021898135, reference SE=0.00021577794
+C1 K=+1 GL Im: estimate=0.00977830730536, target=0.00976499491418, SE=0.00021327292, reference SE=0.00021577794
+C1 K=+1 cross: estimate=0.0193076410709, target=0.0190766490803, SE=0.00030726365, reference SE=0.00029810578
+C1 K=+1 difference: estimate=1.87042460396e-05, target=1.88113151285e-05, SE=2.9542767e-07, reference SE=2.939268e-07
+C1 K=-1 SH: estimate=0.0206042431905, target=0.0204483944591, SE=0.00032383551, reference SE=0.00031950616
+C1 K=-1 GL: estimate=0.019671237728, target=0.0195299898284, SE=0.00030919524, reference SE=0.00030515609
+C1 K=-1 SH Re: estimate=0.0100813581871, target=0.0102241972295, SE=0.00022068914, reference SE=0.00022592497
+C1 K=-1 SH Im: estimate=0.0105228850034, target=0.0102241972295, SE=0.00023768147, reference SE=0.00022592497
+C1 K=-1 GL Re: estimate=0.00962216495567, target=0.00976499491418, SE=0.00021056994, reference SE=0.00021577794
+C1 K=-1 GL Im: estimate=0.0100490727723, target=0.00976499491418, SE=0.0002268983, reference SE=0.00021577794
+C1 K=-1 cross: estimate=0.0201280909512, target=0.0199796779973, SE=0.00031639682, reference SE=0.00031221559
+C1 K=-1 difference: estimate=1.92990161802e-05, target=1.90282927735e-05, SE=3.0472079e-07, reference SE=2.9731707e-07
+C1 K=+2 SH: estimate=0.00660655085195, target=0.00681308203869, SE=0.00010429683, reference SE=0.00010645441
+C1 K=+2 GL: estimate=0.0077178610462, target=0.00795738587343, SE=0.00012187017, reference SE=0.00012433415
+C1 K=+2 SH Re: estimate=0.00328249842417, target=0.00340654101934, SE=7.2348844e-05, reference SE=7.5274633e-05
+C1 K=+2 SH Im: estimate=0.00332405242778, target=0.00340654101934, SE=7.3105506e-05, reference SE=7.5274633e-05
+C1 K=+2 GL Re: estimate=0.00384571137109, target=0.00397869293672, SE=8.4774711e-05, reference SE=8.7917524e-05
+C1 K=+2 GL Im: estimate=0.00387214967511, target=0.00397869293672, SE=8.5282491e-05, reference SE=8.7917524e-05
+C1 K=+2 cross: estimate=0.00711909360455, target=0.00734095127834, SE=0.00011258254, reference SE=0.00011487504
+C1 K=+2 difference: estimate=8.62246890521e-05, target=8.85653554511e-05, SE=1.3610072e-06, reference SE=1.3838337e-06
+C1 K=-2 SH: estimate=0.00930385047457, target=0.00938218784878, SE=0.00014742895, reference SE=0.00014659669
+C1 K=-2 GL: estimate=0.00788907185613, target=0.00795738587343, SE=0.0001253388, reference SE=0.00012433415
+C1 K=-2 SH Re: estimate=0.0046379616667, target=0.00469109392439, SE=0.00010272719, reference SE=0.00010365951
+C1 K=-2 SH Im: estimate=0.00466588880787, target=0.00469109392439, SE=0.00010418424, reference SE=0.00010365951
+C1 K=-2 GL Re: estimate=0.00393150697768, target=0.00397869293672, SE=8.7148675e-05, reference SE=8.7917524e-05
+C1 K=-2 GL Im: estimate=0.00395756487845, target=0.00397869293672, SE=8.8443988e-05, reference SE=8.7917524e-05
+C1 K=-2 cross: estimate=0.00853811017081, target=0.00861144441091, SE=0.00013571944, reference SE=0.00013478076
+C1 K=-2 difference: estimate=0.000116701989072, target=0.000116684900398, SE=1.8400221e-06, reference SE=1.8232016e-06
+C1 K=+5 SH: estimate=0.000979760458085, target=0.000993166571556, SE=1.5408682e-05, reference SE=1.5518228e-05
+C1 K=+5 GL: estimate=0.0015090706884, target=0.00153033599127, SE=2.3534077e-05, reference SE=2.39115e-05
+C1 K=+5 SH Re: estimate=0.000492423301629, target=0.000496583285778, SE=1.0654463e-05, reference SE=1.0973044e-05
+C1 K=+5 SH Im: estimate=0.000487337156456, target=0.000496583285778, SE=1.0798181e-05, reference SE=1.0973044e-05
+C1 K=+5 GL Re: estimate=0.00075728944081, target=0.000765167995634, SE=1.6599516e-05, reference SE=1.6907984e-05
+C1 K=+5 GL Im: estimate=0.000751781247593, target=0.000765167995634, SE=1.6372791e-05, reference SE=1.6907984e-05
+C1 K=+5 cross: estimate=0.00118812851498, target=0.00120457856645, SE=1.8842175e-05, reference SE=1.9043562e-05
+C1 K=+5 difference: estimate=0.000112574116535, target=0.000114345429929, SE=1.6804269e-06, reference SE=1.7866473e-06
+C1 K=-5 SH: estimate=0.00260983555408, target=0.00264157581895, SE=4.0322029e-05, reference SE=4.1274622e-05
+C1 K=-5 GL: estimate=0.00151570260875, target=0.00153033599127, SE=2.3639166e-05, reference SE=2.39115e-05
+C1 K=-5 SH Re: estimate=0.00128677359481, target=0.00132078790948, SE=2.7998005e-05, reference SE=2.9185565e-05
+C1 K=-5 SH Im: estimate=0.00132306195927, target=0.00132078790948, SE=2.8655031e-05, reference SE=2.9185565e-05
+C1 K=-5 GL Re: estimate=0.000754729598503, target=0.000765167995634, SE=1.6543264e-05, reference SE=1.6907984e-05
+C1 K=-5 GL Im: estimate=0.000760973010245, target=0.000765167995634, SE=1.6649874e-05, reference SE=1.6907984e-05
+C1 K=-5 cross: estimate=0.0019182208896, target=0.00193795973323, SE=3.0353631e-05, reference SE=3.0853315e-05
+C1 K=-5 difference: estimate=0.000289096383629, target=0.000295992343751, SE=4.4448667e-06, reference SE=4.6248804e-06
+C1 exact coupling re-run. Executed commit `7a6ec12f52b3c5be8a09085380d8f9dc55cc79f8` · executed library tree `585f62a4a5aa20d3417eb483c0319cbf731e79d1` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_sh_gl_coupling.py::test_sh_gl_c1_linear_coupling[eps20]
+Frozen tests,test_sh_gl_c1_linear_coupling[eps10],PASS,"C1 epsilon=0.1, paths=4096, max |z|=2.891208/4.077848, max RSE=2.277486%, K=0 relative defect=2.12337e-16
+C1 K=+0 SH: estimate=0.0348441176476, target=0.0344039159475, SE=0.00053682876, reference SE=0.00053756119
+C1 K=+0 GL: estimate=0.0348441176476, target=0.0344039159475, SE=0.00053682876, reference SE=0.00053756119
+C1 K=+0 SH Re: estimate=0.0179754823442, target=0.0172019579738, SE=0.00038515418, reference SE=0.00038011316
+C1 K=+0 SH Im: estimate=0.0168686353034, target=0.0172019579738, SE=0.00037910197, reference SE=0.00038011316
+C1 K=+0 GL Re: estimate=0.0179754823442, target=0.0172019579738, SE=0.00038515418, reference SE=0.00038011316
+C1 K=+0 GL Im: estimate=0.0168686353034, target=0.0172019579738, SE=0.00037910197, reference SE=0.00038011316
+C1 K=+0 cross: estimate=0.0348441176476, target=0.0344039159475, SE=0.00053682876, reference SE=0.00053756119
+C1 K=+1 SH: estimate=0.0188831347453, target=0.019082062158, SE=0.00029702248, reference SE=0.00029815722
+C1 K=+1 GL: estimate=0.0193206638668, target=0.0195299898284, SE=0.00030413114, reference SE=0.00030515609
+C1 K=+1 SH Re: estimate=0.00957514511914, target=0.00954103107898, SE=0.00021292983, reference SE=0.00021082899
+C1 K=+1 SH Im: estimate=0.00930798962613, target=0.00954103107898, SE=0.00020882159, reference SE=0.00021082899
+C1 K=+1 GL Re: estimate=0.00979684417951, target=0.00976499491418, SE=0.00021803186, reference SE=0.00021577794
+C1 K=+1 GL Im: estimate=0.00952381968734, target=0.00976499491418, SE=0.00021382553, reference SE=0.00021577794
+C1 K=+1 cross: estimate=0.0190995774108, target=0.0193036653037, SE=0.00030054788, reference SE=0.00030162806
+C1 K=+1 difference: estimate=4.64379045887e-06, target=4.72137886683e-06, SE=7.3335838e-08, reference SE=7.3771545e-08
+C1 K=-1 SH: estimate=0.0196850192604, target=0.0199855645386, SE=0.00030755321, reference SE=0.00031227445
+C1 K=-1 GL: estimate=0.0192373156968, target=0.0195299898284, SE=0.00030054623, reference SE=0.00030515609
+C1 K=-1 SH Re: estimate=0.00981801708636, target=0.00999278226928, SE=0.00021887204, reference SE=0.00022081138
+C1 K=-1 SH Im: estimate=0.00986700217399, target=0.00999278226928, SE=0.00021422891, reference SE=0.00022081138
+C1 K=-1 GL Re: estimate=0.00959347241562, target=0.00976499491418, SE=0.00021389822, reference SE=0.00021577794
+C1 K=-1 GL Im: estimate=0.00964384328121, target=0.00976499491418, SE=0.00020936143, reference SE=0.00021577794
+C1 K=-1 cross: estimate=0.0194587972031, target=0.0197554028576, SE=0.00030402166, reference SE=0.00030868646
+C1 K=-1 difference: estimate=4.7405508957e-06, target=4.74865168338e-06, SE=7.3130468e-08, reference SE=7.4197683e-08
+C1 K=+2 SH: estimate=0.00728858717739, target=0.00735451759236, SE=0.00011312524, reference SE=0.00011491434
+C1 K=+2 GL: estimate=0.00788236306934, target=0.00795738587343, SE=0.00012245326, reference SE=0.00012433415
+C1 K=+2 SH Re: estimate=0.003545108473, target=0.00367725879618, SE=7.8760489e-05, reference SE=8.1256707e-05
+C1 K=+2 SH Im: estimate=0.00374347870439, target=0.00367725879618, SE=8.281517e-05, reference SE=8.1256707e-05
+C1 K=+2 GL Re: estimate=0.00383122869261, target=0.00397869293672, SE=8.5253019e-05, reference SE=8.7917524e-05
+C1 K=+2 GL Im: estimate=0.00405113437673, target=0.00397869293672, SE=8.9630084e-05, reference SE=8.7917524e-05
+C1 K=+2 cross: estimate=0.00757378911615, target=0.00764409931821, SE=0.00011765205, reference SE=0.00011948528
+C1 K=+2 difference: estimate=2.33720144226e-05, target=2.37048293651e-05, SE=3.6557389e-07, reference SE=3.7038796e-07
+C1 K=-2 SH: estimate=0.00851130003526, target=0.00863010740755, SE=0.00013137606, reference SE=0.00013484543
+C1 K=-2 GL: estimate=0.00785147726983, target=0.00795738587343, SE=0.00012120022, reference SE=0.00012433415
+C1 K=-2 SH Re: estimate=0.00427439102835, target=0.00431505370377, SE=9.3802683e-05, reference SE=9.5350117e-05
+C1 K=-2 SH Im: estimate=0.00423690900692, target=0.00431505370377, SE=9.2923908e-05, reference SE=9.5350117e-05
+C1 K=-2 GL Re: estimate=0.00393970411796, target=0.00397869293672, SE=8.6356516e-05, reference SE=8.7917524e-05
+C1 K=-2 GL Im: estimate=0.00391177315187, target=0.00397869293672, SE=8.5881072e-05, reference SE=8.7917524e-05
+C1 K=-2 cross: estimate=0.00816790194533, target=0.00828013896905, SE=0.00012613377, reference SE=0.00012943018
+C1 K=-2 difference: estimate=2.69734144388e-05, target=2.72153428809e-05, SE=4.1270818e-07, reference SE=4.2523973e-07
+C1 K=+5 SH: estimate=0.00121248138383, target=0.00121899429845, SE=1.8941396e-05, reference SE=1.9046786e-05
+C1 K=+5 GL: estimate=0.00152297544486, target=0.00153033599127, SE=2.3808323e-05, reference SE=2.39115e-05
+C1 K=+5 SH Re: estimate=0.000622880179133, target=0.000609497149227, SE=1.3453637e-05, reference SE=1.3468111e-05
+C1 K=+5 SH Im: estimate=0.000589601204696, target=0.000609497149227, SE=1.3423697e-05, reference SE=1.3468111e-05
+C1 K=+5 GL Re: estimate=0.000781767518389, target=0.000765167995634, SE=1.6887337e-05, reference SE=1.6907984e-05
+C1 K=+5 GL Im: estimate=0.000741207926467, target=0.000765167995634, SE=1.6880906e-05, reference SE=1.6907984e-05
+C1 K=+5 cross: estimate=0.00134999032047, target=0.00135703655181, SE=2.116313e-05, reference SE=2.1272446e-05
+C1 K=+5 difference: estimate=3.54761877471e-05, target=3.52571861034e-05, SE=5.6075943e-07, reference SE=5.5089353e-07
+C1 K=-5 SH: estimate=0.00203722648354, target=0.00197554622922, SE=3.2069447e-05, reference SE=3.086791e-05
+C1 K=-5 GL: estimate=0.00156966368921, target=0.00153033599127, SE=2.4694872e-05, reference SE=2.39115e-05
+C1 K=-5 SH Re: estimate=0.00102347115986, target=0.000987773114612, SE=2.2863915e-05, reference SE=2.1826908e-05
+C1 K=-5 SH Im: estimate=0.00101375532368, target=0.000987773114612, SE=2.2343552e-05, reference SE=2.1826908e-05
+C1 K=-5 GL Re: estimate=0.000786601555455, target=0.000765167995634, SE=1.7565001e-05, reference SE=1.6907984e-05
+C1 K=-5 GL Im: estimate=0.000783062133757, target=0.000765167995634, SE=1.7405606e-05, reference SE=1.6907984e-05
+C1 K=-5 cross: estimate=0.00177389953965, target=0.001724672597, SE=2.8030892e-05, reference SE=2.7058208e-05
+C1 K=-5 difference: estimate=5.90910934465e-05, target=5.65370264929e-05, SE=9.3550111e-07, reference SE=8.8339104e-07
+C1 exact coupling re-run. Executed commit `7a6ec12f52b3c5be8a09085380d8f9dc55cc79f8` · executed library tree `585f62a4a5aa20d3417eb483c0319cbf731e79d1` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_sh_gl_coupling.py::test_sh_gl_c1_linear_coupling[eps10]
+Frozen tests,test_sh_gl_c1_linear_coupling[eps05],PASS,"C1 epsilon=0.05, paths=4096, max |z|=2.011528/4.077848, max RSE=2.283208%, K=0 relative defect=2.06535e-16
+C1 K=+0 SH: estimate=0.0341501004217, target=0.0344039159475, SE=0.00053098967, reference SE=0.00053756119
+C1 K=+0 GL: estimate=0.0341501004217, target=0.0344039159475, SE=0.00053098967, reference SE=0.00053756119
+C1 K=+0 SH Re: estimate=0.0172282183804, target=0.0172019579738, SE=0.00038477993, reference SE=0.00038011316
+C1 K=+0 SH Im: estimate=0.0169218820413, target=0.0172019579738, SE=0.00036946906, reference SE=0.00038011316
+C1 K=+0 GL Re: estimate=0.0172282183804, target=0.0172019579738, SE=0.00038477993, reference SE=0.00038011316
+C1 K=+0 GL Im: estimate=0.0169218820413, target=0.0172019579738, SE=0.00036946906, reference SE=0.00038011316
+C1 K=+0 cross: estimate=0.0341501004217, target=0.0344039159475, SE=0.00053098967, reference SE=0.00053756119
+C1 K=+1 SH: estimate=0.0190917640032, target=0.01930504775, SE=0.00030264655, reference SE=0.00030164137
+C1 K=+1 GL: estimate=0.0193120877137, target=0.0195299898284, SE=0.00030616371, reference SE=0.00030515609
+C1 K=+1 SH Re: estimate=0.00986661920971, target=0.00965252387501, SE=0.00021287621, reference SE=0.00021329266
+C1 K=+1 SH Im: estimate=0.00922514479353, target=0.00965252387501, SE=0.00020760609, reference SE=0.00021329266
+C1 K=+1 GL Re: estimate=0.00998113624454, target=0.00976499491418, SE=0.00021536789, reference SE=0.00021577794
+C1 K=+1 GL Im: estimate=0.00933095146918, target=0.00976499491418, SE=0.00021001545, reference SE=0.00021577794
+C1 K=+1 cross: estimate=0.0192013384929, target=0.0194169276074, SE=0.00030439794, reference SE=0.00030339157
+C1 K=+1 difference: estimate=1.17473120064e-06, target=1.18236355819e-06, SE=1.8382359e-08, reference SE=1.8474431e-08
+C1 K=-1 SH: estimate=0.0198904355509, target=0.0197568445063, SE=0.00030531598, reference SE=0.0003087007
+C1 K=-1 GL: estimate=0.0196657729496, target=0.0195299898284, SE=0.00030182649, reference SE=0.00030515609
+C1 K=-1 SH Re: estimate=0.00998503002941, target=0.00987842225313, SE=0.00021446118, reference SE=0.00021828436
+C1 K=-1 SH Im: estimate=0.00990540552151, target=0.00987842225313, SE=0.00021692445, reference SE=0.00021828436
+C1 K=-1 GL Re: estimate=0.00987242795299, target=0.00976499491418, SE=0.00021204528, reference SE=0.00021577794
+C1 K=-1 GL Im: estimate=0.00979334499658, target=0.00976499491418, SE=0.00021444462, reference SE=0.00021577794
+C1 K=-1 cross: estimate=0.0197775189875, target=0.0196428242786, SE=0.00030356427, reference SE=0.0003069212
+C1 K=-1 difference: estimate=1.17052545665e-06, target=1.18577737281e-06, SE=1.8285116e-08, reference SE=1.8527771e-08
+C1 K=+2 SH: estimate=0.00771564005587, target=0.00764777144492, SE=0.00011626281, reference SE=0.00011949643
+C1 K=+2 GL: estimate=0.00802849339869, target=0.00795738587343, SE=0.00012115118, reference SE=0.00012433415
+C1 K=+2 SH Re: estimate=0.00382153073943, target=0.00382388572246, SE=8.1547243e-05, reference SE=8.4496735e-05
+C1 K=+2 SH Im: estimate=0.00389410931644, target=0.00382388572246, SE=8.4367625e-05, reference SE=8.4496735e-05
+C1 K=+2 GL Re: estimate=0.00397739969423, target=0.00397869293672, SE=8.501279e-05, reference SE=8.7917524e-05
+C1 K=+2 GL Im: estimate=0.00405109370446, target=0.00397869293672, SE=8.7843521e-05, reference SE=8.7917524e-05
+C1 K=+2 cross: estimate=0.00786903241696, target=0.00779951198349, SE=0.00011866949, reference SE=0.00012187933
+C1 K=+2 difference: estimate=6.06862063095e-06, target=6.13335137566e-06, SE=9.6188977e-08, reference SE=9.5833615e-08
+C1 K=-2 SH: estimate=0.00839182588903, target=0.00828444651176, SE=0.00013296716, reference SE=0.00012944448
+C1 K=-2 GL: estimate=0.00806204892639, target=0.00795738587343, SE=0.0001277759, reference SE=0.00012433415
+C1 K=-2 SH Re: estimate=0.00413257741938, target=0.00414222325588, SE=9.1828833e-05, reference SE=9.1531067e-05
+C1 K=-2 SH Im: estimate=0.00425924846965, target=0.00414222325588, SE=9.4829672e-05, reference SE=9.1531067e-05
+C1 K=-2 GL Re: estimate=0.00397069588974, target=0.00397869293672, SE=8.8295286e-05, reference SE=8.7917524e-05
+C1 K=-2 GL Im: estimate=0.00409135303664, target=0.00397869293672, SE=9.1062728e-05, reference SE=8.7917524e-05
+C1 K=-2 cross: estimate=0.00822366805339, target=0.00811763018269, SE=0.00013033367, reference SE=0.00012685078
+C1 K=-2 difference: estimate=6.53870863402e-06, target=6.57201981309e-06, SE=1.0109988e-07, reference SE=1.0268781e-07
+C1 K=+5 SH: estimate=0.00137160339252, target=0.00136157149551, SE=2.1970145e-05, reference SE=2.1274555e-05
+C1 K=+5 GL: estimate=0.00153931860383, target=0.00153033599127, SE=2.4674777e-05, reference SE=2.39115e-05
+C1 K=+5 SH Re: estimate=0.000677462711091, target=0.000680785747753, SE=1.540536e-05, reference SE=1.5043382e-05
+C1 K=+5 SH Im: estimate=0.000694140681434, target=0.000680785747753, SE=1.5764682e-05, reference SE=1.5043382e-05
+C1 K=+5 GL Re: estimate=0.000760062560497, target=0.000765167995634, SE=1.7255715e-05, reference SE=1.6907984e-05
+C1 K=+5 GL Im: estimate=0.000779256043334, target=0.000765167995634, SE=1.7696879e-05, reference SE=1.6907984e-05
+C1 K=+5 cross: estimate=0.00145056115204, target=0.00144102940622, SE=2.3264913e-05, reference SE=2.2535312e-05
+C1 K=+5 difference: estimate=9.79969227157e-06, target=9.84867433004e-06, SE=1.5629532e-07, reference SE=1.5388554e-07
+C1 K=-5 SH: estimate=0.00175209187853, target=0.00173200414179, SE=2.7731834e-05, reference SE=2.7062565e-05
+C1 K=-5 GL: estimate=0.00154620121074, target=0.00153033599127, SE=2.4490631e-05, reference SE=2.39115e-05
+C1 K=-5 SH Re: estimate=0.00087948750832, target=0.000866002070896, SE=1.9318393e-05, reference SE=1.9136123e-05
+C1 K=-5 SH Im: estimate=0.000872604370213, target=0.000866002070896, SE=1.992337e-05, reference SE=1.9136123e-05
+C1 K=-5 GL Re: estimate=0.000776088261228, target=0.000765167995634, SE=1.7076913e-05, reference SE=1.6907984e-05
+C1 K=-5 GL Im: estimate=0.000770112949512, target=0.000765167995634, SE=1.7582214e-05, reference SE=1.6907984e-05
+C1 K=-5 cross: estimate=0.00164284984991, target=0.00162493680432, SE=2.6035999e-05, reference SE=2.5413975e-05
+C1 K=-5 difference: estimate=1.25933894593e-05, target=1.24665244202e-05, SE=1.9820237e-07, reference SE=1.9478944e-07
+C1 exact coupling re-run. Executed commit `7a6ec12f52b3c5be8a09085380d8f9dc55cc79f8` · executed library tree `585f62a4a5aa20d3417eb483c0319cbf731e79d1` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_sh_gl_coupling.py::test_sh_gl_c1_linear_coupling[eps05]
+Frozen tests,test_sh_gl_c1_linear_coupling[eps025],PASS,"C1 epsilon=0.025, paths=4096, max |z|=2.107353/4.077848, max RSE=2.310045%, K=0 relative defect=2.87466e-16
+C1 K=+0 SH: estimate=0.0335761364984, target=0.0344039159475, SE=0.00052663656, reference SE=0.00053756119
+C1 K=+0 GL: estimate=0.0335761364984, target=0.0344039159475, SE=0.00052663656, reference SE=0.00053756119
+C1 K=+0 SH Re: estimate=0.0168474936112, target=0.0172019579738, SE=0.00036499124, reference SE=0.00038011316
+C1 K=+0 SH Im: estimate=0.0167286428872, target=0.0172019579738, SE=0.00036967498, reference SE=0.00038011316
+C1 K=+0 GL Re: estimate=0.0168474936112, target=0.0172019579738, SE=0.00036499124, reference SE=0.00038011316
+C1 K=+0 GL Im: estimate=0.0167286428872, target=0.0172019579738, SE=0.00036967498, reference SE=0.00038011316
+C1 K=+0 cross: estimate=0.0335761364984, target=0.0344039159475, SE=0.00052663656, reference SE=0.00053756119
+C1 K=+1 SH: estimate=0.0189582745048, target=0.0194172768935, SE=0.0002945978, reference SE=0.00030339495
+C1 K=+1 GL: estimate=0.0190673951595, target=0.0195299898284, SE=0.0002962825, reference SE=0.00030515609
+C1 K=+1 SH Re: estimate=0.00947531034324, target=0.00970863844675, SE=0.00020892903, reference SE=0.00021453263
+C1 K=+1 SH Im: estimate=0.00948296416154, target=0.00970863844675, SE=0.00020974143, reference SE=0.00021453263
+C1 K=+1 GL Re: estimate=0.00952991918238, target=0.00976499491418, SE=0.0002101457, reference SE=0.00021577794
+C1 K=+1 GL Im: estimate=0.00953747597716, target=0.00976499491418, SE=0.0002109308, reference SE=0.00021577794
+C1 K=+1 cross: estimate=0.0190126917905, target=0.0194734854489, SE=0.00029543844, reference SE=0.00030427373
+C1 K=+1 difference: estimate=2.86083258022e-07, target=2.95823971735e-07, SE=4.4707446e-09, reference SE=4.6222496e-09
+C1 K=-1 SH: estimate=0.0194621870091, target=0.0196431809656, SE=0.00031301662, reference SE=0.0003069247
+C1 K=-1 GL: estimate=0.0193503469702, target=0.0195299898284, SE=0.0003112409, reference SE=0.00030515609
+C1 K=-1 SH Re: estimate=0.00963425476023, target=0.0098215904828, SE=0.00021118279, reference SE=0.00021702854
+C1 K=-1 SH Im: estimate=0.0098279322489, target=0.0098215904828, SE=0.00022701652, reference SE=0.00021702854
+C1 K=-1 GL Re: estimate=0.0095800190376, target=0.00976499491418, SE=0.00020999761, reference SE=0.00021577794
+C1 K=-1 GL Im: estimate=0.00977032793264, target=0.00976499491418, SE=0.00022569895, reference SE=0.00021577794
+C1 K=-1 cross: estimate=0.0194061210219, target=0.0195864372716, SE=0.00031212702, reference SE=0.0003060386
+C1 K=-1 difference: estimate=2.91935525669e-07, target=2.96250845877e-07, SE=4.5421668e-09, reference SE=4.6289195e-09
+C1 K=+2 SH: estimate=0.00792477605558, target=0.00780046732715, SE=0.00012125775, reference SE=0.0001218823
+C1 K=+2 GL: estimate=0.00808639443133, target=0.00795738587343, SE=0.00012377637, reference SE=0.00012433415
+C1 K=+2 SH Re: estimate=0.00392011335139, target=0.00390023366357, SE=8.4008821e-05, reference SE=8.6183802e-05
+C1 K=+2 SH Im: estimate=0.00400466270418, target=0.00390023366357, SE=8.7677772e-05, reference SE=8.6183802e-05
+C1 K=+2 GL Re: estimate=0.00399884132648, target=0.00397869293672, SE=8.5775317e-05, reference SE=8.7917524e-05
+C1 K=+2 GL Im: estimate=0.00408755310485, target=0.00397869293672, SE=8.9512676e-05, reference SE=8.7917524e-05
+C1 K=+2 cross: estimate=0.0080047834166, target=0.00787814660789, SE=0.00012250753, reference SE=0.00012309908
+C1 K=+2 difference: estimate=1.60365370484e-06, target=1.55998480348e-06, SE=2.5036287e-08, reference SE=2.4374763e-08
+C1 K=-2 SH: estimate=0.00805587262317, target=0.00811866490094, SE=0.00012514662, reference SE=0.00012685414
+C1 K=-2 GL: estimate=0.00789520604316, target=0.00795738587343, SE=0.00012263884, reference SE=0.00012433415
+C1 K=-2 SH Re: estimate=0.00415373559985, target=0.00405933245047, SE=9.1308824e-05, reference SE=8.9699422e-05
+C1 K=-2 SH Im: estimate=0.00390213702331, target=0.00405933245047, SE=8.4178037e-05, reference SE=8.9699422e-05
+C1 K=-2 GL Re: estimate=0.00407021017475, target=0.00397869293672, SE=8.9498453e-05, reference SE=8.7917524e-05
+C1 K=-2 GL Im: estimate=0.0038249958684, target=0.00397869293672, SE=8.2511699e-05, reference SE=8.7917524e-05
+C1 K=-2 cross: estimate=0.00797474339041, target=0.00803721798031, SE=0.00012388345, reference SE=0.00012558468
+C1 K=-2 difference: estimate=1.59188549515e-06, target=1.61481374647e-06, SE=2.4738043e-08, reference SE=2.5231465e-08
+C1 K=+5 SH: estimate=0.00144394884605, target=0.00144230469863, SE=2.2566279e-05, reference SE=2.2536011e-05
+C1 K=+5 GL: estimate=0.00153155905386, target=0.00153033599127, SE=2.3970271e-05, reference SE=2.39115e-05
+C1 K=+5 SH Re: estimate=0.000727859044242, target=0.000721152349314, SE=1.6194188e-05, reference SE=1.5935366e-05
+C1 K=+5 SH Im: estimate=0.00071608980181, target=0.000721152349314, SE=1.5724505e-05, reference SE=1.5935366e-05
+C1 K=+5 GL Re: estimate=0.000772069620205, target=0.000765167995634, SE=1.7173036e-05, reference SE=1.6907984e-05
+C1 K=+5 GL Im: estimate=0.000759489433655, target=0.000765167995634, SE=1.6706603e-05, reference SE=1.6907984e-05
+C1 K=+5 cross: estimate=0.0014864620998, target=0.00148501687283, SE=2.3252852e-05, reference SE=2.320848e-05
+C1 K=+5 difference: estimate=2.58370030609e-06, target=2.60694422651e-06, SE=4.1129682e-08, reference SE=4.0733504e-08
+C1 K=-5 SH: estimate=0.00162579900449, target=0.00162655856248, SE=2.5412284e-05, reference SE=2.5414978e-05
+C1 K=-5 GL: estimate=0.00152792078231, target=0.00153033599127, SE=2.3891031e-05, reference SE=2.39115e-05
+C1 K=-5 SH Re: estimate=0.000811902856481, target=0.000813279281239, SE=1.756496e-05, reference SE=1.7971103e-05
+C1 K=-5 SH Im: estimate=0.000813896148012, target=0.000813279281239, SE=1.8149959e-05, reference SE=1.7971103e-05
+C1 K=-5 GL Re: estimate=0.000763728103966, target=0.000765167995634, SE=1.6509395e-05, reference SE=1.6907984e-05
+C1 K=-5 GL Im: estimate=0.00076419267834, target=0.000765167995634, SE=1.7061877e-05, reference SE=1.6907984e-05
+C1 K=-5 cross: estimate=0.00157537843288, target=0.00157698083841, SE=2.4634146e-05, reference SE=2.4646053e-05
+C1 K=-5 difference: estimate=2.96292104602e-06, target=2.93287693101e-06, SE=4.5706315e-08, reference SE=4.5826202e-08
+C1 exact coupling re-run. Executed commit `7a6ec12f52b3c5be8a09085380d8f9dc55cc79f8` · executed library tree `585f62a4a5aa20d3417eb483c0319cbf731e79d1` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_sh_gl_coupling.py::test_sh_gl_c1_linear_coupling[eps025]
+Amplitude ladder,M1 ε=0.2→0.1,PASS,"S₂=0.615663813905→0.454931463075; ratio 0.73892837747; family 99% one-sided upper 0.745285672718; S₂ RSE=0.24455935%→0.19059605%.
+Stage B ladder production run. Executed commit `a96fcccfb21f05c4c504cb519731b717b6e8383e` · executed library tree `585f62a4a5aa20d3417eb483c0319cbf731e79d1` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled. 1,024 paths per ε, JAX seed 104190301, bootstrap seed 104190302.",
+Amplitude ladder,M1 ε=0.1→0.05,PASS,"S₂=0.454931463075→0.331947984972; ratio 0.729665920946; family 99% one-sided upper 0.734683501387; S₂ RSE=0.19059605%→0.17116361%.
+Stage B ladder production run. Executed commit `a96fcccfb21f05c4c504cb519731b717b6e8383e` · executed library tree `585f62a4a5aa20d3417eb483c0319cbf731e79d1` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled. 1,024 paths per ε, JAX seed 104190301, bootstrap seed 104190302.",
+Amplitude ladder,M1 ε=0.05→0.025,PASS,"S₂=0.331947984972→0.242097941653; ratio 0.729324932259; family 99% one-sided upper 0.734070566585; S₂ RSE=0.17116361%→0.16498594%.
+Stage B ladder production run. Executed commit `a96fcccfb21f05c4c504cb519731b717b6e8383e` · executed library tree `585f62a4a5aa20d3417eb483c0319cbf731e79d1` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled. 1,024 paths per ε, JAX seed 104190301, bootstrap seed 104190302.",
+Amplitude ladder,M2 lower rate bound,PASS,"S₂ slope 0.45502920075; one-sided 99% lower 0.450810896244; gate ≥0.25.
+Stage B ladder production run. Executed commit `a96fcccfb21f05c4c504cb519731b717b6e8383e` · executed library tree `585f62a4a5aa20d3417eb483c0319cbf731e79d1` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled. 1,024 paths per ε, JAX seed 104190301, bootstrap seed 104190302.",
+Amplitude ladder,N1 fixed observation double-sh-grid,PASS,"S₂=0.242191742128; paired change +0.038744846%; paired 99% interval [-0.013203471%,+0.090974561%]; absolute gate ≤5%.
+Stage B ladder production run. Executed commit `a96fcccfb21f05c4c504cb519731b717b6e8383e` · executed library tree `585f62a4a5aa20d3417eb483c0319cbf731e79d1` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled. 1,024 paths per ε, JAX seed 104190301, bootstrap seed 104190302.",
+Amplitude ladder,N1 fixed observation half-time-step,PASS,"S₂=0.242043427976; paired change -0.022517200%; paired 99% interval [-0.026296329%,-0.018690619%]; absolute gate ≤5%.
+Stage B ladder production run. Executed commit `a96fcccfb21f05c4c504cb519731b717b6e8383e` · executed library tree `585f62a4a5aa20d3417eb483c0319cbf731e79d1` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled. 1,024 paths per ε, JAX seed 104190301, bootstrap seed 104190302.",
+Amplitude ladder,N1 fixed observation double-gl-grid,PASS,"S₂=0.242089577581; paired change -0.003454830%; paired 99% interval [-0.014421008%,+0.007632188%]; absolute gate ≤5%.
+Stage B ladder production run. Executed commit `a96fcccfb21f05c4c504cb519731b717b6e8383e` · executed library tree `585f62a4a5aa20d3417eb483c0319cbf731e79d1` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled. 1,024 paths per ε, JAX seed 104190301, bootstrap seed 104190302.",
+Amplitude ladder,R₂ slope,DIAGNOSTIC,"Slope 0.599731239957 over ε=.1,.05,.025.
+Stage B ladder production run. Executed commit `a96fcccfb21f05c4c504cb519731b717b6e8383e` · executed library tree `585f62a4a5aa20d3417eb483c0319cbf731e79d1` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled. 1,024 paths per ε, JAX seed 104190301, bootstrap seed 104190302.",
+Amplitude ladder,N1 full observation double-sh-grid,DIAGNOSTIC,"S₂=0.244696163006; change +1.073210840%; R₂ change +0.036683052%.
+Stage B ladder production run. Executed commit `a96fcccfb21f05c4c504cb519731b717b6e8383e` · executed library tree `585f62a4a5aa20d3417eb483c0319cbf731e79d1` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled. 1,024 paths per ε, JAX seed 104190301, bootstrap seed 104190302.",
+Amplitude ladder,N1 full observation half-time-step,DIAGNOSTIC,"S₂=0.248631972275; change +2.698920353%; R₂ change +0.871239732%.
+Stage B ladder production run. Executed commit `a96fcccfb21f05c4c504cb519731b717b6e8383e` · executed library tree `585f62a4a5aa20d3417eb483c0319cbf731e79d1` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled. 1,024 paths per ε, JAX seed 104190301, bootstrap seed 104190302.",
+Amplitude ladder,N1 full observation double-gl-grid,DIAGNOSTIC,"S₂=0.266270114253; change +9.984460188%; R₂ change +7.847939415%.
+Stage B ladder production run. Executed commit `a96fcccfb21f05c4c504cb519731b717b6e8383e` · executed library tree `585f62a4a5aa20d3417eb483c0319cbf731e79d1` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled. 1,024 paths per ε, JAX seed 104190301, bootstrap seed 104190302.",
+Amplitude ladder,GL added band ε=0.2,DIAGNOSTIC,"S₂=0.676098988831 (+9.816262311%); R₂=0.212049835586 (+5.051224802%); Gaussian tail variance 0.00398760151592 predicts R₂ change +4.779168444%.
+Stage B ladder production run. Executed commit `a96fcccfb21f05c4c504cb519731b717b6e8383e` · executed library tree `585f62a4a5aa20d3417eb483c0319cbf731e79d1` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled. 1,024 paths per ε, JAX seed 104190301, bootstrap seed 104190302.",
+Amplitude ladder,GL added band ε=0.1,DIAGNOSTIC,"S₂=0.49884511414 (+9.652805890%); R₂=0.137275483547 (+6.116493399%); Gaussian tail variance 0.00199052551521 predicts R₂ change +5.780214430%.
+Stage B ladder production run. Executed commit `a96fcccfb21f05c4c504cb519731b717b6e8383e` · executed library tree `585f62a4a5aa20d3417eb483c0319cbf731e79d1` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled. 1,024 paths per ε, JAX seed 104190301, bootstrap seed 104190302.",
+Amplitude ladder,GL added band ε=0.05,DIAGNOSTIC,"S₂=0.365820253628 (+10.204089252%); R₂=0.0900955476342 (+7.197510756%); Gaussian tail variance 0.00099485441451 predicts R₂ change +6.810055066%.
+Stage B ladder production run. Executed commit `a96fcccfb21f05c4c504cb519731b717b6e8383e` · executed library tree `585f62a4a5aa20d3417eb483c0319cbf731e79d1` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled. 1,024 paths per ε, JAX seed 104190301, bootstrap seed 104190302.",
+Amplitude ladder,GL added band ε=0.025,DIAGNOSTIC,"S₂=0.266270114253 (+9.984460188%); R₂=0.0607502064834 (+7.847939415%); Gaussian tail variance 0.000497376197479 predicts R₂ change +7.552407403%.
+Stage B ladder production run. Executed commit `a96fcccfb21f05c4c504cb519731b717b6e8383e` · executed library tree `585f62a4a5aa20d3417eb483c0319cbf731e79d1` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled. 1,024 paths per ε, JAX seed 104190301, bootstrap seed 104190302.",
+Amplitude ladder,Terminal modal powers ε=0.2,DIAGNOSTIC,"K=0,+1,−1; rescaled SH [0.18785411006909591, 0.028969682698638914, 0.028578964730266252]; GL [0.1935877032343551, 0.03131192454588066, 0.027158900625766858]; diagnostic R₂=0.201853748956.
+Stage B ladder production run. Executed commit `a96fcccfb21f05c4c504cb519731b717b6e8383e` · executed library tree `585f62a4a5aa20d3417eb483c0319cbf731e79d1` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled. 1,024 paths per ε, JAX seed 104190301, bootstrap seed 104190302.",
+Amplitude ladder,Terminal modal powers ε=0.1,DIAGNOSTIC,"K=0,+1,−1; rescaled SH [0.18742503830600196, 0.029116303396955236, 0.02750681136760073]; GL [0.19058426320496216, 0.030326893210090335, 0.026822895429715936]; diagnostic R₂=0.129363003949.
+Stage B ladder production run. Executed commit `a96fcccfb21f05c4c504cb519731b717b6e8383e` · executed library tree `585f62a4a5aa20d3417eb483c0319cbf731e79d1` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled. 1,024 paths per ε, JAX seed 104190301, bootstrap seed 104190302.",
+Amplitude ladder,Terminal modal powers ε=0.05,DIAGNOSTIC,"K=0,+1,−1; rescaled SH [0.18462049311952905, 0.029165445973854728, 0.028643399379263385]; GL [0.185972342635898, 0.029783344909533216, 0.028268362817298092]; diagnostic R₂=0.0840463057385.
+Stage B ladder production run. Executed commit `a96fcccfb21f05c4c504cb519731b717b6e8383e` · executed library tree `585f62a4a5aa20d3417eb483c0319cbf731e79d1` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled. 1,024 paths per ε, JAX seed 104190301, bootstrap seed 104190302.",
+Amplitude ladder,Terminal modal powers ε=0.025,DIAGNOSTIC,"K=0,+1,−1; rescaled SH [0.18859445675511158, 0.03012455124742275, 0.02738292584220085]; GL [0.18913399599408293, 0.030430574896857042, 0.027205026219547082]; diagnostic R₂=0.0563295013453.
+Stage B ladder production run. Executed commit `a96fcccfb21f05c4c504cb519731b717b6e8383e` · executed library tree `585f62a4a5aa20d3417eb483c0319cbf731e79d1` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled. 1,024 paths per ε, JAX seed 104190301, bootstrap seed 104190302.",

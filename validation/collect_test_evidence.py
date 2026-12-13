@@ -68,6 +68,7 @@ TEST_FILES = (
     "test_newell_whitehead_segel.py",
     "test_wick.py",
     "test_oregonator.py",
+    "test_sh_gl_coupling.py",
 )
 DIAGNOSTICS = {
     "test_oregonator_hopf_reduction_diagnostic",
@@ -111,6 +112,7 @@ FIELDS = ("Area", "Check", "Verdict", "Evidence", "Pytest node id")
 NOTEBOOK = "Allen–Cahn notebook"
 TESTS = "Frozen tests"
 GALLERY = "Gallery smoke"
+PRESERVED_AREAS = (GALLERY, "Amplitude ladder")
 GROUP_NAMES = {
     "1": "Deterministic parity",
     "2": "Stationary spectrum in 1-D",
@@ -157,15 +159,35 @@ def markdown_table(header, rows):
     return [row(header), row(["---"] * len(header)), *(row(cells) for cells in rows)]
 
 
+def _evidence_key(row):
+    area, check, _, _, node = row
+    return area, node or check
+
+
+def _ordered_evidence(csv_path, refreshed_rows):
+    """Refresh existing check slots and retain separately collected rows."""
+    remaining = {_evidence_key(row): row for row in refreshed_rows}
+    if csv_path.is_file():
+        with csv_path.open(encoding="utf-8", newline="") as stream:
+            existing = csv.reader(stream)
+            next(existing, None)
+            for row in existing:
+                if not row:
+                    continue
+                if row[0] in PRESERVED_AREAS:
+                    yield row
+                elif (
+                    replacement := remaining.pop(_evidence_key(row), None)
+                ) is not None:
+                    yield replacement
+    yield from remaining.values()
+
+
 def write_summary(
     summary, notebook_provenance, test_provenance, notebook_rows, test_rows
 ):
     csv_path = summary.with_name("validation_evidence.csv")
-    gallery = []
-    if csv_path.is_file():
-        with csv_path.open(encoding="utf-8", newline="") as stream:
-            gallery = [row for row in csv.reader(stream) if row and row[0] == GALLERY]
-    evidence = [*notebook_rows, *test_rows, *gallery]
+    evidence = list(_ordered_evidence(csv_path, [*notebook_rows, *test_rows]))
     by_area = defaultdict(Counter)
     by_module = defaultdict(Counter)
     by_section = defaultdict(list)
@@ -193,7 +215,7 @@ def write_summary(
     lines = [
         "# Validation summary",
         "",
-        "[Download all checks and printed evidence (CSV)](validation_evidence.csv).",
+        "[Download evidence (CSV)](validation_evidence.csv).",
         "",
         *markdown_table(("Area", *VERDICTS), counts(by_area)),
         "",
