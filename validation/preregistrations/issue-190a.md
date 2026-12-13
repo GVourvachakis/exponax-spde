@@ -176,3 +176,22 @@ measurement and checks the sizing calculation. The covariance law,
 fixture, powers and Bonferroni family, antithetic estimator, RSE ceiling
 and 99% ratio interval band remain the same. No acceptance criterion
 was fitted to a production sample.
+
+## Addendum, 2026-12-13 — extend the diagnostic ranges
+
+The original pulse ladder gave no sensor crossings. The N=512, h=1/400
+run first returned NaN after 157 finite steps, before either sensor had
+left the neighbourhood of equilibrium. Keep and report those outcomes.
+Repeat the same deterministic initial-value diagnostic and arrival
+criterion at higher resolution to distinguish a resolved wave from the
+numerical pole excursions. Use T=10. At N=4096 test h=1/400,1/800,1/1600,
+and at h=1/1600 test N=1024,2048,4096. Keep the whole original fixture,
+including the pole policy, the half mask and key 101019020 (zero forcing).
+Report missing crossings if they persist. No stochastic sampling or
+acceptance band is introduced.
+
+The original homogeneous canard scan reached peak-to-peak u=0.0318831405
+at its final offset. The upper threshold of .2 was not reached. Retain the
+original scan and append offsets .192,.256,.384 under the same solver,
+thresholds and initial perturbation. Use the same operational bracket rule
+and report the formal Hopf scaling solely for the small-cycle side.
