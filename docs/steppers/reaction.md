@@ -456,7 +456,7 @@ $$
 The excitable defaults are `epsilon=0.05`, `f=2.5`, `q=0.002`,
 `diffusivity=(1, 1)` and `phi=0`. The time and diffusion units follow
 the two-variable wave model. Constant non-negative `phi` enables
-photosensitivity. Stochastic light is planned for v0.7.0.
+photosensitivity. [Stochastic light is planned for v0.7.0](https://github.com/GVourvachakis/exponax-spde/issues/221).
 [Tyson and Fife (1980)](https://doi.org/10.1063/1.440418) ·
 [Keener and Tyson (1986)](https://doi.org/10.1016/0167-2789(86)90007-2) ·
 [Krug, Pohlmann and Kuhnert (1990)](https://doi.org/10.1021/j100375a021) ·
@@ -480,6 +480,16 @@ is established for the rational reaction. An input, reaction stage or
 output with $u\le -q$ produces NaN. Additive forcing can leave the
 positive concentration region. The preset applies no clipping or
 taming.
+
+Under-resolved steep fronts can trigger the NaN guard even in a
+deterministic run. In the registered one-dimensional pulse diagnostic
+on a periodic box of length 48, the run at $N=512$ and $h=1/400$
+returned NaN after 157 finite steps. At $N=4096$ and the same step
+size, the pulse did not cross either sensor. The measured speed
+stabilised near 5.956 as $h$ fell from $1/800$ to $1/1600$ at $N=4096$,
+and as $N$ rose from 1024 to 4096 at $h=1/1600$. Use these resolutions
+as guidance for that fixture and refine both the grid and the time step
+to check a new setup.
 
 The tests compare the linear tangent and stationary covariance with
 independent references. Pulse-speed refinement and the
