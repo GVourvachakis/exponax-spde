@@ -161,3 +161,65 @@ would establish whether this baseline controls the cutoff sensitivity
 and recompute the sizing estimates. The current results do not establish
 that this change will pass N1. No pilot rerun or production sampling
 under the proposal occurred in Stage A.
+
+## 2026-12-13 addendum: Stage B review and fixed observation set
+
+> D51 review (round-104): the registration, C1 and the pilot are reviewed. Stage B production may start once the dated addendum specified in the round-105 prompt is committed and gate S0 passes, using the registered keys 104190301 and 104190302. A failed gate stops the run as a specification error.
+
+The 8Nε/16Nε proposal is withdrawn. Keep the 16Nε SH and 4Nε GL
+baseline at ΔT=1/400 for all four rungs. The review reproduced the
+smallest-ε pilot S₂=0.244231 and found the following changes.
+
+| Control at ε=.025 | Registered observation set | Baseline points, times and modes |
+| --- | ---: | ---: |
+| Double SH grid | +1.30% | −0.06% |
+| Half time step | +1.37% | −0.02% |
+| Double GL grid | +10.00% | −0.02% |
+
+The full GL refinement raised pilot R₂ by 8.03%. A Gaussian extra-band
+calculation predicted 7.6%. The original controls changed the
+observation set by including denser grids or independent extra modes.
+The comparison on the original observation set isolates discretisation
+for those observables.
+
+For amended N1, evaluate E at the baseline SH grid points and at only
+the 401 baseline times, including t=0. Form π_εA from only the
+modes −2Nε ≤ K < 2Nε, retaining the original complex Nyquist
+coordinate convention. Compare the three refinements on shared paths.
+The gate is |ΔS₂|/S₂ ≤5% for each refinement. Report the two-sided
+99% paired percentile bootstrap interval with 20,000 resamples.
+
+Record the original full-observation changes separately as diagnostics.
+At every ε also record the S₂ and R₂ changes on doubling the GL grid
+with independent extra modes. Share all original modes by cropping
+from that finest GL draw. For the Gaussian prediction, let v_K be the
+terminal Fourier-series power of the unit complex-rate linear GL mode,
+I_T₀(2(ν−K²))/(4π). The independent extra-band contribution to the
+point variance of 2 Re(Ae^(ix)) is 2 Σ v_K over the added modes. Predict
+the relative R₂ change by sqrt(1 + 2 Σ v_K/R₂²) − 1. This is a
+descriptive tail estimate for the spatial mean-square statistic and is
+expected to be roughly constant across ε.
+
+Use 1,024 paths per ε, streamed in batches of 32. Report the separately
+registered pilot RSE sizing result as well as observed production RSE.
+Use JAX seed 104190301 and NumPy seed 104190302. Fold JAX keys in by
+ε index, path and slow-interval index as registered. For N1 and its
+diagnostics, continue the NumPy sequence after the M bootstrap, using
+the same resampled path indices for the baseline and all paired
+refinements. M1 and M2 retain their registered one-sided bounds, family
+and decision rules.
+
+S0 is deterministic and precedes production. Turn off both cubics and
+advance a Fourier state with unit coefficients and zero supplied kicks.
+For all four ε and ν=±1 compare every returned SH rFFT mode m against
+exp(ΔT(ν−(K+εK²/4)²)), K=m−Nε, and each GL rFFT channel against
+exp(ΔT(ν−K²)). The negative GL modes share the even symbol with
+their stored positive counterparts. For each model and each ν use
+1e-12 relative tolerance in the maximum norm, scaled by the maximum
+reference magnitude. Include DC, Nyquist and all modes with
+underflowing propagators. Report each model's maximum absolute and
+relative errors.
+
+Re-run C1 with its registered keys on the final executable tree and
+compare all emitted numbers to Stage A. Attribute the C1 evidence to
+that re-run. Attribute S0 and the production rows to their own runs.
