@@ -241,6 +241,57 @@ uses coupled Fourier blocks.
 
 ::: exponax_spde.StochasticRealGinzburgLandau
 
+#### One-dimensional coupled amplitude study
+
+**New in 0.6.1 (unreleased).** The registered ladder uses the periodic
+Swift–Hohenberg box $[-L/\varepsilon,L/\varepsilon]$ with $L=2\pi$ and
+$L\in\varepsilon\pi\mathbb N$, growth $\varepsilon^2\nu$ with $\nu=1$,
+and real white forcing $\varepsilon^{3/2}\xi_\varepsilon$. The envelope
+starts at $A_0(X)=0.4+0.2e^{iX/2}$ and the initial physical field is
+$U_0(x)=2\varepsilon\operatorname{Re}(A_0(\varepsilon x)e^{ix})$.
+Both steppers use order two and the half-rule cubic mask. The slow horizon
+is $T_0=1$, the slow step is $1/400$, and the physical horizon is
+$T_0/\varepsilon^2$.
+
+The amplitude uses complex white noise at rate $\hat q(1)=1$,
+with $\hat q(1)/2$ in each real channel. For $|K|<N_\varepsilon=2/\varepsilon$,
+the amplitude mode $K$ and Swift–Hohenberg mode $N_\varepsilon+K$ share a
+complex Wiener path. Joint Gaussian step convolutions use the two
+linear rates and their exact cross-covariance. Modes outside this band
+are independent between the models.
+
+On 1,024 paths per row, measure the defect of $U/\varepsilon$ relative
+to the exactly interpolated and modulated amplitude. S₂ is the root
+mean square of the maximum spatial and temporal defect magnitude. R₂
+uses the maximum over time of its spatial mean square and is diagnostic.
+
+| ε | Swift–Hohenberg points | Ginzburg–Landau points | S₂ | R₂ |
+| ---: | ---: | ---: | ---: | ---: |
+| 0.2 | 160 | 40 | 0.615664 | 0.201854 |
+| 0.1 | 320 | 80 | 0.454931 | 0.129363 |
+| 0.05 | 640 | 160 | 0.331948 | 0.084046 |
+| 0.025 | 1280 | 320 | 0.242098 | 0.056330 |
+
+The adjacent S₂ ratios have joint 99% upper bounds 0.745, 0.735 and 0.734.
+The log–log slope over ε = 0.1, 0.05 and 0.025 is 0.455, with
+a one-sided 99% lower bound of 0.451. The diagnostic R₂ slope
+over the same rungs is 0.600.
+
+At ε = 0.025, doubling the physical grid, halving the time step and
+doubling the amplitude grid change S₂ by +0.04%, -0.02% and
+-0.00%, respectively, on the baseline points, times and amplitude band.
+Changing the observation set as well gives +1.07%, +2.70% and
++9.98%. The observation set fixes the measured S₂ constant for the
+registered rate study. Keeping it fixed isolates refinement of the
+discrete dynamics.
+
+The [revised text](https://www.hairer.org/papers/AmplLarge.pdf) uses
+Theorem 1.1, equation (1.5) and Definition 3.4. The August 2004 arXiv v1
+uses Theorem 1.2, equation (1.3) and Definition 3.2. The continuum estimate
+bounds the physical supremum error for suitable joint noise realisations.
+The numerical ladder measures a discrete supremum.
+[Study registration](../../validation/preregistrations/issue-190b.md).
+
 ### Newell–Whitehead–Segel roll amplitude
 
 **New in 0.6.1 (unreleased).** This experimental preset describes rolls
