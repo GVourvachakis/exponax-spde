@@ -166,7 +166,12 @@ def _evidence_key(row):
 
 def _ordered_evidence(csv_path, refreshed_rows):
     """Refresh existing check slots and retain separately collected rows."""
-    remaining = {_evidence_key(row): row for row in refreshed_rows}
+    remaining = {}
+    for row in refreshed_rows:
+        key = _evidence_key(row)
+        if key in remaining:
+            raise ValueError(f"Duplicate refreshed evidence key {key!r}.")
+        remaining[key] = row
     if csv_path.is_file():
         with csv_path.open(encoding="utf-8", newline="") as stream:
             existing = csv.reader(stream)
