@@ -1,12 +1,13 @@
 # Validation summary
 
-[Download all checks and printed evidence (CSV)](validation_evidence.csv).
+[Download evidence (CSV)](validation_evidence.csv).
 
 | Area | PASS | DIAGNOSTIC | INCONCLUSIVE | FAIL |
 | --- | --- | --- | --- | --- |
 | Allen–Cahn notebook | 49 | 2 | 0 | 0 |
-| Frozen tests | 941 | 73 | 0 | 0 |
+| Frozen tests | 949 | 73 | 0 | 0 |
 | Gallery smoke | 0 | 10 | 0 | 0 |
+| Amplitude ladder | 7 | 12 | 0 | 0 |
 
 **PASS** meets the gate. **DIAGNOSTIC** is descriptive. **INCONCLUSIVE** leaves the signal or resolution unresolved. **FAIL** misses the gate.
 
@@ -196,6 +197,18 @@ At equal path count and confidence, coupling narrowed additive Allen–Cahn inte
 
     Executed commit `dcbab0f884721709d740799b2ed2fe90b603e0df` · executed library tree `585f62a4a5aa20d3417eb483c0319cbf731e79d1` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.
 
+    S0 exact propagator run.
+
+    Executed commit `a96fcccfb21f05c4c504cb519731b717b6e8383e` · executed library tree `585f62a4a5aa20d3417eb483c0319cbf731e79d1` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.
+
+    C1 exact coupling re-run.
+
+    Executed commit `7a6ec12f52b3c5be8a09085380d8f9dc55cc79f8` · executed library tree `585f62a4a5aa20d3417eb483c0319cbf731e79d1` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.
+
+    Stage B ladder production run.
+
+    Executed commit `a96fcccfb21f05c4c504cb519731b717b6e8383e` · executed library tree `585f62a4a5aa20d3417eb483c0319cbf731e79d1` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.
+
 ??? example "Frozen tests by module"
 
     | Module | PASS | DIAGNOSTIC | INCONCLUSIVE | FAIL |
@@ -253,5 +266,6 @@ At equal path count and confidence, coupling narrowed additive Allen–Cahn inte
     | test_newell_whitehead_segel | 19 | 0 | 0 | 0 |
     | test_wick | 40 | 4 | 0 | 0 |
     | test_oregonator | 13 | 2 | 0 | 0 |
+    | test_sh_gl_coupling | 8 | 0 | 0 | 0 |
 
 The CSV preserves each pytest node id. An em dash records empty output.
