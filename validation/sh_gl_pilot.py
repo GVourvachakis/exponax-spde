@@ -39,8 +39,10 @@ def first_state(setup):
     return jnp.asarray(sh), jnp.asarray(gl)
 
 
-def path_statistics(epsilon_index, control=None):
-    """Reuse the same finest Gaussian inputs for every paired control."""
+def coupled_statistics(
+    epsilon_index, control, *, seed, paths, batch_size, wide_amplitude
+):
+    """Reuse the finest Gaussian inputs and record both observation sets."""
     epsilon = EPSILONS[epsilon_index]
     base = fixture(epsilon)
     refine = epsilon_index == len(EPSILONS) - 1
@@ -56,25 +58,40 @@ def path_statistics(epsilon_index, control=None):
     kick = setup.kicks(H / (2 if refine else 1))
     max_grid = (
         base.swift_points * (2 if refine else 1),
-        base.amplitude_points * (2 if refine else 1),
+        base.amplitude_points * (2 if refine or wide_amplitude else 1),
     )
-    key = jax.random.fold_in(jax.random.key(104190201), epsilon_index)
-    shifted = setup.carrier + jnp.arange(
-        -setup.amplitude_points // 2, setup.amplitude_points // 2
-    )
-    shifted %= setup.swift_points
+    key = jax.random.fold_in(jax.random.key(seed), epsilon_index)
 
-    def error(state):
-        swift = jnp.fft.irfft(state[0][0], n=setup.swift_points) / epsilon
-        gl_modes = complex_series(state[1], setup.amplitude_points)
+    def shifted_modes(points):
+        k = jnp.arange(-points // 2, points // 2)
+        return (setup.carrier + k) % setup.swift_points
+
+    shifted = shifted_modes(setup.amplitude_points)
+    shifted_base = shifted_modes(base.amplitude_points)
+    crop = (setup.amplitude_points - base.amplitude_points) // 2
+    fixed_band = slice(crop, crop + base.amplitude_points)
+    stride = setup.swift_points // base.swift_points
+
+    def defect(swift, series, indices):
         on_grid = (
-            jnp.zeros(setup.swift_points, dtype=gl_modes.dtype)
-            .at[shifted]
-            .set(gl_modes)
+            jnp.zeros(setup.swift_points, dtype=series.dtype).at[indices].set(series)
         )
         envelope = 2 * setup.swift_points * jnp.fft.ifft(on_grid).real
-        square = (swift - envelope) ** 2
+        return (swift - envelope) ** 2
+
+    def moments(square):
         return jnp.stack((jnp.max(square), jnp.mean(square)))
+
+    def squares(state):
+        swift = jnp.fft.irfft(state[0][0], n=setup.swift_points) / epsilon
+        series = complex_series(state[1], setup.amplitude_points)
+        full = defect(swift, series, shifted)
+        fixed = defect(swift, series[fixed_band], shifted_base) if crop else full
+        return full, fixed[::stride]
+
+    def error(state):
+        full, fixed = squares(state)
+        return jnp.stack((moments(full), moments(fixed)))
 
     def advance(state, kicks):
         return sh.step_with_increment(state[0], kicks[0]), gl.step_with_increment(
@@ -99,7 +116,9 @@ def path_statistics(epsilon_index, control=None):
                 if half_step:
                     midpoint = advance(state, first)
                     state = advance(midpoint, second)
-                    maximum = jnp.maximum(maximum, error(midpoint))
+                    # Only the full observation set includes the midpoint.
+                    mid_full, _ = squares(midpoint)
+                    maximum = maximum.at[0].max(moments(mid_full))
                 else:
                     sh_total = fine_sh.coarsen_increments(
                         jnp.stack((first[0], second[0]))
@@ -118,15 +137,26 @@ def path_statistics(epsilon_index, control=None):
             step, (initial, error_initial), jnp.arange(round(1 / H))
         )
         swift, amplitude = extract_modes(*state, setup, selection=STATISTIC_MODES)
-        return maxima, abs(swift) ** 2, abs(amplitude) ** 2
+        return maxima[:, 0], maxima[:, 1], abs(swift) ** 2, abs(amplitude) ** 2
 
     batch = jax.jit(jax.vmap(simulate))
     result = [
-        batch(jnp.arange(begin, begin + BATCH)) for begin in range(0, PATHS, BATCH)
+        batch(jnp.arange(begin, begin + batch_size))
+        for begin in range(0, paths, batch_size)
     ]
-    return tuple(
-        np.concatenate([np.asarray(item[j]) for item in result]) for j in range(3)
+    return tuple(np.concatenate(items) for items in zip(*result, strict=True))
+
+
+def path_statistics(epsilon_index, control=None):
+    s2, r2, swift, amplitude = coupled_statistics(
+        epsilon_index,
+        control,
+        seed=104190201,
+        paths=PATHS,
+        batch_size=BATCH,
+        wide_amplitude=False,
     )
+    return np.column_stack((s2[:, 0], r2[:, 0])), swift, amplitude
 
 
 def summarize(index, data, controls):
