@@ -382,21 +382,57 @@ circular complex amplitude, use the explicit total complex forcing
 rate: $\sigma^2q_k$ is the sum of the two real-channel rates and
 $c_N=\mathbb E|A|^2$.
 
-The opt-in Allen–Cahn cubic uses $u^3-3c_N\,u$. The real and complex
-amplitude presets use $|A|^2A-2c_N\,A$, with the complete coefficient
-$-g(1+i\beta)$ in the complex preset. The linear correction enters the
-generator used for propagation and noise integration. The cubic
-keeps its existing mask. Allen–Cahn supports untamed additive
-exponential time differencing orders 1–4, and the amplitude presets
-support the same drift orders. These options cover one and two
+In Allen–Cahn the cubic acts on the dealiased field, while the Wick
+correction $+3\lambda c_N$ shifts the linear symbol on every mode.
+For white noise in two dimensions, the full-grid variance $c_N$
+exceeds the masked variance $c_{\mathrm{mask}}$. At a fixed per-axis
+retained fraction $f$, the extra Wick subtraction is
+$c_N-c_{\mathrm{mask}}\approx\sigma^2\ln(1/f)/(4\pi\nu)$ at large $N$.
+This gives a finite additional mass shift
+$+3\lambda(c_N-c_{\mathrm{mask}})$. The full-grid choice remains
+a valid finite renormalisation.
+
+The [exponax 0.2.1 mask](https://github.com/Ceyron/exponax/blob/440082404ccc1d8906c6ea66382edf2f202e66bd/exponax/_spectral.py#L331-L338)
+cuts each axis separately. With a configured fraction $f$ the
+[inclusive cutoff](https://github.com/Ceyron/exponax/blob/440082404ccc1d8906c6ea66382edf2f202e66bd/exponax/nonlin_fun/_base.py#L62-L71)
+is $K=\lfloor f\lfloor N/2\rfloor-1\rfloor$. For $K\ge 1$ below the
+original Nyquist frequency, a grid with $2K+1$ points per axis counts
+both signs of the outer mode. An even replacement grid counts its
+Nyquist mode once. Keep the physical box and the forcing parameters
+fixed. For the white reference above with $N=32$ and the half-rule mask,
+$K=7$ and the exact masked variance is
+
+```python
+c_mask = spde.experimental.lattice_counterterm(
+    diffusivity=0.5,
+    mass=1.0,
+    num_spatial_dims=2,
+    domain_extent=2 * pi,
+    num_points=15,
+    sigma=0.3,
+    noise_spectrum=noise,
+    mean_noise=False,
+).variance
+```
+
+The real and complex amplitude presets use $|A|^2A-2c_N\,A$, with
+coefficient $-g(1+i\beta)$ in the complex preset. The linear correction
+enters propagation and noise integration. Allen–Cahn supports untamed
+additive exponential time differencing orders 1–4, and the amplitude
+presets support the same drift orders. These options cover one and two
 dimensions. Wick ordering alone is insufficient in three dimensions.
 The degenerate roll symbol has no established Wick renormalisation.
 
 The [verification tests](../../tests/test_stochastic/test_wick.py)
 compare the finite sum, stationary Gaussian laws and shifted
 one-step update against independent references. The nonlinear
-diagnostic measures $\mathbb E[u^2]-c_N$ with each drift. It establishes
-no continuum convergence. [Hairer, Ryser and Weber (2012)](https://doi.org/10.1214/EJP.v17-1731)
+diagnostic measures $\mathbb E[u^2]-c_N$ with each drift. A fit across
+$N=16,32,64$, weighted by inverse squared standard errors, gives
+$-0.00191\pm0.00032$ per doubling for the plain drift and
+$+0.00114\pm0.00033$ for Wick. The uncertainties are one standard
+error. Both drifts vary with resolution in this descriptive comparison
+at one time step. No continuum convergence is established.
+[Hairer, Ryser and Weber (2012)](https://doi.org/10.1214/EJP.v17-1731)
 proved triviality for the unrenormalised two-dimensional equation in
 the limit of removed spatial regularisation at fixed noise intensity.
 [Da Prato and Debussche (2003)](https://doi.org/10.1214/aop/1068646370) ·

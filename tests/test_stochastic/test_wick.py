@@ -2,6 +2,7 @@
 
 import math
 from dataclasses import FrozenInstanceError
+from functools import cache
 
 import jax
 import jax.numpy as jnp
@@ -430,10 +431,9 @@ def test_lattice_growth_diagnostic():
             )
 
 
-@pytest.mark.parametrize("n", [16, 32, pytest.param(64, marks=pytest.mark.slow)])
-@requires_x64
-def test_nonlinear_wick_comparison_diagnostic(n):
-    """Paired finite-grid mean-square comparison without a continuum verdict."""
+@cache
+def _wick_endpoint_statistics(n):
+    """Share the registered per-grid sample across adjacent comparisons."""
     result = spde.experimental.lattice_counterterm(
         num_spatial_dims=2,
         domain_extent=LENGTH,
@@ -478,13 +478,32 @@ def test_nonlinear_wick_comparison_diagnostic(n):
     )
     means = values.mean(axis=0)
     se = values.std(axis=0, ddof=1) / math.sqrt(len(values))
+    return result.variance, means, se
+
+
+@pytest.mark.parametrize("n", [16, 32, pytest.param(64, marks=pytest.mark.slow)])
+@requires_x64
+def test_nonlinear_wick_comparison_diagnostic(n):
+    """Pair treatments within each grid and compare independent grid means."""
+    variance, means, se = _wick_endpoint_statistics(n)
     print(
-        f"N={n}: c_N {result.variance:.9g}, plain {means[0]:.9g} (SE {se[0]:.6g}), "
+        f"N={n}: c_N {variance:.9g}, plain {means[0]:.9g} (SE {se[0]:.6g}), "
         f"Wick {means[1]:.9g} (SE {se[1]:.6g}), "
         f"paired difference {means[2]:+.9g} (SE {se[2]:.6g})"
     )
+    square = means[:2] - variance
     print(
-        f"N={n}: renormalised square plain {means[0] - result.variance:+.9g} "
-        f"(SE {se[0]:.6g}), Wick {means[1] - result.variance:+.9g} "
-        f"(SE {se[1]:.6g})"
+        f"N={n}: renormalised square plain {square[0]:+.9g} "
+        f"(SE {se[0]:.6g}), Wick {square[1]:+.9g} (SE {se[1]:.6g})"
     )
+    if n > 16:
+        previous_n = n // 2
+        previous_variance, previous_means, previous_se = _wick_endpoint_statistics(
+            previous_n
+        )
+        change = square - (previous_means[:2] - previous_variance)
+        change_se = np.hypot(se[:2], previous_se[:2])
+        print(
+            f"N={previous_n}→{n}: renormalised square change plain {change[0]:+.9g} "
+            f"(SE {change_se[0]:.6g}), Wick {change[1]:+.9g} (SE {change_se[1]:.6g})"
+        )
