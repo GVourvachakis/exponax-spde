@@ -142,3 +142,22 @@ points, ΔT=1/800, or 8Nε GL points with independent new modes as above.
 Require the absolute paired S₂ change to be at most 5% of the baseline
 for each control. Report the paired-bootstrap uncertainty without a
 second acceptance bound.
+
+## 2026-12-13 addendum: proposal after the Stage A pilot
+
+S₂ decreased across the four registered ε values. At ε=.025, doubling
+the Swift–Hohenberg grid changed S₂ by +1.30%, halving ΔT by +1.37%,
+and doubling the Ginzburg–Landau grid by +10.00%. The latter exceeded
+the registered 5% early-warning threshold. Its descriptive paired 99%
+interval was [+7.86%, +12.29%]. This is a pilot warning and no production
+verdict was evaluated.
+
+Proposed for review: use 8Nε Ginzburg–Landau points at all four rungs
+and compare to 16Nε at the smallest ε in N1. Preserve the forcing law,
+coupling band, joint convolution, 5% threshold and the Swift–Hohenberg
+and time controls. Newly resolved Ginzburg–Landau modes remain
+independent beyond the coupling band. A reviewed, separately keyed pilot
+would establish whether this baseline controls the cutoff sensitivity
+and recompute the sizing estimates. The current results do not establish
+that this change will pass N1. No pilot rerun or production sampling
+under the proposal occurred in Stage A.
