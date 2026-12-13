@@ -18,6 +18,7 @@ from ._navier_stokes import (
     StochasticKolmogorovFlowVorticity,
     StochasticNavierStokesVorticity,
 )
+from ._oregonator import StochasticOregonator
 from ._reaction_diffusion import StochasticReactionDiffusion
 from ._reaction_diffusion_system import (
     StochasticBrusselator,
@@ -43,6 +44,7 @@ __all__ = [
     "StochasticKuramotoSivashinskyConservative",
     "StochasticNavierStokesVorticity",
     "StochasticNewellWhiteheadSegel",
+    "StochasticOregonator",
     "StochasticReactionDiffusion",
     "StochasticReactionDiffusionSystem",
     "StochasticRealGinzburgLandau",

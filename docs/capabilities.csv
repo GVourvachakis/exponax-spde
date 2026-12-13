@@ -389,6 +389,32 @@ StochasticNewellWhiteheadSegel,Domain,Periodic,True
 StochasticNewellWhiteheadSegel,Domain,Reflected,False
 StochasticNewellWhiteheadSegel,Domain,Bounded Neumann,False
 StochasticNewellWhiteheadSegel,Domain,Bounded Dirichlet,False
+StochasticOregonator,Feature,Order 1,True
+StochasticOregonator,Feature,Order 2,True
+StochasticOregonator,Feature,Order 3,True
+StochasticOregonator,Feature,Order 4,True
+StochasticOregonator,Feature,Taming,False
+StochasticOregonator,Feature,Lie,False
+StochasticOregonator,Feature,Strang,False
+StochasticOregonator,Feature,Complex symbol,False
+StochasticOregonator,Feature,ETDRK Taylor,False
+StochasticOregonator,Feature,Wick drift,False
+StochasticOregonator,Feature,Additive,True
+StochasticOregonator,Feature,Multiplicative EM,False
+StochasticOregonator,Feature,Milstein,False
+StochasticOregonator,Feature,Multiplicative Wagner–Platen,False
+StochasticOregonator,Feature,ERKM 1.5,False
+StochasticOregonator,Feature,Matérn,True
+StochasticOregonator,Feature,Band,True
+StochasticOregonator,Feature,Conservative,True
+StochasticOregonator,Feature,Modes,True
+StochasticOregonator,Feature,Mean switch,True
+StochasticOregonator,Feature,Even,False
+StochasticOregonator,Feature,Odd,False
+StochasticOregonator,Domain,Periodic,True
+StochasticOregonator,Domain,Reflected,False
+StochasticOregonator,Domain,Bounded Neumann,False
+StochasticOregonator,Domain,Bounded Dirichlet,False
 StochasticCahnHilliard,Feature,Order 1,True
 StochasticCahnHilliard,Feature,Order 2,True
 StochasticCahnHilliard,Feature,Order 3,True

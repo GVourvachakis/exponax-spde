@@ -2072,3 +2072,79 @@ Frozen tests,test_nonlinear_wick_comparison_diagnostic[64],DIAGNOSTIC,"N=64: c_N
 N=64: renormalised square plain +0.104135267 (SE 0.000490101), Wick +0.118248122 (SE 0.000508005)
 N=32→64: renormalised square change plain -0.00150121285 (SE 0.00071003), Wick +0.0015808534 (SE 0.000732358)
 Executed commit `4f6b61f3f63f36e2e9bc37915e23a7c688fd241b` · executed library tree `4c83453fd27abec52000a67aee751e5d489d15fb` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_wick.py::test_nonlinear_wick_comparison_diagnostic[64]
+Frozen tests,test_oregonator_equilibrium_and_jacobian[0.0],PASS,"O1 phi=0: s=0.00398805963056, equilibrium error=1.52243e-15, fixed step error=0, Jacobian error=2.22934e-16
+Executed commit `dcbab0f884721709d740799b2ed2fe90b603e0df` · executed library tree `585f62a4a5aa20d3417eb483c0319cbf731e79d1` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_oregonator.py::test_oregonator_equilibrium_and_jacobian[0.0]
+Frozen tests,test_oregonator_equilibrium_and_jacobian[0.002],PASS,"O1 phi=0.002: s=0.00355303412191, equilibrium error=2.44119e-16, fixed step error=0, Jacobian error=5.29296e-16
+Executed commit `dcbab0f884721709d740799b2ed2fe90b603e0df` · executed library tree `585f62a4a5aa20d3417eb483c0319cbf731e79d1` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_oregonator.py::test_oregonator_equilibrium_and_jacobian[0.002]
+Frozen tests,test_oregonator_hopf[bracket0-1],PASS,"O2 f_H=0.557429108689, omega=2.12713190378, trace=-6.66134e-16, det=4.52469014, first Lyapunov coefficient=+8.5426471, planar sign=+1
+Executed commit `dcbab0f884721709d740799b2ed2fe90b603e0df` · executed library tree `585f62a4a5aa20d3417eb483c0319cbf731e79d1` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_oregonator.py::test_oregonator_hopf[bracket0-1]
+Frozen tests,test_oregonator_hopf[bracket1--1],PASS,"O2 f_H=2.22399582268, omega=2.99125889802, trace=3.10862e-15, det=8.94762979, first Lyapunov coefficient=-57056.8965, planar sign=-1
+Executed commit `dcbab0f884721709d740799b2ed2fe90b603e0df` · executed library tree `585f62a4a5aa20d3417eb483c0319cbf731e79d1` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_oregonator.py::test_oregonator_hopf[bracket1--1]
+Frozen tests,test_oregonator_modal_tangent[0.0],PASS,"O3 phi=0 k=0: tangent=1.44484e-15, eigenvalue=4.03166e-16
+O3 phi=0 k=1: tangent=1.46718e-15, eigenvalue=4.5079e-16
+O3 phi=0 k=3: tangent=8.29571e-16, eigenvalue=5.8861e-16
+O3 phi=0 k=5: tangent=6.63652e-16, eigenvalue=3.14993e-16
+Executed commit `dcbab0f884721709d740799b2ed2fe90b603e0df` · executed library tree `585f62a4a5aa20d3417eb483c0319cbf731e79d1` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_oregonator.py::test_oregonator_modal_tangent[0.0]
+Frozen tests,test_oregonator_modal_tangent[0.002],PASS,"O3 phi=0.002 k=0: tangent=2.39873e-16, eigenvalue=3.21612e-16
+O3 phi=0.002 k=1: tangent=4.87196e-16, eigenvalue=5.42709e-16
+O3 phi=0.002 k=3: tangent=2.756e-16, eigenvalue=7.1183e-17
+O3 phi=0.002 k=5: tangent=1.7651e-16, eigenvalue=0
+Executed commit `dcbab0f884721709d740799b2ed2fe90b603e0df` · executed library tree `585f62a4a5aa20d3417eb483c0319cbf731e79d1` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_oregonator.py::test_oregonator_modal_tangent[0.002]
+Frozen tests,test_oregonator_replay_and_coarsening,PASS,"O5 replay=0, coarsening=1.13483e-16, oracle=1.55647e-16
+Executed commit `dcbab0f884721709d740799b2ed2fe90b603e0df` · executed library tree `585f62a4a5aa20d3417eb483c0319cbf731e79d1` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_oregonator.py::test_oregonator_replay_and_coarsening
+Frozen tests,test_oregonator_pole,PASS,"O6 equilibrium finite, pole inputs and kicked crossing flagged as NaN
+Executed commit `dcbab0f884721709d740799b2ed2fe90b603e0df` · executed library tree `585f62a4a5aa20d3417eb483c0319cbf731e79d1` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_oregonator.py::test_oregonator_pole
+Frozen tests,test_oregonator_dimensions[1],PASS,"O7 d=1 float64: finite physical step
+Executed commit `dcbab0f884721709d740799b2ed2fe90b603e0df` · executed library tree `585f62a4a5aa20d3417eb483c0319cbf731e79d1` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_oregonator.py::test_oregonator_dimensions[1]
+Frozen tests,test_oregonator_dimensions[2],PASS,"O7 d=2 float64: finite physical step
+Executed commit `dcbab0f884721709d740799b2ed2fe90b603e0df` · executed library tree `585f62a4a5aa20d3417eb483c0319cbf731e79d1` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_oregonator.py::test_oregonator_dimensions[2]
+Frozen tests,test_oregonator_dimensions[3],PASS,"O7 d=3 float64: finite physical step
+Executed commit `dcbab0f884721709d740799b2ed2fe90b603e0df` · executed library tree `585f62a4a5aa20d3417eb483c0319cbf731e79d1` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_oregonator.py::test_oregonator_dimensions[3]
+Frozen tests,test_oregonator_noise_scope,PASS,"O7 rough-noise warnings for diffusing and nondiffusing channels; d=4 rejected
+Executed commit `dcbab0f884721709d740799b2ed2fe90b603e0df` · executed library tree `585f62a4a5aa20d3417eb483c0319cbf731e79d1` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_oregonator.py::test_oregonator_noise_scope
+Frozen tests,test_oregonator_stationary_covariance,PASS,"O4 pilot CV95=[8.498964184915062, 8.498156594688362], precision sizes=[115572.0, 115550.0], power sizes=[18910.0, 18907.0]
+O4 linear sigma=2e-05, estimate=[0.6569782380521856, -0.2412792252541788, 0.20369790461639548], target=[0.6609841890834177, -0.2435467790723901, 0.205162576742088], SE=[0.0025635649376684624, 0.001209683274270113, 0.0007960539922410601], z=[-1.5515098257002382, 1.8594291166594008, -1.827604576484942], max RSE=0.497%, limit=3.34148
+O4 nonlinear sigma=2e-05, estimate=[0.6569906600775883, -0.24127951737529707, 0.20369774503460036], target=[0.6609841890834177, -0.2435467790723901, 0.205162576742088], SE=[0.002563676866753427, 0.001209694031321503, 0.0007960531117846919], z=[-1.5466987597842545, 1.8591895728353316, -1.827803701199582], max RSE=0.497%, limit=3.34148
+O4 linear sigma=4e-05, estimate=[0.6569782380521856, -0.2412792252541788, 0.20369790461639548], target=[0.6609841890834177, -0.2435467790723901, 0.205162576742088], SE=[0.0025635649376684624, 0.001209683274270113, 0.0007960539922410601], z=[-1.5515098257002382, 1.8594291166594008, -1.827604576484942], max RSE=0.497%, limit=3.34148
+O4 nonlinear sigma=4e-05, estimate=[0.6570279373142608, -0.24128039261583173, 0.20369726726495446], target=[0.6609841890834177, -0.2435467790723901, 0.205162576742088], SE=[0.002564012808997427, 0.0012097263067005046, 0.0007960504745843714], z=[-1.5322612395746058, 1.8584718620929646, -1.8283998578246983], max RSE=0.497%, limit=3.34148
+O4 covariance bias=+1.24220254e-05,+4.96992621e-05, SE=[2.326461492601731e-07, 9.307375858815323e-07], max RSE=1.873%, ratio=4.00089844, SE=1.79472e-05, 99% CI=[4.000852212984463, 4.000944670996502]
+Executed commit `dcbab0f884721709d740799b2ed2fe90b603e0df` · executed library tree `585f62a4a5aa20d3417eb483c0319cbf731e79d1` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_oregonator.py::test_oregonator_stationary_covariance
+Frozen tests,test_oregonator_pulse_speed_diagnostic,DIAGNOSTIC,"Pulse T=8 N=512, h=0.01: speed=None, t18=None, t24=None
+Pulse T=8 N=512, h=0.005: speed=None, t18=None, t24=None
+Pulse T=8 N=512, h=0.0025: speed=None, t18=None, t24=None
+Pulse T=8 N=128, h=0.0025: speed=None, t18=None, t24=None
+Pulse T=8 N=256, h=0.0025: speed=None, t18=None, t24=None
+Pulse T=8 time refinement changes=[None, None]
+Pulse T=8 space refinement changes=[None, None]
+Pulse T=10 N=4096, h=0.0025: speed=None, t18=None, t24=None
+Pulse T=10 N=4096, h=0.00125: speed=5.9552533915741614, t18=0.8355621291123367, t24=1.8430759333929654
+Pulse T=10 N=4096, h=0.000625: speed=5.955660501672247, t18=0.8355076804544919, t24=1.842952614280942
+Pulse T=10 N=1024, h=0.000625: speed=5.955667218183889, t18=0.8355084705818798, t24=1.8429522682609634
+Pulse T=10 N=2048, h=0.000625: speed=5.955660575745933, t18=0.8355076991450087, t24=1.842952620441336
+Pulse T=10 time refinement changes=[None, np.float64(0.00040711009808536147)]
+Pulse T=10 space refinement changes=[np.float64(-6.642437956116964e-06), np.float64(-7.40736858517721e-08)]
+Executed commit `dcbab0f884721709d740799b2ed2fe90b603e0df` · executed library tree `585f62a4a5aa20d3417eb483c0319cbf731e79d1` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_oregonator.py::test_oregonator_pulse_speed_diagnostic
+Frozen tests,test_oregonator_hopf_reduction_diagnostic,DIAGNOSTIC,"Hopf e=[(0.9532345078924445+0j), (0.09582528979674333-0.2866382507594189j)], adjoint=[(0.5245298988445939+0.17535422934891745j), -1.7443589565429622j], normalisation=(1+0j), omega=2.9912589
+Hopf diffusion=(0.6250000000000001-0.12536527689020563j), cubic=(-170671.9493368772-210507.92200655205j), Gamma=3.3486688898
+Canard scan f_H−f=0.0005: peak-to-peak u=0.000392333727, mu=0.00148411326
+Canard scan f_H−f=0.001: peak-to-peak u=0.000511987761, mu=0.0029683248
+Canard scan f_H−f=0.002: peak-to-peak u=0.000714929391, mu=0.00593704292
+Canard scan f_H−f=0.004: peak-to-peak u=0.00101567728, mu=0.011875661
+Canard scan f_H−f=0.008: peak-to-peak u=0.00145118355, mu=0.0237576373
+Canard scan f_H−f=0.016: peak-to-peak u=0.00209711359, mu=0.0475406557
+Canard scan f_H−f=0.032: peak-to-peak u=0.00311320833, mu=0.0951837999
+Canard scan f_H−f=0.064: peak-to-peak u=0.00501551394, mu=0.190785413
+Canard scan f_H−f=0.128: peak-to-peak u=0.0318831405, mu=0.38330728
+Canard scan f_H−f=0.192: peak-to-peak u=0.397226167, mu=0.577702739
+Canard scan f_H−f=0.256: peak-to-peak u=0.430035753, mu=0.774119615
+Canard scan f_H−f=0.384: peak-to-peak u=0.477757597, mu=1.1736567
+Canard growth bracket f_H−f in [0.064, 0.192] at epsilon=0.1
+Small-cycle f_H−f=0.0005: formal sigma/sigma_tilde=(0.007561366431254392, 0.03852419063461382, 0.1962758024683986)
+Small-cycle f_H−f=0.001: formal sigma/sigma_tilde=(0.012716967619148688, 0.05448233475409248, 0.23341451273237593)
+Small-cycle f_H−f=0.002: formal sigma/sigma_tilde=(0.0213883676864643, 0.07705220905676079, 0.27758279675938274)
+Small-cycle f_H−f=0.004: formal sigma/sigma_tilde=(0.035974382098820076, 0.10897550630490872, 0.33011438366861373)
+Small-cycle f_H−f=0.008: formal sigma/sigma_tilde=(0.06051352284095337, 0.1541351268956101, 0.39260046726361664)
+Small-cycle f_H−f=0.016: formal sigma/sigma_tilde=(0.10181197813806628, 0.21803819780950565, 0.46694560476516495)
+Small-cycle f_H−f=0.032: formal sigma/sigma_tilde=(0.1713650606287962, 0.30851871888431187, 0.555444613696372)
+Small-cycle f_H−f=0.064: formal sigma/sigma_tilde=(0.28867480061132933, 0.4367898954709848, 0.6609008212061661)
+Executed commit `dcbab0f884721709d740799b2ed2fe90b603e0df` · executed library tree `585f62a4a5aa20d3417eb483c0319cbf731e79d1` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.",tests/test_stochastic/test_oregonator.py::test_oregonator_hopf_reduction_diagnostic

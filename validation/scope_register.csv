@@ -68,6 +68,9 @@ nws-dimension,StochasticNewellWhiteheadSegel,Dimensions other than two,structura
 nws-cubic,StochasticNewellWhiteheadSegel,Negative cubic saturation coefficient,reaction-specific,The amplitude preset uses cubic saturation or its linear limit.,#187
 nws-order,StochasticNewellWhiteheadSegel,Exponential Runge–Kutta order outside 1–4,not yet validated,The block path covers periodic dimensions one through three and ETDRK orders one through four.,#187
 nws-rough-noise,StochasticNewellWhiteheadSegel,Rough additive noise (warning),mathematical,Weakly damped roll modes require spectral decay faster than power 1/2.,#187
+oregonator-dimension,StochasticOregonator,Dimensions outside one through three,not yet validated,The block path covers periodic dimensions one through three and ETDRK orders one through four.,#190
+oregonator-order,StochasticOregonator,Exponential Runge–Kutta order outside 1–4,not yet validated,The block path covers periodic dimensions one through three and ETDRK orders one through four.,#190
+oregonator-rough-noise,StochasticOregonator,Rough additive noise (warning),mathematical,No renormalisation theory is established for this rational reaction.,#190
 ac-wick-dimension,StochasticAllenCahn,Wick drift in three dimensions,mathematical,In three dimensions Wick ordering alone is insufficient.,#188
 rgl-wick-dimension,StochasticRealGinzburgLandau,Wick drift in three dimensions,mathematical,In three dimensions Wick ordering alone is insufficient.,#188
 cgl-wick-dimension,StochasticComplexGinzburgLandau,Wick drift in three dimensions,mathematical,In three dimensions Wick ordering alone is insufficient.,#188

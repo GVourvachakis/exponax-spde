@@ -439,3 +439,56 @@ the limit of removed spatial regularisation at fixed noise intensity.
 [Hoshino, Inahama and Naganuma (2017)](https://doi.org/10.1214/17-EJP125) ·
 [Hairer (2014)](https://doi.org/10.1007/s00222-014-0505-4) ·
 [Catellier and Chouk (2018)](https://doi.org/10.1214/17-AOP1235).
+
+### Oregonator
+
+**New in 0.6.1 (unreleased).** The experimental periodic preset integrates
+the two-variable Tyson–Fife model in one to three dimensions.
+
+$$
+\begin{aligned}
+\partial_t u &= D_u\Delta u +
+  \epsilon^{-1}\bigl[u-u^2-(fv+\phi)(u-q)/(u+q)\bigr], \\
+\partial_t v &= D_v\Delta v + u-v.
+\end{aligned}
+$$
+
+The excitable defaults are `epsilon=0.05`, `f=2.5`, `q=0.002`,
+`diffusivity=(1, 1)` and `phi=0`. The time and diffusion units follow
+the two-variable wave model. Constant non-negative `phi` enables
+photosensitivity. Stochastic light is planned for v0.7.0.
+[Tyson and Fife (1980)](https://doi.org/10.1063/1.440418) ·
+[Keener and Tyson (1986)](https://doi.org/10.1016/0167-2789(86)90007-2) ·
+[Krug, Pohlmann and Kuhnert (1990)](https://doi.org/10.1021/j100375a021) ·
+[Kiss et al. (2003)](https://doi.org/10.1039/B308315B).
+
+At the positive homogeneous equilibrium $(s,s)$, the per-mode block is
+the reaction Jacobian minus the diagonal diffusion. The exponential
+Runge–Kutta stages integrate the remaining nonlinear reaction. If the
+illuminated system has several positive equilibria, the largest centres
+the step. The state and supplied increments retain the package's usual
+physical and raw Fourier conventions.
+
+The noise is additive with independent channel amplitudes and a shared
+spatial spectrum. The per-mode forcing matrix is the spectral power
+times $\operatorname{diag}(\sigma_u^2,\sigma_v^2)$. The exact linear
+convolution supports replay and weighted coarsening. In two and three
+dimensions, the regularity screen warns if an active channel lacks
+positive linear regularity. The Matérn exponent must exceed $d/2-1$
+with diffusion and $d/2$ without diffusion. No renormalisation theory
+is established for the rational reaction. An input, reaction stage or
+output with $u\le -q$ produces NaN. Additive forcing can leave the
+positive concentration region. The preset applies no clipping or
+taming.
+
+The tests compare the linear tangent and stationary covariance with
+independent references. Pulse-speed refinement and the
+[Oregonator Hopf reduction](../reductions.md#oregonator-hopf) are
+diagnostics. The latter uses a projected cubic with centre-manifold
+corrections and confines formal Hopf scaling to the small-cycle side
+of the measured amplitude-growth bracket.
+[Kuramoto (1984)](https://doi.org/10.1007/978-3-642-69689-3) ·
+[Ipsen, Kramer and Sørensen (2000)](https://doi.org/10.1016/S0370-1573(00)00062-4) ·
+[Krupa and Szmolyan (2001)](https://doi.org/10.1006/jdeq.2000.3929).
+
+::: exponax_spde.StochasticOregonator

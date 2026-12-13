@@ -29,6 +29,7 @@
 | StochasticRealGinzburgLandau | ETDRK 1–4 (experimental), Wick drift (1-D and 2-D) | — | Switchable mean, independent or correlated channels |
 | StochasticComplexGinzburgLandau | ETDRK 1–4 (experimental), Wick drift (1-D and 2-D) | — | Switchable mean, circular forcing |
 | StochasticNewellWhiteheadSegel | ETDRK 1–4 (experimental), complex symbol | — | Switchable mean, circular forcing |
+| StochasticOregonator | ETDRK 1–4 (experimental) | — | Switchable mean, independent channels |
 | StochasticCahnHilliard | ETDRK 1–4, experimental ETDRK Taylor 2–4 | Reflected (even/odd), Bounded Neumann, Bounded Dirichlet | DC unforced |
 | StochasticSwiftHohenberg | ETDRK 1–4, experimental ETDRK Taylor 2–4 | Reflected (even/odd), Bounded Neumann, Bounded Dirichlet | Switchable mean |
 | StochasticNavierStokesVorticity | ETDRK 1–4, experimental ETDRK Taylor 2–4 | — | DC unforced |
@@ -36,7 +37,7 @@
 
 **New in 0.6.0:** reaction system, Gray–Scott, Fisher–KPP, Brusselator, scalar Lie and multiplicative Euler–Maruyama and Milstein.
 
-**New in 0.6.1 (unreleased):** real and complex Ginzburg–Landau, and two-dimensional Newell–Whitehead–Segel.
+**New in 0.6.1 (unreleased):** real and complex Ginzburg–Landau, two-dimensional Newell–Whitehead–Segel, and Oregonator.
 
 ## Supported combinations and why {#supported-combinations-and-why}
 
@@ -115,6 +116,9 @@
     | StochasticNewellWhiteheadSegel | Negative cubic saturation coefficient | reaction-specific | The amplitude preset uses cubic saturation or its linear limit. | [#187](https://github.com/GVourvachakis/exponax-spde/issues/187) |
     | StochasticNewellWhiteheadSegel | Exponential Runge–Kutta order outside 1–4 | not yet validated | The block path covers periodic dimensions one through three and ETDRK orders one through four. | [#187](https://github.com/GVourvachakis/exponax-spde/issues/187) |
     | StochasticNewellWhiteheadSegel | Rough additive noise (warning) | mathematical | Weakly damped roll modes require spectral decay faster than power 1/2. | [#187](https://github.com/GVourvachakis/exponax-spde/issues/187) |
+    | StochasticOregonator | Dimensions outside one through three | not yet validated | The block path covers periodic dimensions one through three and ETDRK orders one through four. | [#190](https://github.com/GVourvachakis/exponax-spde/issues/190) |
+    | StochasticOregonator | Exponential Runge–Kutta order outside 1–4 | not yet validated | The block path covers periodic dimensions one through three and ETDRK orders one through four. | [#190](https://github.com/GVourvachakis/exponax-spde/issues/190) |
+    | StochasticOregonator | Rough additive noise (warning) | mathematical | No renormalisation theory is established for this rational reaction. | [#190](https://github.com/GVourvachakis/exponax-spde/issues/190) |
     | StochasticAllenCahn | Wick drift in three dimensions | mathematical | In three dimensions Wick ordering alone is insufficient. | [#188](https://github.com/GVourvachakis/exponax-spde/issues/188) |
     | StochasticRealGinzburgLandau | Wick drift in three dimensions | mathematical | In three dimensions Wick ordering alone is insufficient. | [#188](https://github.com/GVourvachakis/exponax-spde/issues/188) |
     | StochasticComplexGinzburgLandau | Wick drift in three dimensions | mathematical | In three dimensions Wick ordering alone is insufficient. | [#188](https://github.com/GVourvachakis/exponax-spde/issues/188) |

@@ -66,6 +66,8 @@ def test_stepper_feature(cls, d, feature):
         initial = jnp.broadcast_to(
             0.1 * jnp.sin(points), (model.num_channels,) + (n,) * d
         )
+    if cls is spde.StochasticOregonator:
+        initial = model.equilibrium[0] + 0.002 * initial
     result = jax.jit(lambda u, k: model(u, key=k))(initial, jax.random.key(313000))
     assert result.shape == initial.shape and np.isfinite(np.asarray(result)).all()
     if feature == "Complex symbol" and cls is spde.StochasticNewellWhiteheadSegel:

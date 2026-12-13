@@ -21,6 +21,7 @@ ROOT_API = [
     "StochasticKuramotoSivashinskyConservative",
     "StochasticNavierStokesVorticity",
     "StochasticNewellWhiteheadSegel",
+    "StochasticOregonator",
     "StochasticReactionDiffusion",
     "StochasticReactionDiffusionSystem",
     "StochasticRealGinzburgLandau",
@@ -68,6 +69,7 @@ ROOT_API = [
                 "StochasticKuramotoSivashinskyConservative",
                 "StochasticNavierStokesVorticity",
                 "StochasticNewellWhiteheadSegel",
+                "StochasticOregonator",
                 "StochasticReactionDiffusion",
                 "StochasticReactionDiffusionSystem",
                 "StochasticRealGinzburgLandau",
@@ -234,6 +236,33 @@ def test_newell_whitehead_segel_signature():
         noise_alpha=1.0,
         noise_spectrum=None,
         wick_variance=None,
+    )
+    assert tuple(params) == (
+        "num_spatial_dims",
+        "domain_extent",
+        "num_points",
+        "dt",
+        *expected,
+    )
+    for name, default in expected.items():
+        assert params[name].kind is Parameter.KEYWORD_ONLY
+        assert params[name].default == default
+
+
+def test_oregonator_signature():
+    params = signature(spde.StochasticOregonator).parameters
+    expected = dict(
+        epsilon=0.05,
+        f=2.5,
+        q=0.002,
+        phi=0.0,
+        diffusivity=(1.0, 1.0),
+        order=2,
+        dealiasing_fraction=0.5,
+        sigma=(1e-4, 1e-4),
+        mean_noise=False,
+        noise_alpha=2.0,
+        noise_spectrum=None,
     )
     assert tuple(params) == (
         "num_spatial_dims",

@@ -67,8 +67,11 @@ TEST_FILES = (
     "test_complex_ginzburg_landau.py",
     "test_newell_whitehead_segel.py",
     "test_wick.py",
+    "test_oregonator.py",
 )
 DIAGNOSTICS = {
+    "test_oregonator_hopf_reduction_diagnostic",
+    "test_oregonator_pulse_speed_diagnostic",
     "test_lattice_growth_diagnostic",
     "test_nonlinear_wick_comparison_diagnostic",
     "test_cgl_finite_box_diagnostic",

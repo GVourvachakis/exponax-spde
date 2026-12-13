@@ -27,7 +27,7 @@ flowchart TD
     end
 
     subgraph chemistry["Reaction–diffusion"]
-        oregonator["Oregonator<br/>v0.6.1 planned"]:::sixone
+        oregonator["Oregonator<br/>v0.6.1 implemented"]:::sixone
         cgl["Stochastic complex Ginzburg–Landau<br/>v0.6.1 implemented"]:::sixone
         brusselator["Brusselator<br/>implemented in v0.6.0"]:::stable
         brusselator_amp["Brusselator amplitude equations<br/>v0.6.0 reference only"]:::six
@@ -65,8 +65,8 @@ flowchart TD
    [Convection roll reduction](reductions.md#rayleigh-benard-rolls){data-reduction-edge="rbrolls"}
 4. Rayleigh–Bénard and Swift–Hohenberg also share a modelling correspondence.
    [Convection approximation](reductions.md#convection-model){data-reduction-edge="convection"}
-5. Oregonator ([planned #190][190]) links to the stochastic complex
-   Ginzburg–Landau equation (implemented in [v0.6.1][061], [#189][189]).
+5. Oregonator (implemented in [v0.6.1][061], [#190][190]) links to the
+   stochastic complex Ginzburg–Landau equation ([#189][189]).
    [Hopf reduction](reductions.md#oregonator-hopf){data-reduction-edge="hopf"}
 6. The Brusselator is implemented in [v0.6.0][060].
    Its amplitude equations are reference only.
@@ -80,7 +80,7 @@ flowchart TD
    are diagnostic.
 8. Kuramoto–Sivashinsky (implemented v0.5.0) links to the height model
    through the [large-scale conjecture](reductions.md#roughening-crossover){data-reduction-edge="crossover"}.
-9. The Oregonator ladder ([planned #190][190], [v0.6.1][061]) also tests
+9. The [#190][190] Oregonator diagnostic also illustrates
    the [formal scaling and covariance projection](reductions.md#amplitude-noise){data-reduction-edge="covariance"}.
 
 [178]: https://github.com/GVourvachakis/exponax-spde/issues/178
