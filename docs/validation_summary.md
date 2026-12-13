@@ -188,6 +188,10 @@ At equal path count and confidence, coupling narrowed additive Allen–Cahn inte
 
     Executed commit `4f6b61f3f63f36e2e9bc37915e23a7c688fd241b` · executed library tree `4c83453fd27abec52000a67aee751e5d489d15fb` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.
 
+    The adjacent-grid Wick diagnostic lines were re-collected separately.
+
+    Executed commit `8d064d1d6d771c0b6c4139900ab312a6d28bc98c` · executed library tree `4c83453fd27abec52000a67aee751e5d489d15fb` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, exponax 0.2.1, exponax-spde 0.6.0, equinox 0.13.8, physverify 0.10.0 · CPU, x64 enabled.
+
 ??? example "Frozen tests by module"
 
     | Module | PASS | DIAGNOSTIC | INCONCLUSIVE | FAIL |
