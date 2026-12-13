@@ -1,14 +1,12 @@
 # Changelog
 
-All notable changes to this project are documented in this file. The format
-follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
 ### Added
 
-- Experimental `StochasticOregonator` with constant photosensitivity,
-  an equilibrium-centred linear block and independent coloured forcing.
+- Experimental `StochasticOregonator` with constant photosensitivity and coloured forcing.
   [#190](https://github.com/GVourvachakis/exponax-spde/issues/190)
 
 - Experimental `lattice_counterterm` and opt-in Wick drifts for Allen–Cahn
