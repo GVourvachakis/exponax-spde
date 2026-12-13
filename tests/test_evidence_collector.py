@@ -1,5 +1,7 @@
 """Guard the provenance of frozen numerical evidence."""
 
+import csv
+
 import pytest
 
 from validation import collect_test_evidence as collector
@@ -30,3 +32,60 @@ def test_evidence_requires_the_checkout_installation(
 
     with pytest.raises(RuntimeError, match=error):
         collector.verify_checkout_installation(work, package_file)
+
+
+def test_evidence_collection_includes_coupled_amplitude_tests():
+    assert "test_sh_gl_coupling.py" in collector.TEST_FILES
+
+
+def test_rewrite_preserves_separately_collected_evidence(tmp_path):
+    notebook = (collector.NOTEBOOK, "§1 fixture", "PASS", "Reference result", "")
+    early_test = (
+        collector.TESTS,
+        "test_early",
+        "PASS",
+        "Original result",
+        "test_a.py::test_early",
+    )
+    gallery = (
+        collector.GALLERY,
+        "Gallery fixture",
+        "DIAGNOSTIC",
+        "Output\nGallery provenance",
+        "test_notebooks.py::test_example",
+    )
+    late_test = (
+        collector.TESTS,
+        "test_late",
+        "PASS",
+        "Appended result",
+        "test_b.py::test_late",
+    )
+    ladder = (
+        "Amplitude ladder",
+        "Stage B round",
+        "PASS",
+        "Slope\nStage B provenance",
+        "",
+    )
+    summary_path = tmp_path / "validation_summary.md"
+    csv_path = tmp_path / "validation_evidence.csv"
+    with csv_path.open("w", encoding="utf-8", newline="") as stream:
+        writer = csv.writer(stream, lineterminator="\n")
+        writer.writerows(
+            (collector.FIELDS, notebook, early_test, gallery, late_test, ladder)
+        )
+    original = csv_path.read_bytes()
+
+    collector.write_summary(
+        summary_path,
+        "Notebook provenance",
+        "Test provenance",
+        [notebook],
+        [early_test, late_test],
+    )
+
+    assert csv_path.read_bytes() == original
+    summary = summary_path.read_text(encoding="utf-8")
+    assert "| Gallery smoke | 0 | 1 | 0 | 0 |" in summary
+    assert "| Amplitude ladder | 1 | 0 | 0 | 0 |" in summary
