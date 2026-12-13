@@ -158,3 +158,21 @@ changing the registered production size or keys.
 [Kuramoto (1984)](https://doi.org/10.1007/978-3-642-69689-3),
 [Ipsen, Kramer and Sørensen (2000)](https://doi.org/10.1016/S0370-1573(00)00062-4),
 [Krupa and Szmolyan (2001)](https://doi.org/10.1006/jdeq.2000.3929).
+
+## Addendum, 2026-12-13 — independently powered O4 trial
+
+The registered 1,024-path pilot gave 95% CV upper bounds 8.498964184915062
+and 8.498156594688362 for the two antithetic activator contrasts.
+The 2.5% precision sizes were 115,572 and 115,550 and the separately
+estimated power sizes were 18,910 and 18,907. The original 32,768-path
+plan failed its precision sizing condition. No production path from
+that plan was drawn and its original keys remain unused.
+
+For a separately registered O4 trial, use the completed independent
+pilot to set the production count to 131,072 (chunks of 256). Use the
+fresh production keys 101019015 for the initial coordinates and
+101019016 for the kicks. Reproducing the original pilot records its
+measurement and checks the sizing calculation. The covariance law,
+fixture, powers and Bonferroni family, antithetic estimator, RSE ceiling
+and 99% ratio interval band remain the same. No acceptance criterion
+was fitted to a production sample.
