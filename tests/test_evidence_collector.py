@@ -89,3 +89,33 @@ def test_rewrite_preserves_separately_collected_evidence(tmp_path):
     summary = summary_path.read_text(encoding="utf-8")
     assert "| Gallery smoke | 0 | 1 | 0 | 0 |" in summary
     assert "| Amplitude ladder | 1 | 0 | 0 | 0 |" in summary
+
+
+@pytest.mark.parametrize("area", [collector.TESTS, collector.NOTEBOOK])
+def test_rewrite_rejects_duplicate_refreshed_keys(tmp_path, area):
+    summary = tmp_path / "validation_summary.md"
+    summary.write_text("Existing summary\n", encoding="utf-8")
+    evidence = tmp_path / "validation_evidence.csv"
+    header = ",".join(collector.FIELDS).encode() + b"\n"
+    evidence.write_bytes(header)
+    if area == collector.TESTS:
+        node = "test_a.py::test_duplicate"
+        notebook_rows = []
+        test_rows = [
+            (area, "first name", "PASS", "First result", node),
+            (area, "second name", "FAIL", "Second result", node),
+        ]
+    else:
+        notebook_rows = [
+            (area, "§1 duplicate", "PASS", "First result", ""),
+            (area, "§1 duplicate", "FAIL", "Second result", ""),
+        ]
+        test_rows = []
+
+    with pytest.raises(ValueError, match="Duplicate refreshed evidence key"):
+        collector.write_summary(
+            summary, "Notebook provenance", "Test provenance", notebook_rows, test_rows
+        )
+
+    assert evidence.read_bytes() == header
+    assert summary.read_text(encoding="utf-8") == "Existing summary\n"

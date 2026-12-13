@@ -2,32 +2,35 @@
 
 This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+<a id="unreleased"></a>
+
+## [0.6.1rc1] - 2026-12-13
 
 ### Added
 
-- Experimental `StochasticOregonator` with constant photosensitivity and coloured forcing.
-  [#190](https://github.com/GVourvachakis/exponax-spde/issues/190)
-
-- Experimental `lattice_counterterm` and opt-in Wick drifts for Allen–Cahn
-  and Ginzburg–Landau. [#188](https://github.com/GVourvachakis/exponax-spde/issues/188)
-
-- Experimental `StochasticComplexGinzburgLandau` with circular additive forcing,
-  exact linear block kicks, and weighted replay and coarsening.
-  [#189](https://github.com/GVourvachakis/exponax-spde/issues/189)
-
-- Experimental `StochasticRealGinzburgLandau` preset with two real amplitude
-  channels, exact diagonal additive kicks, and a one-dimensional
-  Swift–Hohenberg envelope diagnostic. [#187](https://github.com/GVourvachakis/exponax-spde/issues/187)
-- Experimental `StochasticNewellWhiteheadSegel` for two-dimensional rolls,
-  with circular block kicks and matrix-weighted coarsening.
-  [#187](https://github.com/GVourvachakis/exponax-spde/issues/187)
-- Registered coupled Swift–Hohenberg → Ginzburg–Landau ladder with joint forcing
-  and fixed-observation refinement controls. [#190](https://github.com/GVourvachakis/exponax-spde/issues/190)
+- Experimental real Ginzburg–Landau amplitudes with exact diagonal additive
+  kicks and a one-dimensional Swift–Hohenberg envelope diagnostic.
+  [#215](https://github.com/GVourvachakis/exponax-spde/pull/215)
+- Experimental complex Ginzburg–Landau amplitudes with circular forcing,
+  exact block kicks and matrix-weighted coarsening.
+  [#216](https://github.com/GVourvachakis/exponax-spde/pull/216)
+- Experimental two-dimensional Newell–Whitehead–Segel rolls with circular
+  forcing and complex Fourier blocks.
+  [#217](https://github.com/GVourvachakis/exponax-spde/pull/217)
+- Experimental lattice counterterms and opt-in Wick variance for Allen–Cahn
+  and Ginzburg–Landau.
+  [#218](https://github.com/GVourvachakis/exponax-spde/pull/218)
+- Experimental Oregonator with constant photosensitivity and coloured forcing.
+  [#220](https://github.com/GVourvachakis/exponax-spde/pull/220)
+- Registered coupled Swift–Hohenberg and Ginzburg–Landau ladder with joint
+  forcing and fixed-observation refinement controls.
+  [#223](https://github.com/GVourvachakis/exponax-spde/pull/223)
 
 ### Fixed
 
 - Pin README repository-file links to the release commit in package metadata.
+- Exempt the changelog from the page word budget and document Oregonator pulse
+  resolution limits. [#222](https://github.com/GVourvachakis/exponax-spde/pull/222)
 
 ## [0.6.0] - 2026-12-12
 
@@ -360,6 +363,7 @@ removed deterministic names. Default stochastic paths stayed identical.
   [PR #23](https://github.com/GVourvachakis/exponax-spde/pull/23).
 
 [Unreleased]: https://github.com/GVourvachakis/exponax-spde/compare/v0.6.0...HEAD
+[0.6.1rc1]: https://github.com/GVourvachakis/exponax-spde/compare/v0.6.0...v0.6.1rc1
 [0.6.0]: https://github.com/GVourvachakis/exponax-spde/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/GVourvachakis/exponax-spde/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/GVourvachakis/exponax-spde/releases/tag/v0.4.0
