@@ -55,6 +55,7 @@ def checked_provenance(s0_path):
         "--",
         "exponax_spde",
         "tests/test_stochastic/test_sh_gl_coupling.py",
+        "validation/_sh_gl_coupling.py",
     ):
         raise ValueError("The executable S0 gate differs from the checked tree.")
     packages = (
