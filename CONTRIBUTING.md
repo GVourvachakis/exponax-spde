@@ -87,7 +87,9 @@ redirect stub at the old path. Stable URLs must not redirect to development.
 5. Follow the Documentation run started by **Publish release documentation**
    from `main`. It succeeds when the live root and `/dev/` manifests and file
    lists match the uploaded artifact. Check that the stable manifest names the
-   new tag. If the run fails or the live tag is stale, dispatch **Documentation**
+   new tag. Wait for the release's Documentation run to finish before pushing
+   to `main`, because a new push cancels an in-progress Pages run.
+   If the run fails or the live tag is stale, dispatch **Documentation**
    on `main` with both inputs blank and verify again.
    [actions/deploy-pages#383](https://github.com/actions/deploy-pages/issues/383)
 
