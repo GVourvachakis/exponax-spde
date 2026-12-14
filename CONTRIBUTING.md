@@ -85,10 +85,13 @@ redirect stub at the old path. Stable URLs must not redirect to development.
    bundles in the GitHub Release draft. Check the notes against `CHANGELOG.md`.
    See [artifact verification](SECURITY.md#verifying-release-artifacts).
 4. Publish the draft once these checks pass. This triggers Zenodo for final releases.
-5. Confirm the Documentation run deployed the new stable version at the site
-   root. Check `manifest.json` at the root and under `/dev/` for the stable tag,
-   both source SHAs and the matching file-list checksum. If the release run
-   did not deploy, dispatch **Documentation** on `main` with both inputs blank.
+5. After the release-triggered Documentation run, check that the live
+   `manifest.json` at the site root names the new stable tag. If it does not,
+   dispatch **Documentation** on `main` with both inputs blank and verify again.
+   Check both the root and `/dev/` manifests for the stable tag, both source
+   SHAs and the matching file-list checksum. A release-triggered Pages run can
+   report success while the older deployment stays live.
+   [actions/deploy-pages#383](https://github.com/actions/deploy-pages/issues/383)
 
 To roll back the site, dispatch **Documentation** from `main` and supply the
 previous manifest's `development_sha` as `dev_ref` and its `stable_tag` as
