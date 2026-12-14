@@ -1,6 +1,7 @@
 import hashlib
 import io
 import json
+from http.client import IncompleteRead
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -11,15 +12,16 @@ import yaml
 
 
 @pytest.mark.parametrize(
-    ("stale", "recovers"),
+    ("fault", "expected_time"),
     [
-        (None, False),
-        ("manifest.json", False),
-        ("dev/manifest-files.sha256", False),
-        ("manifest.json", True),
+        (None, 0),
+        ("stale_manifest", 15),
+        ("stale_list", 15),
+        ("truncated_manifest", 10),
+        ("slow_last_list", 16),
     ],
 )
-def test_public_verification(monkeypatch, stale, recovers):
+def test_public_verification(monkeypatch, fault, expected_time):
     listing = b"example file list\n"
     expected = {
         "stable_tag": "v0.6.1",
@@ -37,22 +39,29 @@ def test_public_verification(monkeypatch, stale, recovers):
     def fetch(url, *, timeout):
         assert 0 < timeout <= 20
         path = urlsplit(url).path.removeprefix("/site/")
-        if path == stale and (not recovers or now == 0):
-            return io.BytesIO(b"{}")
+        if path == "manifest.json":
+            if fault == "stale_manifest":
+                return io.BytesIO(b"{}")
+            if fault == "truncated_manifest" and now == 0:
+                raise IncompleteRead(b"{", 10)
         if path.endswith("manifest.json"):
             return io.BytesIO(json.dumps(expected).encode())
+        if path == "dev/manifest-files.sha256":
+            if fault == "stale_list":
+                return io.BytesIO(b"stale file list")
+            if fault == "slow_last_list":
+                sleep(16)
         return io.BytesIO(listing)
 
     monkeypatch.setattr(pages_verify, "monotonic", lambda: now)
     monkeypatch.setattr(pages_verify, "sleep", sleep)
     monkeypatch.setattr(pages_verify, "urlopen", fetch)
-    if stale and not recovers:
+    if expected_time >= 15:
         with pytest.raises(TimeoutError, match="Public Pages did not match"):
             pages_verify.verify("https://example.org/site/", expected, timeout=15)
-        assert now == 15
     else:
-        pages_verify.verify("https://example.org/site/", expected)
-        assert now == (10 if recovers else 0)
+        pages_verify.verify("https://example.org/site/", expected, timeout=15)
+    assert now == expected_time
 
 
 def test_release_dispatch_rejects_stale_latest(monkeypatch):
@@ -74,7 +83,7 @@ def test_release_dispatch_and_deployment_verification():
     assert '[[ "$conclusion" == success ]]' in dispatch
     deploy = docs["jobs"]["deploy"]["steps"]
     assert deploy[-2]["id"] == "deployment"
-    assert "pages_verify.py" in deploy[-1]["run"]
+    assert "timeout 600s python .github/scripts/pages_verify.py" in deploy[-1]["run"]
     assert (
         deploy[-1]["env"]["EXPECTED_MANIFEST"] == "${{ needs.build.outputs.manifest }}"
     )

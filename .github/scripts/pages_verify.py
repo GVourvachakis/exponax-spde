@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+from http.client import IncompleteRead
 from time import monotonic, sleep, time_ns
 from urllib.request import urlopen
 
@@ -34,8 +35,10 @@ def verify(base, expected, *, timeout=600):
                 digest = hashlib.sha256(read(prefix + file_list)).hexdigest()
                 if digest != expected["file_list_sha256"]:
                     raise ValueError(f"{prefix or '/'}{file_list} has SHA-256 {digest}")
+            if monotonic() >= deadline:
+                raise TimeoutError("Public verification deadline expired")
             return
-        except (OSError, ValueError) as error:
+        except (IncompleteRead, OSError, ValueError) as error:
             remaining = deadline - monotonic()
             if remaining <= 0:
                 raise TimeoutError(

@@ -414,4 +414,4 @@ jobs:
         env:
           PAGES_URL: ${{ steps.deployment.outputs.page_url }}
           EXPECTED_MANIFEST: ${{ needs.build.outputs.manifest }}
-        run: python .github/scripts/pages_verify.py "$PAGES_URL" "$EXPECTED_MANIFEST"
+        run: timeout 600s python .github/scripts/pages_verify.py "$PAGES_URL" "$EXPECTED_MANIFEST"
