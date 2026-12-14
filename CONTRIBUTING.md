@@ -69,9 +69,8 @@ quick or standard class, with a smoke preset of at most 30 seconds.
 
 Ordinary pushes reuse the verified stable build when the tag commit, lock and
 build schema are unchanged.
-Release events and dispatch rebuild the stable copy. A release run saves its
-cache in the tag's scope, so the first main push after a release rebuilds
-stable once. Keep existing page paths
+Dispatch rebuilds the stable copy. Release publication dispatches from `main`,
+so later pushes can reuse that build. Keep existing page paths
 and anchors when changing navigation. If a later PR moves a page, leave a
 redirect stub at the old path. Stable URLs must not redirect to development.
 
@@ -85,12 +84,11 @@ redirect stub at the old path. Stable URLs must not redirect to development.
    bundles in the GitHub Release draft. Check the notes against `CHANGELOG.md`.
    See [artifact verification](SECURITY.md#verifying-release-artifacts).
 4. Publish the draft once these checks pass. This triggers Zenodo for final releases.
-5. After the release-triggered Documentation run, check that the live
-   `manifest.json` at the site root names the new stable tag. If it does not,
-   dispatch **Documentation** on `main` with both inputs blank and verify again.
-   Check both the root and `/dev/` manifests for the stable tag, both source
-   SHAs and the matching file-list checksum. A release-triggered Pages run can
-   report success while the older deployment stays live.
+5. Follow the Documentation run started by **Publish release documentation**
+   from `main`. It succeeds when the live root and `/dev/` manifests and file
+   lists match the uploaded artifact. Check that the stable manifest names the
+   new tag. If the run fails or the live tag is stale, dispatch **Documentation**
+   on `main` with both inputs blank and verify again.
    [actions/deploy-pages#383](https://github.com/actions/deploy-pages/issues/383)
 
 To roll back the site, dispatch **Documentation** from `main` and supply the

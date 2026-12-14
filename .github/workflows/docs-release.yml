@@ -1,0 +1,37 @@
+name: Publish release documentation
+on:
+  release:
+    types: [published]
+
+permissions: {}
+
+jobs:
+  documentation:
+    if: ${{ !github.event.release.prerelease }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      actions: write
+    steps:
+      - name: Dispatch Documentation from main and wait for verification
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          set -euo pipefail
+          id=$(gh api --method POST -H 'X-GitHub-Api-Version: 2026-03-10' \
+            "repos/$GITHUB_REPOSITORY/actions/workflows/docs.yml/dispatches" \
+            -f ref=main -f "inputs[release_tag]=$RELEASE_TAG" \
+            --jq '.workflow_run_id')
+          [[ "$id" =~ ^[0-9]+$ ]]
+          echo "[Documentation run $id]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$id)" >> "$GITHUB_STEP_SUMMARY"
+          while true; do
+            conclusion=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id" \
+              --jq '.conclusion // ""')
+            if [[ -n "$conclusion" ]]; then
+              echo "Documentation run $id concluded: $conclusion"
+              [[ "$conclusion" == success ]]
+              break
+            fi
+            sleep 30
+          done
