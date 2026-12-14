@@ -57,10 +57,14 @@ def require_ancestor(sha, ref):
     git("merge-base", "--is-ancestor", sha, ref)
 
 
-def plan(dev_ref, stable_tag, pr_head=None):
+def plan(dev_ref, stable_tag, pr_head=None, release_tag=None):
     if bool(dev_ref) != bool(stable_tag):
         raise ValueError("Rollback requires both dev_ref and stable_tag")
+    if release_tag and stable_tag:
+        raise ValueError("A release dispatch cannot also request a rollback")
     latest = resolve()
+    if release_tag and release_tag != latest:
+        raise ValueError(f"Expected published release {release_tag}; found {latest}")
     tag = resolve(stable_tag) if stable_tag else latest
     if dev_ref:
         require_ancestor(dev_ref, "origin/main")
@@ -86,6 +90,7 @@ def main():
     parser.add_argument("--stable-tag")
     parser.add_argument("--pr-head")
     parser.add_argument("--guard")
+    parser.add_argument("--release-tag")
     args = parser.parse_args()
     if args.guard:
         latest = resolve()
@@ -95,7 +100,8 @@ def main():
             )
         print(f"Latest published release still matches PyPI: {latest}")
     else:
-        for name, value in plan(args.dev_ref, args.stable_tag, args.pr_head).items():
+        result = plan(args.dev_ref, args.stable_tag, args.pr_head, args.release_tag)
+        for name, value in result.items():
             print(f"{name}={value}")
 
 
