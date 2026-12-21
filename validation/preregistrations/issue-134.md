@@ -166,3 +166,8 @@ work that freezes the stochastic integrand. It has the half-trace
 property and a different joint covariance.
 
 Use $T=1$ and the W1 initial field for the diagnostic ladder.
+
+The initial collection attempt on `0b35da9` stopped at constructor
+validation before drawing any registered increments. The default
+spectral exponent now matches the shared spectrum resolver. The
+first sampling run retains the registered keys.
