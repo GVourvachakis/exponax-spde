@@ -609,5 +609,10 @@ and probes the deterministic constant-light failure threshold was
 bracketed at $[0.03433398,0.03433984]$. The upper endpoint defines
 the light levels for the pulse diagnostic. Kiss et al. report a
 travelling-pulse saddle-node at $0.03401$. The stochastic time-refinement
-and pulse comparisons await review.
+diagnostic gave an endpoint RMS slope of 1.122 (paired 99% interval
+[1.081, 1.165]). Across the four illumination levels, the estimated
+probability of ordered passage through both probes decreased from 0.554
+to 0.107 in 3,664 paths. The highest illumination level exceeded 4%
+relative standard error for crossing probability at the study's CPU limit.
+The comparisons describe this fixture and the registered observation window.
 [Kiss et al. (2003)](https://doi.org/10.1039/B308315B).

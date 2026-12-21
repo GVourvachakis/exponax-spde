@@ -113,7 +113,12 @@ FIELDS = ("Area", "Check", "Verdict", "Evidence", "Pytest node id")
 NOTEBOOK = "Allen–Cahn notebook"
 TESTS = "Frozen tests"
 GALLERY = "Gallery smoke"
-PRESERVED_AREAS = (GALLERY, "Amplitude ladder", "Oregonator light calibration")
+PRESERVED_AREAS = (
+    GALLERY,
+    "Amplitude ladder",
+    "Oregonator light calibration",
+    "Oregonator light studies",
+)
 GROUP_NAMES = {
     "1": "Deterministic parity",
     "2": "Stationary spectrum in 1-D",
@@ -306,7 +311,7 @@ def write_summary(
                 for line in markdown_table(("Module", *VERDICTS), counts(by_module))
             ),
             "",
-            "The CSV retains pytest node IDs. Dashes mark empty output.",
+            "Dashes mark empty output.",
             "",
         )
     )
