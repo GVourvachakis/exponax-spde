@@ -73,7 +73,7 @@ class StochasticWave(eqx.Module):
         mass: float = 0.0,
         sigma: float = 0.1,
         mean_noise: bool = False,
-        noise_alpha: float = 0.0,
+        noise_alpha: float = 1.0,
         noise_spectrum=None,
     ):
         d, n = index(num_spatial_dims), index(num_points)
