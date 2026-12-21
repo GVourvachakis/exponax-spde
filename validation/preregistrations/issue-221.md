@@ -3,9 +3,9 @@
 Registered 2026-12-21 (Europe/Athens) against main
 `303ff6e59ae91dfa1c05ef67884dd601d23be503` before sampling. The fixtures are
 periodic and one-dimensional. Primary gates use the locked CPU float64
-environment. Round 117 revised the plan on 2026-12-21, before sampling.
-A gate failure is a specification error. Changes after
-sampling require a dated addendum and fresh keys. The preregistration
+environment. Rounds 117 and 118 revised the plan on 2026-12-21, before
+sampling. A gate failure is a specification error. Changes after sampling
+require a dated addendum and fresh keys. The preregistration
 follows the package's distinction between [acceptance checks and
 diagnostics](https://gvourvachakis.github.io/exponax-spde/validation_summary/).
 
@@ -137,24 +137,19 @@ $a_{h/2}\eta_1+\eta_2$ with variance $1-a_h^2$. Share the stationary
 initial coordinates across levels and share phases across illumination
 levels in the pulse diagnostic.
 
-## Proposed public interface for maintainer approval
+## Approved public interface (D61)
 
-Option A would expose a grid array of shape $(7,N)$ with the two
-chemical fields followed by five OU coordinates broadcast across the
-grid. A same-shape keyed call fits the existing array-based scan.
-Broadcasting would mix redundant non-spatial state with the fields.
-A common ensemble initial array would also give every path the same
-initial light unless the caller supplied path-specific initialisation.
-The block stepper checks for a two-channel field and uses Fourier
-increments with those two chemical channels.
+> D61: The #221 log-normal light uses interface option B from the PR #235 preregistration, amended as follows. OregonatorLightProcess takes correlation_time and mode_variances, the point variances of modes 0 to K with K < N/2, and is one-dimensional; step_with_light and oregonator_light_rollout raise ValueError in other dimensions. Negative or non-finite supplied light yields NaN, as at the pole. The helper derives its keys by the registered convention: tag 0 for the stationary draw, tag 1 and the step index for OU innovations, tag 2 and the step index for additive chemistry noise. A helper run and a supplied-light replay of its recorded fields therefore agree bit for bit. When stepper.phi is zero or every mode variance is zero, the helper calls the existing step; step_with_light with a constant field equal to stepper.phi matches step to round-off. step(u, key) keeps its constant-light meaning.
 
-Recommend option B. Store the five real OU coordinates as an explicit
-array of shape $(5,)$ in the coupled scan carry alongside the
-$(2,N)$ chemical field. The light-process object holds the fixed
-configuration. The Oregonator constructor retains its existing
-signature, and the helper reads its constant reference light through
-the proposed read-only property. Use the existing `Array` and
-`PRNGKeyArray` annotations in the signatures below.
+The light process synthesises fields on a one-dimensional periodic grid.
+The sequence `mode_variances` contains the point-variance contributions
+of modes $0,\ldots,K$ in the basis above. The real Ornstein–Uhlenbeck (OU)
+state has shape $(1+2K,)$, with one coordinate for mode zero and one
+cosine–sine pair per positive mode. The registered fixture has $K=2$
+and five coordinates. The process stores the fixed configuration and
+`field` raises `ValueError` unless $K<N/2$ for the supplied `num_points`.
+The rollout applies the same grid check when constructed. The existing
+Oregonator constructor retains its signature.
 
 ```python
 class OregonatorLightProcess:
@@ -162,7 +157,7 @@ class OregonatorLightProcess:
         self,
         *,
         correlation_time: float,
-        mode_variances: tuple[float, float, float],
+        mode_variances: Sequence[float],
     ) -> None: ...
     def stationary_state(self, *, key: PRNGKeyArray) -> Array: ...
     def advance(self, z: Array, dt: float, *, key: PRNGKeyArray) -> Array: ...
@@ -189,34 +184,53 @@ def oregonator_light_rollout(
     *,
     include_init: bool = True,
     stride: int = 1,
-) -> Callable[[Array, Array, PRNGKeyArray], tuple[Array, Array]]: ...
+) -> Callable[[Array, Array | None, PRNGKeyArray], tuple[Array, Array]]: ...
 ```
 
-`mode_variances` specifies the point-variance contributions of modes
-$0,1,2$ in the basis above. The returned callable takes
-`(u_init, z_init, key)` and returns chemical and OU histories with the
-same saved times. Its carry stores $u_n,Z_n$ and the key. It
-constructs the $N$ physical light values from $Z_n$ and `stepper.phi`,
-passes them to `step_with_light` for both left-point stages, and
-advances $Z_n$ with an independent key to save $(u_{n+1},Z_{n+1})$.
-`step_with_light` takes a finite nonnegative one-dimensional grid array
-of shape $(N,)$, uses its key for existing additive chemistry noise and
-returns a two-channel chemical array. For supplied-light replay
-the caller feeds the recorded fields to the same method.
+The returned callable takes `(u_init, z_init, key)`. With `z_init=None`
+it draws the stationary coordinates from the tag-0 key. An explicit
+`z_init` starts the light from those coordinates. The scan carries
+the $(2,N)$ chemical field and the separate OU state, and returns
+their histories at the same saved times. For zero-based step index
+$n$, derive keys from the path key using `jax.random.fold_in`.
 
-Log-normal light is configured on the coupled helper. A direct
-`step(u, key=key)` or `stepper(u, key=key)` call continues to advance
-the constant-light chemistry at `stepper.phi`. The existing
-`stochastic_rollout` and `stochastic_ensemble_rollout` therefore
-remain compatible with the constant-light stepper. Their array-only
-history contract cannot carry the separate OU state. For a stochastic
-light ensemble, draw one stationary $Z_0$ per path, then map the
-coupled callable over the paired starts and path keys in batches.
-This layout preserves the existing Fourier increment shape and
-supports both continuation from a saved $Z_n$ and replay on a shared
-light skeleton.
+| Use | Key |
+| --- | --- |
+| Stationary OU state | `fold_in(key, 0)` |
+| OU innovation for step `n` | `fold_in(fold_in(key, 1), n)` |
+| Additive chemical noise for step `n` | `fold_in(fold_in(key, 2), n)` |
+
+For nondegenerate light, construct the physical field from $Z_n$ and
+`stepper.phi`, use it in `step_with_light` for both left-point stages
+with the tag-2 step key, then advance $Z_n$ with the tag-1 step key.
+With `include_init=True` and `stride=1` the saved OU states give every
+left-point field. Replay those fields with the same tag-2 keys and
+the same initial chemical state to reproduce the helper's chemical
+history bit for bit.
+
+Choose the chemical branch at trace time from the fixed mean and
+modal configuration. If `stepper.phi == 0` or all mode variances are
+zero, the helper calls the existing `step` with the tag-2 step keys.
+Replay of these special cases uses that same branch. A direct
+`step_with_light` with a constant field equal to `stepper.phi` agrees
+with `step` to round-off on the same keys.
+
+`step_with_light` takes a physical light field of shape $(N,)$.
+Any negative or non-finite entry makes the complete chemical output
+NaN, as at the pole. Both `step_with_light` and construction of
+`oregonator_light_rollout` raise `ValueError` for an Oregonator with
+spatial dimension other than one.
+
+`step(u, key=key)` and `stepper(u, key=key)` retain their
+constant-light meaning at `stepper.phi`. The current
+`stochastic_rollout` and `stochastic_ensemble_rollout` continue to
+use that two-channel path. To form a log-normal light ensemble,
+batch the coupled callable over independent path keys, with one
+stationary draw per path unless supplying a separate OU start for
+each path. This preserves the existing Fourier increment shape.
 [Oregonator stepper](https://github.com/GVourvachakis/exponax-spde/blob/v0.6.1/exponax_spde/stepper/_oregonator.py),
-[rollout and ensemble code](https://github.com/GVourvachakis/exponax-spde/blob/v0.6.1/exponax_spde/_rollout.py).
+[rollout and ensemble code](https://github.com/GVourvachakis/exponax-spde/blob/v0.6.1/exponax_spde/_rollout.py),
+[JAX key derivation](https://docs.jax.dev/en/latest/_autosummary/jax.random.fold_in.html).
 
 ## PASS gates
 
@@ -232,14 +246,16 @@ exact zero.
 
 | Gate | Fixture and verdict |
 | --- | --- |
-| L1. Replay | Use root key 221160101 for 32 steps at positive $m$, including nonzero modal variance. Require two calls with the same keys to give the same finite light and chemical arrays bit for bit. Require the supplied-light replay on the recorded left-point fields to reproduce the keyed chemistry bit for bit. |
-| L2. Zero light | With $m=0$ and nonzero Gaussian weights, require exact zero at every light coordinate and bitwise agreement with the existing dark stepper over 32 steps using key 221160102. Centre both chemical states at the dark equilibrium before adding the same perturbation. |
-| L3. Zero Gaussian variance | At $m=0.002$ set all modal weights to zero. Use key 221160103. Require the constant field $m$ exactly and bitwise agreement with the existing constant-light stepper over 32 steps. |
+| L1. Replay | Use root key 221160101 for 32 steps at positive $m$ with nonzero modal variance. Require two helper runs to give identical finite light and chemical arrays bit for bit. Replay the recorded left-point fields with `step_with_light` and the same tag-2 step keys. Require the helper and supplied-light replay to agree bit for bit at every step. |
+| L2. Zero light | With $m=0$ and nonzero Gaussian weights, require exact zero at every light grid point. Compare the helper taking the trace-time branch with the existing dark stepper over 32 steps, using the same tag-2 step keys from 221160102. Require bitwise agreement. Centre both chemical states at the dark equilibrium before adding the same perturbation. |
+| L3. Zero Gaussian variance | At $m=0.002$ set all modal weights to zero. Require the exact constant field $m$ and compare the helper taking the trace-time branch with the existing constant-light stepper bit for bit over 32 steps. Using the same tag-2 step keys from 221160103 and the same initial state, also run 32 steps with `step_with_light` supplying the constant field `stepper.phi`. Require agreement with the existing `step` history at every step within the registered $10^{-12}$ normwise bound. |
 | L4. Representable light | Check all grid values of the L1 trajectory and every recorded field in L5 for strictly positive finite light. Also use deterministic modal coordinate vectors from the 32 vertices of $[-6,6]^5$, with $m=0.002$, and require positive finite light at each point. The triangle inequality bounds the exponent on these vertices by $\pm6(0.1+2\sqrt{0.02}+0.2)-0.02$. |
 | L5. Light moments | Use the ten comparisons and rules in the next section. Targets come from the analytic finite-grid law. |
 | L6. Deterministic forcing | Use the independent smooth-light reference below. Check the first-order error bound and pole clearance. |
 | L7. Pole | Replay a positive spatially constant light $m$, with additive forcing zero. Start from the safe homogeneous equilibrium and then repeat with activator exactly $-q$ or $-2q$ at one point. Use key 221160104. The safe control must be finite and the invalid steps must return all NaN on both exact repeats. |
 | L8. Spatial forcing | Supply $\phi(x)=m(1+\cos(2\pi x/L)/4)$ for one step from the homogeneous equilibrium at $m$. Compare the complete chemical state with the NumPy Fourier step oracle below. The reference cosine coefficient of the activator at $k=1$ must exceed $10^{-12}$ in absolute value, using the coefficient $2\,\mathrm{Re}(\hat u_1)/N$. |
+| L9. Invalid supplied light | Start from the safe homogeneous equilibrium at $m$. Check that the constant field $m$ gives a finite step. Replace its first entry in turn by $-m$, NaN, $+\infty$ and $-\infty$. Use key 221160107 for the control and each replacement with additive forcing zero. Require every entry of both chemical channels to be NaN in each invalid case. |
+| L10. One-dimensional scope | Construct the constant-light Oregonator in two dimensions with the registered $N$ per axis. Require both construction of `oregonator_light_rollout` for this stepper and a `step_with_light` call with a constant $(N,N)$ field on the homogeneous equilibrium to raise `ValueError` for the dimension. Use key 221160108 for the step. The light-process constructor has no grid-size argument. Require `field` with $K=2$, $N=4$ and a zero OU state to raise `ValueError` for the mode bound. |
 
 ### L5 statistics and multiplicity
 
@@ -361,7 +377,10 @@ oracle at the round-off threshold.
 
 **D1 — coupled random-light time refinement.** Use the primary
 fixture to $T=1$, with $h=1/64,1/128,1/256,1/512$ and a same-path
-reference at $h=1/2048$. Predict root-mean-square order one. Report
+reference at $h=1/2048$. Predict root-mean-square order one. The 4:1
+ratio at the finest step biases the fitted slope upward by up to about
+0.16 if fully correlated leading errors make the difference scale as
+$h-h_{\rm ref}$, so expect a slope near 1.1. Report
 root-mean-square endpoint errors against the same-path reference and
 pole-failure counts. Fit the slope of log RMS error against log step
 size over $h=1/128,1/256,1/512$ by ordinary least squares and use the
@@ -387,10 +406,11 @@ u_0(x)=s(m)+0.9\exp\left[-\frac{d_L(x,12)^2}{2(0.8)^2}\right],
 \qquad v_0(x)=s(m).
 $$
 The bump has height 0.9 and standard deviation 0.8 in the spatial
-coordinate. Detect the first upward crossings of $u=0.2$ at $x=18,24$
-by interpolation between time samples. Success requires both
-crossings in order by $T$. A complete, finite trajectory without
-that pair counts as failure. Record a pole failure separately.
+coordinate. Sample $u$ at both probes $x=18,24$ at every time step
+and use linear interpolation between consecutive samples for the
+first upward crossings of $u=0.2$. Success requires both crossings in
+order by $T$. A complete, finite trajectory without that pair counts
+as failure. Record a pole failure separately.
 
 Before stochastic sampling, run a deterministic constant-light
 bisection on this same grid, bump and probes. Start with
@@ -424,10 +444,12 @@ et al. descriptively.
 ## Keys, pilot and CPU budget
 
 For each random ensemble, use the stated root key and fold in the
-zero-based path index. Reserve separate streams per path for the
-stationary draw (tag 0) and innovations (tag 1 followed by the
-zero-based time index on the finest grid). Use the same draws across
-paired comparisons. L5 uses its analytic sample size, with no pilot.
+zero-based path index. Apply the registered D61 tags to each path
+key. For a shared-path refinement, generate the tag-1 innovations
+using the zero-based time index on the finest grid and use the shared
+OU skeleton at the corresponding coarse times. Use the same draws
+across paired comparisons. L5 uses its analytic sample size, with no
+pilot.
 
 | Diagnostic | Pilot root | Pilot bootstrap seed | Fresh evaluation root | Evaluation bootstrap seed |
 | --- | ---: | ---: | ---: | ---: |
