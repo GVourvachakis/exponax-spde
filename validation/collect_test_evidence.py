@@ -226,20 +226,20 @@ def write_summary(
         *markdown_table(("Area", *VERDICTS), counts(by_area)),
         "",
         "**PASS** meets the gate. **DIAGNOSTIC** is descriptive. "
-        "**INCONCLUSIVE** leaves the signal or resolution unresolved. "
+        "**INCONCLUSIVE** means unresolved. "
         "**FAIL** misses the gate.",
         "",
         "## How order claims are judged",
         "",
-        "The paired bootstrap resamples shared paths. "
+        "Bootstrap resampling preserves shared paths. "
         "[Higham (2001)](https://doi.org/10.1137/S0036144500378302) and "
         "[Giles (2008)](https://doi.org/10.1287/opre.1070.0496) "
-        "give discretisation background. "
+        "cover discretisation. "
         "[physverify 0.10](https://github.com/rcgiri-physics/physverify/issues/120) "
-        "cross-checks independent levels with coupled references.",
+        "cross-checks coupled references at independent levels.",
         "",
-        "Strong orders use path RMS (L²). Mean absolute error can give "
-        "lower coarse-step slopes.",
+        "Strong orders use path RMS (L²). Mean absolute errors can lower "
+        "coarse-step slopes.",
         "",
         '??? info "Acceptance rule"',
         "",
@@ -263,7 +263,7 @@ def write_summary(
         "The fallback itself must pass.",
         "",
         "At equal path count and confidence, coupling narrowed additive Allen–Cahn "
-        "intervals roughly 3×. Other widths changed little. "
+        "intervals roughly 3×. Other intervals changed little. "
         "[Three order rows](validation_evidence.csv)",
         "",
         "## Allen–Cahn notebook",
@@ -306,7 +306,7 @@ def write_summary(
                 for line in markdown_table(("Module", *VERDICTS), counts(by_module))
             ),
             "",
-            "The CSV preserves each pytest node id. An em dash records empty output.",
+            "The CSV retains pytest node IDs. Dashes mark empty output.",
             "",
         )
     )
