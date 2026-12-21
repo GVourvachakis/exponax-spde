@@ -529,3 +529,16 @@ estimated success in a pilot, precision-based sizing is unresolved
 and the evaluation uses the registered cap subject to the worker-hour
 limit. Neither this convention nor lack of resolution changes the
 diagnostic verdict class.
+
+
+The first locked check at key 221200101 found 23 differences of at
+most $8.674\times10^{-19}$ when the comparison used a separately
+compiled chemistry scan. The unbounded baseline reproduces the same
+23 differences on that key. The bounded and original helpers agree
+bit for bit on the same path. Replay through successive compiled
+calls to the public `step_with_light` on the recorded fields is
+bitwise on both dependency sets. Preserve the discrepant scan
+result. Freeze a check of the public single-step replay on the
+original keys and fresh key 221200111. The bitwise criterion and
+all sampling laws remain unchanged. D1 and D2 use the frozen
+supplied-step algorithm and do not depend on the replay harness.

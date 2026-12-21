@@ -75,8 +75,15 @@ def _assert_light_replay(seed):
     assert np.all(np.asarray(fields) > 0)  # L4 on the recorded L1 fields.
     np.testing.assert_array_equal(u, repeated)
     np.testing.assert_array_equal(fields, replayed_fields)
-    replay = _chemistry_history(stepper, u0, key, fields)
-    np.testing.assert_array_equal(u[1:], replay)
+    # Replay through single-step calls with the recorded physical inputs.
+    replay_step = jax.jit(
+        lambda u, field, key: stepper.step_with_light(u, field, key=key)
+    )
+    stream = jax.random.fold_in(key, 2)
+    replay = [u0]
+    for n, field in enumerate(fields):
+        replay.append(replay_step(replay[-1], field, jax.random.fold_in(stream, n)))
+    np.testing.assert_array_equal(u, jnp.stack(replay))
     print("L1: bitwise helper repeat and supplied-light replay, 32 steps")
 
 
@@ -138,6 +145,12 @@ def test_constant_light_limits_floor_followup(mean, variances, seed):
 def test_light_replay_bounded_staging():
     """L1 with the round-120 key after bounding physical field staging."""
     _assert_light_replay(221200101)
+
+
+@requires_x64
+def test_light_single_step_replay_fresh_key():
+    """Confirm supplied-field single-step replay on the fresh addendum key."""
+    _assert_light_replay(221200111)
 
 
 @pytest.mark.parametrize(
