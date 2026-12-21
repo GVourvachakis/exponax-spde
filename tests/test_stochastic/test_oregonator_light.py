@@ -135,6 +135,45 @@ def test_constant_light_limits_floor_followup(mean, variances, seed):
 
 
 @requires_x64
+def test_light_replay_bounded_staging():
+    """L1 with the round-120 key after bounding physical field staging."""
+    _assert_light_replay(221200101)
+
+
+@pytest.mark.parametrize(
+    ("mean", "variances", "seed"),
+    [(0, MODES, 221200102), (MEAN, (0, 0, 0), 221200103)],
+)
+@requires_x64
+def test_constant_light_limits_bounded_staging(mean, variances, seed):
+    """L2–L3 with the round-120 keys after bounding field staging."""
+    _assert_constant_light_limit(mean, variances, seed)
+
+
+@requires_x64
+def test_rollout_bounded_light_memory():
+    """Keep temporaries bounded even when the dense output retains 8,000 states."""
+    solver = spde.StochasticOregonator(
+        1, 48, 1024, 1 / 800, phi=0.03, diffusivity=(1, 0), sigma=(0, 0)
+    )
+    state = jnp.full((2, 1024), solver.equilibrium[0])
+    process = _process()
+    temps = []
+    for steps in (64, 8000):
+        for stride in (1, steps):
+            rollout = spde.oregonator_light_rollout(
+                solver, process, steps, stride=stride
+            )
+            compiled = (
+                jax.jit(rollout).lower(state, jnp.zeros(5), jax.random.key(0)).compile()
+            )
+            temps.append(compiled.memory_analysis().temp_size_in_bytes)
+    print(f"Bounded staging bytes (64 dense/final, 8000 dense/final): {temps}")
+    assert max(temps) <= 2 * 1024**2
+    assert max(np.asarray(temps[2:]) - temps[:2]) <= 128 * 1024
+
+
+@requires_x64
 def test_light_representable_vertices():
     """L4. All vertices of the registered five-coordinate cube are representable."""
     bits = (np.arange(32)[:, None] >> np.arange(5)) & 1

@@ -505,3 +505,27 @@ The original comparisons remain as regression tests. Retain the
 original evidence with its actual provenance. The assertions and
 32-step sizes are unchanged. The other gates, D2 calibration and
 stochastic-study review checkpoint retain their registered scope.
+
+## 2026-12-21 addendum — bounded light staging and diagnostic execution
+
+Stage at most 32 physical light fields at a time. Compare replay on
+both the locked and dependency-floor JAX environments, retaining the
+earlier 32-step cases. Run L1–L3 on fresh keys 221200101, 221200102
+and 221200103 after committing this revision. At grid size 1,024,
+compile 64-step and 8,000-step rollouts with dense and final-only
+histories. Require temporary memory within 2 MiB and growth of at
+most 128 KiB per history mode. Count saved outputs separately.
+
+D1 uses the mean square over both chemical channels and the grid of
+the terminal difference. D2 uses the already resolved deterministic
+calibration, upper endpoint 0.03433984375, and means 0.03228,
+0.03365, 0.03503 and 0.03640. Its unconditional success indicators
+include all paths in the denominator. A pole trajectory is recorded
+separately and cannot be a success. Estimate conditional-speed
+precision via the ratio influence function $I(v-\bar v)/\Pr(I=1)$
+and use exact two-sided 99% binomial intervals for success, with
+paired 99% percentile intervals for conditional speed. For zero
+estimated success in a pilot, precision-based sizing is unresolved
+and the evaluation uses the registered cap subject to the worker-hour
+limit. Neither this convention nor lack of resolution changes the
+diagnostic verdict class.

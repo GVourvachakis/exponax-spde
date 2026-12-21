@@ -11,6 +11,8 @@ from jaxtyping import Array, PRNGKeyArray
 
 from .stepper._oregonator import StochasticOregonator
 
+_LIGHT_BLOCK_STEPS = 32
+
 
 class OregonatorLightProcess(eqx.Module):
     """Sample stationary log-normal light on a one-dimensional periodic grid.
@@ -102,6 +104,7 @@ def oregonator_light_rollout(
 
     The callable takes (u_init, z_init, key). Pass None for z_init to draw
     stationary light. Both returned histories have the same saved times.
+    Physical light fields are staged in blocks of at most 32 time steps.
     """
     stepper._require_1d_light()
     light_process._check_grid(stepper.num_points)
@@ -121,58 +124,68 @@ def oregonator_light_rollout(
         ou_key = jax.random.fold_in(key, 1)
         chemistry_key = jax.random.fold_in(key, 2)
 
-        indices = jnp.arange(num_steps)
-
         def advance_light(z, n):
-            z = light_process.advance(z, stepper.dt, key=jax.random.fold_in(ou_key, n))
-            return z, z
-
-        _, coordinates = jax.lax.scan(advance_light, z_init, indices)
-        fields = None
-        if not constant_light:
-            # Give the chemistry scan the same physical input as a replay.
-            # Keeping reconstruction in the step body permits it to be fused
-            # with the reaction and changes round-off on some compilers.
-            left_coordinates = jnp.concatenate((z_init[None], coordinates))[:-1]
-            fields = jax.lax.map(
-                lambda z: light_process.field(
-                    z, mean=stepper.phi, num_points=stepper.num_points
-                ),
-                left_coordinates,
+            next_z = light_process.advance(
+                z, stepper.dt, key=jax.random.fold_in(ou_key, n)
             )
+            return next_z, (z, next_z)
 
-        def advance_chemistry(u, inputs):
-            n, light = inputs
+        def prepare(z, start):
+            _, (left, states) = jax.lax.scan(
+                advance_light, z, start + jnp.arange(_LIGHT_BLOCK_STEPS)
+            )
+            fields = jax.lax.map(
+                lambda state: light_process.field(
+                    state, mean=stepper.phi, num_points=stepper.num_points
+                ),
+                left,
+            )
+            return states, fields
+
+        def advance(carry, n):
+            u, z, states, fields = carry
             subkey = jax.random.fold_in(chemistry_key, n)
             if constant_light:
                 u = stepper.step(u, key=subkey)
+                z, _ = advance_light(z, n)
             else:
-                u = stepper.step_with_light(u, light, key=subkey)
-            return u, u
+                offset = n % _LIGHT_BLOCK_STEPS
+                states, fields = jax.lax.cond(
+                    offset == 0, lambda: prepare(z, n), lambda: (states, fields)
+                )
+                u = stepper.step_with_light(u, fields[offset], key=subkey)
+                z = states[offset]
+            return (u, z, states, fields), (u, z)
 
-        inputs = indices, fields
-        if stride == 1:
-            _, u = jax.lax.scan(advance_chemistry, u_init, inputs)
-        else:
-            blocks = jax.tree.map(
-                lambda array: array.reshape(
-                    num_steps // stride, stride, *array.shape[1:]
-                ),
-                inputs,
+        buffers = (None, None)
+        if not constant_light:
+            buffers = (
+                jnp.zeros((_LIGHT_BLOCK_STEPS, *z_init.shape), dtype=z_init.dtype),
+                jnp.zeros((_LIGHT_BLOCK_STEPS, stepper.num_points), dtype=z_init.dtype),
             )
+        initial = (u_init, z_init, *buffers)
 
-            def save_block(u, inputs):
-                def advance(u, inputs):
-                    return advance_chemistry(u, inputs)[0], None
+        def save(carry, start):
+            def advance_one(n, carry):
+                return advance(carry, n)[0]
 
-                u, _ = jax.lax.scan(advance, u, inputs)
-                return u, u
+            carry = jax.lax.fori_loop(start, start + stride, advance_one, carry)
+            return carry, carry[:2]
 
-            _, u = jax.lax.scan(save_block, u_init, blocks)
-        z = coordinates[stride - 1 :: stride]
+        scan_step = advance if stride == 1 else save
         if include_init:
-            u = jnp.concatenate((u_init[None], u))
-            z = jnp.concatenate((z_init[None], z))
-        return u, z
+            # Write the initial state directly into the history to avoid
+            # allocating a second dense history for a leading concatenation.
+            def save_with_initial(carry, n):
+                return jax.lax.cond(
+                    n < 0, lambda: (carry, carry[:2]), lambda: scan_step(carry, n)
+                )
+
+            return jax.lax.scan(
+                save_with_initial, initial, stride * jnp.arange(-1, num_steps // stride)
+            )[1]
+        return jax.lax.scan(
+            scan_step, initial, stride * jnp.arange(num_steps // stride)
+        )[1]
 
     return rollout
