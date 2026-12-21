@@ -128,6 +128,7 @@ exact zero.
 | L5. Light moments | Use the ten comparisons and rules in the next section. Targets come from the analytic finite-grid law. |
 | L6. Deterministic forcing | Use the independent smooth-light reference below. Check the first-order error bound and pole clearance. |
 | L7. Pole | Replay a positive spatially constant light $m$, with additive forcing zero. Start from the safe homogeneous equilibrium and then repeat with activator exactly $-q$ or $-2q$ at one point. Use key 221160104. The safe control must be finite and the invalid steps must return all NaN on both exact repeats. |
+| L8. Spatial forcing | Supply $\phi(x)=m(1+\cos(2\pi x/L)/4)$ for one step from the homogeneous equilibrium at $m$. Compare the complete chemical state with the NumPy Fourier step oracle below. The reference cosine coefficient of the activator at $k=1$ must exceed $10^{-12}$ in absolute value, using the coefficient $2\,\mathrm{Re}(\hat u_1)/N$. |
 
 ### L5 statistics and multiplicity
 
@@ -138,6 +139,19 @@ locations $0,L/8$ and times $0,1/4$. Gate six covariances for
 $(i,j)=(0,0)$ and $(0,N/8)$ at lags $0,1/8,1/4$. One vector of these
 ten observables comes from each whole path. Use the theoretical $m$
 for centring each covariance product.
+
+Before those statistical draws, use eight replay paths with separate
+root key 221160106. Generate the five initial normal coordinates and
+32 vectors of normal innovations with the registered key convention.
+Supply the same arrays to the light update and an independent NumPy
+oracle. Set $a=\exp(-h/\tau_c)$ and
+$\eta_n=\sqrt{1-\exp(-2h/\tau_c)}\,\xi_n$ in float64. Reference each
+step by the direct weighted sum
+$Z_n=a^n Z_0+\sum_{j=0}^{n-1}a^{n-1-j}\eta_j$.
+Compare the complete five-coordinate array and reconstructed light
+array at every time $0\le n\le32$ to the round-off bound. This
+deterministic comparison includes the steps between the L5
+statistical observations.
 
 For $X=\phi_i/m_i$ and $Y=\phi_j/m_j$ at the chosen lag, let
 $c=C_{ij}(\ell)$ and define
@@ -193,6 +207,34 @@ $2h\,\max_j\|e(j/128)\|_\infty$ and all compared states to satisfy
 $u+q>q$. The factor of two is a preregistered allowance for the
 higher-order terms. Report actual error, leading-term reference and
 minimum pole clearance at each step size.
+
+### Independent one-step oracle for L6 and L8
+
+Independently construct the homogeneous equilibrium at $m$ and
+its point Jacobian $J_m$ from the rational drift. For centred
+state $w=y-(s,s)$ use the linear symbol
+$A_k=J_m-\operatorname{diag}(D_u,D_v)(2\pi k/L)^2$.
+Use NumPy real FFTs and retain $|k|\le3$ in the nonlinear input and
+output on this $N=16$ half-rule grid. At each stage evaluate
+$R((s,s)+w,\phi)-J_m w$ on the masked state and transform the result
+back with the output mask to obtain $r(w,\phi)$. The Fourier oracle
+uses $E=\exp(hA)$ and weights $h\varphi_1(hA)$ and
+$h\varphi_2(hA)$ from SciPy's exponential of a block upper triangular
+matrix with $hA$ as its first diagonal block, zero remaining diagonal
+blocks and identity blocks on the first superdiagonal. Form
+$a=Ew+h\varphi_1(hA)r(w,\phi)$, then
+$a+h\varphi_2(hA)\{r(a,\phi)-r(w,\phi)\}$. Restore the equilibrium
+before comparing physical states within the round-off bound.
+
+For L6 compare the signed first-step state at each registered $h$
+with this oracle using the left field $\phi(0)$ in both stages.
+Use $\phi(h)$ in the same oracle as a deterministic negative control.
+Require the two independent oracle outputs to differ by more than
+100 times the round-off threshold. This check also includes the
+ETDRK2 drift error and determines the forcing convention directly.
+For L8 take the assigned spatial field in both stages and compare
+the full state and the signed activator cosine coefficient with the
+oracle at the round-off threshold.
 
 ## DIAGNOSTIC fixtures
 
