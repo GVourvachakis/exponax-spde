@@ -72,6 +72,7 @@ def _assert_light_replay(seed):
     fields = _fields(process, z[:-1], stepper.phi)
     replayed_fields = _fields(process, repeated_z[:-1], stepper.phi)
     assert np.isfinite(u).all() and np.isfinite(fields).all()
+    assert np.all(np.asarray(fields) > 0)  # L4 on the recorded L1 fields.
     np.testing.assert_array_equal(u, repeated)
     np.testing.assert_array_equal(fields, replayed_fields)
     replay = _chemistry_history(stepper, u0, key, fields)
