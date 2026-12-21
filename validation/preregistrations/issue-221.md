@@ -481,3 +481,27 @@ time. Chunk ensembles and retain per-path summary statistics rather
 than full ensembles of space-time fields. Apply the repository's
 fast and slow test resource limits. Preserve completed diagnostic
 records and report unresolved results if the CPU budget is reached.
+
+## 2026-12-21 addendum — dependency-floor replay
+
+The locked float64 run on commit
+`7b776e1ec7e08971c3b9c294643c093643cb9367` passed L1–L10. In
+[the dependency-floor run](https://github.com/GVourvachakis/exponax-spde/actions/runs/50863273383/job/156990656472),
+L1 failed the bitwise requirement. On JAX 0.6.2 with the original
+fixtures, 108 of 1,024 replayed concentrations differed, with maximum
+absolute difference $8.674\times10^{-19}$. Keep that failure in the
+record. A deterministic reproduction using identical input fields
+isolated the failure to combining light reconstruction and the
+chemical step in one scan body. Separate assembly passed the
+deterministic comparison.
+
+Stage the physical light fields before the chemistry scan so it uses
+the same input as supplied-light replay. This changes neither the
+pointwise reaction nor the left-point convention, OU law or key tags.
+Check the revision at both the dependency floor and the locked
+version. Freeze the revision before running the affected L1–L3
+fixtures on fresh keys 221190101, 221190102 and 221190103, respectively.
+The original comparisons remain as regression tests. Retain the
+original evidence with its actual provenance. The assertions and
+32-step sizes are unchanged. The other gates, D2 calibration and
+stochastic-study review checkpoint retain their registered scope.

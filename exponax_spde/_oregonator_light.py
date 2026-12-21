@@ -121,32 +121,55 @@ def oregonator_light_rollout(
         ou_key = jax.random.fold_in(key, 1)
         chemistry_key = jax.random.fold_in(key, 2)
 
-        def step(carry, _):
-            u, z, n = carry
+        indices = jnp.arange(num_steps)
+
+        def advance_light(z, n):
+            z = light_process.advance(z, stepper.dt, key=jax.random.fold_in(ou_key, n))
+            return z, z
+
+        _, coordinates = jax.lax.scan(advance_light, z_init, indices)
+        fields = None
+        if not constant_light:
+            # Give the chemistry scan the same physical input as a replay.
+            # Keeping reconstruction in the step body permits it to be fused
+            # with the reaction and changes round-off on some compilers.
+            left_coordinates = jnp.concatenate((z_init[None], coordinates))[:-1]
+            fields = jax.lax.map(
+                lambda z: light_process.field(
+                    z, mean=stepper.phi, num_points=stepper.num_points
+                ),
+                left_coordinates,
+            )
+
+        def advance_chemistry(u, inputs):
+            n, light = inputs
             subkey = jax.random.fold_in(chemistry_key, n)
             if constant_light:
                 u = stepper.step(u, key=subkey)
             else:
-                light = light_process.field(
-                    z, mean=stepper.phi, num_points=stepper.num_points
-                )
                 u = stepper.step_with_light(u, light, key=subkey)
-            z = light_process.advance(z, stepper.dt, key=jax.random.fold_in(ou_key, n))
-            return (u, z, n + 1), (u, z)
+            return u, u
 
-        start = (u_init, z_init, 0)
+        inputs = indices, fields
         if stride == 1:
-            _, (u, z) = jax.lax.scan(step, start, None, length=num_steps)
+            _, u = jax.lax.scan(advance_chemistry, u_init, inputs)
         else:
+            blocks = jax.tree.map(
+                lambda array: array.reshape(
+                    num_steps // stride, stride, *array.shape[1:]
+                ),
+                inputs,
+            )
 
-            def block(carry, _):
-                def advance(carry, _):
-                    return step(carry, None)[0], None
+            def save_block(u, inputs):
+                def advance(u, inputs):
+                    return advance_chemistry(u, inputs)[0], None
 
-                carry, _ = jax.lax.scan(advance, carry, None, length=stride)
-                return carry, carry[:2]
+                u, _ = jax.lax.scan(advance, u, inputs)
+                return u, u
 
-            _, (u, z) = jax.lax.scan(block, start, None, length=num_steps // stride)
+            _, u = jax.lax.scan(save_block, u_init, blocks)
+        z = coordinates[stride - 1 :: stride]
         if include_init:
             u = jnp.concatenate((u_init[None], u))
             z = jnp.concatenate((z_init[None], z))

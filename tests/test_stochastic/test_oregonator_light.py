@@ -63,11 +63,9 @@ def _chemistry_history(stepper, initial, key, fields=None):
     return jax.lax.scan(advance, initial, jnp.arange(STEPS))[1]
 
 
-@requires_x64
-def test_light_replay():
-    """L1. Replay each left-point field with the original chemistry key."""
+def _assert_light_replay(seed):
     stepper, process = _stepper(), _process()
-    key, u0 = jax.random.key(221160101), _initial(stepper)
+    key, u0 = jax.random.key(seed), _initial(stepper)
     rollout = jax.jit(spde.oregonator_light_rollout(stepper, process, STEPS))
     u, z = rollout(u0, None, key)
     repeated, repeated_z = rollout(u0, None, key)
@@ -81,12 +79,19 @@ def test_light_replay():
     print("L1: bitwise helper repeat and supplied-light replay, 32 steps")
 
 
-@pytest.mark.parametrize(
-    ("mean", "variances", "seed"), [(0, MODES, 221160102), (MEAN, (0, 0, 0), 221160103)]
-)
 @requires_x64
-def test_constant_light_limits(mean, variances, seed):
-    """L2–L3. Trace-time fallback agrees bitwise, supplied field to round-off."""
+def test_light_replay():
+    """L1. Replay each left-point field with the original chemistry key."""
+    _assert_light_replay(221160101)
+
+
+@requires_x64
+def test_light_replay_floor_followup():
+    """Fresh replay gate for the separately compiled light reconstruction."""
+    _assert_light_replay(221190101)
+
+
+def _assert_constant_light_limit(mean, variances, seed):
     stepper, process = _stepper(mean), _process(variances)
     key, u0 = jax.random.key(seed), _initial(stepper)
     u, z = jax.jit(spde.oregonator_light_rollout(stepper, process, STEPS))(
@@ -108,6 +113,24 @@ def test_constant_light_limits(mean, variances, seed):
             "L3: exact constant field and bitwise fallback, 32 steps; "
             f"supplied normwise={error:.12g}"
         )
+
+
+@pytest.mark.parametrize(
+    ("mean", "variances", "seed"), [(0, MODES, 221160102), (MEAN, (0, 0, 0), 221160103)]
+)
+@requires_x64
+def test_constant_light_limits(mean, variances, seed):
+    """L2–L3. Trace-time fallback agrees bitwise, supplied field to round-off."""
+    _assert_constant_light_limit(mean, variances, seed)
+
+
+@pytest.mark.parametrize(
+    ("mean", "variances", "seed"), [(0, MODES, 221190102), (MEAN, (0, 0, 0), 221190103)]
+)
+@requires_x64
+def test_constant_light_limits_floor_followup(mean, variances, seed):
+    """Fresh checks that the two-scan rollout retains the constant limits."""
+    _assert_constant_light_limit(mean, variances, seed)
 
 
 @requires_x64
