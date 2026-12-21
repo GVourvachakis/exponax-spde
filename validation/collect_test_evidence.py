@@ -68,9 +68,11 @@ TEST_FILES = (
     "test_newell_whitehead_segel.py",
     "test_wick.py",
     "test_oregonator.py",
+    "test_stochastic_wave.py",
     "test_sh_gl_coupling.py",
 )
 DIAGNOSTICS = {
+    "test_wave_refinement_diagnostic",
     "test_oregonator_hopf_reduction_diagnostic",
     "test_oregonator_pulse_speed_diagnostic",
     "test_lattice_growth_diagnostic",

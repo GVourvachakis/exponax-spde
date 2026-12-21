@@ -144,3 +144,25 @@ Budget up to two CPU worker-hours for gates and diagnostics combined.
 Run one solver-heavy job at a time and chunk ensembles without
 retaining all space-time fields. Record the exact tested commit before
 sampling. Preserve any gate failure and report it without tuning.
+
+## 2026-12-21 addendum — small-frequency covariance and joint verdict
+
+W2 also checks each of the four entries of the package covariance at
+41 geometrically spaced values of $\omega h$ on $[10^{-8},1]$ in addition
+to the fixture values. Compare with 32-node Gauss–Legendre quadrature
+using the stable sine-cardinal response and use an entrywise relative
+bound of $10^{-12}$. At $\omega h=10^{-4}$ the displacement formula
+subtracts terms that agree to roughly eight digits. The test spans
+the series switch and includes the exact zero-frequency limit.
+
+For each of the 28 W3 and W5 comparisons require $|z|\le3.57$
+(two-sided Bonferroni at family-wise $\alpha=0.01$) and the existing
+4% observed relative standard error ceiling. The fixtures, keys,
+sample sizes and other verdict rules are unchanged.
+
+Document the update as the exact finite-grid linear law. Cohen,
+Larsson and Sigg's stochastic trigonometric scheme is related
+work that freezes the stochastic integrand. It has the half-trace
+property and a different joint covariance.
+
+Use $T=1$ and the W1 initial field for the diagnostic ladder.
