@@ -4,6 +4,12 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- Experimental one-dimensional Oregonator with correlated log-normal light,
+  supplied-light replay and an exact finite-grid light law.
+  [#221](https://github.com/GVourvachakis/exponax-spde/issues/221)
+
 ## [0.6.1] - 2026-12-14
 
 ### Added

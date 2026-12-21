@@ -113,7 +113,7 @@ FIELDS = ("Area", "Check", "Verdict", "Evidence", "Pytest node id")
 NOTEBOOK = "Allen–Cahn notebook"
 TESTS = "Frozen tests"
 GALLERY = "Gallery smoke"
-PRESERVED_AREAS = (GALLERY, "Amplitude ladder")
+PRESERVED_AREAS = (GALLERY, "Amplitude ladder", "Oregonator light calibration")
 GROUP_NAMES = {
     "1": "Deterministic parity",
     "2": "Stationary spectrum in 1-D",
