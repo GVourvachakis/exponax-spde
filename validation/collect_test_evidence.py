@@ -68,6 +68,7 @@ TEST_FILES = (
     "test_newell_whitehead_segel.py",
     "test_wick.py",
     "test_oregonator.py",
+    "test_oregonator_light.py",
     "test_sh_gl_coupling.py",
 )
 DIAGNOSTICS = {

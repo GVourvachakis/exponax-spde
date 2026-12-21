@@ -7,6 +7,7 @@ import pytest
 import exponax_spde as spde
 
 ROOT_API = [
+    "OregonatorLightProcess",
     "StochasticAdvectionDiffusion",
     "StochasticAllenCahn",
     "StochasticBrusselator",
@@ -31,6 +32,7 @@ ROOT_API = [
     "NoiseRegularityWarning",
     "TamingOrderWarning",
     "SchemeScopeWarning",
+    "oregonator_light_rollout",
     "stochastic_rollout",
     "stochastic_ensemble_rollout",
     "structure_factor",
