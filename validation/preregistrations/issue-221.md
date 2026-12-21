@@ -3,7 +3,8 @@
 Registered 2026-12-21 (Europe/Athens) against main
 `303ff6e59ae91dfa1c05ef67884dd601d23be503` before sampling. The fixtures are
 periodic and one-dimensional. Primary gates use the locked CPU float64
-environment. A gate failure is a specification error. Changes after
+environment. Round 117 revised the plan on 2026-12-21, before sampling.
+A gate failure is a specification error. Changes after
 sampling require a dated addendum and fresh keys. The preregistration
 follows the package's distinction between [acceptance checks and
 diagnostics](https://gvourvachakis.github.io/exponax-spde/validation_summary/).
@@ -91,14 +92,43 @@ a compact time interval. Over a step the frozen-light perturbation
 contributes a state error bounded by a trajectory-dependent constant
 times $\int_0^h s^\alpha\,ds=O(h^{1+\alpha})$. Smooth autonomous
 reaction stepping on the frozen field contributes $O(h^3)$ locally.
-A discrete Grönwall bound then gives $O(h^\alpha)$ globally on the
-pole-separated interval. The bound provides neither a leading power
-nor a two-sided finite-grid rate band. Classify the coupled random-light
-refinement as **DIAGNOSTIC**. For a smooth deterministic forcing the
-same argument with $\alpha=1$ gives a first-order bound for left-point
-illumination.
+A discrete Grönwall bound then gives the worst-case pathwise
+$O(h^\alpha)$ estimate on the pole-separated interval. The random
+ordinary differential equation references develop pathwise methods
+for time dependence with Hölder regularity. For smooth deterministic
+forcing the same freezing argument with $\alpha=1$ gives first order.
 [Grüne and Kloeden (2001)](https://doi.org/10.1023/A:1021995918864),
 [Kloeden and Jentzen (2007)](https://doi.org/10.1098/rspa.2007.0055).
+
+For the specific OU driver, the augmented fixed-grid state $(y,Z)$ is
+an SDE with constant additive Brownian coefficients in the OU coordinates
+and zero diffusion coefficients in the chemical coordinates. This is
+the light-only system used by D1. Compare exact OU updates on the same
+Wiener path. Write $F(y,Z)$ for the full semidiscrete chemistry drift
+and $\mathcal L$ for the augmented generator. Apply Itô's formula to
+$F$, then integrate in time. The frozen-light defect has an ordinary
+term $\int_0^h (h-r)\mathcal L F\,dr$ and a martingale term with
+integrand $(h-r)D_ZF\,\Sigma_{\rm OU}$. The first has conditional
+mean $O(h^2)$ and the second has zero conditional mean and variance
+$O(h^3)$. The smooth ETDRK2 step at fixed light contributes $O(h^3)$.
+Thus the local conditional mean is $O(h^2)$ and the conditional
+root-mean-square defect is $O(h^{3/2})$.
+
+Milstein's fundamental theorem gives global mean-square order one
+under the global Lipschitz and smoothness conditions for this estimate.
+Here apply the argument to smooth globally Lipschitz extensions
+agreeing on bounded sets separated from the pole, including bounded
+OU coordinates. The weighted martingale estimate also bounds the
+conditional $L^p$ defect by $O(h^{3/2})$ on the extension for each finite
+$p\ge2$. The accumulated martingale defects have maximal $L^p$ norm
+$O(h)$, while the accumulated conditional means have norm $O(h)$ by
+stability and discrete Grönwall. The all-moment grid-error bound then
+gives pathwise order $1-\eta$ for any $\eta>0$ by Kloeden and
+Neuenkirch. Localise both statements to paths on which the true and
+numerical states stay in such a bounded, pole-separated set. This
+predicts RMS order one for D1, which remains diagnostic.
+[Milstein (1988)](https://doi.org/10.1137/1132113),
+[Kloeden and Neuenkirch (2007)](https://doi.org/10.1112/S1461157000001388).
 
 Generate the finest OU skeleton once for each path. The coarser runs
 read it at identical physical times. Equivalently, two fine-step
@@ -106,6 +136,87 @@ unnormalised innovations $\eta_1,\eta_2$ coarsen to
 $a_{h/2}\eta_1+\eta_2$ with variance $1-a_h^2$. Share the stationary
 initial coordinates across levels and share phases across illumination
 levels in the pulse diagnostic.
+
+## Proposed public interface for maintainer approval
+
+Option A would expose a grid array of shape $(7,N)$ with the two
+chemical fields followed by five OU coordinates broadcast across the
+grid. A same-shape keyed call fits the existing array-based scan.
+Broadcasting would mix redundant non-spatial state with the fields.
+A common ensemble initial array would also give every path the same
+initial light unless the caller supplied path-specific initialisation.
+The block stepper checks for a two-channel field and uses Fourier
+increments with those two chemical channels.
+
+Recommend option B. Store the five real OU coordinates as an explicit
+array of shape $(5,)$ in the coupled scan carry alongside the
+$(2,N)$ chemical field. The light-process object holds the fixed
+configuration. The Oregonator constructor retains its existing
+signature, and the helper reads its constant reference light through
+the proposed read-only property. Use the existing `Array` and
+`PRNGKeyArray` annotations in the signatures below.
+
+```python
+class OregonatorLightProcess:
+    def __init__(
+        self,
+        *,
+        correlation_time: float,
+        mode_variances: tuple[float, float, float],
+    ) -> None: ...
+    def stationary_state(self, *, key: PRNGKeyArray) -> Array: ...
+    def advance(self, z: Array, dt: float, *, key: PRNGKeyArray) -> Array: ...
+    def field(self, z: Array, *, mean: float, num_points: int) -> Array: ...
+
+
+class StochasticOregonator:
+    @property
+    def phi(self) -> float: ...
+    def step(self, u: Array, *, key: PRNGKeyArray) -> Array: ...
+    def step_with_light(
+        self,
+        u: Array,
+        light: Array,
+        *,
+        key: PRNGKeyArray,
+    ) -> Array: ...
+
+
+def oregonator_light_rollout(
+    stepper: StochasticOregonator,
+    light_process: OregonatorLightProcess,
+    num_steps: int,
+    *,
+    include_init: bool = True,
+    stride: int = 1,
+) -> Callable[[Array, Array, PRNGKeyArray], tuple[Array, Array]]: ...
+```
+
+`mode_variances` specifies the point-variance contributions of modes
+$0,1,2$ in the basis above. The returned callable takes
+`(u_init, z_init, key)` and returns chemical and OU histories with the
+same saved times. Its carry stores $u_n,Z_n$ and the key. It
+constructs the $N$ physical light values from $Z_n$ and `stepper.phi`,
+passes them to `step_with_light` for both left-point stages, and
+advances $Z_n$ with an independent key to save $(u_{n+1},Z_{n+1})$.
+`step_with_light` takes a finite nonnegative one-dimensional grid array
+of shape $(N,)$, uses its key for existing additive chemistry noise and
+returns a two-channel chemical array. For supplied-light replay
+the caller feeds the recorded fields to the same method.
+
+Log-normal light is configured on the coupled helper. A direct
+`step(u, key=key)` or `stepper(u, key=key)` call continues to advance
+the constant-light chemistry at `stepper.phi`. The existing
+`stochastic_rollout` and `stochastic_ensemble_rollout` therefore
+remain compatible with the constant-light stepper. Their array-only
+history contract cannot carry the separate OU state. For a stochastic
+light ensemble, draw one stationary $Z_0$ per path, then map the
+coupled callable over the paired starts and path keys in batches.
+This layout preserves the existing Fourier increment shape and
+supports both continuation from a saved $Z_n$ and replay on a shared
+light skeleton.
+[Oregonator stepper](https://github.com/GVourvachakis/exponax-spde/blob/v0.6.1/exponax_spde/stepper/_oregonator.py),
+[rollout and ensemble code](https://github.com/GVourvachakis/exponax-spde/blob/v0.6.1/exponax_spde/_rollout.py).
 
 ## PASS gates
 
@@ -173,11 +284,14 @@ Subtract the squared expectation to get its variance. The largest
 analytic coefficient of variation is below 4.802. The path count
 covers both 2.5% planned relative standard error and the five-standard
 error, 99.9% power calculation for a 10% contrast to the corresponding
-analytic target, with coefficient of variation at most $4.802/0.1$.
-Use the sample standard error for each verdict. All ten comparisons
-require $|z|\le\min(5,\Phi^{-1}(1-0.01/(2\cdot10)))$ and observed
-relative standard error at most 4%, using the absolute sample mean
-or sample covariance in its denominator. Report the exact target,
+analytic target. With the conservative contrast CV $4.802/0.1$, the
+precision size is $\lceil (4.802/0.025)^2\rceil=36{,}895$ and the power
+size is $\lceil ((5+3.090232)\,4.802/0.1)^2\rceil=150{,}927$.
+Here $3.090232$ is the standard normal 99.9th percentile to six
+decimals. Use the sample standard error for each verdict. All ten
+comparisons require $|z|\le3.29$ (two-sided Bonferroni, family-wise
+$\alpha=0.01$) and observed relative standard error at most 4%,
+using the absolute sample mean or sample covariance in its denominator. Report the exact target,
 estimate, standard error, relative standard error and verdict for
 each comparison.
 
@@ -205,8 +319,15 @@ times. For each numerical step size require the maximum absolute
 state error over the observation times to be at most
 $2h\,\max_j\|e(j/128)\|_\infty$ and all compared states to satisfy
 $u+q>q$. The factor of two is a preregistered allowance for the
-higher-order terms. Report actual error, leading-term reference and
-minimum pole clearance at each step size.
+higher-order terms. For the signed error
+$\mathrm{err}_h(t_j)=y_h(t_j)-y_{\rm ref}(t_j)$ require
+$$
+r(h)=\max_j \|\mathrm{err}_h(t_j)/h-e(t_j)\|_\infty
+\le 0.1\max_j \|e(t_j)\|_\infty
+$$
+at each registered $h$. Require $r(h/2)\le r(h)/1.5$ for both
+adjacent pairs. Report actual error, leading-term reference, both
+remainder ratios and minimum pole clearance.
 
 ### Independent one-step oracle for L6 and L8
 
@@ -240,24 +361,55 @@ oracle at the round-off threshold.
 
 **D1 — coupled random-light time refinement.** Use the primary
 fixture to $T=1$, with $h=1/64,1/128,1/256,1/512$ and a same-path
-reference at $h=1/2048$. Report root-mean-square endpoint errors
-against that reference, paired slope intervals and pole-failure
-counts. Measure errors only on paths finite at all levels and report
-the denominator. The Hölder estimate does not give a two-sided
-acceptance band.
+reference at $h=1/2048$. Predict root-mean-square order one. Report
+root-mean-square endpoint errors against the same-path reference and
+pole-failure counts. Fit the slope of log RMS error against log step
+size over $h=1/128,1/256,1/512$ by ordinary least squares and use the
+registered 2,000 paired whole-path resamples for a two-sided 99%
+percentile interval. Flag the result for investigation if that
+interval lies entirely outside $[0.8,1.2]$. This diagnostic flag has
+no effect on a PASS verdict. Measure errors on paths finite at all
+levels and report the denominator.
 
 **D2 — subexcitable propagation.** Use $\epsilon=0.05$, $f=2.5$,
 $q=0.002$, $D_u=1$, $D_v=0$, $L=48$, $N=1024$, $h=1/800$ and $T=10$.
-The illuminated transition in §3 and Fig. 7 of Kiss et al. motivates
-the near-transition levels. The text reports $\phi_m=0.03401$ for
-$\epsilon=0.05$. Use $m\in\{0.032,0.034,0.036,0.038\}$, including
-levels on the subexcitable side of that reported threshold. Compute
-each initial equilibrium using its own mean light and add a periodic
-Gaussian activator bump of height 0.9 and width 0.8 centred at $x=12$.
-Keep $v$ at equilibrium. Run once at each mean with constant light and
-compare with log-normal light with the registered $v_k$ and $\tau_c$.
-Record the first upward crossings of $u=0.2$ at $x=18,24$ by linear
-interpolation in time. Record probability of both ordered crossings,
+The text of Kiss et al. reports $\phi_m=0.03401$ for these kinetic
+parameters and diffusivity ratio $D=D_v/D_u=0$. This is the saddle-node
+bound for travelling-pulse existence. Finite-bump ignition and passage
+of the probes define a different observable on this grid. The Fig. 7
+caption gives $\epsilon=0.004,0.005$, while the text gives $0.04,0.05$.
+Use the text's $\epsilon=0.05$.
+
+For each mean $m$, compute its equilibrium $s(m)$ and initialise by
+$$
+d_L(x,12)=\min_{n\in\mathbb Z}|x-12+nL|,\qquad
+u_0(x)=s(m)+0.9\exp\left[-\frac{d_L(x,12)^2}{2(0.8)^2}\right],
+\qquad v_0(x)=s(m).
+$$
+The bump has height 0.9 and standard deviation 0.8 in the spatial
+coordinate. Detect the first upward crossings of $u=0.2$ at $x=18,24$
+by interpolation between time samples. Success requires both
+crossings in order by $T$. A complete, finite trajectory without
+that pair counts as failure. Record a pole failure separately.
+
+Before stochastic sampling, run a deterministic constant-light
+bisection on this same grid, bump and probes. Start with
+$[0.028,0.040]$ and verify that the lower endpoint succeeds and the
+upper endpoint fails. At each midpoint replace the lower endpoint on
+success and the upper endpoint on failure. Stop at bracket width at
+most $10^{-5}$. Define $\phi_c^h$ as the final upper endpoint, the
+smallest tested failing mean in the bisection bracket. If the
+bracket fails, a deterministic pole failure occurs or the observed
+outcomes violate the success-to-failure ordering, report calibration
+unresolved. Report the final bracket and $\phi_c^h$ beside the
+literature $\phi_m$. The bisection estimates the finite-bump
+threshold for this fixture.
+
+Use four mean light levels $\phi_c^h\{0.94,0.98,1.02,1.06\}$, rounded
+to the nearest $10^{-5}$ with ties to even. Run the constant-light
+controls at those levels and verify their ordering. Compare with
+log-normal light with the registered $v_k$ and $\tau_c$ if the
+deterministic calibration resolves. Record probability of both ordered crossings,
 speed $6$ divided by the delay conditional on both crossings, and
 pole failures as a separate outcome. If sampled means bracket an
 observed probability of one half, report the bracket and its sampling
@@ -307,4 +459,3 @@ time. Chunk ensembles and retain per-path summary statistics rather
 than full ensembles of space-time fields. Apply the repository's
 fast and slow test resource limits. Preserve completed diagnostic
 records and report unresolved results if the CPU budget is reached.
-The T4 is reserved for release-candidate verification.
