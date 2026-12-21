@@ -4,6 +4,12 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- Exact finite-grid stochastic wave and Klein–Gordon stepping with jointly
+  sampled velocity and displacement kicks.
+  [#134](https://github.com/GVourvachakis/exponax-spde/issues/134)
+
 ## [0.6.1] - 2026-12-14
 
 ### Added
