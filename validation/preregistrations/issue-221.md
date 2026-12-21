@@ -542,3 +542,10 @@ result. Freeze a check of the public single-step replay on the
 original keys and fresh key 221200111. The bitwise criterion and
 all sampling laws remain unchanged. D1 and D2 use the frozen
 supplied-step algorithm and do not depend on the replay harness.
+
+The final scheduling refinement carries the scalar time index in
+the scan, eliminating the temporary vector of time indices. It
+keeps the keys and physical updates unchanged. Check that temporary
+bytes are independent of rollout length in the compiled fixtures.
+The D1 and D2 calculations call the unchanged supplied-step path
+and retain the frozen study provenance.

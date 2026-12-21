@@ -593,8 +593,8 @@ rollout = jax.jit(spde.oregonator_light_rollout(stepper, light, 32))
 states, coordinates = rollout(initial, None, jax.random.key(0))
 ```
 
-The two histories share saved times. The helper forms left-point fields
-before advancing the chemistry. With a saved state at every time,
+The two histories share saved times. The helper stages left-point fields
+in blocks of at most 32 steps before advancing the chemistry. With a saved state at every time,
 reconstruct each left-point field from the corresponding coordinates
 using `light.field`. Replay step $n$ using
 `jax.random.fold_in(jax.random.fold_in(key, 2), n)`. With zero mean or

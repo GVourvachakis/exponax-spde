@@ -173,19 +173,20 @@ def oregonator_light_rollout(
             return carry, carry[:2]
 
         scan_step = advance if stride == 1 else save
-        if include_init:
-            # Write the initial state directly into the history to avoid
-            # allocating a second dense history for a leading concatenation.
-            def save_with_initial(carry, n):
-                return jax.lax.cond(
-                    n < 0, lambda: (carry, carry[:2]), lambda: scan_step(carry, n)
-                )
+        first = -stride if include_init else 0
+        count = num_steps // stride + include_init
 
-            return jax.lax.scan(
-                save_with_initial, initial, stride * jnp.arange(-1, num_steps // stride)
-            )[1]
-        return jax.lax.scan(
-            scan_step, initial, stride * jnp.arange(num_steps // stride)
-        )[1]
+        def tick(carry, _):
+            n, state = carry
+            if include_init:
+                state, output = jax.lax.cond(
+                    n < 0, lambda: (state, state[:2]), lambda: scan_step(state, n)
+                )
+            else:
+                state, output = scan_step(state, n)
+            return (n + stride, state), output
+
+        # Carry the scalar index instead of allocating an index vector.
+        return jax.lax.scan(tick, (first, initial), None, length=count)[1]
 
     return rollout
