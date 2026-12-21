@@ -274,7 +274,7 @@ def test_wave_energy_trace(idx):
 @requires_x64
 def test_wave_refinement_diagnostic():
     """Same-path time ladder of the exact step, with no numerical rate fit."""
-    root = jax.random.key(134119304)
+    root = jax.random.key(134120304)
     coarse_steps = (1 / 8, 1 / 16, 1 / 32, 1 / 64)
     fine_h = coarse_steps[-1]
     steps = round(1 / fine_h)
@@ -295,8 +295,10 @@ def test_wave_refinement_diagnostic():
         final = terminal(fine, kicks)
         for h in coarse_steps:
             ratio = round(h / fine_h)
-            grouped = kicks.reshape((-1, ratio, 2, 9))
-            combined = jax.vmap(fine.coarsen_increments)(grouped)
+            combined = kicks
+            if ratio > 1:
+                grouped = kicks.reshape((-1, ratio, 2, 9))
+                combined = jax.vmap(fine.coarsen_increments)(grouped)
             error = np.max(
                 np.abs(np.asarray(terminal(_solver(mass, h), combined) - final))
             )

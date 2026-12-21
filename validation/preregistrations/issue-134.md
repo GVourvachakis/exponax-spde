@@ -171,3 +171,9 @@ The initial collection attempt on `0b35da9` stopped at constructor
 validation before drawing any registered increments. The default
 spectral exponent now matches the shared spectrum resolver. The
 first sampling run retains the registered keys.
+
+The frozen run on `8377df2` passed W1–W5. The diagnostic harness
+interrupted at ratio one because the shared coarsener requires at
+least two kicks. Use the finest kick sequence directly at ratio one.
+Rerun the diagnostic only with fresh seed 134120304. The numerical
+step, registered W1–W5 code and fixture are unchanged.
