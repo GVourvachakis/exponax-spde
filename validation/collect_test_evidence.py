@@ -20,6 +20,7 @@ TEST_FILES = (
     "test_kuramoto_sivashinsky.py",
     "test_complex_advection_diffusion.py",
     "test_complex_etdrk.py",
+    "test_complex_etdrk_space_time.py",
     "test_exact_splitting.py",
     "test_ks_and_allen_cahn_splitting.py",
     "test_noise_spectra.py",
@@ -75,6 +76,8 @@ TEST_FILES = (
     "test_sh_gl_coupling.py",
 )
 DIAGNOSTICS = {
+    "test_stock_cnoidal_time_diagnostic",
+    "test_stock_cnoidal_space_diagnostic",
     "test_stock_kdv_order_diagnostic",
     "test_wave_refinement_diagnostic",
     "test_oregonator_hopf_reduction_diagnostic",
