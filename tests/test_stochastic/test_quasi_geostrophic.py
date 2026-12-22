@@ -1,5 +1,6 @@
 """Registered finite-grid gates for stochastic β-plane quasi-geostrophy."""
 
+import exponax as ex
 import jax
 import jax.numpy as jnp
 import numpy as np
@@ -8,6 +9,7 @@ from scipy.stats import norm
 
 from exponax_spde import StochasticNavierStokesVorticity
 from exponax_spde.noise import Modes
+from exponax_spde.stepper import phi1
 from validation.quasi_geostrophic_study import (
     BETA,
     DEFORMATIONS,
@@ -147,7 +149,7 @@ def _keys(root, index, path_indices):
     return jax.vmap(lambda i: jax.random.fold_in(base, i))(path_indices)
 
 
-def _modal_samples(solver, root, index):
+def _modal_samples(solver, root, index, *, paths=PATHS):
     kx, ky = np.asarray(MODES).T
     zero = jnp.zeros((1, POINTS, POINTS // 2 + 1), dtype=jnp.complex128)
     factor = np.sqrt(2) * LENGTH / POINTS**2
@@ -164,7 +166,7 @@ def _modal_samples(solver, root, index):
     return np.concatenate(
         [
             np.asarray(batch(_keys(root, index, jnp.arange(start, start + BATCH))))
-            for start in range(0, PATHS, BATCH)
+            for start in range(0, paths, BATCH)
         ]
     )
 
@@ -269,23 +271,111 @@ def test_qg_galerkin_invariants_and_tendency(deformation):
     assert error <= 2e-7
 
 
-@pytest.mark.parametrize("index", range(len(DEFORMATIONS)))
-def test_qg_exact_energy_and_enstrophy_injection(index, verified_order):
-    """Q4 uses the trace of the additive covariance in each quadratic form."""
+def _quadratic_weights(f):
+    square = (np.asarray(MODES) ** 2).sum(axis=1)
+    return np.stack((1 / (square + f), np.ones_like(square)))
+
+
+@pytest.mark.parametrize("damped", (False, True), ids=("undamped", "damped"))
+@pytest.mark.parametrize("f", DEFORMATIONS)
+def test_qg_exact_terminal_covariance(f, damped, verified_order):
+    """Q4a differentiates the real-normal to real-coordinate map."""
     _require_order(verified_order)
-    f = DEFORMATIONS[index]
+    drag, diffusivity = (DRAG, DIFFUSIVITY) if damped else (0.0, 0.0)
     solver = registered_stepper(
         H,
         f,
-        linear_drag=0.0,
-        diffusivity=0.0,
+        linear_drag=drag,
+        diffusivity=diffusivity,
         convection_scale=0.0,
         sigma=0.6,
         noise_spectrum=SPECTRUM,
     )
-    power_by_pair = (_modal_samples(solver, 133122104, index) ** 2).sum(axis=2)
-    square = (np.asarray(MODES) ** 2).sum(axis=1)
-    weights = np.stack((1 / (square + f), np.ones_like(square)))
-    observations = 0.5 * power_by_pair @ weights.T
-    targets = POWER * T * weights.sum(axis=1)
-    _check_statistics(f"Q4 F={f}", observations, targets)
+    derivative = ex.spectral.build_derivative_operator(2, LENGTH, POINTS)
+    laplacian = ex.spectral.build_laplace_operator(derivative).real
+    decay = diffusivity * laplacian - drag
+    weights = SPECTRUM(-laplacian)
+    amp = 0.6 * jnp.sqrt(weights * (H * phi1(2 * H * decay)) / solver.dx**2)
+    raw_shape = (1, POINTS, POINTS)
+    key = jax.random.key(133122106)
+    normal = jax.random.normal(key, raw_shape, dtype=amp.dtype)
+
+    def kick(white):
+        return amp * ex.fft(white, num_spatial_dims=2)
+
+    np.testing.assert_array_equal(kick(normal), solver.sample_increment(key))
+    kx, ky = np.asarray(MODES).T
+    scale = np.sqrt(2) * LENGTH / POINTS**2
+
+    def terminal(white):
+        zero = jnp.zeros_like(amp, dtype=jnp.complex128)
+
+        def advance(state, normal_grid):
+            return solver.step_with_increment(state, kick(normal_grid)), None
+
+        final, _ = jax.lax.scan(advance, zero, white)
+        modes = final[0, kx, ky]
+        return (scale * jnp.stack((modes.real, -modes.imag), axis=1)).reshape(6)
+
+    transform = np.asarray(
+        jax.jit(jax.jacrev(terminal))(jnp.zeros((8, *raw_shape), dtype=amp.dtype))
+    ).reshape(6, -1)
+    covariance = transform @ transform.T
+    z = -2 * T * (drag + diffusivity * (kx**2 + ky**2))
+    factor = np.divide(np.expm1(z), z, out=np.ones_like(z), where=z != 0)
+    targets = np.repeat(POWER * T * factor, 2)
+    error = _error(covariance, np.diag(targets))
+    print(
+        f"Q4a F={f} damped={damped} formula bitwise; "
+        f"covariance error={error:.12g}; diagonal={covariance.diagonal().tolist()}"
+    )
+    assert error <= 1e-12
+    if not damped:
+        moments = (
+            0.5 * _quadratic_weights(f) @ covariance.diagonal().reshape(3, 2).sum(1)
+        )
+        expected = np.asarray([0.1305 if f == 0 else 0.03925, 0.27])
+        relative = np.abs(moments - expected) / expected
+        print(f"Q4a F={f} moments={moments.tolist()}; errors={relative.tolist()}")
+        assert np.all(relative <= 1e-12)
+
+
+def run_confirmatory_q4b():
+    """Evaluate the one registered confirmatory run outside routine CI."""
+    paths = 16384
+    limit = norm.ppf(1 - 0.01 / 8)
+    result = []
+    for index, f in enumerate(DEFORMATIONS):
+        solver = registered_stepper(
+            H,
+            f,
+            linear_drag=0.0,
+            diffusivity=0.0,
+            convection_scale=0.0,
+            sigma=0.6,
+            noise_spectrum=SPECTRUM,
+        )
+        modal = _modal_samples(solver, 133122105, index, paths=paths)
+        weights = _quadratic_weights(f)
+        observations = 0.5 * (modal**2).sum(axis=2) @ weights.T
+        targets = POWER * T * weights.sum(axis=1)
+        exact_se = POWER * T * np.sqrt((weights**2).sum(axis=1) / paths)
+        means = observations.mean(axis=0)
+        observed_se = observations.std(axis=0, ddof=1) / np.sqrt(paths)
+        exact_z = (means - targets) / exact_se
+        result.append(
+            dict(
+                deformation=f,
+                paths=paths,
+                target=targets.tolist(),
+                mean=means.tolist(),
+                exact_se=exact_se.tolist(),
+                observed_se=observed_se.tolist(),
+                exact_z=exact_z.tolist(),
+                observed_z=((means - targets) / observed_se).tolist(),
+                lower=(means - limit * exact_se).tolist(),
+                upper=(means + limit * exact_se).tolist(),
+                passed=bool(np.all(np.abs(exact_z) <= limit)),
+            )
+        )
+    return result
