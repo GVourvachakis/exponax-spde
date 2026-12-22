@@ -228,4 +228,32 @@ tolerance. [Srinivasan and Young (2012)](https://doi.org/10.1175/JAS-D-11-0200.1
 [Constantinou, Farrell and Ioannou (2014)](https://doi.org/10.1175/JAS-D-13-076.1),
 [Bouchet, Nardini and Tangarife (2013)](https://doi.org/10.1007/s10955-013-0828-3).
 
+### Jet diagnostic
+
+The zonostrophy index is $R_\beta=\beta^{1/10}U^{1/2}/(\sqrt{2}\,\varepsilon^{1/5})$,
+with the drag-balance estimate $U=(\varepsilon/r)^{1/2}$.
+Using the three registered box-integrated injection rates gives nominal
+indices 1.27, 1.36 and 1.46. On converting to injection per unit area,
+the indices are 1.06, 1.14 and 1.22. The forcing band injects 7.33% of
+its energy directly into zonal modes. The measured zonal energy fractions
+of 7.5%, 8.0% and 9.5% are consistent with little nonlinear redistribution
+into zonal flow. No path reached the diagnostic threshold of 50% zonal
+energy, as expected in this friction-dominated fixture.
+
+On a sphere, the two-dimensional simulations place friction dominance
+below about $R_\beta=1.5$ and the zonostrophic regime above about 2.5,
+with sufficient separation between the forcing and Rhines scales.
+On the periodic plane, Scott and Dritschel use a length ratio
+$\sqrt{2}R_\beta$ at the same $U$ and $\varepsilon$. Their jets strengthen
+with this ratio, with strong potential-vorticity staircases near 10.
+[Galperin, Sukoriansky and Dikovskaya (2010)](https://doi.org/10.1007/s10236-010-0278-2) ·
+[Scott and Dritschel (2012)](https://doi.org/10.1017/jfm.2012.410).
+
+At fixed $\beta$ and injection rate, the nominal index scales as
+$r^{-1/4}$. At the highest rate, 0.32, $R_\beta=2.5$ in the
+box-integrated convention would require $r\approx0.012$.
+A corresponding study would need longer spin-up and a larger grid.
+The present [diagnostic](../validation_summary.md) uses the registered
+grid, drag and integration time.
+
 ::: exponax_spde.StochasticQuasiGeostrophic
