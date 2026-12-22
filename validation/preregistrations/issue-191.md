@@ -66,7 +66,10 @@ Compare at $\mathrm{Ra}/\mathrm{Ra}_c=0.9,1,1.1$, with $h=1/256$.
 Use independent NumPy/SciPy modal matrices on both unit coordinate inputs.
 Require relative normwise maximum error at most $10^{-12}$ for the
 one-step map and for the analytic growth rates, scaling the eigenvalue
-error by $\max(d,\Pr d)$ at neutrality. The fundamental must be
+error by $\max(d,\Pr d)$ at neutrality. Additionally require
+$|P_{ij}-P_{ij,\mathrm{ref}}|/|P_{ij,\mathrm{ref}}|\le 10^{-10}$
+for each nonzero reference entry of the one-step map $P=e^{hA}$.
+The normwise bound covers exact zeros. The fundamental must be
 stable, neutral to that bound, and unstable in that order. Check that the
 minimum on the tested lattice occurs at $(j,n)=(1,1)$. At $j=0$ verify
 the two independent diffusion laws and zero bulk horizontal momentum
@@ -90,7 +93,14 @@ differentiation, compose the eight steps with the implemented
 propagator, and compute $M M^\mathsf{T}$ on host. Require diagonal and
 off-diagonal entries together to meet the $10^{-12}$ relative
 normwise bound against $C(t)$, including the velocity–temperature
-cross-covariance. Check cross-mode blocks and unforced modes to
+cross-covariance. For every entry of every forced block at $t=h,8h$,
+also require
+$$
+\frac{|C_{ij}-C_{ij,\mathrm{ref}}|}
+{\sqrt{C_{ii,\mathrm{ref}}C_{jj,\mathrm{ref}}}}\le 10^{-10}.
+$$
+Apply the scaled bound to the 32-versus-64-node quadrature check as
+well as the implemented covariance. Check cross-mode blocks and unforced modes to
 $10^{-12}$ of the largest nonzero target entry. Independently solve the
 stable continuous Lyapunov equation and check its discrete invariance
 under the implemented $e^{hA}$ and $C(h)$ at the same tolerance.
@@ -159,6 +169,26 @@ slow time and amplitude normalisations. Nusselt, shear and envelope
 comparisons have descriptive verdicts and no acceptance bands. The
 first implementation should record the precise averaging, resolution
 and envelope fixtures by dated addendum before any diagnostic sampling.
+
+## Pre-implementation review · 22 December 2026
+
+R1 adds entrywise relative checks for nonzero entries of the one-step
+map. Small off-diagonal entries can be accurate in a normwise
+comparison even when the relative error in the coupling is large.
+The independent review found a maximum entrywise error of $1.5\times10^{-15}$
+for the package's block exponential on the reviewed R1 and R2 cases.
+
+R2 adds the covariance bound scaled by reference standard deviations.
+At $t=h$, the vorticity variance is about $1.2\times10^{-3}$, while
+the temperature variance ranges from $1.4\times10^{-11}$ to
+$1.5\times10^{-10}$. A normwise bound of $10^{-12}$ can therefore
+admit a relative error of about $9\times10^{-5}$ in the smallest
+temperature variance. Against 50-digit references, the independent
+review found a maximum scaled discrepancy of $5.7\times10^{-15}$
+for the package's kick covariance and a maximum entrywise relative
+error of $1.2\times10^{-15}$ for 64-node quadrature. The
+32-versus-64-node comparison differed by at most $2.2\times10^{-15}$.
+Both changes were registered before implementation or sampling.
 
 ## Source scope
 
