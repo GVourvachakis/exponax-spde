@@ -168,8 +168,9 @@ step = spde.StochasticKolmogorovFlowVorticity(
 
 ## Korteweg–de Vries
 
-**New in 0.7.0 (unreleased).** `StochasticKortewegDeVries` uses the public
-Exponax conservative scalar step on a periodic interval. With flux
+**New in 0.7.0 (unreleased).** `StochasticKortewegDeVries` uses Exponax's
+conservative scalar flux on a periodic interval, with
+[complex ETDRK weights](../deviations_from_exponax.md) at dispersive modes. With flux
 coefficient $b_1$, dispersivity $a_3$, diffusion $\nu$ and hyperdiffusion
 $\zeta$, the finite-grid linear symbol is
 $A_k=-\nu k^2-\zeta k^4+i a_3k^3$. Both damping coefficients default to
@@ -186,19 +187,16 @@ mode and band-limited data and forcing when comparing with an alias-free
 Galerkin reference. The stochastic increment excludes an unpaired
 dispersive Nyquist mode on even grids.
 
-The proposed uniform-noise control uses Wadati's Galilean shift and the
-same integrated Brownian path. The registered deterministic prerequisite
-failed on Exponax 0.2.1 before sampling. The terminal reference differences
-were about $2.16\times10^{-5}$ against the $2\times10^{-10}$ bound. The
-upstream fourth-order integrator takes the real parts of its nonlinear
-weights, which removes the imaginary terms for this dispersive symbol.
-The Airy and Galilean sampling gates and time-refinement and trace studies
-remain pending. Dispersion alone leaves the spectral point variance
+The registered Airy and uniform-noise checks passed. The latter uses
+Wadati's Galilean shift and the same integrated Brownian path. The
+fixed-grid refinement had RMS slope 1.020 (99% paired interval
+[0.987, 1.052]). The undamped trace comparison is diagnostic because the
+nonlinear time step does not exactly preserve the Galerkin invariant.
+Dispersion alone leaves the spectral point variance
 unsmoothed in the undamped problem. Use a summable covariance spectrum for
 finite continuum point variance.
 [Wadati (1983)](https://doi.org/10.1143/JPSJ.52.2642),
-[Exponax 0.2.1 integrator](https://github.com/Ceyron/exponax/blob/v0.2.1/exponax/etdrk/_etdrk_4.py#L175-L186),
-[reference failure and gate tests](../../tests/test_stochastic/test_korteweg_de_vries.py),
+[registered gate tests](../../tests/test_stochastic/test_korteweg_de_vries.py),
 [evidence summary](../validation_summary.md).
 
 ::: exponax_spde.StochasticKortewegDeVries

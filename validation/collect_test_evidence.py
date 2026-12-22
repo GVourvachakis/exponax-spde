@@ -121,6 +121,7 @@ PRESERVED_AREAS = (
     "Amplitude ladder",
     "Oregonator light calibration",
     "Oregonator light studies",
+    "Korteweg–de Vries study",
 )
 GROUP_NAMES = {
     "1": "Deterministic parity",
