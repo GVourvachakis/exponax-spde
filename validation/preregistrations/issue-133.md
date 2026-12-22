@@ -90,7 +90,7 @@ maximum absolute reference, at most $10^{-12}$, unless stated below.
 | Gate | Fixture and verdict |
 | --- | --- |
 | Q1. Inversion and signed phase | From each registered real sine or cosine mode, compare deterministic propagation with the NumPy Fourier multiplier at $h$ and $T$. Derive the observed phase from its complex coefficient relative to the initial value and require the westward sign for positive $k_x$, zero phase for $k_x=0$, and conjugate symmetry. Check the inversion independently against the prescribed streamfunction. At $F=\beta=0$ compare the zero-noise nonlinear step with the existing public vorticity stepper with matching drag, diffusivity, order and mask. The parity comparison uses $\beta=0$ so every mode follows the stock real-symbol path. A single Rossby wave has a vanishing Jacobian and tests only the linear propagator. |
-| Q2. Damped linear covariance and replay | Turn off the Jacobian and start at zero. Compare the six modal second moments for each $F$ to $0.36T\varphi_1(-2T(r+\nu|k|^2))$. For both $F$ values require bitwise own-draw replay on a repeated key, and compare four fine kicks coarsened with independent complex propagation weights. Compare fine and coarse terminal states with the same supplied kicks. A sampled DC kick is exactly zero. |
+| Q2. Damped linear covariance and replay | Turn off the Jacobian and start at zero. Compare the six modal second moments for each $F$ to $0.36T\varphi_1(-2T(r+\nu\lvert k\rvert^2))$. For both $F$ values require bitwise own-draw replay on a repeated key, and compare four fine kicks coarsened with independent complex propagation weights. Compare fine and coarse terminal states with the same supplied kicks. A sampled DC kick is exactly zero. |
 | Q3. Quadratic invariants of the Galerkin drift | Turn off noise, drag and diffusion. Use $q=0.4\cos x+0.2\sin(2y)+0.3\cos(2x+y)$. Compute the Jacobian by explicit non-circular convolution and require its energy and enstrophy inner products to vanish to relative $10^{-12}$, normalising by the product of the corresponding $L^2$ norms. Verify the stepper's tendency through zero-kick steps of lengths $h_a=2^{-14}$ and $h_a/2$. Compare the extrapolated difference quotient $2(q_{h_a/2}-q)/(h_a/2)-(q_{h_a}-q)/h_a$ with the independent Fourier tendency to a fixed normwise $2\times10^{-7}$, allowing the $O(h_a^2)$ time residual. The extrapolation cancels the $O(h_a^2)$ defect in the unscaled step (the $O(h_a)$ tendency error), so this checks the tendency and is insufficient to establish ETDRK4 order. |
 | Q4. Exact additive injection | Disable the Jacobian, drag and diffusion and start at zero. At $T$ compare both $E$ and $Z$ for each $F$ with $T\epsilon_E$ and $T\epsilon_Z$. These targets follow from the exact covariance even with nonzero $\beta$. Keep finite-step nonlinear balance defects diagnostic. |
 
@@ -148,11 +148,15 @@ whole-path resamples with seed `133122202`, and fresh evaluation root
 bootstrap bound on the coefficient of variation for nonzero continuous
 observables, or the Bernoulli coefficient of variation for the flag.
 Plan 2.5% relative standard error, round to batches of 32 and cap at
-4,096 evaluation paths. Report exact binomial intervals for each rate
-and paired path-bootstrap intervals for differences of continuous
-observables. Flag relative standard error above 4% and unresolved
-precision or brackets when the pilot or evaluation reaches the budget.
-Report absolute uncertainty for residuals near zero.
+4,096 evaluation paths. If a pilot has all-zero or all-one flags at any
+rate, use the 4,096-path cap for the shared evaluation. Report exact
+binomial intervals for each rate and paired path-bootstrap intervals
+for differences of continuous observables. If an evaluation has zero
+crossings, report the exact upper probability bound and mark relative
+precision unresolved. For all-one flags, report the exact lower bound.
+Flag relative standard error above 4% and unresolved precision or
+brackets when the pilot or evaluation reaches the budget. Report
+absolute uncertainty for residuals near zero.
 
 Srinivasan and Young's zonostrophic-instability analysis and Constantinou,
 Farrell and Ioannou's second-order statistical closure distinguish
