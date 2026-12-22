@@ -4,21 +4,25 @@ from typing import ClassVar
 
 import jax
 from exponax import spectral
+from exponax.etdrk import BaseETDRK
+from exponax.nonlin_fun import ConvectionNonlinearFun
 from exponax.stepper import KortewegDeVries
 
 from .._scope import _SCOPE_URL
 from .._warnings import NoiseRegularityWarning, _warn_at_caller
 from ..noise import Spectrum, _resolve_spectrum
 from ._base import _BaseStochasticStepper, _validate_noise_parameters
+from ._complex_etdrk import _ComplexETDRK, _make_etdrk
 
 
 class StochasticKortewegDeVries(_BaseStochasticStepper, KortewegDeVries):
     r"""One-dimensional periodic Itô Korteweg–de Vries with additive forcing.
 
     The drift is $-b_1\partial_x(u^2)/2-a_3\partial_x^3u+\nu\partial_x^2u
-    -\zeta\partial_x^4u$, using Exponax's conservative scalar step. The
-    exact linear kick uses the damping for its covariance and the full
-    complex symbol for supplied-increment coarsening.
+    -\zeta\partial_x^4u$, using Exponax's conservative flux with full
+    complex ETDRK weights at dispersive modes. The exact linear kick uses
+    the damping for its covariance and the full complex symbol for
+    supplied-increment coarsening.
 
     Args:
         num_spatial_dims: Spatial dimension, which must be one.
@@ -29,7 +33,7 @@ class StochasticKortewegDeVries(_BaseStochasticStepper, KortewegDeVries):
         dispersivity: Third-derivative coefficient $a_3$ on the left-hand side.
         diffusivity: Non-negative diffusion coefficient $\nu$.
         hyper_diffusivity: Non-negative fourth-order damping coefficient $\zeta$.
-        order: Order of the Exponax deterministic time integrator.
+        order: Order of the deterministic ETDRK time integrator.
         dealiasing_fraction: Fraction of modes retained for the quadratic flux.
         num_circle_points: Number of ETDRK contour quadrature points.
         circle_radius: ETDRK contour radius.
@@ -51,6 +55,7 @@ class StochasticKortewegDeVries(_BaseStochasticStepper, KortewegDeVries):
     """
 
     _complex_symbol: ClassVar[bool] = True
+    _dispersive_drift: _ComplexETDRK | BaseETDRK | None
 
     def __init__(
         self,
@@ -128,3 +133,27 @@ class StochasticKortewegDeVries(_BaseStochasticStepper, KortewegDeVries):
         self._prepare_additive_noise(
             sigma, spectrum, mean_noise=mean_noise, linear_symbol=linear
         )
+        self._dispersive_drift = None
+        if order and (isinstance(dispersivity, jax.core.Tracer) or dispersivity != 0):
+            flux = ConvectionNonlinearFun(
+                1,
+                num_points,
+                derivative_operator=derivative,
+                dealiasing_fraction=dealiasing_fraction,
+                scale=convection_scale,
+                single_channel=True,
+                conservative=True,
+            )
+            self._dispersive_drift = _make_etdrk(
+                order,
+                dt,
+                linear,
+                flux,
+                num_circle_points=num_circle_points,
+                circle_radius=circle_radius,
+            )
+
+    def _drift_step(self, u_hat):
+        if self._dispersive_drift is None:
+            return super()._drift_step(u_hat)
+        return self._dispersive_drift.step_fourier(u_hat)

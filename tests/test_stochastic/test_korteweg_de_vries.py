@@ -16,6 +16,7 @@ from validation.korteweg_de_vries_study import (
     brownian_pairs,
     derivative_norm,
     deterministic_reference,
+    independent_etdrk4_step,
     initial,
     l2_squared,
     mean_stepper,
@@ -110,15 +111,19 @@ def test_kdv_airy_rotation_and_replay(damping_index):
 
 @requires_x64
 def test_kdv_nonlinear_stock_parity():
-    """K1. Zero noise preserves the public conservative Exponax step."""
-    no_noise = model(1 / 64, sigma=0)
-    old = stock(1 / 64)
-    state = initial()
-    actual = jax.jit(lambda u, kick: no_noise.step_with_increment(u, kick))(
-        state, jnp.zeros_like(state)
-    )
+    """K1. Stock real-symbol parity and independent complex-step agreement."""
+    h, state = 1 / 64, initial()
+    zero = jnp.zeros_like(state)
+
+    def advance(dispersivity):
+        solver = model(h, sigma=0, dispersivity=dispersivity)
+        return jax.jit(lambda u: solver.step_with_increment(u, zero))(state)
+
+    old = stock(h, dispersivity=0.0)
     expected = jax.jit(lambda u: old.step_fourier(u))(state)
-    print(f"K1 nonlinear stock parity: {normwise(actual, expected, 1e-12):.12g}.")
+    assert np.asarray(advance(0.0)).tobytes() == np.asarray(expected).tobytes()
+    error = normwise(advance(0.25), independent_etdrk4_step(h), 1e-12)
+    print(f"K1 real-symbol stock parity: bitwise; complex NumPy oracle: {error:.12g}.")
 
 
 @pytest.mark.parametrize("damping_index", (0, 1))
@@ -198,9 +203,7 @@ def test_kdv_deterministic_reference(reference_result):
         print(str(error))
         raise error
     _, differences = result
-    print(
-        f"K3 deterministic reference (Exponax ladder, DOP853): {differences.tolist()}."
-    )
+    print(f"K3 corrected reference (ladder, DOP853): {differences.tolist()}.")
 
 
 @requires_x64
@@ -233,8 +236,10 @@ def test_kdv_wadati_path_and_mean(verified_reference):
         assert left_error <= 2e-8 and exact_error <= bound
 
     state = initial().at[0, 0].set(N * 0.2)
-    reference = stock(1 / FINE)
-    deterministic = jax.jit(lambda u: reference.step_fourier(u))(state)
+    reference = model(1 / FINE, sigma=0)
+    deterministic = jax.jit(
+        lambda u: reference.step_with_increment(u, jnp.zeros_like(u))
+    )(state)
     assert deterministic[0, 0] == state[0, 0]
     dc_disabled = mean_stepper(FINE, mean_noise=False)
     key = jax.random.fold_in(jax.random.fold_in(root, 0), 0)

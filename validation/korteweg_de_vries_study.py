@@ -3,6 +3,7 @@
 import argparse
 import json
 import time
+from math import factorial
 from pathlib import Path
 
 import exponax as ex
@@ -29,7 +30,7 @@ DAMPING = ((0.0, 0.0), (1 / 32, 1 / 512))
 ACTIVE = (0, 2, 4)
 
 
-def stock(h, *, convection=CONVECTION, damping=DAMPING[0]):
+def stock(h, *, convection=CONVECTION, damping=DAMPING[0], dispersivity=DISPERSIVITY):
     diffusivity, hyper_diffusivity = damping
     return ex.stepper.KortewegDeVries(
         1,
@@ -37,7 +38,7 @@ def stock(h, *, convection=CONVECTION, damping=DAMPING[0]):
         N,
         h,
         convection_scale=convection,
-        dispersivity=DISPERSIVITY,
+        dispersivity=dispersivity,
         diffusivity=diffusivity,
         hyper_diffusivity=hyper_diffusivity,
         advect_over_diffuse=False,
@@ -59,6 +60,7 @@ def model(
     sigma=0.6,
     active=ACTIVE,
     mean_noise=True,
+    dispersivity=DISPERSIVITY,
 ):
     diffusivity, hyper_diffusivity = damping
     return spde.StochasticKortewegDeVries(
@@ -67,7 +69,7 @@ def model(
         N,
         h,
         convection_scale=convection,
-        dispersivity=DISPERSIVITY,
+        dispersivity=dispersivity,
         diffusivity=diffusivity,
         hyper_diffusivity=hyper_diffusivity,
         order=4,
@@ -98,38 +100,81 @@ def l2_squared(raw):
     return (LENGTH / N) * jnp.sum(values**2, axis=(-2, -1))
 
 
-def _stock_terminal(denominator):
-    step = stock(1 / denominator).step_fourier
-    return jax.jit(
-        lambda u: jax.lax.fori_loop(0, denominator // 4, lambda _, x: step(x), u)
-    )(initial())
+def _corrected_terminal(denominator):
+    stepper = model(1 / denominator, sigma=0)
+
+    def advance(_, state):
+        return stepper.step_with_increment(state, jnp.zeros_like(state))
+
+    return jax.jit(lambda u: jax.lax.fori_loop(0, denominator // 4, advance, u))(
+        initial()
+    )
+
+
+def _signed_initial():
+    # Fourier series coefficients of U0 on the full retained signed band.
+    coefficients = np.zeros(2 * KEPT + 1, dtype=complex)
+    coefficients[KEPT - 1] = 0.15j
+    coefficients[KEPT + 1] = -0.15j
+    coefficients[[KEPT - 2, KEPT + 2]] = 0.075
+    return coefficients
+
+
+def _raw_positive(coefficients):
+    raw = np.zeros((1, N // 2 + 1), dtype=complex)
+    raw[0, : KEPT + 1] = N * coefficients[KEPT:]
+    return raw
+
+
+def _signed_flux(u, k):
+    product = np.convolve(u, u)[KEPT : 3 * KEPT + 1]
+    return -0.5j * CONVECTION * k * product
+
+
+def independent_etdrk4_step(h):
+    """Integrate each complex phi weight independently and apply signed convolution."""
+    k = np.arange(-KEPT, KEPT + 1)
+    z = h * 1j * DISPERSIVITY * k**3
+    nodes, weights = np.polynomial.legendre.leggauss(32)
+    fraction, weights = (1 + nodes) / 2, weights / 2
+
+    def phi(argument, order):
+        integrand = np.exp(argument[:, None] * (1 - fraction))
+        return integrand @ (weights * fraction ** (order - 1) / factorial(order - 1))
+
+    state = _signed_initial()
+    half_linear, linear = np.exp(z / 2), np.exp(z)
+    stage_weight = h * phi(z / 2, 1) / 2
+    f0 = _signed_flux(state, k)
+    left = half_linear * state + stage_weight * f0
+    f1 = _signed_flux(left, k)
+    f2 = _signed_flux(half_linear * state + stage_weight * f1, k)
+    f3 = _signed_flux(half_linear * left + stage_weight * (2 * f2 - f0), k)
+    a, b, c = (phi(z, order) for order in (1, 2, 3))
+    return _raw_positive(
+        linear * state
+        + h
+        * ((a - 3 * b + 4 * c) * f0 + 2 * (b - 2 * c) * (f1 + f2) + (4 * c - b) * f3)
+    )
 
 
 def _independent_terminal():
     k = np.arange(-KEPT, KEPT + 1)
-    # Fourier series coefficients of U0 on the full retained signed band.
-    coefficients = np.zeros(len(k), dtype=complex)
-    coefficients[KEPT - 1] = 0.15j
-    coefficients[KEPT + 1] = -0.15j
-    coefficients[[KEPT - 2, KEPT + 2]] = 0.075
 
     def rhs(_, u):
-        product = np.convolve(u, u)[KEPT : 3 * KEPT + 1]
-        return 1j * (DISPERSIVITY * k**3 * u - 0.5 * CONVECTION * k * product)
+        return 1j * DISPERSIVITY * k**3 * u + _signed_flux(u, k)
 
     result = solve_ivp(
-        rhs, (0, TIME), coefficients, method="DOP853", rtol=3e-13, atol=1e-15
+        rhs, (0, TIME), _signed_initial(), method="DOP853", rtol=3e-13, atol=1e-15
     )
     if not result.success:
         raise RuntimeError(result.message)
-    raw = np.zeros((1, N // 2 + 1), dtype=complex)
-    raw[0, : KEPT + 1] = N * result.y[KEPT:, -1]
-    return raw
+    return _raw_positive(result.y[:, -1])
 
 
 def deterministic_reference():
     """Check both registered deterministic tolerances without drawing any keys."""
-    coarse, fine = (_stock_terminal(denominator) for denominator in (4096, 8192))
+    coarse, fine = (_corrected_terminal(denominator) for denominator in (4096, 8192))
     differences = np.sqrt(
         np.asarray(
             [l2_squared(fine - coarse), l2_squared(fine - _independent_terminal())]
