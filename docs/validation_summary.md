@@ -5,7 +5,7 @@
 | Area | PASS | DIAGNOSTIC | INCONCLUSIVE | FAIL |
 | --- | --- | --- | --- | --- |
 | Allen–Cahn notebook | 49 | 2 | 0 | 0 |
-| Frozen tests | 949 | 73 | 0 | 0 |
+| Frozen tests | 958 | 74 | 0 | 0 |
 | Gallery smoke | 0 | 10 | 0 | 0 |
 | Amplitude ladder | 7 | 12 | 0 | 0 |
 
@@ -266,6 +266,7 @@ At equal path count and confidence, coupling narrowed additive Allen–Cahn inte
     | test_newell_whitehead_segel | 19 | 0 | 0 | 0 |
     | test_wick | 40 | 4 | 0 | 0 |
     | test_oregonator | 13 | 2 | 0 | 0 |
+    | test_stochastic_wave | 9 | 1 | 0 | 0 |
     | test_sh_gl_coupling | 8 | 0 | 0 | 0 |
 
 The CSV preserves each pytest node id. An em dash records empty output.

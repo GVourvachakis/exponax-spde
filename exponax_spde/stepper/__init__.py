@@ -28,6 +28,7 @@ from ._reaction_diffusion_system import (
     StochasticRealGinzburgLandau,
 )
 from ._swift_hohenberg import StochasticSwiftHohenberg
+from ._wave import StochasticWave
 
 __all__ = [
     "StochasticAdvectionDiffusion",
@@ -50,5 +51,6 @@ __all__ = [
     "StochasticRealGinzburgLandau",
     "StochasticSwiftHohenberg",
     "StochasticVectorBurgers",
+    "StochasticWave",
     "phi1",
 ]
