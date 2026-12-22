@@ -2304,6 +2304,28 @@ numpy = [
 dev = ["absl-py", "pyink", "pylint (>=2.6.0)", "pytest", "pytest-xdist"]
 
 [[package]]
+name = "mpmath"
+version = "1.4.1"
+description = "Python library for arbitrary-precision floating-point arithmetic"
+optional = true
+python-versions = ">=3.9"
+groups = ["main"]
+markers = "extra == \"test\""
+files = [
+    {file = "mpmath-1.4.1-py3-none-any.whl", hash = "sha256:dc4f0ea2304480d4a9a48a94c1020571558ade522b44a6912efac63a586e140f"},
+    {file = "mpmath-1.4.1.tar.gz", hash = "sha256:efd6d1b75f09d69524a67609949812668b28e81ecbfe0ab449ced8c13e92642e"},
+]
+
+[package.extras]
+ci = ["diff_cover", "pytest-xdist"]
+develop = ["build", "flake518 (>=1.5)", "mpmath[tests]", "pytest-cov (>=7)", "wheel"]
+docs = ["matplotlib", "sphinx", "sphinxcontrib-autoprogram"]
+gmp = ["python-gmp"]
+gmpy = ["mpmath[gmpy2]"]
+gmpy2 = ["gmpy2 (>=2.3)"]
+tests = ["hypothesis", "ipython", "matplotlib", "numpy", "packaging", "pexpect", "pytest (>=6)", "pytest-timeout"]
+
+[[package]]
 name = "mypy-extensions"
 version = "1.2.0"
 description = "Type system extensions for programs checked with the mypy type checker."
@@ -4021,9 +4043,9 @@ dev = ["pytest", "setuptools"]
 [extras]
 dev = ["commitizen", "ipykernel", "nbstripout", "pre-commit"]
 docs = ["black", "griffe", "markdown", "mkdocs", "mkdocs-autorefs", "mkdocs-jupyter", "mkdocs-material", "mkdocstrings", "mkdocstrings-python", "nbconvert", "pygments", "pymdown-extensions"]
-test = ["jaxlib", "physverify", "pytest", "pytest-cov"]
+test = ["jaxlib", "mpmath", "physverify", "pytest", "pytest-cov"]
 
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.12,<4.0"
-content-hash = "e4f40b596909820c40cfaf8ef43611bce4f305604c9ea1e497de162c7a3eef5c"
+content-hash = "021ed9d4ec03a606d3ce464584813c2e48fdb3f055934d0b6af911e27454e0fb"
