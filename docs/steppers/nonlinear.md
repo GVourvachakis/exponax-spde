@@ -165,3 +165,39 @@ step = spde.StochasticKolmogorovFlowVorticity(
 **Validated by** [automated tests](../../tests/test_stochastic/test_stochastic_vorticity.py).
 
 ::: exponax_spde.StochasticKolmogorovFlowVorticity
+
+## Korteweg–de Vries
+
+**New in 0.7.0 (unreleased).** `StochasticKortewegDeVries` uses Exponax's
+conservative scalar flux on a periodic interval, with
+[complex ETDRK weights](../deviations_from_exponax.md) at dispersive modes. With flux
+coefficient $b_1$, dispersivity $a_3$, diffusion $\nu$ and hyperdiffusion
+$\zeta$, the finite-grid linear symbol is
+$A_k=-\nu k^2-\zeta k^4+i a_3k^3$. Both damping coefficients default to
+zero. The default two-thirds mask keeps quadratic products alias-free on the
+retained modes. The linear additive convolution is exact, with variance
+$q_k h\varphi_1(2h\operatorname{Re}A_k)$ per unit real coordinate when
+$q_k$ includes the squared noise amplitude. The nonlinear method adds
+the kick after the selected deterministic step.
+
+Supplied raw real Fourier transform increments coarsen with the full
+complex phase. With `mean_noise=True`, the mean follows a Brownian motion
+at the intensity selected by the spectrum. Set `mean_noise=False` for
+a fixed mean. Use an odd grid for a dispersion law on every resolved
+mode and band-limited data and forcing when comparing with an alias-free
+Galerkin reference. The stochastic increment excludes an unpaired
+dispersive Nyquist mode on even grids.
+
+The registered Airy and uniform-noise checks passed. The latter uses
+Wadati's Galilean shift and the same integrated Brownian path. The
+fixed-grid refinement had RMS slope 1.020 (99% paired interval
+[0.987, 1.052]). The undamped trace comparison is diagnostic because the
+nonlinear time step does not exactly preserve the Galerkin invariant.
+Dispersion alone leaves the spectral point variance
+unsmoothed in the undamped problem. Use a summable covariance spectrum for
+finite continuum point variance.
+[Wadati (1983)](https://doi.org/10.1143/JPSJ.52.2642),
+[registered gate tests](../../tests/test_stochastic/test_korteweg_de_vries.py),
+[evidence summary](../validation_summary.md).
+
+::: exponax_spde.StochasticKortewegDeVries

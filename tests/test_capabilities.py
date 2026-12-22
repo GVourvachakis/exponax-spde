@@ -1,5 +1,6 @@
 """Execute every supported stepper/feature pair and check unsupported probes."""
 
+from inspect import signature
 from pathlib import Path
 
 import exponax as ex
@@ -89,7 +90,8 @@ def test_stepper_domain(cls, d, domain):
     constructor, options = domain_case(cls, domain)
     if constructor is None:
         if domain == "Reflected":
-            error = TypeError if cls in SYSTEM_CHANNELS else ValueError
+            accepts_symmetry = "noise_symmetry" in signature(cls.__init__).parameters
+            error = ValueError if accepts_symmetry else TypeError
             with pytest.raises(error, match="noise_symmetry"):
                 cls(
                     d,

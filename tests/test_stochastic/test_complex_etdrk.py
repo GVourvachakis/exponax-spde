@@ -13,7 +13,7 @@ from scipy.integrate import solve_ivp
 from exponax_spde import SchemeScopeWarning, StochasticAdvectionDiffusion
 from exponax_spde.experimental import wrap_additive
 from exponax_spde.noise import Matern
-from exponax_spde.stepper._complex_etdrk import _make_etdrk, _phis
+from exponax_spde.stepper._complex_etdrk import _complex_weights, _make_etdrk, _phis
 
 X64 = pytest.mark.skipif(not jax.config.jax_enable_x64, reason="float64 bounds")
 LADDERS = {
@@ -106,9 +106,15 @@ def _kdv_errors(kdv, order, *, stock):
 
 @X64
 @pytest.mark.parametrize("order", LADDERS)
-def test_kdv_complex_deterministic_order(kdv, order):
-    """C1 records stock order. C2 gates corrected order on the last three pairs."""
+def test_stock_kdv_order_diagnostic(kdv, order):
+    """C1 records the uncorrected deterministic order."""
     _kdv_errors(kdv, order, stock=True)
+
+
+@X64
+@pytest.mark.parametrize("order", LADDERS)
+def test_kdv_complex_deterministic_order(kdv, order):
+    """C2 gates corrected order on the last three pairs."""
     corrected = _kdv_errors(kdv, order, stock=False)
     assert np.all(np.abs(corrected[-3:] - order) <= 0.1)
 
@@ -146,7 +152,7 @@ def _full_contour(z, nodes):
 
 @X64
 def test_phi_high_precision_and_stock_contour():
-    """C3 uses the confluent hypergeometric form at 50 decimal digits."""
+    """C3 checks phi accuracy and the ETDRK4 weights near their zeros."""
     magnitudes = 10.0 ** np.linspace(-6, 4, 81)
     axis = 10.0 ** np.linspace(-3, 3, 13)
     nodes = np.asarray(jnp.exp(2j * jnp.pi * (jnp.arange(1, 17) - 0.5) / 16))
@@ -158,7 +164,7 @@ def test_phi_high_precision_and_stock_contour():
         "left half-plane grid": (-axis[:, None] + 1j * axis).ravel(),
     }
     for label, z in samples.items():
-        with mp.workdps(50):
+        with mp.workdps(60):
             references = [_phi_oracle(value) for value in z]
             targets = np.asarray(references, dtype=complex).T
             contour_targets = np.asarray(
@@ -187,6 +193,21 @@ def test_phi_high_precision_and_stock_contour():
             f"finite max={max(contour, default=np.nan):.9g}"
         )
         assert relative <= 2e-11
+        stages = np.asarray(jax.jit(lambda values: _complex_weights(4, values, 1.0))(z))
+        stage_targets = contour_targets[2:]
+        stage_errors = np.abs(stages - stage_targets)
+        max_absolute = stage_errors.max(axis=1)
+        relative_errors = np.divide(
+            stage_errors,
+            np.abs(stage_targets),
+            out=np.zeros_like(stage_errors),
+            where=stage_targets != 0,
+        )
+        print(
+            f"{label}: ETDRK4 absolute maxima={max_absolute.tolist()}; "
+            f"relative maxima={relative_errors.max(axis=1).tolist()}"
+        )
+        assert np.all(stage_errors <= 1e-14)
 
 
 @pytest.mark.parametrize("order", LADDERS)
