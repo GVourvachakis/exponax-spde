@@ -39,7 +39,26 @@ def _key(root, damping_index, path_index):
     )
 
 
+@pytest.fixture(scope="module")
+def reference_result():
+    # Keep the deterministic prerequisite ahead of every registered draw,
+    # even when CI selects or reorders individual tests.
+    try:
+        return deterministic_reference(), None
+    except AssertionError as error:
+        return None, error
+
+
+@pytest.fixture(scope="module")
+def verified_reference(reference_result):
+    result, error = reference_result
+    if error is not None:
+        pytest.skip("K3 deterministic reference failed before sampling.")
+    return result[0]
+
+
 @pytest.mark.parametrize("damping_index", (0, 1))
+@pytest.mark.usefixtures("verified_reference")
 @requires_x64
 def test_kdv_airy_rotation_and_replay(damping_index):
     """K1. The Airy symbol is -nu*k^2-zeta*k^4+i*a3*k^3."""
@@ -71,14 +90,16 @@ def test_kdv_airy_rotation_and_replay(damping_index):
     np.testing.assert_array_equal(
         fine.step_fourier(start, key=keys[0]), fine.step_with_increment(start, first)
     )
-    coarsened = jax.jit(fine.coarsen_increments)(kicks)
+    coarsened = jax.jit(lambda values: fine.coarsen_increments(values))(kicks)
     weights = np.exp(AIRY_H * np.arange(AIRY_STEPS - 1, -1, -1)[:, None] * generator)
     expected_kick = (weights[:, None, :] * np.asarray(kicks)).sum(axis=0)
     kick_error = normwise(coarsened, expected_kick, 1e-12)
     final_fine, _ = jax.lax.scan(
         lambda state, kick: (fine.step_with_increment(state, kick), None), start, kicks
     )
-    final_coarse = jax.jit(coarse.step_with_increment)(start, coarsened)
+    final_coarse = jax.jit(lambda u, kick: coarse.step_with_increment(u, kick))(
+        start, coarsened
+    )
     final_error = normwise(final_coarse, final_fine, 1e-12)
     print(
         f"K1 damping={damping}: propagator {one_error:.12g}, {terminal_error:.12g}; "
@@ -93,12 +114,15 @@ def test_kdv_nonlinear_stock_parity():
     no_noise = model(1 / 64, sigma=0)
     old = stock(1 / 64)
     state = initial()
-    actual = jax.jit(no_noise.step_with_increment)(state, jnp.zeros_like(state))
-    expected = jax.jit(old.step_fourier)(state)
+    actual = jax.jit(lambda u, kick: no_noise.step_with_increment(u, kick))(
+        state, jnp.zeros_like(state)
+    )
+    expected = jax.jit(lambda u: old.step_fourier(u))(state)
     print(f"K1 nonlinear stock parity: {normwise(actual, expected, 1e-12):.12g}.")
 
 
 @pytest.mark.parametrize("damping_index", (0, 1))
+@pytest.mark.usefixtures("verified_reference")
 @requires_x64
 def test_kdv_airy_covariance(damping_index):
     """K2. Each real coordinate has q times the integrated squared damping.
@@ -167,18 +191,22 @@ def test_kdv_airy_covariance(damping_index):
 
 
 @requires_x64
-def test_kdv_deterministic_reference():
+def test_kdv_deterministic_reference(reference_result):
     """K3 prerequisite. Both deterministic agreement checks precede any sampling."""
-    _, differences = deterministic_reference()
+    result, error = reference_result
+    if error is not None:
+        print(str(error))
+        raise error
+    _, differences = result
     print(
         f"K3 deterministic reference (Exponax ladder, DOP853): {differences.tolist()}."
     )
 
 
 @requires_x64
-def test_kdv_wadati_path_and_mean():
+def test_kdv_wadati_path_and_mean(verified_reference):
     """K3–K4. Shift by the integrated Brownian mean and preserve DC exactly in law."""
-    centered, _ = deterministic_reference()
+    centered = verified_reference
     d_norm = float(derivative_norm(centered))
     solver = mean_stepper(FINE)
     root = jax.random.key(132121103)
@@ -205,9 +233,10 @@ def test_kdv_wadati_path_and_mean():
         assert left_error <= 2e-8 and exact_error <= bound
 
     state = initial().at[0, 0].set(N * 0.2)
-    deterministic = jax.jit(stock(1 / FINE).step_fourier)(state)
+    reference = stock(1 / FINE)
+    deterministic = jax.jit(lambda u: reference.step_fourier(u))(state)
     assert deterministic[0, 0] == state[0, 0]
     dc_disabled = mean_stepper(FINE, mean_noise=False)
     key = jax.random.fold_in(jax.random.fold_in(root, 0), 0)
-    assert jax.jit(dc_disabled.sample_increment)(key)[0, 0] == 0
+    assert jax.jit(lambda subkey: dc_disabled.sample_increment(subkey))(key)[0, 0] == 0
     print("K4 deterministic mean unchanged and mean-disabled DC kick zero.")

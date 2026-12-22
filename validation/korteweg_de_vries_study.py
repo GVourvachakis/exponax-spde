@@ -136,7 +136,10 @@ def deterministic_reference():
         )
     )
     if not np.all(differences <= 2e-10):
-        raise AssertionError(f"K3 deterministic reference disagreement: {differences}")
+        raise AssertionError(
+            f"K3 deterministic reference L2 errors: {differences.tolist()}, "
+            "bound=2e-10."
+        )
     return fine, differences
 
 

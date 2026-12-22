@@ -186,15 +186,19 @@ mode and band-limited data and forcing when comparing with an alias-free
 Galerkin reference. The stochastic increment excludes an unpaired
 dispersive Nyquist mode on even grids.
 
-The registered uniform-noise control uses Wadati's Galilean shift and
-the same integrated Brownian path. The squared-norm trace identity holds
-for the undamped Galerkin equation. The time-refinement slope and trace
-residual are finite-grid diagnostics. In the undamped problem, dispersion
-alone leaves the spectral point variance unsmoothed. Use a summable
-spectrum for finite continuum point variance.
-[Wadati (1983)](https://doi.org/10.1143/JPSJ.52.2642)
-
-**Validated by** [Airy and Galilean tests](../../tests/test_stochastic/test_korteweg_de_vries.py)
-and the [evidence summary](../validation_summary.md).
+The proposed uniform-noise control uses Wadati's Galilean shift and the
+same integrated Brownian path. The registered deterministic prerequisite
+failed on Exponax 0.2.1 before sampling. The terminal reference differences
+were about $2.16\times10^{-5}$ against the $2\times10^{-10}$ bound. The
+upstream fourth-order integrator takes the real parts of its nonlinear
+weights, which removes the imaginary terms for this dispersive symbol.
+The Airy and Galilean sampling gates and time-refinement and trace studies
+remain pending. Dispersion alone leaves the spectral point variance
+unsmoothed in the undamped problem. Use a summable covariance spectrum for
+finite continuum point variance.
+[Wadati (1983)](https://doi.org/10.1143/JPSJ.52.2642),
+[Exponax 0.2.1 integrator](https://github.com/Ceyron/exponax/blob/v0.2.1/exponax/etdrk/_etdrk_4.py#L175-L186),
+[reference failure and gate tests](../../tests/test_stochastic/test_korteweg_de_vries.py),
+[evidence summary](../validation_summary.md).
 
 ::: exponax_spde.StochasticKortewegDeVries
