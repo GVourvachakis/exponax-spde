@@ -2,9 +2,9 @@
 
 Drafted 2026-12-22 (Europe/Athens), before implementation or sampling.
 This registration follows the [reviewed #133 literature note](https://github.com/GVourvachakis/exponax-spde/issues/133#issuecomment-7704251618).
-Review the model, fixtures and verdicts before sampling. A failed gate is
-a specification error. Changes after sampling require a dated addendum
-and fresh keys.
+Review the model, fixtures and verdicts before sampling. A failed
+statistical gate follows D67, as recorded in the dated addendum below.
+Changes after sampling require a dated addendum and fresh keys.
 
 ## Model, inversion and phase
 
@@ -173,3 +173,58 @@ diagnostics. Use one solver-heavy job at a time in the locked environment,
 freeze the tested commit, and retain final scalars and time averages in
 batches. Keep completed batches if the budget is reached and report the
 achieved sample size and uncertainty.
+
+## 2026-12-22 addendum · Q4 exact law and confirmation
+
+> D67: "A failed statistical gate stops the pull request it belongs to; other steps of the round continue. The failing row is archived as FAIL and its keys are never reused. If the exact law of the implemented update, computed without sampling, meets its target, one confirmatory run may follow under a dated addendum. It uses fresh keys, at least four times the original paths, at least 99.9% power against the deviation that failed, and the standard error of the exact law where that is known. The confirmatory verdict is final: a second failure is treated as a defect until its cause is found. In new registrations, wherever a covariance can be computed without sampling, that check is the gate for the covariance and Monte Carlo moments only confirm the random-number path."
+
+The Round 124 Q4 comparison at F = 0 gave energy 0.125657136
+(target 0.1305, SE 0.001425099, z = −3.398265) and potential enstrophy
+0.261807735 (target 0.27, SE 0.002367076, z = −3.460922). The original
+family threshold was 3.420527. The failed row stays archived as **FAIL**.
+Retire root `133122104` for both F values, including the F = 4 fixture
+subsequently evaluated by the independent reviewer. The reviewer
+reproduced the estimates and verified the covariance without sampling.
+
+### Q4a · Exact covariance
+
+Turn off the Jacobian. Use the same grid, eight steps, normalisation
+and forced coordinates as Q2 and Q4. Before differentiating, check
+bitwise equality between a kick formed as the package draws it and
+`sample_increment` for the one fresh key `133122106`. Use the same key
+in all four deterministic-covariance fixtures. This key is used only
+to check the kick formula. Then use reverse-mode differentiation of the
+six terminal coordinates with respect to the 8 × 625 standard normals,
+passing the formula's kicks to `step_with_increment`. Evaluate the
+Jacobian at zero. There are no sampled moments in this covariance gate.
+
+For F = 0 and 4, test Q2's damping and the undamped Q4 fixtures.
+Require maximum absolute error in $MM^\top$ divided by the largest
+diagonal entry of the exact diagonal covariance to be at most
+$10^{-12}$. Each paired real-coordinate variance is
+$0.36T\varphi_1(-2T(r+\nu|k|^2))$. For both undamped cases form energy
+and potential enstrophy from the trace in their respective quadratic
+forms. Their targets are (0.1305, 0.27) at F = 0 and (0.03925, 0.27)
+at F = 4, each with a $10^{-12}$ relative bound.
+
+### Q4b · One confirmatory run
+
+After Q4a passes, use fresh root `133122105`, folded by F index, path
+and step. Run 16,384 paths per F in batches of 128. For the four
+comparisons use the two-sided 1% Bonferroni threshold
+$\Phi^{-1}(1-0.01/8)$. Compute exact standard errors as
+$0.36T\sqrt{\sum_j w_j^2/16384}$, with pair weights
+$w_j=1/(|k_j|^2+F)$ for energy and $w_j=1$ for enstrophy.
+
+| F | Observable | Target | Exact SE |
+| --- | --- | ---: | ---: |
+| 0 | Energy | 0.1305 | 7.38281e-4 |
+| 0 | Potential enstrophy | 0.27 | 1.217848e-3 |
+| 4 | Energy | 0.03925 | 1.83313e-4 |
+| 4 | Potential enstrophy | 0.27 | 1.217848e-3 |
+
+The observed Round 124 deviations are 6.56 and 6.73 exact standard
+errors at this size, giving over 99.97% normal power against either.
+Report z statistics with estimated SE descriptively as well. If Q4a
+or Q4b fails, stop #133. A second confirmatory run is forbidden.
+The jet protocol and all its keys remain as registered.

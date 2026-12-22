@@ -571,3 +571,29 @@ StochasticKolmogorovFlowVorticity,Domain,Periodic,True
 StochasticKolmogorovFlowVorticity,Domain,Reflected,False
 StochasticKolmogorovFlowVorticity,Domain,Bounded Neumann,False
 StochasticKolmogorovFlowVorticity,Domain,Bounded Dirichlet,False
+StochasticQuasiGeostrophic,Feature,Order 1,False
+StochasticQuasiGeostrophic,Feature,Order 2,False
+StochasticQuasiGeostrophic,Feature,Order 3,False
+StochasticQuasiGeostrophic,Feature,Order 4,True
+StochasticQuasiGeostrophic,Feature,Taming,False
+StochasticQuasiGeostrophic,Feature,Lie,False
+StochasticQuasiGeostrophic,Feature,Strang,False
+StochasticQuasiGeostrophic,Feature,Complex symbol,True
+StochasticQuasiGeostrophic,Feature,ETDRK Taylor,False
+StochasticQuasiGeostrophic,Feature,Wick drift,False
+StochasticQuasiGeostrophic,Feature,Additive,True
+StochasticQuasiGeostrophic,Feature,Multiplicative EM,False
+StochasticQuasiGeostrophic,Feature,Milstein,False
+StochasticQuasiGeostrophic,Feature,Multiplicative Wagner–Platen,False
+StochasticQuasiGeostrophic,Feature,ERKM 1.5,False
+StochasticQuasiGeostrophic,Feature,Matérn,True
+StochasticQuasiGeostrophic,Feature,Band,True
+StochasticQuasiGeostrophic,Feature,Conservative,True
+StochasticQuasiGeostrophic,Feature,Modes,True
+StochasticQuasiGeostrophic,Feature,Mean switch,False
+StochasticQuasiGeostrophic,Feature,Even,False
+StochasticQuasiGeostrophic,Feature,Odd,False
+StochasticQuasiGeostrophic,Domain,Periodic,True
+StochasticQuasiGeostrophic,Domain,Reflected,False
+StochasticQuasiGeostrophic,Domain,Bounded Neumann,False
+StochasticQuasiGeostrophic,Domain,Bounded Dirichlet,False
