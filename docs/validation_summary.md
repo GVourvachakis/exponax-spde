@@ -5,24 +5,27 @@
 | Area | PASS | DIAGNOSTIC | INCONCLUSIVE | FAIL |
 | --- | --- | --- | --- | --- |
 | Allen–Cahn notebook | 49 | 2 | 0 | 0 |
-| Frozen tests | 1011 | 83 | 0 | 0 |
+| Frozen tests | 1023 | 83 | 0 | 0 |
 | Gallery smoke | 0 | 10 | 0 | 0 |
 | Amplitude ladder | 7 | 12 | 0 | 0 |
 | Oregonator light calibration | 0 | 1 | 0 | 0 |
 | Oregonator light studies | 0 | 9 | 0 | 0 |
 | Korteweg–de Vries study | 1 | 2 | 0 | 1 |
+| β-plane study | 4 | 7 | 0 | 1 |
 
 **PASS** meets the gate. **DIAGNOSTIC** is descriptive. **INCONCLUSIVE** means unresolved. **FAIL** misses the gate.
 
 The archived Korteweg–de Vries FAIL records stock real-part weights before stochastic sampling and is superseded by the corrected-drift PASS.
 
-## How order claims are judged
+The archived β-plane enstrophy FAIL preceded the exact covariance gate and the single confirmatory PASS.
 
-Bootstrap resampling preserves shared paths. [Higham (2001)](https://doi.org/10.1137/S0036144500378302) and [Giles (2008)](https://doi.org/10.1287/opre.1070.0496) cover discretisation. [physverify 0.10](https://github.com/rcgiri-physics/physverify/issues/120) cross-checks coupled references at independent levels.
+## How order claims are judged
 
 Strong orders use path RMS. Mean absolute errors can lower slopes.
 
 ??? info "Acceptance rule"
+
+    Bootstrap resampling preserves shared paths. [Higham (2001)](https://doi.org/10.1137/S0036144500378302) and [Giles (2008)](https://doi.org/10.1287/opre.1070.0496) cover discretisation. [physverify 0.10](https://github.com/rcgiri-physics/physverify/issues/120) cross-checks coupled references at independent levels.
 
     An opt-in option may merge with only **DIAGNOSTIC** stochastic-order evidence if defaults and all 86 fingerprints are unchanged, the exact implementation and exact-limit gates pass, a deterministic order gate against a closed form passes, and the documentation states that no theorem gives the option's stochastic rate.
 
@@ -263,19 +266,20 @@ Strong orders use path RMS. Mean absolute errors can lower slopes.
     | test_brusselator | 7 | 4 | 0 | 0 |
     | test_reaction_diffusion_lie | 15 | 1 | 0 | 0 |
     | test_reaction_diffusion_multiplicative | 16 | 0 | 0 | 0 |
-    | test_reaction_diffusion_milstein | 14 | 0 | 0 | 0 |
     | test_cole_hopf_spatial_noise | 2 | 1 | 0 | 0 |
+    | test_reaction_diffusion_milstein | 14 | 0 | 0 | 0 |
     | test_real_ginzburg_landau | 10 | 2 | 0 | 0 |
     | test_block_linear | 5 | 0 | 0 | 0 |
     | test_complex_ginzburg_landau | 15 | 1 | 0 | 0 |
     | test_newell_whitehead_segel | 19 | 0 | 0 | 0 |
     | test_wick | 40 | 4 | 0 | 0 |
     | test_oregonator | 13 | 2 | 0 | 0 |
+    | test_sh_gl_coupling | 8 | 0 | 0 | 0 |
     | test_stochastic_wave | 9 | 1 | 0 | 0 |
     | test_oregonator_light | 19 | 0 | 0 | 0 |
-    | test_sh_gl_coupling | 8 | 0 | 0 | 0 |
     | test_korteweg_de_vries | 10 | 0 | 0 | 0 |
     | test_complex_etdrk | 19 | 4 | 0 | 0 |
     | test_complex_etdrk_space_time | 5 | 5 | 0 | 0 |
+    | test_quasi_geostrophic | 12 | 0 | 0 | 0 |
 
 Dashes mark empty output.

@@ -25,7 +25,8 @@ The stochastic step adds the exact finite-grid linear convolution.
 uses the correction. Its defaults differ from Exponax's
 `KortewegDeVries` in three settings: `hyper_diffusivity=0` instead of
 0.01, `order=4` instead of 2, and a conservative single-channel flux.
-Linear advection–diffusion uses its exact propagator. The separate
+[β-plane quasi-geostrophic flow](steppers/nonlinear.md#beta-plane-quasi-geostrophic)
+also uses the corrected drift. Linear advection–diffusion uses its exact propagator. The separate
 block-linear kernel keeps its complex weights.
 
 The cnoidal-wave check demonstrates spectral accuracy for an analytic
