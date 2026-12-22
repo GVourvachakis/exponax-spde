@@ -124,6 +124,7 @@ nav:
       - Choosing an equation: choosing_an_equation.md
       - Noise model: noise_model.md
       - Higher-order additive schemes: higher_order_additive.md
+      - Deviations from Exponax: deviations_from_exponax.md
       - Exact pathwise references: exact_results.md
       - Validation summary: validation_summary.md
       - Allen–Cahn notebook: validation/validate_stochastic_allen_cahn.ipynb
