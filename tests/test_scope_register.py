@@ -170,6 +170,7 @@ PROBES = {
         ac, scheme="etdrk_taylor", order=2, noise_symmetry="even"
     ),
     "burgers-dimension": partial(spde.StochasticBurgers, 2, *GEOMETRY[1:]),
+    "kdv-dimension": partial(spde.StochasticKortewegDeVries, 2, *GEOMETRY[1:]),
     "vector-dimension": partial(spde.StochasticVectorBurgers, *GEOMETRY),
     "ks-height-dimension": partial(
         spde.StochasticKuramotoSivashinsky, 4, *GEOMETRY[1:]

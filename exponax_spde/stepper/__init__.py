@@ -10,6 +10,7 @@ from ._block_reaction_diffusion import (
 from ._burgers import StochasticBurgers, StochasticVectorBurgers
 from ._cahn_hilliard import StochasticCahnHilliard
 from ._diffusion import StochasticDiffusion
+from ._korteweg_de_vries import StochasticKortewegDeVries
 from ._kuramoto_sivashinsky import (
     StochasticKuramotoSivashinsky,
     StochasticKuramotoSivashinskyConservative,
@@ -41,6 +42,7 @@ __all__ = [
     "StochasticFisherKPP",
     "StochasticGrayScott",
     "StochasticKolmogorovFlowVorticity",
+    "StochasticKortewegDeVries",
     "StochasticKuramotoSivashinsky",
     "StochasticKuramotoSivashinskyConservative",
     "StochasticNavierStokesVorticity",

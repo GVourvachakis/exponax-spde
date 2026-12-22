@@ -69,6 +69,7 @@ TEST_FILES = (
     "test_wick.py",
     "test_oregonator.py",
     "test_stochastic_wave.py",
+    "test_korteweg_de_vries.py",
     "test_oregonator_light.py",
     "test_sh_gl_coupling.py",
 )
@@ -120,6 +121,7 @@ PRESERVED_AREAS = (
     "Amplitude ladder",
     "Oregonator light calibration",
     "Oregonator light studies",
+    "Korteweg–de Vries studies",
 )
 GROUP_NAMES = {
     "1": "Deterministic parity",
@@ -269,8 +271,8 @@ def write_summary(
         "**DIAGNOSTIC** `FAIL, specification error`, not a regression. "
         "The fallback itself must pass.",
         "",
-        "At equal path count and confidence, coupling narrowed additive Allen–Cahn "
-        "intervals roughly 3×. Other intervals changed little. "
+        "At matched count and confidence, coupling narrowed additive Allen–Cahn "
+        "intervals about 3×. Others changed little. "
         "[Three order rows](validation_evidence.csv)",
         "",
         "## Allen–Cahn notebook",
@@ -312,8 +314,6 @@ def write_summary(
                 f"    {line}"
                 for line in markdown_table(("Module", *VERDICTS), counts(by_module))
             ),
-            "",
-            "Dashes mark empty output.",
             "",
         )
     )

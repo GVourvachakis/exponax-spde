@@ -12,6 +12,9 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Experimental one-dimensional Oregonator with correlated log-normal light,
   supplied-light replay and an exact finite-grid light law.
   [#221](https://github.com/GVourvachakis/exponax-spde/issues/221)
+- Periodic stochastic Korteweg–de Vries with exact linear additive kicks,
+  phase-weighted coarsening and a Brownian mean option.
+  [#132](https://github.com/GVourvachakis/exponax-spde/issues/132)
 
 ## [0.6.1] - 2026-12-14
 

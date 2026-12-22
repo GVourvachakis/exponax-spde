@@ -103,6 +103,32 @@ StochasticAdvectionDiffusion,Domain,Periodic,True
 StochasticAdvectionDiffusion,Domain,Reflected,False
 StochasticAdvectionDiffusion,Domain,Bounded Neumann,False
 StochasticAdvectionDiffusion,Domain,Bounded Dirichlet,False
+StochasticKortewegDeVries,Feature,Order 1,True
+StochasticKortewegDeVries,Feature,Order 2,True
+StochasticKortewegDeVries,Feature,Order 3,True
+StochasticKortewegDeVries,Feature,Order 4,True
+StochasticKortewegDeVries,Feature,Taming,False
+StochasticKortewegDeVries,Feature,Lie,False
+StochasticKortewegDeVries,Feature,Strang,False
+StochasticKortewegDeVries,Feature,Complex symbol,True
+StochasticKortewegDeVries,Feature,ETDRK Taylor,False
+StochasticKortewegDeVries,Feature,Wick drift,False
+StochasticKortewegDeVries,Feature,Additive,True
+StochasticKortewegDeVries,Feature,Multiplicative EM,False
+StochasticKortewegDeVries,Feature,Milstein,False
+StochasticKortewegDeVries,Feature,Multiplicative Wagner–Platen,False
+StochasticKortewegDeVries,Feature,ERKM 1.5,False
+StochasticKortewegDeVries,Feature,Matérn,True
+StochasticKortewegDeVries,Feature,Band,True
+StochasticKortewegDeVries,Feature,Conservative,True
+StochasticKortewegDeVries,Feature,Modes,True
+StochasticKortewegDeVries,Feature,Mean switch,True
+StochasticKortewegDeVries,Feature,Even,False
+StochasticKortewegDeVries,Feature,Odd,False
+StochasticKortewegDeVries,Domain,Periodic,True
+StochasticKortewegDeVries,Domain,Reflected,False
+StochasticKortewegDeVries,Domain,Bounded Neumann,False
+StochasticKortewegDeVries,Domain,Bounded Dirichlet,False
 StochasticBurgers,Feature,Order 1,True
 StochasticBurgers,Feature,Order 2,True
 StochasticBurgers,Feature,Order 3,True
