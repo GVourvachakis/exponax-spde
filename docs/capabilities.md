@@ -4,7 +4,7 @@
 
 ## Supported everywhere
 
-- Periodic stepping with explicit JAX keys.
+- Periodic stepping, explicit JAX keys.
 - Noise support: Additive, Matérn, Band, Conservative, Modes.
 - Replay, coarsening, rollouts and ensembles.
 
@@ -12,7 +12,7 @@
 
 <div class="stepper-table"></div>
 
-| Stepper | Drift | Domains beyond periodic | Extra noise options |
+| Stepper | Drift | Other domains | Extra noise options |
 | --- | --- | --- | --- |
 | StochasticAllenCahn | ETDRK 1–4, taming, Lie and Strang, experimental ETDRK Taylor 2–4, Wick drift (1-D and 2-D) | Reflected (even/odd), Bounded Neumann, Bounded Dirichlet | Switchable mean, multiplicative Euler–Maruyama and Milstein, Wagner–Platen, ERKM 1.5 |
 | StochasticDiffusion | Exact linear | Reflected (even/odd), Bounded Neumann, Bounded Dirichlet | Switchable mean |

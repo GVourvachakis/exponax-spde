@@ -233,7 +233,7 @@ def render():
         "",
         "## Supported everywhere",
         "",
-        "- Periodic stepping with explicit JAX keys.",
+        "- Periodic stepping, explicit JAX keys.",
         "- Noise support: " + ", ".join(common) + ".",
         "- Replay, coarsening, rollouts and ensembles.",
         "",
@@ -241,7 +241,7 @@ def render():
         "",
         '<div class="stepper-table"></div>',
         "",
-        "| Stepper | Drift | Domains beyond periodic | Extra noise options |",
+        "| Stepper | Drift | Other domains | Extra noise options |",
         "| --- | --- | --- | --- |",
     ]
     for cls, d in STEPPERS:
