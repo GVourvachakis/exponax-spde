@@ -76,6 +76,11 @@ def test_stepper_feature(cls, d, feature):
         state = ex.fft(jnp.stack((carrier, jnp.zeros_like(carrier))))
         drift = model.step_with_increment(state, jnp.zeros_like(state))
         assert abs(complex(drift[1, 1, 1]).imag) > 1e-8
+    elif feature == "Complex symbol" and cls is spde.StochasticQuasiGeostrophic:
+        carrier = 0.1 * jnp.broadcast_to(jnp.sin(points[:, None]), (n, n))[None]
+        state = ex.fft(carrier)
+        drift = model.step_with_increment(state, jnp.zeros_like(state))
+        assert abs(complex(drift[0, 1, 0]).real) > 1e-8
     elif feature == "Complex symbol":
         state = ex.fft(initial)
         drift = model.step_with_increment(state, jnp.zeros_like(state))

@@ -54,6 +54,7 @@ STEPPERS = (
     (spde.StochasticSwiftHohenberg, 1),
     (spde.StochasticNavierStokesVorticity, 2),
     (spde.StochasticKolmogorovFlowVorticity, 2),
+    (spde.StochasticQuasiGeostrophic, 2),
 )
 
 EXACT_LINEAR = {
@@ -64,6 +65,7 @@ EXACT_LINEAR = {
 FIXED_DC = {
     spde.StochasticVectorBurgers,
     spde.StochasticCahnHilliard,
+    spde.StochasticQuasiGeostrophic,
     spde.StochasticNavierStokesVorticity,
     spde.StochasticKolmogorovFlowVorticity,
 }
@@ -144,7 +146,10 @@ def domain_case(cls, domain):
 def feature_case(cls, d, feature):
     """Return the declared outcome and concrete constructor probe."""
     if feature.startswith("Order "):
-        return cls not in EXACT_LINEAR, {"order": int(feature[-1])}
+        order = int(feature[-1])
+        if cls is spde.StochasticQuasiGeostrophic:
+            return (True, {}) if order == 4 else (False, {"order": order})
+        return cls not in EXACT_LINEAR, {"order": order}
     if feature == "Wick drift":
         options = {"wick_variance": 0.1}
         if cls is spde.StochasticAllenCahn:
@@ -184,7 +189,11 @@ def feature_case(cls, d, feature):
     if feature == "ETDRK Taylor":
         return cls in TAYLOR, {"scheme": "etdrk_taylor", "order": 2}
     if feature == "Complex symbol":
-        if cls in (spde.StochasticKortewegDeVries, spde.StochasticNewellWhiteheadSegel):
+        if cls in (
+            spde.StochasticKortewegDeVries,
+            spde.StochasticQuasiGeostrophic,
+            spde.StochasticNewellWhiteheadSegel,
+        ):
             return True, {}
         return cls is spde.StochasticAdvectionDiffusion, {"velocity": 0.5}
     if feature == "Mean switch":
@@ -238,6 +247,8 @@ def render():
     for cls, d in STEPPERS:
         available = {f for f in FEATURES if feature_case(cls, d, f)[0]}
         drift = "Exact linear" if cls in EXACT_LINEAR else "ETDRK 1–4"
+        if cls is spde.StochasticQuasiGeostrophic:
+            drift = "ETDRK 4"
         if cls is spde.StochasticAllenCahn:
             drift += ", taming, Lie and Strang"
         if cls is spde.StochasticReactionDiffusion:

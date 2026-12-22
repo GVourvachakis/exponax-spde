@@ -201,3 +201,31 @@ finite continuum point variance.
 [evidence summary](../validation_summary.md).
 
 ::: exponax_spde.StochasticKortewegDeVries
+
+## β-plane quasi-geostrophic flow {#beta-plane-quasi-geostrophic}
+
+**New in 0.7.0 (unreleased).** `StochasticQuasiGeostrophic` evolves the
+potential-vorticity anomaly $q=(\Delta-F)\psi$ on a two-dimensional periodic
+square. $F=0$ gives the barotropic model. Positive $F$ sets the inverse squared
+deformation radius.
+
+$$
+dq=[-bJ(\psi,q)-\beta\psi_x-rq+\nu\Delta q]\,dt+\sigma\,dW_Q,
+\qquad J(\psi,q)=\psi_xq_y-\psi_yq_x.
+$$
+
+The state and forcing have zero mean. The linear Rossby frequency is
+$\omega=-\beta k_x/(|k|^2+F)$, with the odd term set to zero on the first-axis
+Nyquist plane of an even grid. The scheme uses corrected ETDRK4 for drift
+and the exact finite-grid linear convolution for the additive kick. The
+quadratic Jacobian uses the two-thirds dealiasing mask by default.
+
+The [registered checks](../validation_summary.md) cover westward phase,
+linear covariance, energy and enstrophy injection, and deterministic order.
+Zonal-jet emergence is **DIAGNOSTIC**. The quasi-linear and kinetic studies
+supply physical context. The registered finite-grid references set every
+tolerance. [Srinivasan and Young (2012)](https://doi.org/10.1175/JAS-D-11-0200.1),
+[Constantinou, Farrell and Ioannou (2014)](https://doi.org/10.1175/JAS-D-13-076.1),
+[Bouchet, Nardini and Tangarife (2013)](https://doi.org/10.1007/s10955-013-0828-3).
+
+::: exponax_spde.StochasticQuasiGeostrophic
