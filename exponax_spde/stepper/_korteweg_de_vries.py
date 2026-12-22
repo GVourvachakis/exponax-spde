@@ -69,7 +69,7 @@ class StochasticKortewegDeVries(_BaseStochasticStepper, KortewegDeVries):
         diffusivity: float = 0.0,
         hyper_diffusivity: float = 0.0,
         order: int = 4,
-        dealiasing_fraction: float = 0.5,
+        dealiasing_fraction: float = 2 / 3,
         num_circle_points: int = 16,
         circle_radius: float = 1.0,
         sigma: float = 0.1,

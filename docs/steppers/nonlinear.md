@@ -174,7 +174,8 @@ conservative scalar flux on a periodic interval, with
 coefficient $b_1$, dispersivity $a_3$, diffusion $\nu$ and hyperdiffusion
 $\zeta$, the finite-grid linear symbol is
 $A_k=-\nu k^2-\zeta k^4+i a_3k^3$. Both damping coefficients default to
-zero. The linear additive convolution is exact, with variance
+zero. The default two-thirds mask keeps quadratic products alias-free on the
+retained modes. The linear additive convolution is exact, with variance
 $q_k h\varphi_1(2h\operatorname{Re}A_k)$ per unit real coordinate when
 $q_k$ includes the squared noise amplitude. The nonlinear method adds
 the kick after the selected deterministic step.

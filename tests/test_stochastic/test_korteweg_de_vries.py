@@ -1,11 +1,13 @@
 """Registered Airy, Galilean and mean-mode gates for issue #132."""
 
+import exponax as ex
 import jax
 import jax.numpy as jnp
 import numpy as np
 import pytest
 from test_block_linear import normwise, requires_x64
 
+from exponax_spde import StochasticKortewegDeVries
 from validation.korteweg_de_vries_study import (
     DAMPING,
     FINE,
@@ -245,3 +247,24 @@ def test_kdv_wadati_path_and_mean(verified_reference):
     key = jax.random.fold_in(jax.random.fold_in(root, 0), 0)
     assert jax.jit(lambda subkey: dc_disabled.sample_increment(subkey))(key)[0, 0] == 0
     print("K4 deterministic mean unchanged and mean-disabled DC kick zero.")
+
+
+@pytest.mark.parametrize("n", (33, 64, 128))
+def test_kdv_default_mask_has_alias_free_retained_products(n):
+    solver = StochasticKortewegDeVries(1, LENGTH, n, 1 / 64, sigma=0)
+    assert solver.dealiasing_fraction == 2 / 3
+    derivative = ex.spectral.build_derivative_operator(1, LENGTH, n)
+    flux = ex.nonlin_fun.ConvectionNonlinearFun(
+        1,
+        n,
+        derivative_operator=derivative,
+        dealiasing_fraction=solver.dealiasing_fraction,
+        scale=1.5,
+        single_channel=True,
+        conservative=True,
+    )
+    retained = np.flatnonzero(np.asarray(flux.dealias(jnp.ones_like(derivative)))[0])
+    k = int(retained[-1])
+    assert k == (2 * (n // 2)) // 3 - 1
+    assert 3 * k < n
+    print(f"N={n}, retained K={k}, 3K={3 * k} < N.")
