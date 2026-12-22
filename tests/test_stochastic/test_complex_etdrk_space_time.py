@@ -128,6 +128,7 @@ def _space_errors(*, stock, wave):
     return ratios, decay
 
 
+@pytest.mark.slow
 def test_cnoidal_spectral_accuracy(wave_reference):
     """S2 uses the elliptic nome envelope from DLMF 22.11.13."""
     ratios, decay = _space_errors(stock=False, wave=wave_reference)
