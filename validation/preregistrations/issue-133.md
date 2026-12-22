@@ -36,6 +36,11 @@ $$
 A_k=-r-\nu|k|^2-i\omega .
 $$
 
+For nonzero $\omega$, $A_k$ is complex. The nonlinear drift uses the
+D64/D65 ETDRK4 weights: stock weights at real modes and full complex
+$\varphi_1$–$\varphi_3$ weights elsewhere. Run the deterministic order gate
+Q5 before drawing any stochastic keys.
+
 Thus $\omega/k_x<0$ for $\beta>0$ and $k_x\ne0$. At positive $k_x$ the
 coefficient rotates through a positive angle while the physical phase
 moves west. Purely zonal states, with $k_x=0$, have zero Rossby frequency.
@@ -84,10 +89,27 @@ maximum absolute reference, at most $10^{-12}$, unless stated below.
 
 | Gate | Fixture and verdict |
 | --- | --- |
-| Q1. Inversion and signed phase | From each registered real sine or cosine mode, compare deterministic propagation with the NumPy Fourier multiplier at $h$ and $T$. Derive the observed phase from its complex coefficient relative to the initial value and require the westward sign for positive $k_x$, zero phase for $k_x=0$, and conjugate symmetry. Check the inversion independently against the prescribed streamfunction. At $F=\beta=0$ compare the zero-noise nonlinear step with the existing public vorticity stepper with matching drag, diffusivity, order and mask. |
+| Q1. Inversion and signed phase | From each registered real sine or cosine mode, compare deterministic propagation with the NumPy Fourier multiplier at $h$ and $T$. Derive the observed phase from its complex coefficient relative to the initial value and require the westward sign for positive $k_x$, zero phase for $k_x=0$, and conjugate symmetry. Check the inversion independently against the prescribed streamfunction. At $F=\beta=0$ compare the zero-noise nonlinear step with the existing public vorticity stepper with matching drag, diffusivity, order and mask. The parity comparison uses $\beta=0$ so every mode follows the stock real-symbol path. A single Rossby wave has a vanishing Jacobian and tests only the linear propagator. |
 | Q2. Damped linear covariance and replay | Turn off the Jacobian and start at zero. Compare the six modal second moments for each $F$ to $0.36T\varphi_1(-2T(r+\nu|k|^2))$. For both $F$ values require bitwise own-draw replay on a repeated key, and compare four fine kicks coarsened with independent complex propagation weights. Compare fine and coarse terminal states with the same supplied kicks. A sampled DC kick is exactly zero. |
-| Q3. Quadratic invariants of the Galerkin drift | Turn off noise, drag and diffusion. Use $q=0.4\cos x+0.2\sin(2y)+0.3\cos(2x+y)$. Compute the Jacobian by explicit non-circular convolution and require its energy and enstrophy inner products to vanish to relative $10^{-12}$, normalising by the product of the corresponding $L^2$ norms. Verify the stepper's tendency through zero-kick steps of lengths $h_a=2^{-14}$ and $h_a/2$. Compare the extrapolated difference quotient $2(q_{h_a/2}-q)/(h_a/2)-(q_{h_a}-q)/h_a$ with the independent Fourier tendency to a fixed normwise $2\times10^{-7}$, allowing the $O(h_a^2)$ time residual. |
+| Q3. Quadratic invariants of the Galerkin drift | Turn off noise, drag and diffusion. Use $q=0.4\cos x+0.2\sin(2y)+0.3\cos(2x+y)$. Compute the Jacobian by explicit non-circular convolution and require its energy and enstrophy inner products to vanish to relative $10^{-12}$, normalising by the product of the corresponding $L^2$ norms. Verify the stepper's tendency through zero-kick steps of lengths $h_a=2^{-14}$ and $h_a/2$. Compare the extrapolated difference quotient $2(q_{h_a/2}-q)/(h_a/2)-(q_{h_a}-q)/h_a$ with the independent Fourier tendency to a fixed normwise $2\times10^{-7}$, allowing the $O(h_a^2)$ time residual. The extrapolation cancels the $O(h_a^2)$ defect in the unscaled step (the $O(h_a)$ tendency error), so this checks the tendency and is insufficient to establish ETDRK4 order. |
 | Q4. Exact additive injection | Disable the Jacobian, drag and diffusion and start at zero. At $T$ compare both $E$ and $Z$ for each $F$ with $T\epsilon_E$ and $T\epsilon_Z$. These targets follow from the exact covariance even with nonzero $\beta$. Keep finite-step nonlinear balance defects diagnostic. |
+
+### Q5. Nonlinear deterministic order
+
+Set $r=1/8$, $\nu=1/64$, $\beta=3$ and $F\in\{0,4\}$, using the
+three-wave initial state from Q3, zero supplied kicks and ETDRK4.
+Integrate to $T=1/2$ at $h\in\{1/8,1/16,1/32,1/64\}$ on the same
+$25^2$ grid. An independent DOP853 reference evolves the full signed band
+by explicit mode-pair convolution with coefficient
+$-(\ell_x m_y-\ell_y m_x)/(|\ell|^2+F)$ for $\ell+m=k$, excluding DC.
+Use relative and absolute solver tolerances $3\times10^{-14}$ and
+$10^{-16}$. Repeat with $2.3\times10^{-14}$ and $2\times10^{-17}$ to verify
+that the reference shift is below 1% of the finest measured error.
+
+Compare terminal Fourier states using the normwise relative maximum.
+For each $F$ require $\log_2(e_h/e_{h/2})\in[3.9,4.1]$ for all three pairs
+and $e_{1/32}\le2\times10^{-8}$. The fixed-step check detects the
+first-order error even when all runs integrate on the same grid.
 
 ### Statistics, keys and budget
 
