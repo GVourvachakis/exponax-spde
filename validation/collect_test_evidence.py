@@ -72,6 +72,7 @@ TEST_FILES = (
     "test_oregonator.py",
     "test_stochastic_wave.py",
     "test_korteweg_de_vries.py",
+    "test_quasi_geostrophic.py",
     "test_oregonator_light.py",
     "test_sh_gl_coupling.py",
 )
@@ -127,6 +128,7 @@ PRESERVED_AREAS = (
     "Oregonator light calibration",
     "Oregonator light studies",
     "Korteweg–de Vries study",
+    "β-plane study",
 )
 GROUP_NAMES = {
     "1": "Deterministic parity",
@@ -253,18 +255,27 @@ def write_summary(
             if by_area.get("Korteweg–de Vries study", {}).get("FAIL")
             else []
         ),
+        *(
+            [
+                "The archived β-plane enstrophy FAIL preceded the exact covariance "
+                "gate and the single confirmatory PASS.",
+                "",
+            ]
+            if by_area.get("β-plane study", {}).get("FAIL")
+            else []
+        ),
         "## How order claims are judged",
         "",
-        "Bootstrap resampling preserves shared paths. "
+        "Strong orders use path RMS. Mean absolute errors can lower slopes.",
+        "",
+        '??? info "Acceptance rule"',
+        "",
+        "    Bootstrap resampling preserves shared paths. "
         "[Higham (2001)](https://doi.org/10.1137/S0036144500378302) and "
         "[Giles (2008)](https://doi.org/10.1287/opre.1070.0496) "
         "cover discretisation. "
         "[physverify 0.10](https://github.com/rcgiri-physics/physverify/issues/120) "
         "cross-checks coupled references at independent levels.",
-        "",
-        "Strong orders use path RMS. Mean absolute errors can lower slopes.",
-        "",
-        '??? info "Acceptance rule"',
         "",
         "    An opt-in option may merge with only **DIAGNOSTIC** stochastic-order "
         "evidence if defaults and all 86 fingerprints are unchanged, the exact "

@@ -6,10 +6,12 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Periodic β-plane quasi-geostrophic flow with Rossby-wave OU forcing and
+  corrected ETDRK4 drift.
+  [#133](https://github.com/GVourvachakis/exponax-spde/issues/133)
 - Promote the stock linear additive wrapper and finite-lattice counterterm
   to the core API, with their result types.
   [#246](https://github.com/GVourvachakis/exponax-spde/issues/246)
-
 - Exact finite-grid stochastic wave and Klein–Gordon stepping with jointly
   sampled velocity and displacement kicks.
   [#134](https://github.com/GVourvachakis/exponax-spde/issues/134)
