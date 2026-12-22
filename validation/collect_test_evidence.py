@@ -121,7 +121,6 @@ PRESERVED_AREAS = (
     "Amplitude ladder",
     "Oregonator light calibration",
     "Oregonator light studies",
-    "Korteweg–de Vries studies",
 )
 GROUP_NAMES = {
     "1": "Deterministic parity",
@@ -271,8 +270,8 @@ def write_summary(
         "**DIAGNOSTIC** `FAIL, specification error`, not a regression. "
         "The fallback itself must pass.",
         "",
-        "At matched count and confidence, coupling narrowed additive Allen–Cahn "
-        "intervals about 3×. Others changed little. "
+        "At equal path count and confidence, coupling narrowed additive Allen–Cahn "
+        "intervals roughly 3×. Other intervals changed little. "
         "[Three order rows](validation_evidence.csv)",
         "",
         "## Allen–Cahn notebook",
@@ -314,6 +313,8 @@ def write_summary(
                 f"    {line}"
                 for line in markdown_table(("Module", *VERDICTS), counts(by_module))
             ),
+            "",
+            "Dashes mark empty output.",
             "",
         )
     )
