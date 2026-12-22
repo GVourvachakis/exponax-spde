@@ -248,7 +248,7 @@ def write_summary(
         "cross-checks coupled references at independent levels.",
         "",
         "Strong orders use path RMS (L²). Mean absolute errors can lower "
-        "coarse-step slopes.",
+        "coarse slopes.",
         "",
         '??? info "Acceptance rule"',
         "",
@@ -280,8 +280,7 @@ def write_summary(
         "[Methods and reproducible code]"
         "(validation/validate_stochastic_allen_cahn.ipynb).",
         "",
-        "§ numbers follow the notebook sections; "
-        "sections without numerical checks are omitted.",
+        "§ numbers identify notebook sections with numerical checks.",
         "",
         '??? info "Notebook provenance"',
         "",
