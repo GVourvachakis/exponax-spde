@@ -14,6 +14,8 @@
 
 **PASS** meets the gate. **DIAGNOSTIC** is descriptive. **INCONCLUSIVE** means unresolved. **FAIL** misses the gate.
 
+The archived Korteweg–de Vries FAIL records stock real-part weights before stochastic sampling and is superseded by the corrected-drift PASS.
+
 ## How order claims are judged
 
 Bootstrap resampling preserves shared paths. [Higham (2001)](https://doi.org/10.1137/S0036144500378302) and [Giles (2008)](https://doi.org/10.1287/opre.1070.0496) cover discretisation. [physverify 0.10](https://github.com/rcgiri-physics/physverify/issues/120) cross-checks coupled references at independent levels.
@@ -28,7 +30,7 @@ Strong orders use path RMS. Mean absolute errors can lower slopes.
 
     New comparisons of independently assembled computations use a pre-registered round-off bound. Existing exact comparisons of distinct implementations are grandfathered while they pass. If one fails after a dependency or compiler change, use its pre-registered fallback from the [exact-gate audit](https://github.com/GVourvachakis/exponax-spde/blob/main/validation/exact_gate_audit.csv) and record the old miss as **DIAGNOSTIC** `FAIL, specification error`, not a regression. The fallback itself must pass.
 
-At equal path count and confidence, coupling narrowed additive Allen–Cahn intervals roughly 3×. Other intervals changed little. [Three order rows](validation_evidence.csv)
+    At equal path count and confidence, coupling narrowed additive Allen–Cahn intervals roughly 3×. Other intervals changed little. [Three order rows](validation_evidence.csv)
 
 ## Allen–Cahn notebook
 
