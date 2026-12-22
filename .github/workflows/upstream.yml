@@ -32,6 +32,7 @@ jobs:
           vcs = json.loads(upstream.read_text("direct_url.json"))["vcs_info"]
           print(f"exponax {upstream.version} at {vcs['commit_id']}")
           PY
-      - name: Check stock complex-symbol ETDRK4 order
-        run: poetry run python -m pytest -rxX -s tests/test_stochastic/test_complex_etdrk.py::test_upstream_etdrk4_order_canary
       - run: poetry run python -m pytest -m "not slow" -k "not upstream_etdrk4_order_canary" -q
+      - name: Check stock complex-symbol ETDRK4 order
+        if: ${{ !cancelled() }}
+        run: poetry run python -m pytest -rxX -s tests/test_stochastic/test_complex_etdrk.py::test_upstream_etdrk4_order_canary
