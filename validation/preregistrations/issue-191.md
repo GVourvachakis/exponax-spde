@@ -99,8 +99,8 @@ $$
 \frac{|C_{ij}-C_{ij,\mathrm{ref}}|}
 {\sqrt{C_{ii,\mathrm{ref}}C_{jj,\mathrm{ref}}}}\le 10^{-10}.
 $$
-Apply the scaled bound to the 32-versus-64-node quadrature check as
-well as the implemented covariance. Check cross-mode blocks and unforced modes to
+Retain the independent quadrature convergence check above. Check
+cross-mode blocks and unforced modes to
 $10^{-12}$ of the largest nonzero target entry. Independently solve the
 stable continuous Lyapunov equation and check its discrete invariance
 under the implemented $e^{hA}$ and $C(h)$ at the same tolerance.
