@@ -233,7 +233,7 @@ Expand a topic for the normalisation, assumptions and evidence.
     Bounded Allen–Cahn defaults to $f=1/2$ for an alias-free cubic, while periodic
     `StochasticAllenCahn` keeps its $2/3$ default. See
     [Makhoul (1980)](https://doi.org/10.1109/TASSP.1980.1163351) for the fast
-    cosine transform and [Kutri and Scheichl (2024)](https://arxiv.org/abs/2412.07929)
+    cosine transform and [Kutri and Scheichl (2024)](https://arxiv.org/abs/2412.07929) ([published version](https://doi.org/10.1137/24M1715854))
     for boundary effects on Whittle–Matérn fields.
 
     If $V_h(L_k)=h\varphi_1(2hL_k)$, the Euclidean transform coefficients

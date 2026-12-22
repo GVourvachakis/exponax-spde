@@ -189,7 +189,7 @@ construction. It has no Hessian or direction sum and costs $O(N^d\log N)$ per st
     spatial multiplication. The measured rates therefore do not
     establish order 1.5 for general spatial noise and masked cubic drift.
 
-    [von Hallern, Mißfeldt and Rößler, Eqs. (4)–(5), Table 1 and Theorem 2.2](https://arxiv.org/abs/2412.08299) ·
+    [von Hallern, Mißfeldt and Rößler, Eqs. (4)–(5), Table 1 and Theorem 2.2](https://arxiv.org/abs/2412.08299) · [Published version](https://doi.org/10.1093/imanum/drae064) ·
     [Exact reference](exact_results.md#multiplicative-heat-flow-with-a-spatially-constant-factor) ·
     [Frozen evidence](validation_evidence.csv) ·
     [Replay costs](performance.md#multiplicative-replay-cost)
