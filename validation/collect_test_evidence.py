@@ -254,8 +254,8 @@ def write_summary(
         ),
         *(
             [
-                "The archived β-plane FAIL records the first energy and enstrophy draw "
-                "and is superseded by the exact covariance and confirmatory PASS.",
+                "The archived β-plane enstrophy FAIL preceded the exact covariance "
+                "gate and the single confirmatory PASS.",
                 "",
             ]
             if by_area.get("β-plane study", {}).get("FAIL")
