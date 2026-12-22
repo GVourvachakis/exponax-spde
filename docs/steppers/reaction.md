@@ -594,10 +594,12 @@ states, coordinates = rollout(initial, None, jax.random.key(0))
 ```
 
 The two histories share saved times. The helper stages left-point fields
-in blocks of at most 32 steps before advancing the chemistry. With a saved state at every time,
-reconstruct each left-point field from the corresponding coordinates
-using `light.field`. Replay step $n$ using
-`jax.random.fold_in(jax.random.fold_in(key, 2), n)`. With zero mean or
+in blocks of at most 32 steps before advancing the chemistry. With a saved
+state at every time, reconstruct each left-point field from the corresponding
+coordinates using `light.field`. Replay step $n$ using
+`jax.random.fold_in(jax.random.fold_in(key, 2), n)`. Successive calls to
+compiled `step_with_light` reproduce the helper bit for bit. Replay compiled
+inside another loop may differ in the last bit. With zero mean or
 zero power in all light modes, the helper uses the existing step.
 The highest light mode must be strictly below half the grid size.
 
