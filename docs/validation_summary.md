@@ -5,7 +5,7 @@
 | Area | PASS | DIAGNOSTIC | INCONCLUSIVE | FAIL |
 | --- | --- | --- | --- | --- |
 | Allen–Cahn notebook | 49 | 2 | 0 | 0 |
-| Frozen tests | 1018 | 78 | 0 | 0 |
+| Frozen tests | 1023 | 83 | 0 | 0 |
 | Gallery smoke | 0 | 10 | 0 | 0 |
 | Amplitude ladder | 7 | 12 | 0 | 0 |
 | Oregonator light calibration | 0 | 1 | 0 | 0 |
@@ -266,19 +266,20 @@ Strong orders use path RMS. Mean absolute errors can lower slopes.
     | test_brusselator | 7 | 4 | 0 | 0 |
     | test_reaction_diffusion_lie | 15 | 1 | 0 | 0 |
     | test_reaction_diffusion_multiplicative | 16 | 0 | 0 | 0 |
-    | test_reaction_diffusion_milstein | 14 | 0 | 0 | 0 |
     | test_cole_hopf_spatial_noise | 2 | 1 | 0 | 0 |
+    | test_reaction_diffusion_milstein | 14 | 0 | 0 | 0 |
     | test_real_ginzburg_landau | 10 | 2 | 0 | 0 |
     | test_block_linear | 5 | 0 | 0 | 0 |
     | test_complex_ginzburg_landau | 15 | 1 | 0 | 0 |
     | test_newell_whitehead_segel | 19 | 0 | 0 | 0 |
     | test_wick | 40 | 4 | 0 | 0 |
     | test_oregonator | 13 | 2 | 0 | 0 |
+    | test_sh_gl_coupling | 8 | 0 | 0 | 0 |
     | test_stochastic_wave | 9 | 1 | 0 | 0 |
     | test_oregonator_light | 19 | 0 | 0 | 0 |
-    | test_sh_gl_coupling | 8 | 0 | 0 | 0 |
     | test_korteweg_de_vries | 10 | 0 | 0 | 0 |
-    | test_quasi_geostrophic | 12 | 0 | 0 | 0 |
     | test_complex_etdrk | 19 | 4 | 0 | 0 |
+    | test_complex_etdrk_space_time | 5 | 5 | 0 | 0 |
+    | test_quasi_geostrophic | 12 | 0 | 0 | 0 |
 
 Dashes mark empty output.

@@ -29,6 +29,10 @@ uses the correction. Its defaults differ from Exponax's
 also uses the corrected drift. Linear advection–diffusion uses its exact propagator. The separate
 block-linear kernel keeps its complex weights.
 
+The cnoidal-wave check demonstrates spectral accuracy for an analytic
+deterministic solution, while stochastic spatial rates depend on the
+regularity of the noise.
+
 With Exponax 0.2.1, `wrap_additive` warns for odd-derivative polynomial
 steppers with complex symbols. Their order, contour radius and number of
 nodes are unavailable as public attributes, so the wrapper retains the
