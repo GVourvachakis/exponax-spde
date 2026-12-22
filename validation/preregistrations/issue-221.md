@@ -481,3 +481,71 @@ time. Chunk ensembles and retain per-path summary statistics rather
 than full ensembles of space-time fields. Apply the repository's
 fast and slow test resource limits. Preserve completed diagnostic
 records and report unresolved results if the CPU budget is reached.
+
+## 2026-12-21 addendum — dependency-floor replay
+
+The locked float64 run on commit
+`7b776e1ec7e08971c3b9c294643c093643cb9367` passed L1–L10. In
+[the dependency-floor run](https://github.com/GVourvachakis/exponax-spde/actions/runs/50863273383/job/156990656472),
+L1 failed the bitwise requirement. On JAX 0.6.2 with the original
+fixtures, 108 of 1,024 replayed concentrations differed, with maximum
+absolute difference $8.674\times10^{-19}$. Keep that failure in the
+record. A deterministic reproduction using identical input fields
+isolated the failure to combining light reconstruction and the
+chemical step in one scan body. Separate assembly passed the
+deterministic comparison.
+
+Stage the physical light fields before the chemistry scan so it uses
+the same input as supplied-light replay. This changes neither the
+pointwise reaction nor the left-point convention, OU law or key tags.
+Check the revision at both the dependency floor and the locked
+version. Freeze the revision before running the affected L1–L3
+fixtures on fresh keys 221190101, 221190102 and 221190103, respectively.
+The original comparisons remain as regression tests. Retain the
+original evidence with its actual provenance. The assertions and
+32-step sizes are unchanged. The other gates, D2 calibration and
+stochastic-study review checkpoint retain their registered scope.
+
+## 2026-12-21 addendum — bounded light staging and diagnostic execution
+
+Stage at most 32 physical light fields at a time. Compare replay on
+both the locked and dependency-floor JAX environments, retaining the
+earlier 32-step cases. Run L1–L3 on fresh keys 221200101, 221200102
+and 221200103 after committing this revision. At grid size 1,024,
+compile 64-step and 8,000-step rollouts with dense and final-only
+histories. Require temporary memory within 2 MiB and growth of at
+most 128 KiB per history mode. Count saved outputs separately.
+
+D1 uses the mean square over both chemical channels and the grid of
+the terminal difference. D2 uses the already resolved deterministic
+calibration, upper endpoint 0.03433984375, and means 0.03228,
+0.03365, 0.03503 and 0.03640. Its unconditional success indicators
+include all paths in the denominator. A pole trajectory is recorded
+separately and cannot be a success. Estimate conditional-speed
+precision via the ratio influence function $I(v-\bar v)/\Pr(I=1)$
+and use exact two-sided 99% binomial intervals for success, with
+paired 99% percentile intervals for conditional speed. For zero
+estimated success in a pilot, precision-based sizing is unresolved
+and the evaluation uses the registered cap subject to the worker-hour
+limit. Neither this convention nor lack of resolution changes the
+diagnostic verdict class.
+
+
+The first locked check at key 221200101 found 23 differences of at
+most $8.674\times10^{-19}$ when the comparison used a separately
+compiled chemistry scan. The unbounded baseline reproduces the same
+23 differences on that key. The bounded and original helpers agree
+bit for bit on the same path. Replay through successive compiled
+calls to the public `step_with_light` on the recorded fields is
+bitwise on both dependency sets. Preserve the discrepant scan
+result. Freeze a check of the public single-step replay on the
+original keys and fresh key 221200111. The bitwise criterion and
+all sampling laws remain unchanged. D1 and D2 use the frozen
+supplied-step algorithm and do not depend on the replay harness.
+
+The final scheduling refinement carries the scalar time index in
+the scan, eliminating the temporary vector of time indices. It
+keeps the keys and physical updates unchanged. Check that temporary
+bytes are independent of rollout length in the compiled fixtures.
+The D1 and D2 calculations call the unchanged supplied-step path
+and retain the frozen study provenance.

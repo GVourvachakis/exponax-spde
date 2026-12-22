@@ -3,7 +3,7 @@
 import equinox as eqx
 import jax.numpy as jnp
 import numpy as np
-from exponax import ifft
+from exponax import fft, ifft
 from jaxtyping import Array, PRNGKeyArray
 
 from .._scope import _SCOPE_URL
@@ -60,11 +60,13 @@ class StochasticOregonator(_BlockReactionDiffusion):
     The stepper applies no clipping or taming. The regularity warning in
     two and three dimensions screens for positive linear regularity.
     No renormalisation theory is established for this rational reaction.
-    Illumination is constant.
+    The regular step uses constant illumination. Supplied illumination is
+    supported in one spatial dimension with ETDRK2.
     """
 
     equilibrium: tuple[float, float] = eqx.field(static=True)
     _q: float = eqx.field(static=True)
+    _phi: float = eqx.field(static=True)
     _centre: Array
 
     def __init__(
@@ -126,7 +128,7 @@ class StochasticOregonator(_BlockReactionDiffusion):
                 weights[(0,) * num_spatial_dims] = 0
             return blocks, weights[..., None, None] * power
 
-        def remainder(deviation):
+        def remainder(deviation, light=None):
             du, dv = deviation
             denominator = s_plus_q + du
             valid = denominator > 0
@@ -137,6 +139,8 @@ class StochasticOregonator(_BlockReactionDiffusion):
             nonlinear = (
                 -(du**2) + difference * (inhibitor * du / s_plus_q - f * dv)
             ) / epsilon
+            if light is not None:
+                nonlinear -= (light - phi) * (1 - 2 * q / safe) / epsilon
             return jnp.stack((jnp.where(valid, nonlinear, jnp.nan), jnp.zeros_like(du)))
 
         super().__init__(
@@ -151,6 +155,7 @@ class StochasticOregonator(_BlockReactionDiffusion):
         )
         self.equilibrium = (centre, centre)
         self._q = q
+        self._phi = phi
         spec = self._spec()
         dc = (slice(None),) + (0,) * self.num_spatial_dims
         self._centre = (
@@ -169,6 +174,27 @@ class StochasticOregonator(_BlockReactionDiffusion):
                 NoiseRegularityWarning,
             )
 
+    @property
+    def phi(self) -> float:
+        """The constant light used by the equilibrium and linear block."""
+        return self._phi
+
+    def _require_1d_light(self):
+        if self.num_spatial_dims != 1:
+            raise ValueError(
+                "Oregonator supplied light requires one spatial dimension. "
+                "[not yet validated] The log-normal light basis and its validation "
+                f"are one-dimensional. See {_SCOPE_URL}"
+            )
+
+    def _require_etdrk2_light(self):
+        if self._order != 2:
+            raise ValueError(
+                "Oregonator supplied light requires ETDRK order 2. "
+                "[not yet validated] The left-point light rule is registered for "
+                f"the two ETDRK2 stages. See {_SCOPE_URL}"
+            )
+
     def _above_pole(self, state):
         activator = ifft(
             state[:1],
@@ -177,8 +203,10 @@ class StochasticOregonator(_BlockReactionDiffusion):
         )
         return jnp.all(activator > -self._q)
 
-    def _advance(self, state):
-        result = super()._advance(state - self._centre) + self._centre
+    def _advance(self, state, *, light=None):
+        reaction_args = () if light is None else (light,)
+        result = super()._advance(state - self._centre, reaction_args=reaction_args)
+        result = result + self._centre
         valid = self._above_pole(state) & self._above_pole(result)
         return jnp.where(valid, result, jnp.nan)
 
@@ -191,5 +219,27 @@ class StochasticOregonator(_BlockReactionDiffusion):
         """Advance the physical concentrations, checking the supplied grid."""
         result = super().step(u, key=key)
         return jnp.where(jnp.all(u[0] > -self._q), result, jnp.nan)
+
+    def step_with_light(self, u: Array, light: Array, *, key: PRNGKeyArray) -> Array:
+        """Advance a 1-D state with a supplied non-negative light field.
+
+        The same field enters both ETDRK2 stages. The linear part and
+        equilibrium use the constant mean phi. A negative or non-finite
+        light value or a pole crossing gives an all-NaN result.
+        """
+        self._require_1d_light()
+        self._require_etdrk2_light()
+        self._validate_state(u)
+        light = jnp.asarray(light)
+        if light.shape != (self.num_points,) or light.dtype.kind not in "iuf":
+            raise ValueError(f"Expected real light with shape ({self.num_points},).")
+        cast_light = light.astype(u.dtype)
+        valid_light = jnp.all((light >= 0) & jnp.isfinite(cast_light))
+        result = self._advance(fft(u, num_spatial_dims=1), light=cast_light)
+        if not self._zero_noise:
+            result = result + self.sample_increment(key)
+            result = jnp.where(self._above_pole(result), result, jnp.nan)
+        physical = ifft(result, num_spatial_dims=1, num_points=self.num_points)
+        return jnp.where(valid_light & jnp.all(u[0] > -self._q), physical, jnp.nan)
 
     __call__ = step

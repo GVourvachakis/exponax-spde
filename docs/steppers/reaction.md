@@ -509,7 +509,7 @@ $$
 The excitable defaults are `epsilon=0.05`, `f=2.5`, `q=0.002`,
 `diffusivity=(1, 1)` and `phi=0`. The time and diffusion units follow
 the two-variable wave model. Constant non-negative `phi` enables
-photosensitivity. [Stochastic light is planned for v0.7.0](https://github.com/GVourvachakis/exponax-spde/issues/221).
+photosensitivity.
 [Tyson and Fife (1980)](https://doi.org/10.1063/1.440418) ·
 [Keener and Tyson (1986)](https://doi.org/10.1016/0167-2789(86)90007-2) ·
 [Krug, Pohlmann and Kuhnert (1990)](https://doi.org/10.1021/j100375a021) ·
@@ -555,3 +555,66 @@ of the measured amplitude-growth bracket.
 [Krupa and Szmolyan (2001)](https://doi.org/10.1006/jdeq.2000.3929).
 
 ::: exponax_spde.StochasticOregonator
+
+
+#### Log-normal illumination
+
+**New in 0.7.0 (unreleased).** For the one-dimensional periodic
+Oregonator, `OregonatorLightProcess` supplies the positive finite-grid
+field $\phi=m\exp(G-\operatorname{Var}(G)/2)$. The point variances of the
+listed Fourier modes add to $\operatorname{Var}(G)$. Each pair of sine
+and cosine coordinates shares the same variance weight and all
+coordinates share the correlation time. The field has mean $m$ and
+covariance $m^2\operatorname{expm1}(C_{ij}(\tau))$, where $C$ is the
+finite-grid covariance of $G$. The light enters the photosensitivity
+coefficient as a random function of time. This uses finite correlation
+time and makes no white-in-time light claim.
+[Alonso et al. (2001)](https://doi.org/10.1103/PhysRevLett.87.078302).
+
+Set the stepper's constant `phi` to the mean light. The block and
+equilibrium remain centred there, and both second-order exponential
+time-differencing Runge–Kutta stages evaluate the difference from the
+mean at the left endpoint. `step_with_light` accepts a single physical
+grid field for replay, using the same additive-noise key. Negative or
+non-finite supplied light returns NaN in both channels. The regular
+`step` continues to use constant light.
+
+```python
+import jax
+import jax.numpy as jnp
+import exponax_spde as spde
+
+stepper = spde.StochasticOregonator(1, 2 * jnp.pi, 16, 1 / 128, phi=0.002)
+light = spde.OregonatorLightProcess(
+    correlation_time=0.25, mode_variances=(0.01, 0.02, 0.01)
+)
+initial = jnp.broadcast_to(jnp.asarray(stepper.equilibrium)[:, None], (2, 16))
+rollout = jax.jit(spde.oregonator_light_rollout(stepper, light, 32))
+states, coordinates = rollout(initial, None, jax.random.key(0))
+```
+
+The two histories share saved times. The helper stages left-point fields
+in blocks of at most 32 steps before advancing the chemistry. With a saved
+state at every time, reconstruct each left-point field from the corresponding
+coordinates using `light.field`. Replay step $n$ using
+`jax.random.fold_in(jax.random.fold_in(key, 2), n)`. Successive calls to
+compiled `step_with_light` reproduce the helper bit for bit. Replay compiled
+inside another loop may differ in the last bit. With zero mean or
+zero power in all light modes, the helper uses the existing step.
+The highest light mode must be strictly below half the grid size.
+
+The [registered checks](https://github.com/GVourvachakis/exponax-spde/blob/main/validation/preregistrations/issue-221.md)
+cover the supplied-light replay, constant-light limits, analytic light
+moments and independent deterministic references. See the
+[validation evidence](../validation_summary.md). For the registered bump
+and probes the deterministic constant-light failure threshold was
+bracketed at $[0.03433398,0.03433984]$. The upper endpoint defines
+the light levels for the pulse diagnostic. Kiss et al. report a
+travelling-pulse saddle-node at $0.03401$. The stochastic time-refinement
+diagnostic gave an endpoint RMS slope of 1.122 (paired 99% interval
+[1.081, 1.165]). Across the four illumination levels, the estimated
+probability of ordered passage through both probes decreased from 0.554
+to 0.107 in 3,664 paths. The highest illumination level exceeded 4%
+relative standard error for crossing probability at the study's CPU limit.
+The comparisons describe this fixture and the registered observation window.
+[Kiss et al. (2003)](https://doi.org/10.1039/B308315B).

@@ -25,14 +25,14 @@ _ETDRK = (etdrk.ETDRK1, etdrk.ETDRK2, etdrk.ETDRK3, etdrk.ETDRK4)
 
 
 class _SystemReaction(BaseNonlinearFun):
-    reaction: Callable[[Array], Array] = eqx.field(static=True)
+    reaction: Callable[..., Array] = eqx.field(static=True)
 
     def __init__(self, d, n, fraction, reaction):
         super().__init__(d, n, dealiasing_fraction=fraction)
         self.reaction = reaction
 
-    def __call__(self, u_hat):
-        return self.fft(self.reaction(self.ifft(u_hat)))
+    def __call__(self, u_hat, *reaction_args):
+        return self.fft(self.reaction(self.ifft(u_hat), *reaction_args))
 
 
 def _vector(value, channels, name):
