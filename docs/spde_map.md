@@ -5,7 +5,7 @@ questions their reductions help answer. Every numbered edge points to
 the [reduction register](reductions.md) for its assumptions, status and
 verification. An arrow does not add a claim.
 
-**Legend.** Gold marks released implementations and verified controls,
+**Legend.** Gold marks implemented steppers and verified controls,
 blue marks reference material and green marks planned models. The words **implemented**, **planned** and **reference only**
 distinguish software from mathematical descriptions.
 
@@ -45,6 +45,23 @@ flowchart TD
         ks crossover@-.->|8| height
     end
 
+    subgraph waves["Waves and rotating flow"]
+        kdv["Korteweg–de Vries<br/>implemented in v0.7.0 (unreleased)"]:::stable
+        linearwave["Linear wave equation<br/>implemented in v0.7.0 (unreleased)"]:::stable
+        qgbeta["β-plane flow<br/>implemented in v0.7.0 (unreleased)"]:::stable
+        ost["Ostrovsky<br/>v0.7.0 planned"]:::seven
+        bbm["Benjamin–Bona–Mahony<br/>v0.7.0 planned"]:::seven
+        bkg["Boussinesq–Klein–Gordon<br/>v0.9.0 planned"]:::seven
+        cb["Coupled Boussinesq<br/>v0.9.0 planned"]:::seven
+        wl["Weakly nonlinear rotating two-layer system<br/>v0.9.0 planned"]:::seven
+        fl["Fully nonlinear rotating two-layer system<br/>reference only"]:::six
+        ost ostkdv@-->|10| kdv
+        bkg bkgost@-->|11| ost
+        cb cbost@-.->|12| ost
+        wl rotateost@-.->|13| ost
+        kdv kdvbbm@-->|14| bbm
+    end
+
     classDef stable fill:#f9e3a9,color:#171a1f,stroke:#795400
     classDef six fill:#c9e6f4,color:#171a1f,stroke:#1e587a
     classDef seven fill:#cce9d5,color:#171a1f,stroke:#2c6543
@@ -81,6 +98,21 @@ flowchart TD
 9. The [#190][190] Oregonator diagnostic also illustrates
    the [formal scaling and covariance projection](reductions.md#amplitude-noise){data-reduction-edge="covariance"}.
 
+10. Planned [Ostrovsky][251] reduces to [KdV](steppers/nonlinear.md#kortewegde-vries)
+    at zero rotation. KdV, the [linear wave equation](steppers/linear.md#stochastic-wave-and-kleingordon-equations)
+    and [β-plane flow](steppers/nonlinear.md#beta-plane-quasi-geostrophic)
+    are implemented in v0.7.0 (unreleased).
+    [Zero-rotation identity](reductions.md#ostrovsky-kdv){data-reduction-edge="ostkdv"}
+11. Planned [Boussinesq–Klein–Gordon][254] gives two counterpropagating
+    [Ostrovsky waves](reductions.md#bkg-ostrovsky){data-reduction-edge="bkgost"}.
+12. The planned [coupled Boussinesq][254] system has
+    [Ostrovsky-type models](reductions.md#coupled-boussinesq-ostrovsky){data-reduction-edge="cbost"}.
+13. The planned [weakly nonlinear two-layer system][255] has an
+    [Ostrovsky expansion](reductions.md#rotating-two-layer-ostrovsky){data-reduction-edge="rotateost"}.
+    The fully nonlinear parent is reference only.
+14. [KdV and Benjamin–Bona–Mahony](reductions.md#kdv-bbm){data-reduction-edge="kdvbbm"}
+    agree under a deterministic long-wave estimate. [BBM][252] is planned.
+
 [178]: https://github.com/GVourvachakis/exponax-spde/issues/178
 [187]: https://github.com/GVourvachakis/exponax-spde/issues/187
 [189]: https://github.com/GVourvachakis/exponax-spde/issues/189
@@ -89,3 +121,7 @@ flowchart TD
 [060]: https://github.com/GVourvachakis/exponax-spde/milestone/6
 [061]: https://github.com/GVourvachakis/exponax-spde/milestone/10
 [070]: https://github.com/GVourvachakis/exponax-spde/milestone/8
+[251]: https://github.com/GVourvachakis/exponax-spde/issues/251
+[252]: https://github.com/GVourvachakis/exponax-spde/issues/252
+[254]: https://github.com/GVourvachakis/exponax-spde/issues/254
+[255]: https://github.com/GVourvachakis/exponax-spde/issues/255
