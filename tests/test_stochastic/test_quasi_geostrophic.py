@@ -303,7 +303,9 @@ def test_qg_exact_terminal_covariance(f, damped, verified_order):
     def kick(white):
         return amp * ex.fft(white, num_spatial_dims=2)
 
-    np.testing.assert_array_equal(kick(normal), solver.sample_increment(key))
+    explicit = np.asarray(kick(normal))
+    sampled = np.asarray(solver.sample_increment(key))
+    assert explicit.tobytes() == sampled.tobytes()
     kx, ky = np.asarray(MODES).T
     scale = np.sqrt(2) * LENGTH / POINTS**2
 
