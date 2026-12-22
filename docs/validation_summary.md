@@ -5,7 +5,7 @@
 | Area | PASS | DIAGNOSTIC | INCONCLUSIVE | FAIL |
 | --- | --- | --- | --- | --- |
 | Allen–Cahn notebook | 49 | 2 | 0 | 0 |
-| Frozen tests | 984 | 74 | 0 | 0 |
+| Frozen tests | 1006 | 78 | 0 | 0 |
 | Gallery smoke | 0 | 10 | 0 | 0 |
 | Amplitude ladder | 7 | 12 | 0 | 0 |
 | Oregonator light calibration | 0 | 1 | 0 | 0 |
@@ -274,6 +274,7 @@ Strong orders use path RMS. Mean absolute errors can lower slopes.
     | test_stochastic_wave | 9 | 1 | 0 | 0 |
     | test_oregonator_light | 19 | 0 | 0 | 0 |
     | test_sh_gl_coupling | 8 | 0 | 0 | 0 |
-    | test_korteweg_de_vries | 7 | 0 | 0 | 0 |
+    | test_korteweg_de_vries | 10 | 0 | 0 | 0 |
+    | test_complex_etdrk | 19 | 4 | 0 | 0 |
 
 Dashes mark empty output.
