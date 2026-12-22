@@ -139,6 +139,7 @@ class _BaseStochasticStepper(BaseStepper):
         *,
         mean_noise: bool = True,
         noise_symmetry: Parity | None = None,
+        linear_symbol: Array | None = None,
     ) -> None:
         self.sigma = sigma
         self._set_noise_spectrum(noise_spectrum)
@@ -146,9 +147,10 @@ class _BaseStochasticStepper(BaseStepper):
         self.use_milstein = False
         d, extent, n = self.num_spatial_dims, self.domain_extent, self.num_points
         derivative = spectral.build_derivative_operator(d, extent, n)
-        linear = self._build_linear_operator(derivative)
+        if linear_symbol is None:
+            linear_symbol = self._build_linear_operator(derivative)
         self._prepare_noise(
-            linear if self._complex_symbol else linear.real,
+            linear_symbol if self._complex_symbol else linear_symbol.real,
             derivative,
             d,
             extent,

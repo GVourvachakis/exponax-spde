@@ -5,19 +5,22 @@
 | Area | PASS | DIAGNOSTIC | INCONCLUSIVE | FAIL |
 | --- | --- | --- | --- | --- |
 | Allen–Cahn notebook | 49 | 2 | 0 | 0 |
-| Frozen tests | 977 | 74 | 0 | 0 |
+| Frozen tests | 1006 | 78 | 0 | 0 |
 | Gallery smoke | 0 | 10 | 0 | 0 |
 | Amplitude ladder | 7 | 12 | 0 | 0 |
 | Oregonator light calibration | 0 | 1 | 0 | 0 |
 | Oregonator light studies | 0 | 9 | 0 | 0 |
+| Korteweg–de Vries study | 1 | 2 | 0 | 1 |
 
 **PASS** meets the gate. **DIAGNOSTIC** is descriptive. **INCONCLUSIVE** means unresolved. **FAIL** misses the gate.
+
+The archived Korteweg–de Vries FAIL records stock real-part weights before stochastic sampling and is superseded by the corrected-drift PASS.
 
 ## How order claims are judged
 
 Bootstrap resampling preserves shared paths. [Higham (2001)](https://doi.org/10.1137/S0036144500378302) and [Giles (2008)](https://doi.org/10.1287/opre.1070.0496) cover discretisation. [physverify 0.10](https://github.com/rcgiri-physics/physverify/issues/120) cross-checks coupled references at independent levels.
 
-Strong orders use path RMS (L²). Mean absolute errors can lower coarse-step slopes.
+Strong orders use path RMS. Mean absolute errors can lower slopes.
 
 ??? info "Acceptance rule"
 
@@ -27,13 +30,13 @@ Strong orders use path RMS (L²). Mean absolute errors can lower coarse-step slo
 
     New comparisons of independently assembled computations use a pre-registered round-off bound. Existing exact comparisons of distinct implementations are grandfathered while they pass. If one fails after a dependency or compiler change, use its pre-registered fallback from the [exact-gate audit](https://github.com/GVourvachakis/exponax-spde/blob/main/validation/exact_gate_audit.csv) and record the old miss as **DIAGNOSTIC** `FAIL, specification error`, not a regression. The fallback itself must pass.
 
-At equal path count and confidence, coupling narrowed additive Allen–Cahn intervals roughly 3×. Other intervals changed little. [Three order rows](validation_evidence.csv)
+    At equal path count and confidence, coupling narrowed additive Allen–Cahn intervals roughly 3×. Other intervals changed little. [Three order rows](validation_evidence.csv)
 
 ## Allen–Cahn notebook
 
 [Methods and reproducible code](validation/validate_stochastic_allen_cahn.ipynb).
 
-§ numbers follow the notebook sections; sections without numerical checks are omitted.
+§ numbers identify notebook sections with numerical checks.
 
 ??? info "Notebook provenance"
 
@@ -271,5 +274,7 @@ At equal path count and confidence, coupling narrowed additive Allen–Cahn inte
     | test_stochastic_wave | 9 | 1 | 0 | 0 |
     | test_oregonator_light | 19 | 0 | 0 | 0 |
     | test_sh_gl_coupling | 8 | 0 | 0 | 0 |
+    | test_korteweg_de_vries | 10 | 0 | 0 | 0 |
+    | test_complex_etdrk | 19 | 4 | 0 | 0 |
 
 Dashes mark empty output.

@@ -7,7 +7,7 @@ Select ETDRK for orders 1–4 of the deterministic drift. ETDRK1 samples the
 exact linear stochastic convolution. For space–time white driving, use
 ETDRK1 as the baseline. Proposition 2.9 gives a $M^{-1}$ RMS lower
 bound in a one-dimensional example for methods whose only stochastic inputs
-are the grid-time linear convolutions. [Djurdjevac, Gerencsér and Kremp](https://arxiv.org/pdf/2406.03058#page=7)
+are the grid-time linear convolutions. [Djurdjevac, Gerencsér and Kremp](https://arxiv.org/pdf/2406.03058#page=7) ([published version](https://doi.org/10.1214/25-AOP1818))
 
 ## Wagner–Platen choices
 

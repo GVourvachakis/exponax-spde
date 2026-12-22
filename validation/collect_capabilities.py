@@ -36,6 +36,7 @@ STEPPERS = (
     (spde.StochasticDiffusion, 1),
     (spde.StochasticWave, 1),
     (spde.StochasticAdvectionDiffusion, 1),
+    (spde.StochasticKortewegDeVries, 1),
     (spde.StochasticBurgers, 1),
     (spde.StochasticVectorBurgers, 2),
     (spde.StochasticKuramotoSivashinsky, 1),
@@ -183,7 +184,7 @@ def feature_case(cls, d, feature):
     if feature == "ETDRK Taylor":
         return cls in TAYLOR, {"scheme": "etdrk_taylor", "order": 2}
     if feature == "Complex symbol":
-        if cls is spde.StochasticNewellWhiteheadSegel:
+        if cls in (spde.StochasticKortewegDeVries, spde.StochasticNewellWhiteheadSegel):
             return True, {}
         return cls is spde.StochasticAdvectionDiffusion, {"velocity": 0.5}
     if feature == "Mean switch":

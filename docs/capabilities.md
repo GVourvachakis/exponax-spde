@@ -18,6 +18,7 @@
 | StochasticDiffusion | Exact linear | Reflected (even/odd), Bounded Neumann, Bounded Dirichlet | Switchable mean |
 | StochasticWave | Exact linear (1-D) | — | Switchable mean, velocity forcing |
 | StochasticAdvectionDiffusion | Exact linear, complex symbol | — | Switchable mean |
+| StochasticKortewegDeVries | ETDRK 1–4, complex symbol | — | Switchable mean |
 | StochasticBurgers | ETDRK 1–4, experimental ETDRK Taylor 2–4 | Reflected (odd) | Switchable mean |
 | StochasticVectorBurgers | ETDRK 1–4, experimental ETDRK Taylor 2–4 | — | DC unforced, potential forcing |
 | StochasticKuramotoSivashinsky | ETDRK 1–4, experimental ETDRK Taylor 2–4 | Reflected (even) | Switchable mean |
@@ -78,6 +79,7 @@
     | Additive stochastic Taylor | Taylor corrections on ETDRK1 | mathematical | A first-order deterministic drift would still limit the combined order. | [#14](https://github.com/GVourvachakis/exponax-spde/issues/14) |
     | Additive stochastic Taylor | Reflected Taylor corrections | not yet validated | The Taylor covariance and trace corrections are validated only without reflection. | [#14](https://github.com/GVourvachakis/exponax-spde/issues/14) |
     | StochasticBurgers | Conservative scalar Burgers in higher dimensions | structural | The conservative scalar form has one differentiated flux; use StochasticVectorBurgers for d ≥ 2. | [#120](https://github.com/GVourvachakis/exponax-spde/issues/120) |
+    | StochasticKortewegDeVries | Scalar Korteweg–de Vries in higher dimensions | structural | The scalar dispersive flux uses one periodic direction. | [#132](https://github.com/GVourvachakis/exponax-spde/issues/132) |
     | StochasticVectorBurgers | Vector Burgers outside two or three dimensions | structural | The multidimensional potential-forcing implementation is for two or three components. | [#120](https://github.com/GVourvachakis/exponax-spde/issues/120) |
     | StochasticKuramotoSivashinsky | Height form outside dimensions 1–3 | not yet validated | The height dynamics were validated only for the supported periodic dimensions. | [#96](https://github.com/GVourvachakis/exponax-spde/issues/96) |
     | StochasticKuramotoSivashinskyConservative | Conservative scalar Kuramoto–Sivashinsky in higher dimensions | structural | The conservative scalar form has one differentiated flux; use the StochasticKuramotoSivashinsky height form for d ≥ 2. | [#96](https://github.com/GVourvachakis/exponax-spde/issues/96) |
