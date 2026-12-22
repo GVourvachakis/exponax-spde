@@ -118,7 +118,9 @@ def test_stepper_domain(cls, d, domain):
 
 def test_capabilities_document_is_current(tmp_path):
     assert {cls.__name__ for cls, _ in STEPPERS} == {
-        name for name in spde.stepper.__all__ if name.startswith("Stochastic")
+        name
+        for name in spde.stepper.__all__
+        if name.startswith("Stochastic") and name != "StochasticGenericStepper"
     }
     docs = Path(__file__).resolve().parents[1] / "docs"
     assert (docs / "capabilities.md").read_text() == render()

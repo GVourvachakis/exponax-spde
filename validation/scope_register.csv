@@ -54,7 +54,8 @@ richardson-grid,richardson_weak_extrapolation,"Mismatched geometry, scheme or no
 richardson-reflection,richardson_weak_extrapolation,Mismatched reflection,structural,The fine and coarse steps must represent the same reflected Wiener process.,#120
 richardson-spectrum,richardson_weak_extrapolation,Mismatched spectra,structural,The fine and coarse steps must have the same forcing covariance.,#120
 wrapper-parity,wrap_additive,Non-Hermitian stored Fourier symbol,mathematical,The Fourier conjugacy constraints are required for a real-valued field.,#78
-wrapper-family,wrap_additive,Unsupported upstream stepper class,not yet validated,The wrapper has only been validated with the stock linear and polynomial coefficient conventions.,#78
+wrapper-family,experimental.wrap_additive,Unsupported upstream stepper class,not yet validated,The wrapper has only been validated with the stock linear and polynomial coefficient conventions.,#78
+wrapper-core-family,wrap_additive,Polynomial or non-stock stepper,structural,The core wrapper is limited to exact linear transitions.,#246
 wrapper-channels,wrap_additive,Multichannel stock stepper,not yet validated,The generic wrapper implements scalar forcing rather than cross-channel covariance.,#78
 wrapper-symbol,wrap_additive,Symbol incompatible with the stock drift,structural,The additive convolution must use the same generator as the deterministic stepper.,#78
 system-spectra,StochasticReactionDiffusionSystem,Explicit channel spectra together with per-channel Matérn exponents,structural,Each channel needs one unambiguous spectral specification.,#97

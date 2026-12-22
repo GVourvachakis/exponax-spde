@@ -1,5 +1,6 @@
 """Stochastic PDE steppers."""
 
+from .._generic import StochasticGenericStepper
 from ._advection_diffusion import StochasticAdvectionDiffusion
 from ._allen_cahn import StochasticAllenCahn
 from ._base import phi1
@@ -40,6 +41,7 @@ __all__ = [
     "StochasticComplexGinzburgLandau",
     "StochasticDiffusion",
     "StochasticFisherKPP",
+    "StochasticGenericStepper",
     "StochasticGrayScott",
     "StochasticKolmogorovFlowVorticity",
     "StochasticKortewegDeVries",

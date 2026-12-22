@@ -401,7 +401,7 @@ from math import pi
 import exponax_spde as spde
 
 noise = spde.noise.Matern(0)
-reference = spde.experimental.lattice_counterterm(
+reference = spde.lattice_counterterm(
     diffusivity=0.5,
     mass=1.0,
     num_spatial_dims=2,
@@ -456,7 +456,7 @@ fixed. For the white reference above with $N=32$ and the half-rule mask,
 $K=7$ and the exact masked variance is
 
 ```python
-c_mask = spde.experimental.lattice_counterterm(
+c_mask = spde.lattice_counterterm(
     diffusivity=0.5,
     mass=1.0,
     num_spatial_dims=2,
@@ -467,6 +467,13 @@ c_mask = spde.experimental.lattice_counterterm(
     mean_noise=False,
 ).variance
 ```
+
+**Core since 0.7.0 (unreleased).** The public `LatticeCounterterm` record describes a finite Gaussian
+reference. Validation of the experimental Wick drift is separate.
+
+::: exponax_spde.lattice_counterterm
+
+::: exponax_spde.LatticeCounterterm
 
 The real and complex amplitude presets use $|A|^2A-2c_N\,A$, with
 coefficient $-g(1+i\beta)$ in the complex preset. The linear correction

@@ -53,7 +53,9 @@ def initial(d, n):
 def test_polynomial_linear_symbol(d, n):
     coefficients = (-0.2, 0.3 if n % 2 else 0.0, 0.1)
     check_symbol(
-        linear_limit(d, L, n, H, linear_coefficients=coefficients), coefficients
+        linear_limit(d, L, n, H, linear_coefficients=coefficients),
+        coefficients,
+        wrap_additive,
     )
 
 
@@ -64,7 +66,7 @@ def test_polynomial_linear_law(case):
     The per-component variance is sigma² q times the OU time integral.
     Raw rFFT power is M/dx^d times that expression, where M=N^d.
     """
-    check_modal_laws(case, linear_limit, 651100)
+    check_modal_laws(case, linear_limit, 651100, wrap_additive)
 
 
 @pytest.mark.parametrize("d", [1, 2])

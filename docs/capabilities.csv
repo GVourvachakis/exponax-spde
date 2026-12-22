@@ -571,3 +571,8 @@ StochasticKolmogorovFlowVorticity,Domain,Periodic,True
 StochasticKolmogorovFlowVorticity,Domain,Reflected,False
 StochasticKolmogorovFlowVorticity,Domain,Bounded Neumann,False
 StochasticKolmogorovFlowVorticity,Domain,Bounded Dirichlet,False
+wrap_additive,Input,Stock scalar GeneralLinearStepper,True
+wrap_additive,Input,GeneralPolynomialStepper,False
+lattice_counterterm,Input,Periodic additive Allen–Cahn,True
+lattice_counterterm,Input,Periodic additive diffusion,True
+lattice_counterterm,Input,Explicit stable reference,True
