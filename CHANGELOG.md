@@ -6,6 +6,9 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Exact finite-grid stochastic wave and Klein–Gordon stepping with jointly
+  sampled velocity and displacement kicks.
+  [#134](https://github.com/GVourvachakis/exponax-spde/issues/134)
 - Experimental one-dimensional Oregonator with correlated log-normal light,
   supplied-light replay and an exact finite-grid light law.
   [#221](https://github.com/GVourvachakis/exponax-spde/issues/221)

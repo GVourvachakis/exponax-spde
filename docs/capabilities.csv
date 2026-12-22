@@ -51,6 +51,32 @@ StochasticDiffusion,Domain,Periodic,True
 StochasticDiffusion,Domain,Reflected,True
 StochasticDiffusion,Domain,Bounded Neumann,True
 StochasticDiffusion,Domain,Bounded Dirichlet,True
+StochasticWave,Feature,Order 1,False
+StochasticWave,Feature,Order 2,False
+StochasticWave,Feature,Order 3,False
+StochasticWave,Feature,Order 4,False
+StochasticWave,Feature,Taming,False
+StochasticWave,Feature,Lie,False
+StochasticWave,Feature,Strang,False
+StochasticWave,Feature,Complex symbol,False
+StochasticWave,Feature,ETDRK Taylor,False
+StochasticWave,Feature,Wick drift,False
+StochasticWave,Feature,Additive,True
+StochasticWave,Feature,Multiplicative EM,False
+StochasticWave,Feature,Milstein,False
+StochasticWave,Feature,Multiplicative Wagner–Platen,False
+StochasticWave,Feature,ERKM 1.5,False
+StochasticWave,Feature,Matérn,True
+StochasticWave,Feature,Band,True
+StochasticWave,Feature,Conservative,True
+StochasticWave,Feature,Modes,True
+StochasticWave,Feature,Mean switch,True
+StochasticWave,Feature,Even,False
+StochasticWave,Feature,Odd,False
+StochasticWave,Domain,Periodic,True
+StochasticWave,Domain,Reflected,False
+StochasticWave,Domain,Bounded Neumann,False
+StochasticWave,Domain,Bounded Dirichlet,False
 StochasticAdvectionDiffusion,Feature,Order 1,False
 StochasticAdvectionDiffusion,Feature,Order 2,False
 StochasticAdvectionDiffusion,Feature,Order 3,False

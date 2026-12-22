@@ -34,6 +34,7 @@ from .stepper import (
     StochasticRealGinzburgLandau,
     StochasticSwiftHohenberg,
     StochasticVectorBurgers,
+    StochasticWave,
 )
 
 __version__ = _distribution_version("exponax-spde")
@@ -60,6 +61,7 @@ __all__ = [
     "StochasticRealGinzburgLandau",
     "StochasticSwiftHohenberg",
     "StochasticVectorBurgers",
+    "StochasticWave",
     "TamedPolynomialNonlinearFun",
     "NoiseRegularityWarning",
     "TamingOrderWarning",

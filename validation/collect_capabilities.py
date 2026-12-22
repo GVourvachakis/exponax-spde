@@ -13,7 +13,7 @@ CIRCULAR_PRESETS = {
     spde.StochasticComplexGinzburgLandau,
     spde.StochasticNewellWhiteheadSegel,
 }
-SHARED_SPECTRUM = CIRCULAR_PRESETS | {spde.StochasticOregonator}
+SHARED_SPECTRUM = CIRCULAR_PRESETS | {spde.StochasticOregonator, spde.StochasticWave}
 WICK_DRIFT = {
     spde.StochasticAllenCahn,
     spde.StochasticRealGinzburgLandau,
@@ -28,11 +28,13 @@ SYSTEM_CHANNELS = {
     spde.StochasticNewellWhiteheadSegel: 2,
     spde.StochasticOregonator: 2,
     spde.StochasticRealGinzburgLandau: 2,
+    spde.StochasticWave: 2,
 }
 
 STEPPERS = (
     (spde.StochasticAllenCahn, 1),
     (spde.StochasticDiffusion, 1),
+    (spde.StochasticWave, 1),
     (spde.StochasticAdvectionDiffusion, 1),
     (spde.StochasticBurgers, 1),
     (spde.StochasticVectorBurgers, 2),
@@ -53,7 +55,11 @@ STEPPERS = (
     (spde.StochasticKolmogorovFlowVorticity, 2),
 )
 
-EXACT_LINEAR = {spde.StochasticDiffusion, spde.StochasticAdvectionDiffusion}
+EXACT_LINEAR = {
+    spde.StochasticDiffusion,
+    spde.StochasticAdvectionDiffusion,
+    spde.StochasticWave,
+}
 FIXED_DC = {
     spde.StochasticVectorBurgers,
     spde.StochasticCahnHilliard,
@@ -235,7 +241,9 @@ def render():
             drift += ", taming, Lie and Strang"
         if cls is spde.StochasticReactionDiffusion:
             drift += ", experimental EWP and EWP OU, additive Lie (1-D and 2-D)"
-        if cls in SYSTEM_CHANNELS:
+        if cls is spde.StochasticWave:
+            drift += " (1-D)"
+        elif cls in SYSTEM_CHANNELS:
             drift += " (experimental)"
         if "ETDRK Taylor" in available:
             drift += ", experimental ETDRK Taylor 2–4"
@@ -261,6 +269,8 @@ def render():
             noise += ", circular forcing"
         elif cls is spde.StochasticOregonator:
             noise += ", independent channels"
+        elif cls is spde.StochasticWave:
+            noise += ", velocity forcing"
         elif SYSTEM_CHANNELS.get(cls, 0) > 1:
             noise += ", independent or correlated channels"
         lines.append(

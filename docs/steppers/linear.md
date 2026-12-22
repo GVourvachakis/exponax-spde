@@ -43,3 +43,34 @@ step = spde.StochasticAdvectionDiffusion(1, 1.0, 33, 0.01, velocity=0.5)
 **Validated by** [automated tests](../../tests/test_stochastic/test_complex_advection_diffusion.py).
 
 ::: exponax_spde.StochasticAdvectionDiffusion
+
+## Stochastic wave and Klein–Gordon equations
+
+**New in 0.7.0 (unreleased).** `StochasticWave` advances displacement
+and velocity on a one-dimensional periodic grid. Set `mass=0` for the
+wave equation or a positive mass for the Klein–Gordon equation.
+Additive Wiener forcing enters velocity.
+
+$$
+du=v\,dt,\qquad dv=(c^2\partial_x^2u-m^2u)\,dt+dW_Q .
+$$
+
+This update samples the exact finite-grid linear law. Massless
+propagation uses Exponax Wave, including its zero-frequency shear.
+Positive mass makes the zero mode an oscillator. The kick integrates
+the sine and cosine responses against the same Wiener path, producing
+a nonzero displacement–velocity covariance. At zero frequency the
+per-mode covariance has entries $q h^3/3$, $q h^2/2$ and $q h$.
+Cohen, Larsson and Sigg's stochastic trigonometric scheme freezes the
+stochastic integrand and is related work.
+[Cohen, Larsson and Sigg (2013)](https://doi.org/10.1137/12087030X).
+
+`sample_increment` and `step_with_increment` use the raw Fourier
+convention. When coarsening increments, propagate each earlier kick
+over the remaining fine steps. Independent Gaussian covariance tests
+cover the joint kick, and an energy test checks growth at half the
+trace of the velocity noise power. See the
+[validation evidence](../validation_summary.md). The validation
+concerns a finite grid and does not cover damping or nonlinear forces.
+
+::: exponax_spde.StochasticWave
