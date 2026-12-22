@@ -8,6 +8,7 @@ from ._diagnostics import (
     stochastic_structure_factor,
     structure_factor,
 )
+from ._oregonator_light import OregonatorLightProcess, oregonator_light_rollout
 from ._rollout import stochastic_ensemble_rollout, stochastic_rollout
 from ._splitting import strang_split_step
 from ._warnings import NoiseRegularityWarning, SchemeScopeWarning, TamingOrderWarning
@@ -39,6 +40,7 @@ from .stepper import (
 __version__ = _distribution_version("exponax-spde")
 
 __all__ = [
+    "OregonatorLightProcess",
     "StochasticAdvectionDiffusion",
     "StochasticAllenCahn",
     "StochasticBrusselator",
@@ -64,6 +66,7 @@ __all__ = [
     "NoiseRegularityWarning",
     "TamingOrderWarning",
     "SchemeScopeWarning",
+    "oregonator_light_rollout",
     "stochastic_rollout",
     "stochastic_ensemble_rollout",
     "structure_factor",

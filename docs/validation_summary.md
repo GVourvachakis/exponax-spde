@@ -5,17 +5,19 @@
 | Area | PASS | DIAGNOSTIC | INCONCLUSIVE | FAIL |
 | --- | --- | --- | --- | --- |
 | Allen–Cahn notebook | 49 | 2 | 0 | 0 |
-| Frozen tests | 958 | 74 | 0 | 0 |
+| Frozen tests | 977 | 74 | 0 | 0 |
 | Gallery smoke | 0 | 10 | 0 | 0 |
 | Amplitude ladder | 7 | 12 | 0 | 0 |
+| Oregonator light calibration | 0 | 1 | 0 | 0 |
+| Oregonator light studies | 0 | 9 | 0 | 0 |
 
-**PASS** meets the gate. **DIAGNOSTIC** is descriptive. **INCONCLUSIVE** leaves the signal or resolution unresolved. **FAIL** misses the gate.
+**PASS** meets the gate. **DIAGNOSTIC** is descriptive. **INCONCLUSIVE** means unresolved. **FAIL** misses the gate.
 
 ## How order claims are judged
 
-The paired bootstrap resamples shared paths. [Higham (2001)](https://doi.org/10.1137/S0036144500378302) and [Giles (2008)](https://doi.org/10.1287/opre.1070.0496) give discretisation background. [physverify 0.10](https://github.com/rcgiri-physics/physverify/issues/120) cross-checks independent levels with coupled references.
+Bootstrap resampling preserves shared paths. [Higham (2001)](https://doi.org/10.1137/S0036144500378302) and [Giles (2008)](https://doi.org/10.1287/opre.1070.0496) cover discretisation. [physverify 0.10](https://github.com/rcgiri-physics/physverify/issues/120) cross-checks coupled references at independent levels.
 
-Strong orders use path RMS (L²). Mean absolute error can give lower coarse-step slopes.
+Strong orders use path RMS (L²). Mean absolute errors can lower coarse-step slopes.
 
 ??? info "Acceptance rule"
 
@@ -25,7 +27,7 @@ Strong orders use path RMS (L²). Mean absolute error can give lower coarse-step
 
     New comparisons of independently assembled computations use a pre-registered round-off bound. Existing exact comparisons of distinct implementations are grandfathered while they pass. If one fails after a dependency or compiler change, use its pre-registered fallback from the [exact-gate audit](https://github.com/GVourvachakis/exponax-spde/blob/main/validation/exact_gate_audit.csv) and record the old miss as **DIAGNOSTIC** `FAIL, specification error`, not a regression. The fallback itself must pass.
 
-At equal path count and confidence, coupling narrowed additive Allen–Cahn intervals roughly 3×. Other widths changed little. [Three order rows](validation_evidence.csv)
+At equal path count and confidence, coupling narrowed additive Allen–Cahn intervals roughly 3×. Other intervals changed little. [Three order rows](validation_evidence.csv)
 
 ## Allen–Cahn notebook
 
@@ -267,6 +269,7 @@ At equal path count and confidence, coupling narrowed additive Allen–Cahn inte
     | test_wick | 40 | 4 | 0 | 0 |
     | test_oregonator | 13 | 2 | 0 | 0 |
     | test_stochastic_wave | 9 | 1 | 0 | 0 |
+    | test_oregonator_light | 19 | 0 | 0 | 0 |
     | test_sh_gl_coupling | 8 | 0 | 0 | 0 |
 
-The CSV preserves each pytest node id. An em dash records empty output.
+Dashes mark empty output.

@@ -123,28 +123,28 @@ class _BlockReactionDiffusion(eqx.Module):
     def _shape(self):
         return (2,) + (self.num_points,) * self.num_spatial_dims
 
-    def _advance(self, state):
+    def _advance(self, state, *, reaction_args=()):
         propagated = _apply(self._propagator, state)
         if self._drift is None:
             return propagated
-        initial = self._drift(state)
+        initial = self._drift(state, *reaction_args)
         if self._order == 1:
             return propagated + _apply(self._weights[0], initial)
         if self._order == 2:
             first, second = self._weights
             stage = propagated + _apply(first, initial)
-            return stage + _apply(second, self._drift(stage) - initial)
+            return stage + _apply(second, self._drift(stage, *reaction_args) - initial)
 
         half_weight, full_weight, w0, wm, w1 = self._weights
         half = _apply(self._half_propagator, state)
         early = half + _apply(half_weight, initial)
-        middle = self._drift(early)
+        middle = self._drift(early, *reaction_args)
         if self._order == 3:
             end = propagated + _apply(full_weight, 2 * middle - initial)
             middle_sum = 2 * middle
         else:
             midpoint = half + _apply(half_weight, middle)
-            second_middle = self._drift(midpoint)
+            second_middle = self._drift(midpoint, *reaction_args)
             end = _apply(self._half_propagator, early) + _apply(
                 half_weight, 2 * second_middle - initial
             )
@@ -153,7 +153,7 @@ class _BlockReactionDiffusion(eqx.Module):
             propagated
             + _apply(w0, initial)
             + _apply(wm, middle_sum)
-            + _apply(w1, self._drift(end))
+            + _apply(w1, self._drift(end, *reaction_args))
         )
 
     def sample_increment(self, key: PRNGKeyArray) -> Array:
@@ -189,11 +189,14 @@ class _BlockReactionDiffusion(eqx.Module):
             return self._advance(u_hat)
         return self.step_with_increment(u_hat, self.sample_increment(key))
 
-    def step(self, u: Array, *, key: PRNGKeyArray) -> Array:
-        """Advance a real state with leading real and imaginary channels."""
+    def _validate_state(self, u):
         shape, dtype = self._shape(), self._factor.real.dtype
         if getattr(u, "shape", None) != shape or getattr(u, "dtype", None) != dtype:
             raise ValueError(f"Expected state with shape {shape} and dtype {dtype}.")
+
+    def step(self, u: Array, *, key: PRNGKeyArray) -> Array:
+        """Advance a real state with leading real and imaginary channels."""
+        self._validate_state(u)
         d = self.num_spatial_dims
         u_hat = self.step_fourier(fft(u, num_spatial_dims=d), key=key)
         return ifft(u_hat, num_spatial_dims=d, num_points=self.num_points)

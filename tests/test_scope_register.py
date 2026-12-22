@@ -95,6 +95,15 @@ def forbidden_complex_multiplicative(monkeypatch):
     return ac(noise_type="multiplicative")
 
 
+def light_step(d, order):
+    stepper = spde.StochasticOregonator(d, *GEOMETRY[1:], order=order)
+    return stepper.step_with_light(
+        jnp.ones((2,) + (8,) * d),
+        jnp.ones((8,) * d),
+        key=jax.random.key(42),
+    )
+
+
 PROBES = {
     "isotropic-diffusion": partial(
         spde.StochasticDiffusion, 2, *GEOMETRY[1:], diffusivity=(0.2, 0.3)
@@ -242,6 +251,8 @@ PROBES = {
     ),
     "oregonator-dimension": partial(spde.StochasticOregonator, 4, *GEOMETRY[1:]),
     "oregonator-order": partial(spde.StochasticOregonator, *GEOMETRY, order=5),
+    "oregonator-light-dimension": partial(light_step, 2, 2),
+    "oregonator-light-order": partial(light_step, 1, 3),
     "oregonator-rough-noise": partial(
         spde.StochasticOregonator, 2, *GEOMETRY[1:], noise_alpha=0.0
     ),
