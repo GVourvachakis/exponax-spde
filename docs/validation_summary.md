@@ -18,7 +18,7 @@
 
 Bootstrap resampling preserves shared paths. [Higham (2001)](https://doi.org/10.1137/S0036144500378302) and [Giles (2008)](https://doi.org/10.1287/opre.1070.0496) cover discretisation. [physverify 0.10](https://github.com/rcgiri-physics/physverify/issues/120) cross-checks coupled references at independent levels.
 
-Strong orders use path RMS (L²). Mean absolute errors can lower coarse slopes.
+Strong orders use path RMS. Mean absolute errors can lower slopes.
 
 ??? info "Acceptance rule"
 

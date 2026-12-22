@@ -247,8 +247,7 @@ def write_summary(
         "[physverify 0.10](https://github.com/rcgiri-physics/physverify/issues/120) "
         "cross-checks coupled references at independent levels.",
         "",
-        "Strong orders use path RMS (L²). Mean absolute errors can lower "
-        "coarse slopes.",
+        "Strong orders use path RMS. Mean absolute errors can lower slopes.",
         "",
         '??? info "Acceptance rule"',
         "",
