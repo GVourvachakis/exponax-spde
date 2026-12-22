@@ -12,6 +12,7 @@ from jaxtyping import Array, PRNGKeyArray
 
 from ._increments import _validate_increment
 from ._scope import _SCOPE_URL
+from ._warnings import SchemeScopeWarning, _warn_at_caller
 from .noise import Spectrum, _resolve_spectrum
 from .stepper._base import _coarsen_additive, phi1
 
@@ -136,6 +137,16 @@ class StochasticGenericStepper(eqx.Module):
             symbol = jnp.asarray(supplied, dtype=dtype)
 
         self._linear_symbol = symbol
+        if isinstance(stepper, GeneralPolynomialStepper) and bool(
+            jnp.any(symbol.imag != 0)
+        ):
+            _warn_at_caller(
+                "wrap_additive uses the stock Exponax polynomial drift for complex "
+                "symbols. Exponax 0.2.1 does not expose its ETDRK order or contour "
+                "settings for reconstruction. The stock weights can reduce the "
+                "deterministic order. See the Deviations from Exponax page.",
+                SchemeScopeWarning,
+            )
         self._propagator = jnp.exp(self.dt * symbol)
         spectrum = _resolve_spectrum(1.0, noise_spectrum)
         q = spectrum(-jnp.sum(derivative**2, axis=0, keepdims=True).real)
@@ -232,7 +243,8 @@ def wrap_additive(
 
     Restrictions
     Only stock scalar linear or polynomial steppers are validated, with a matching
-    Hermitian symbol for the same generator.
+    Hermitian symbol for the same generator. A polynomial drift with a complex
+    symbol warns about the stock ETDRK weights.
     """
     return StochasticGenericStepper(
         stepper,

@@ -16,6 +16,12 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   phase-weighted coarsening and a Brownian mean option.
   [#132](https://github.com/GVourvachakis/exponax-spde/issues/132)
 
+### Fixed
+
+- Correct scalar ETDRK weights at complex Fourier modes, preserving the stock weights
+  at real modes. Warn when the generic additive wrapper retains a complex-symbol
+  polynomial drift with stock weights.
+
 ## [0.6.1] - 2026-12-14
 
 ### Added
