@@ -37,7 +37,7 @@ def _case(cls, d):
     initial = jnp.broadcast_to(base.reshape((points,) + (1,) * (d - 1)), shape)
     initial = jnp.broadcast_to(initial, (fine.num_channels, *shape))
     if cls is spde.StochasticOregonator:
-        initial = fine.equilibrium[0] + initial
+        initial = fine.equilibrium[0] * (1 + initial)
     return build, fine, initial
 
 
