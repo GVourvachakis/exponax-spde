@@ -2784,3 +2784,17 @@ O5 beta=1 steps=8 covariance=1.330440132596925e-15 unforced=1.330440132596925e-1
 O5 beta=-1 steps=1 covariance=1.326597425771508e-15 unforced=1.326597425771508e-15
 O5 beta=-1 steps=8 covariance=1.333806691546767e-15 unforced=1.333806691546767e-15
 Executed commit `757c6ad9731bf034eb0f774351b038cbcb8eb3bc` · library tree `a06a498046ecc8740eec9e3471b9d15332092ff4` · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, scipy 1.18.1, mpmath 1.4.1, exponax 0.2.1, exponax-spde 0.6.1 · CPU float64.",
+Water-wave helpers,W1 Elliptic quantities against 50-digit mpmath,PASS,"W1 cn², K, E/K errors=[3.3306690738754696e-16, 5.551115123125783e-16, 1.1102230246251565e-16]; 33 reference arguments from −3K to 3K.
+Executed commit `04814f0ea3be6b3b5d3ad506425ba129d91a1a56` · library tree `70f84d66a7f531f22ae1b86aa3542618ef375f21` · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, mpmath 1.4.1, exponax 0.2.1, exponax-spde 0.6.1 · CPU float64.",
+Water-wave helpers,W2 Fenton limiting heights against Williams Table 7,PASS,"W2 Fenton max relative=0.004499703910756159 Miche signed range=[-0.007511118397171002, 0.1161887771728636]
+Executed commit `1062ed5a38d59feced0dc8921ac2055884995200` · library tree `70f84d66a7f531f22ae1b86aa3542618ef375f21` · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, mpmath 1.4.1, exponax 0.2.1, exponax-spde 0.6.1 · CPU float64.",
+Water-wave helpers,W3 KdV cnoidal Ursell identity,PASS,"W3 relative errors=[0.0, 0.0, 4.440892098500626e-16, 2.220446049250313e-16]
+Executed commit `1062ed5a38d59feced0dc8921ac2055884995200` · library tree `70f84d66a7f531f22ae1b86aa3542618ef375f21` · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, mpmath 1.4.1, exponax 0.2.1, exponax-spde 0.6.1 · CPU float64.",
+Water-wave helpers,W4 One-period KdV and BBM wave returns,PASS,"W4 kdv m=0.9 length=7 mean=0 speed=-0.067124802 error=7.04986599e-10
+W4 kdv m=0.9995 length=25 mean=0.1 speed=0.19838899 error=2.66469055e-11
+W4 bbm m=0.6 length=9 mean=0 speed=0.93037915 error=6.55635688e-14
+W4 bbm m=0.99 length=22 mean=0 speed=1.0141369 error=2.04263692e-13
+W4 bbm m=0.9 length=15 mean=0.2 speed=1.28127 error=1.48803433e-13
+Executed commit `1062ed5a38d59feced0dc8921ac2055884995200` · library tree `70f84d66a7f531f22ae1b86aa3542618ef375f21` · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, mpmath 1.4.1, exponax 0.2.1, exponax-spde 0.6.1 · CPU float64.",
+Water-wave helpers,W5 Periodic zero up-crossing measurements,PASS,"W5 heights, total lengths=[([4.594309029111301, 4.597810882939608, 4.599562143245567], np.float64(9.0)), ([4.594341230450825, 4.599527338771125, 4.59791015145634], np.float64(9.0)), ([4.599565087248541, 4.5943237833718715, 4.597802012201755], np.float64(9.0))], height interval=[4.592120578834521, 4.6]
+Executed commit `1062ed5a38d59feced0dc8921ac2055884995200` · library tree `70f84d66a7f531f22ae1b86aa3542618ef375f21` · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, mpmath 1.4.1, exponax 0.2.1, exponax-spde 0.6.1 · CPU float64.",

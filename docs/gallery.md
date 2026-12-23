@@ -194,6 +194,21 @@ stepper. The runtime class describes the full preset's execution budget.
 
         **Diagnostic:** The arrows show one kick, not long-run curl statistics.
 
+-   ![Chart of wave theories by relative depth and steepness, with Stokes, cnoidal and linear regions below the highest steady wave](images/gallery/water_wave_theories.png)
+
+    **[Choosing a water-wave theory](examples/water_wave_theories.ipynb)**
+
+    <span class="gallery-status">Implemented · v0.7.0, unreleased</span> · Standard
+
+    Which theory suits a wave, and how often does noise push it past a height limit? [Frozen wave helper checks](../tests/test_water_waves.py).
+
+    ??? note "Stated limits"
+        **Derivation:** The chart uses closed formulas. The starting wave is an exact solution.
+
+        **Measurement:** Count paths with a wave above two named limits.
+
+        **Diagnostic:** The counts describe the model equation, not breaking probabilities.
+
 </div>
 
 ## Pattern formation
@@ -331,9 +346,11 @@ stepper. The runtime class describes the full preset's execution budget.
 
 -   **Free-slip Rayleigh–Bénard convection**
 
-    <span class="gallery-status gallery-status-planned-seven">Planned · v0.7.0</span>
+    <span class="gallery-status">Stepper implemented · v0.7.0, unreleased</span>
 
-    [Free-slip convection #191](https://github.com/GVourvachakis/exponax-spde/issues/191).
+    The [free-slip stepper](steppers/nonlinear.md#rayleigh-benard) shipped in
+    [#191](https://github.com/GVourvachakis/exponax-spde/issues/191). A demonstration follows the
+    heat-flux and shear diagnostics in [#262](https://github.com/GVourvachakis/exponax-spde/issues/262).
     See the [Rayleigh–Bénard reduction](reductions.md#rayleigh-benard-rolls).
     [Nearby control: bounded transforms against SciPy](../tests/test_stochastic/test_bounded.py)
     covers the basis, not convection or heat transport.

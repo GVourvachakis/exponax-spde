@@ -97,6 +97,7 @@ nav:
       - Two-dimensional turbulence: examples/two_dimensional_turbulence.ipynb
       - Swift–Hohenberg onset: examples/swift_hohenberg_onset.ipynb
       - Kuramoto–Sivashinsky roughening: examples/ks_roughening.ipynb
+      - Choosing a water-wave theory: examples/water_wave_theories.ipynb
   - How-to:
       - Contributing: contributing.md
       - Extending: extending.md
@@ -112,6 +113,7 @@ nav:
       - Spectra and reflection API: noise.md
       - Schemes: schemes.md
       - Diagnostics: diagnostics.md
+      - Water waves: water_waves.md
       - Estimators and uncertainty: estimators.md
       - Capabilities: capabilities.md
       - Experimental: experimental.md

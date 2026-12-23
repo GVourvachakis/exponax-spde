@@ -218,6 +218,15 @@ jobs:
           trap 'python ../.github/scripts/pages_timing.py ../probe.log "Full-preset probe" --summary "$GITHUB_STEP_SUMMARY"' EXIT
           poetry run python ../.github/scripts/build_docs.py --source-root . --probe-base "$BASE_SHA" \
             --site-dir ../probe-artifact 2>&1 | tee ../probe.log
+      - name: Save the executed notebooks
+        if: hashFiles('probe-artifact/*.ipynb') != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: executed-notebooks
+          path: |
+            probe-artifact/*.ipynb
+            probe-artifact/*.json
+          retention-days: 7
 
   development:
     needs: [resolve, notebooks]

@@ -2,7 +2,16 @@
 
 from importlib.metadata import version as _distribution_version
 
-from . import bounded, experimental, functionals, noise, nonlin_fun, stepper, symmetry
+from . import (
+    bounded,
+    experimental,
+    functionals,
+    noise,
+    nonlin_fun,
+    stepper,
+    symmetry,
+    water_waves,
+)
 from ._counterterm import LatticeCounterterm, lattice_counterterm
 from ._diagnostics import (
     richardson_weak_extrapolation,
@@ -97,5 +106,6 @@ __all__ = [
     "symmetry",
     "bounded",
     "experimental",
+    "water_waves",
     "__version__",
 ]

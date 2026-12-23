@@ -130,6 +130,7 @@ PRESERVED_AREAS = (
     "Korteweg–de Vries study",
     "β-plane study",
     "Ostrovsky study",
+    "Water-wave helpers",
 )
 GROUP_NAMES = {
     "1": "Deterministic parity",
