@@ -35,6 +35,7 @@
       }
       const graphic = document.createElement("div");
       graphic.className = "reduction-diagram";
+      parsed.documentElement.style.maxWidth = "100%";
       graphic.append(parsed.documentElement);
       diagram.replaceWith(graphic);
     }
