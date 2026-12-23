@@ -158,11 +158,4 @@
     | StochasticRayleighBenard | Horizontal mean or Nyquist forcing or invalid sine index | structural | The forcing uses paired horizontal harmonics and vertical sine modes. | [#191](https://github.com/GVourvachakis/exponax-spde/issues/191) |
     | StochasticBenjaminBonaMahony | Dimensions other than one | structural | The regularised scalar flux uses one periodic direction. | [#252](https://github.com/GVourvachakis/exponax-spde/issues/252) |
 
-??? info "Estimator compatibility (D70)"
-
-    | Stepper | Ensemble | Structure factor | Independent Richardson | Coupled Richardson |
-    | --- | --- | --- | --- | --- |
-    | Periodic stepper presets | Supported | Supported | Supported | Supported |
-    | StochasticRayleighBenard | Supported | Rejected: periodic basis required | Supported | Supported |
-
-    Coupled paths use matching grids, forcing and basis. The free-slip stepper supplies its Fourier–sine transforms.
+[Estimator compatibility](estimators.md#estimator-compatibility).
