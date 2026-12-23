@@ -5,8 +5,8 @@
 ## Supported everywhere
 
 - Periodic stepping, explicit JAX keys.
-- Noise support: Additive, Matérn, Band, Conservative, Modes.
-- Replay, coarsening, rollouts and ensembles.
+- Noise: Additive, Matérn, Band, Conservative, Modes.
+- Replay, coarsening, rollouts, ensembles.
 
 ## Exceptions and extensions
 
@@ -41,6 +41,13 @@
 **New in 0.6.0:** reaction system, Gray–Scott, Fisher–KPP, Brusselator, scalar Lie and multiplicative Euler–Maruyama and Milstein.
 
 **New in 0.6.1:** real and complex Ginzburg–Landau, two-dimensional Newell–Whitehead–Segel, and Oregonator.
+
+??? info "Core utilities"
+
+    | Utility | Accepted inputs | Result |
+    | --- | --- | --- |
+    | [wrap_additive](steppers/linear.md#wrap-additive) | Stock scalar `GeneralLinearStepper` | `StochasticGenericStepper` with exact additive OU increments |
+    | [lattice_counterterm](steppers/reaction.md#exponax_spde.lattice_counterterm) | Periodic unreflected additive Allen–Cahn or diffusion, or explicit stable reference | `LatticeCounterterm` with full-grid point variance |
 
 ## Supported combinations and why {#supported-combinations-and-why}
 
@@ -105,7 +112,8 @@
     | richardson_weak_extrapolation | Mismatched reflection | structural | The fine and coarse steps must represent the same reflected Wiener process. | [#120](https://github.com/GVourvachakis/exponax-spde/issues/120) |
     | richardson_weak_extrapolation | Mismatched spectra | structural | The fine and coarse steps must have the same forcing covariance. | [#120](https://github.com/GVourvachakis/exponax-spde/issues/120) |
     | wrap_additive | Non-Hermitian stored Fourier symbol | mathematical | The Fourier conjugacy constraints are required for a real-valued field. | [#78](https://github.com/GVourvachakis/exponax-spde/issues/78) |
-    | wrap_additive | Unsupported upstream stepper class | not yet validated | The wrapper has only been validated with the stock linear and polynomial coefficient conventions. | [#78](https://github.com/GVourvachakis/exponax-spde/issues/78) |
+    | experimental.wrap_additive | Unsupported upstream stepper class | not yet validated | The wrapper has only been validated with the stock linear and polynomial coefficient conventions. | [#78](https://github.com/GVourvachakis/exponax-spde/issues/78) |
+    | wrap_additive | Polynomial or non-stock stepper | structural | The core wrapper is limited to exact linear transitions. | [#246](https://github.com/GVourvachakis/exponax-spde/issues/246) |
     | wrap_additive | Multichannel stock stepper | not yet validated | The generic wrapper implements scalar forcing rather than cross-channel covariance. | [#78](https://github.com/GVourvachakis/exponax-spde/issues/78) |
     | wrap_additive | Symbol incompatible with the stock drift | structural | The additive convolution must use the same generator as the deterministic stepper. | [#78](https://github.com/GVourvachakis/exponax-spde/issues/78) |
     | StochasticReactionDiffusionSystem | Explicit channel spectra together with per-channel Matérn exponents | structural | Each channel needs one unambiguous spectral specification. | [#97](https://github.com/GVourvachakis/exponax-spde/issues/97) |

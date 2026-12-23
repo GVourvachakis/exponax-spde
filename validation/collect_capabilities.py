@@ -234,8 +234,8 @@ def render():
         "## Supported everywhere",
         "",
         "- Periodic stepping, explicit JAX keys.",
-        "- Noise support: " + ", ".join(common) + ".",
-        "- Replay, coarsening, rollouts and ensembles.",
+        "- Noise: " + ", ".join(common) + ".",
+        "- Replay, coarsening, rollouts, ensembles.",
         "",
         "## Exceptions and extensions",
         "",
@@ -297,6 +297,18 @@ def render():
             "**New in 0.6.1:** real and complex Ginzburg–Landau, "
             "two-dimensional Newell–Whitehead–Segel, and Oregonator.",
             "",
+            '??? info "Core utilities"',
+            "",
+            "    | Utility | Accepted inputs | Result |",
+            "    | --- | --- | --- |",
+            "    | [wrap_additive](steppers/linear.md#wrap-additive) | Stock scalar "
+            "`GeneralLinearStepper` | `StochasticGenericStepper` with exact "
+            "additive OU increments |",
+            "    | [lattice_counterterm]"
+            "(steppers/reaction.md#exponax_spde.lattice_counterterm) "
+            "| Periodic unreflected additive Allen–Cahn or diffusion, or explicit "
+            "stable reference | `LatticeCounterterm` with full-grid point variance |",
+            "",
             "## Supported combinations and why {#supported-combinations-and-why}",
             "",
             '??? info "Scope register"',
@@ -336,6 +348,15 @@ def write_csv(path):
                         domain_case(cls, domain)[0] is not None,
                     )
                 )
+        writer.writerows(
+            (
+                ("wrap_additive", "Input", "Stock scalar GeneralLinearStepper", True),
+                ("wrap_additive", "Input", "GeneralPolynomialStepper", False),
+                ("lattice_counterterm", "Input", "Periodic additive Allen–Cahn", True),
+                ("lattice_counterterm", "Input", "Periodic additive diffusion", True),
+                ("lattice_counterterm", "Input", "Explicit stable reference", True),
+            )
+        )
 
 
 if __name__ == "__main__":

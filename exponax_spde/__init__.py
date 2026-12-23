@@ -3,11 +3,13 @@
 from importlib.metadata import version as _distribution_version
 
 from . import bounded, experimental, functionals, noise, nonlin_fun, stepper, symmetry
+from ._counterterm import LatticeCounterterm, lattice_counterterm
 from ._diagnostics import (
     richardson_weak_extrapolation,
     stochastic_structure_factor,
     structure_factor,
 )
+from ._generic import wrap_additive
 from ._oregonator_light import OregonatorLightProcess, oregonator_light_rollout
 from ._rollout import stochastic_ensemble_rollout, stochastic_rollout
 from ._splitting import strang_split_step
@@ -22,6 +24,7 @@ from .stepper import (
     StochasticComplexGinzburgLandau,
     StochasticDiffusion,
     StochasticFisherKPP,
+    StochasticGenericStepper,
     StochasticGrayScott,
     StochasticKolmogorovFlowVorticity,
     StochasticKortewegDeVries,
@@ -42,6 +45,7 @@ from .stepper import (
 __version__ = _distribution_version("exponax-spde")
 
 __all__ = [
+    "LatticeCounterterm",
     "OregonatorLightProcess",
     "StochasticAdvectionDiffusion",
     "StochasticAllenCahn",
@@ -51,6 +55,7 @@ __all__ = [
     "StochasticComplexGinzburgLandau",
     "StochasticDiffusion",
     "StochasticFisherKPP",
+    "StochasticGenericStepper",
     "StochasticGrayScott",
     "StochasticKolmogorovFlowVorticity",
     "StochasticKortewegDeVries",
@@ -70,6 +75,8 @@ __all__ = [
     "NoiseRegularityWarning",
     "TamingOrderWarning",
     "SchemeScopeWarning",
+    "lattice_counterterm",
+    "wrap_additive",
     "oregonator_light_rollout",
     "stochastic_rollout",
     "stochastic_ensemble_rollout",

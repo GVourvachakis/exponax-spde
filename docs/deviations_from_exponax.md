@@ -33,7 +33,7 @@ The cnoidal-wave check demonstrates spectral accuracy for an analytic
 deterministic solution, while stochastic spatial rates depend on the
 regularity of the noise.
 
-With Exponax 0.2.1, `wrap_additive` warns for odd-derivative polynomial
+With Exponax 0.2.1, `experimental.wrap_additive` warns for odd-derivative polynomial
 steppers with complex symbols. Their order, contour radius and number of
 nodes are unavailable as public attributes, so the wrapper retains the
 supplied stock drift. Real-symbol wraps and linear-only wraps are unaffected.

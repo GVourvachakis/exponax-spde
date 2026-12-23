@@ -27,7 +27,17 @@ class _ReferenceSymbol:
 
 
 @dataclass(frozen=True)
-class _LatticeCounterterm:
+class LatticeCounterterm:
+    """Stationary point variance and the conventions used to compute it.
+
+    The variance and both parts are in squared field units. The cutoff
+    stores the signed Fourier indices on each axis. The noise profile
+    records the amplitude, spectrum and mean switch, while the reference
+    symbol records the diffusivity and positive mass. The domain extent
+    and volume specify the box. The rFFT multiplicities give the orbit
+    weights along the compressed axis in the stated basis.
+    """
+
     variance: float
     cutoff: tuple[range, ...]
     noise_profile: _NoiseProfile
@@ -38,6 +48,10 @@ class _LatticeCounterterm:
     volume: float
     rfft_multiplicities: tuple[int, ...]
     basis: str = "real L²-orthonormal Fourier basis"
+
+
+# Preserve the private name used by previously serialised results.
+_LatticeCounterterm = LatticeCounterterm
 
 
 def lattice_counterterm(
@@ -51,7 +65,7 @@ def lattice_counterterm(
     sigma: float | None = None,
     noise_spectrum: Spectrum | None = None,
     mean_noise: bool | None = None,
-) -> _LatticeCounterterm:
+) -> LatticeCounterterm:
     r"""Return the exact stationary point variance of a finite Gaussian reference.
 
     The reference symbol is $-\nu|k|^2-m$, with positive diffusivity
@@ -77,7 +91,15 @@ def lattice_counterterm(
     In one dimension the divergent part is zero. The finite part is
     the variance minus the divergent part. In three dimensions both
     parts are None: the variance is a linear diagnostic and Wick
-    ordering alone is insufficient. The sum does not use a cubic mask.
+    ordering alone is insufficient. The returned variance uses the full
+    grid and has squared field units. The variance of a field filtered
+    by a dealiased cubic can be smaller, making the full-grid Wick
+    substitution a finite mass shift. The variance calculation alone
+    gives no validation of a Wick drift.
+
+    Supply a finite non-negative amplitude, a finite positive extent,
+    diffusivity and mass, and a Boolean mean switch. Invalid inputs and
+    unsupported stepper or spectrum combinations raise ValueError.
     """
     if stepper is not None:
         if (
@@ -162,7 +184,7 @@ def lattice_counterterm(
     volume = length**d
     spectral_sum = np.sum(power * weights / (2 * (diffusivity * wave_sq + mass)))
     variance = float((sigma**2 / volume) * spectral_sum)
-    return _LatticeCounterterm(
+    return LatticeCounterterm(
         variance=variance,
         cutoff=(range(-(n // 2), (n + 1) // 2),) * d,
         noise_profile=_NoiseProfile(sigma, spectrum, bool(has_mean)),
