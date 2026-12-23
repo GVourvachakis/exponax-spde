@@ -18,6 +18,7 @@ from .nonlin_fun import TamedPolynomialNonlinearFun
 from .stepper import (
     StochasticAdvectionDiffusion,
     StochasticAllenCahn,
+    StochasticBenjaminBonaMahony,
     StochasticBrusselator,
     StochasticBurgers,
     StochasticCahnHilliard,
@@ -49,6 +50,7 @@ __all__ = [
     "OregonatorLightProcess",
     "StochasticAdvectionDiffusion",
     "StochasticAllenCahn",
+    "StochasticBenjaminBonaMahony",
     "StochasticBrusselator",
     "StochasticBurgers",
     "StochasticCahnHilliard",

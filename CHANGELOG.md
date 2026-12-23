@@ -6,6 +6,9 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Periodic stochastic Benjamin–Bona–Mahony with additive post-inversion
+  forcing, exact linear covariance and complex ETDRK orders 1–4.
+  [#252](https://github.com/GVourvachakis/exponax-spde/issues/252)
 - Periodic β-plane quasi-geostrophic flow with Rossby-wave OU forcing and
   corrected ETDRK4 drift.
   [#133](https://github.com/GVourvachakis/exponax-spde/issues/133)

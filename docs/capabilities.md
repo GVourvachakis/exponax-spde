@@ -19,6 +19,7 @@
 | StochasticWave | Exact linear (1-D) | — | Switchable mean, velocity forcing |
 | StochasticAdvectionDiffusion | Exact linear, complex symbol | — | Switchable mean |
 | StochasticKortewegDeVries | ETDRK 1–4, complex symbol | — | Switchable mean |
+| StochasticBenjaminBonaMahony | ETDRK 1–4, complex symbol | — | Switchable mean |
 | StochasticBurgers | ETDRK 1–4, experimental ETDRK Taylor 2–4 | Reflected (odd) | Switchable mean |
 | StochasticVectorBurgers | ETDRK 1–4, experimental ETDRK Taylor 2–4 | — | DC unforced, potential forcing |
 | StochasticKuramotoSivashinsky | ETDRK 1–4, experimental ETDRK Taylor 2–4 | Reflected (even) | Switchable mean |
@@ -37,10 +38,6 @@
 | StochasticNavierStokesVorticity | ETDRK 1–4, experimental ETDRK Taylor 2–4 | — | DC unforced |
 | StochasticKolmogorovFlowVorticity | ETDRK 1–4, experimental ETDRK Taylor 2–4 | — | DC unforced |
 | StochasticQuasiGeostrophic | ETDRK 4, complex symbol | — | DC unforced |
-
-**New in 0.6.0:** reaction system, Gray–Scott, Fisher–KPP, Brusselator, scalar Lie and multiplicative Euler–Maruyama and Milstein.
-
-**New in 0.6.1:** real and complex Ginzburg–Landau, two-dimensional Newell–Whitehead–Segel, and Oregonator.
 
 ??? info "Core utilities"
 
@@ -154,3 +151,12 @@
     | Non-Allen–Cahn steppers | Taming keyword | reaction-specific | Only taming of the Allen–Cahn cubic is validated. | [#77](https://github.com/GVourvachakis/exponax-spde/issues/77) |
     | Diffusion and advection–diffusion | Per-axis diffusivity | not yet validated | The stochastic convolution has been validated only for an isotropic symbol. | [#8](https://github.com/GVourvachakis/exponax-spde/issues/8) |
     | mlmc | Positive target RMSE whose variance budget is not representable | structural | The variance budget must be positive and representable in floating point. | [#137](https://github.com/GVourvachakis/exponax-spde/issues/137) |
+    | StochasticBenjaminBonaMahony | Dimensions other than one | structural | The regularised scalar flux uses one periodic direction. | [#252](https://github.com/GVourvachakis/exponax-spde/issues/252) |
+
+??? info "Estimator compatibility (D70)"
+
+    | Periodic stepper presets | Ensemble | Structure factor | Independent Richardson | Coupled Richardson |
+    | --- | --- | --- | --- | --- |
+    | Default fixtures | Supported | Supported | Supported | Supported |
+
+    Coupled Richardson uses matching grids, forcing and basis.

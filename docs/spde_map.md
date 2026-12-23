@@ -50,7 +50,7 @@ flowchart TD
         linearwave["Linear wave equation<br/>implemented in v0.7.0 (unreleased)"]:::stable
         qgbeta["β-plane flow<br/>implemented in v0.7.0 (unreleased)"]:::stable
         ost["Ostrovsky<br/>v0.7.0 planned"]:::seven
-        bbm["Benjamin–Bona–Mahony<br/>v0.7.0 planned"]:::seven
+        bbm["Benjamin–Bona–Mahony<br/>implemented in v0.7.0 (unreleased)"]:::stable
         bkg["Boussinesq–Klein–Gordon<br/>v0.9.0 planned"]:::seven
         cb["Coupled Boussinesq<br/>v0.9.0 planned"]:::seven
         wl["Weakly nonlinear rotating two-layer system<br/>v0.9.0 planned"]:::seven
@@ -111,7 +111,7 @@ flowchart TD
     [Ostrovsky expansion](reductions.md#rotating-two-layer-ostrovsky){data-reduction-edge="rotateost"}.
     The fully nonlinear parent is reference only.
 14. [KdV and Benjamin–Bona–Mahony](reductions.md#kdv-bbm){data-reduction-edge="kdvbbm"}
-    agree under a deterministic long-wave estimate. [BBM][252] is planned.
+    agree under a deterministic long-wave estimate. [BBM][252] is implemented in v0.7.0 (unreleased).
 
 [178]: https://github.com/GVourvachakis/exponax-spde/issues/178
 [187]: https://github.com/GVourvachakis/exponax-spde/issues/187

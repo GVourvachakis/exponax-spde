@@ -96,3 +96,4 @@ rd-additive-milstein,StochasticReactionDiffusion,Milstein with additive noise,st
 generic-taming,Non-Allen–Cahn steppers,Taming keyword,reaction-specific,Only taming of the Allen–Cahn cubic is validated.,#77
 isotropic-diffusion,Diffusion and advection–diffusion,Per-axis diffusivity,not yet validated,The stochastic convolution has been validated only for an isotropic symbol.,#8
 mlmc-variance-range,mlmc,Positive target RMSE whose variance budget is not representable,structural,The variance budget must be positive and representable in floating point.,#137
+bbm-dimension,StochasticBenjaminBonaMahony,Dimensions other than one,structural,The regularised scalar flux uses one periodic direction.,#252

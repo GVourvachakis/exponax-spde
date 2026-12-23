@@ -37,6 +37,7 @@ STEPPERS = (
     (spde.StochasticWave, 1),
     (spde.StochasticAdvectionDiffusion, 1),
     (spde.StochasticKortewegDeVries, 1),
+    (spde.StochasticBenjaminBonaMahony, 1),
     (spde.StochasticBurgers, 1),
     (spde.StochasticVectorBurgers, 2),
     (spde.StochasticKuramotoSivashinsky, 1),
@@ -191,6 +192,7 @@ def feature_case(cls, d, feature):
     if feature == "Complex symbol":
         if cls in (
             spde.StochasticKortewegDeVries,
+            spde.StochasticBenjaminBonaMahony,
             spde.StochasticQuasiGeostrophic,
             spde.StochasticNewellWhiteheadSegel,
         ):
@@ -291,12 +293,6 @@ def render():
     lines.extend(
         (
             "",
-            "**New in 0.6.0:** reaction system, Gray–Scott, Fisher–KPP, "
-            "Brusselator, scalar Lie and multiplicative Euler–Maruyama and Milstein.",
-            "",
-            "**New in 0.6.1:** real and complex Ginzburg–Landau, "
-            "two-dimensional Newell–Whitehead–Segel, and Oregonator.",
-            "",
             '??? info "Core utilities"',
             "",
             "    | Utility | Accepted inputs | Result |",
@@ -326,7 +322,20 @@ def render():
             f"[{issue}](https://github.com/GVourvachakis/exponax-spde/"
             f"issues/{issue[1:]}) |"
         )
-    lines.append("")
+    lines.extend(
+        (
+            "",
+            '??? info "Estimator compatibility (D70)"',
+            "",
+            "    | Periodic stepper presets | Ensemble | Structure factor | "
+            "Independent Richardson | Coupled Richardson |",
+            "    | --- | --- | --- | --- | --- |",
+            "    | Default fixtures | Supported | Supported | Supported | Supported |",
+            "",
+            "    Coupled Richardson uses matching grids, forcing and basis.",
+            "",
+        )
+    )
     return "\n".join(lines)
 
 

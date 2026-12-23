@@ -129,6 +129,32 @@ StochasticKortewegDeVries,Domain,Periodic,True
 StochasticKortewegDeVries,Domain,Reflected,False
 StochasticKortewegDeVries,Domain,Bounded Neumann,False
 StochasticKortewegDeVries,Domain,Bounded Dirichlet,False
+StochasticBenjaminBonaMahony,Feature,Order 1,True
+StochasticBenjaminBonaMahony,Feature,Order 2,True
+StochasticBenjaminBonaMahony,Feature,Order 3,True
+StochasticBenjaminBonaMahony,Feature,Order 4,True
+StochasticBenjaminBonaMahony,Feature,Taming,False
+StochasticBenjaminBonaMahony,Feature,Lie,False
+StochasticBenjaminBonaMahony,Feature,Strang,False
+StochasticBenjaminBonaMahony,Feature,Complex symbol,True
+StochasticBenjaminBonaMahony,Feature,ETDRK Taylor,False
+StochasticBenjaminBonaMahony,Feature,Wick drift,False
+StochasticBenjaminBonaMahony,Feature,Additive,True
+StochasticBenjaminBonaMahony,Feature,Multiplicative EM,False
+StochasticBenjaminBonaMahony,Feature,Milstein,False
+StochasticBenjaminBonaMahony,Feature,Multiplicative Wagner–Platen,False
+StochasticBenjaminBonaMahony,Feature,ERKM 1.5,False
+StochasticBenjaminBonaMahony,Feature,Matérn,True
+StochasticBenjaminBonaMahony,Feature,Band,True
+StochasticBenjaminBonaMahony,Feature,Conservative,True
+StochasticBenjaminBonaMahony,Feature,Modes,True
+StochasticBenjaminBonaMahony,Feature,Mean switch,True
+StochasticBenjaminBonaMahony,Feature,Even,False
+StochasticBenjaminBonaMahony,Feature,Odd,False
+StochasticBenjaminBonaMahony,Domain,Periodic,True
+StochasticBenjaminBonaMahony,Domain,Reflected,False
+StochasticBenjaminBonaMahony,Domain,Bounded Neumann,False
+StochasticBenjaminBonaMahony,Domain,Bounded Dirichlet,False
 StochasticBurgers,Feature,Order 1,True
 StochasticBurgers,Feature,Order 2,True
 StochasticBurgers,Feature,Order 3,True
