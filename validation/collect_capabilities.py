@@ -244,7 +244,7 @@ def render():
     lines = [
         "# Stepper capabilities",
         "",
-        "[Download probe matrix (CSV)](capabilities.csv).",
+        "[Probe matrix (CSV)](capabilities.csv).",
         "",
         "## Supported everywhere",
         "",
@@ -256,7 +256,7 @@ def render():
         "",
         '<div class="stepper-table"></div>',
         "",
-        "| Stepper | Drift | Additional or mixed domains | Extra noise options |",
+        "| Stepper | Drift | Special domains | Noise options |",
         "| --- | --- | --- | --- |",
     ]
     for cls, d in STEPPERS:
@@ -309,22 +309,21 @@ def render():
         (
             "",
             "**New in 0.6.0:** reaction system, Gray–Scott, Fisher–KPP, "
-            "Brusselator, scalar Lie and multiplicative Euler–Maruyama and Milstein.",
+            "Brusselator, scalar Lie, multiplicative EM/Milstein.",
             "",
             "**New in 0.6.1:** real and complex Ginzburg–Landau, "
-            "two-dimensional Newell–Whitehead–Segel, and Oregonator.",
+            "2-D Newell–Whitehead–Segel, Oregonator.",
             "",
             '??? info "Core utilities"',
             "",
             "    | Utility | Accepted inputs | Result |",
             "    | --- | --- | --- |",
             "    | [wrap_additive](steppers/linear.md#wrap-additive) | Stock scalar "
-            "`GeneralLinearStepper` | `StochasticGenericStepper` with exact "
-            "additive OU increments |",
+            "`GeneralLinearStepper` | `StochasticGenericStepper`, exact OU kicks |",
             "    | [lattice_counterterm]"
             "(steppers/reaction.md#exponax_spde.lattice_counterterm) "
             "| Periodic unreflected additive Allen–Cahn or diffusion, or explicit "
-            "stable reference | `LatticeCounterterm` with full-grid point variance |",
+            "stable reference | `LatticeCounterterm`, full-grid point variance |",
             "",
             "## Supported combinations and why {#supported-combinations-and-why}",
             "",
