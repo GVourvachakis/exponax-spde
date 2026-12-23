@@ -213,3 +213,47 @@ Budget two CPU worker-hours for gates and four for diagnostics.
 Run one solver-heavy job at a time, freeze the code and fixture
 before sampling, and report completed paths and attainment of
 diagnostic precision at the budget boundary.
+
+## 23 December 2026 addendum · coupled Lorenz split and random-number precision
+
+This addendum precedes implementation and sampling. R1 and R2 retain
+the bounds and fixtures above.
+
+For R3 put the full coupled linear operator in the ETDRK4 propagator
+and $\varphi$ weights:
+$$
+L=\begin{pmatrix}
+-\Pr & \Pr & 0\\
+r & -1 & 0\\
+0 & 0 & -4\pi^2/d
+\end{pmatrix},
+\qquad N(X,Y,Z)=(0,-XZ,XY).
+$$
+Use the equivalent split in the convection stepper. A diagonal-only
+split changes the 32-step comparison by about $1.2\times10^{-7}$ in the
+reviewer's calculation. Register the three-mode comparison on a
+$6\times4$ cell-centred Fourier–sine mesh with retained quadratic
+indices $|j|\le1$, $n\le2$. Project every nonlinear stage to the retained
+band. The three Lorenz modes form an invariant subspace of that
+Galerkin truncation for the registered initial states and kicks. The
+full solver retains horizontal shear on larger grids.
+
+In the random-number diagnostic whiten each ordered real pair with
+the inverse of the lower Cholesky factor of the independent $C(h)$.
+Pool both whitened coordinates, giving $8\times2\times512=8192$
+values. The exact mean SE is $1/\sqrt{8192}=0.01105$, and the exact
+relative SE of the second moment is $\sqrt{2/8192}=1.5625\%$.
+Also pool the products of the two coordinates within each pair,
+giving 4,096 observations for the zero cross-moment, with exact
+SE $1/64$. Use the registered root and path folding. The 1% two-sided
+Bonferroni diagnostic intervals cover the three pooled moments.
+Also report per-pair results descriptively. A further diagnostic records
+the 28 distinct first-coordinate cross-products between different pairs.
+For each product mean use exact SE $1/\sqrt{512}$ and a separate 1%
+Bonferroni family. Report the empirical SE of the mean of the per-path
+eight-pair averages against its exact value $1/64$. This checks the
+independence used in the pooled intervals. Estimate the observed relative
+SE of the pooled second moment from the 512 independent path averages and
+assert that it is at most 4%.
+The random-number verdict stays **DIAGNOSTIC**. Run the deterministic
+R1–R3 gates before the random-number confirmation.
