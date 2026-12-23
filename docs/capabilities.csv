@@ -25,6 +25,7 @@ StochasticAllenCahn,Domain,Periodic,True
 StochasticAllenCahn,Domain,Reflected,True
 StochasticAllenCahn,Domain,Bounded Neumann,True
 StochasticAllenCahn,Domain,Bounded Dirichlet,True
+StochasticAllenCahn,Domain,Free-slip plates,False
 StochasticDiffusion,Feature,Order 1,False
 StochasticDiffusion,Feature,Order 2,False
 StochasticDiffusion,Feature,Order 3,False
@@ -51,6 +52,7 @@ StochasticDiffusion,Domain,Periodic,True
 StochasticDiffusion,Domain,Reflected,True
 StochasticDiffusion,Domain,Bounded Neumann,True
 StochasticDiffusion,Domain,Bounded Dirichlet,True
+StochasticDiffusion,Domain,Free-slip plates,False
 StochasticWave,Feature,Order 1,False
 StochasticWave,Feature,Order 2,False
 StochasticWave,Feature,Order 3,False
@@ -77,6 +79,7 @@ StochasticWave,Domain,Periodic,True
 StochasticWave,Domain,Reflected,False
 StochasticWave,Domain,Bounded Neumann,False
 StochasticWave,Domain,Bounded Dirichlet,False
+StochasticWave,Domain,Free-slip plates,False
 StochasticAdvectionDiffusion,Feature,Order 1,False
 StochasticAdvectionDiffusion,Feature,Order 2,False
 StochasticAdvectionDiffusion,Feature,Order 3,False
@@ -103,6 +106,7 @@ StochasticAdvectionDiffusion,Domain,Periodic,True
 StochasticAdvectionDiffusion,Domain,Reflected,False
 StochasticAdvectionDiffusion,Domain,Bounded Neumann,False
 StochasticAdvectionDiffusion,Domain,Bounded Dirichlet,False
+StochasticAdvectionDiffusion,Domain,Free-slip plates,False
 StochasticKortewegDeVries,Feature,Order 1,True
 StochasticKortewegDeVries,Feature,Order 2,True
 StochasticKortewegDeVries,Feature,Order 3,True
@@ -129,6 +133,34 @@ StochasticKortewegDeVries,Domain,Periodic,True
 StochasticKortewegDeVries,Domain,Reflected,False
 StochasticKortewegDeVries,Domain,Bounded Neumann,False
 StochasticKortewegDeVries,Domain,Bounded Dirichlet,False
+StochasticKortewegDeVries,Domain,Free-slip plates,False
+StochasticBenjaminBonaMahony,Feature,Order 1,True
+StochasticBenjaminBonaMahony,Feature,Order 2,True
+StochasticBenjaminBonaMahony,Feature,Order 3,True
+StochasticBenjaminBonaMahony,Feature,Order 4,True
+StochasticBenjaminBonaMahony,Feature,Taming,False
+StochasticBenjaminBonaMahony,Feature,Lie,False
+StochasticBenjaminBonaMahony,Feature,Strang,False
+StochasticBenjaminBonaMahony,Feature,Complex symbol,True
+StochasticBenjaminBonaMahony,Feature,ETDRK Taylor,False
+StochasticBenjaminBonaMahony,Feature,Wick drift,False
+StochasticBenjaminBonaMahony,Feature,Additive,True
+StochasticBenjaminBonaMahony,Feature,Multiplicative EM,False
+StochasticBenjaminBonaMahony,Feature,Milstein,False
+StochasticBenjaminBonaMahony,Feature,Multiplicative Wagner–Platen,False
+StochasticBenjaminBonaMahony,Feature,ERKM 1.5,False
+StochasticBenjaminBonaMahony,Feature,Matérn,True
+StochasticBenjaminBonaMahony,Feature,Band,True
+StochasticBenjaminBonaMahony,Feature,Conservative,True
+StochasticBenjaminBonaMahony,Feature,Modes,True
+StochasticBenjaminBonaMahony,Feature,Mean switch,True
+StochasticBenjaminBonaMahony,Feature,Even,False
+StochasticBenjaminBonaMahony,Feature,Odd,False
+StochasticBenjaminBonaMahony,Domain,Periodic,True
+StochasticBenjaminBonaMahony,Domain,Reflected,False
+StochasticBenjaminBonaMahony,Domain,Bounded Neumann,False
+StochasticBenjaminBonaMahony,Domain,Bounded Dirichlet,False
+StochasticBenjaminBonaMahony,Domain,Free-slip plates,False
 StochasticBurgers,Feature,Order 1,True
 StochasticBurgers,Feature,Order 2,True
 StochasticBurgers,Feature,Order 3,True
@@ -155,6 +187,7 @@ StochasticBurgers,Domain,Periodic,True
 StochasticBurgers,Domain,Reflected,True
 StochasticBurgers,Domain,Bounded Neumann,False
 StochasticBurgers,Domain,Bounded Dirichlet,False
+StochasticBurgers,Domain,Free-slip plates,False
 StochasticVectorBurgers,Feature,Order 1,True
 StochasticVectorBurgers,Feature,Order 2,True
 StochasticVectorBurgers,Feature,Order 3,True
@@ -181,6 +214,7 @@ StochasticVectorBurgers,Domain,Periodic,True
 StochasticVectorBurgers,Domain,Reflected,False
 StochasticVectorBurgers,Domain,Bounded Neumann,False
 StochasticVectorBurgers,Domain,Bounded Dirichlet,False
+StochasticVectorBurgers,Domain,Free-slip plates,False
 StochasticKuramotoSivashinsky,Feature,Order 1,True
 StochasticKuramotoSivashinsky,Feature,Order 2,True
 StochasticKuramotoSivashinsky,Feature,Order 3,True
@@ -207,6 +241,7 @@ StochasticKuramotoSivashinsky,Domain,Periodic,True
 StochasticKuramotoSivashinsky,Domain,Reflected,True
 StochasticKuramotoSivashinsky,Domain,Bounded Neumann,False
 StochasticKuramotoSivashinsky,Domain,Bounded Dirichlet,False
+StochasticKuramotoSivashinsky,Domain,Free-slip plates,False
 StochasticKuramotoSivashinskyConservative,Feature,Order 1,True
 StochasticKuramotoSivashinskyConservative,Feature,Order 2,True
 StochasticKuramotoSivashinskyConservative,Feature,Order 3,True
@@ -233,6 +268,7 @@ StochasticKuramotoSivashinskyConservative,Domain,Periodic,True
 StochasticKuramotoSivashinskyConservative,Domain,Reflected,True
 StochasticKuramotoSivashinskyConservative,Domain,Bounded Neumann,False
 StochasticKuramotoSivashinskyConservative,Domain,Bounded Dirichlet,False
+StochasticKuramotoSivashinskyConservative,Domain,Free-slip plates,False
 StochasticReactionDiffusion,Feature,Order 1,True
 StochasticReactionDiffusion,Feature,Order 2,True
 StochasticReactionDiffusion,Feature,Order 3,True
@@ -259,6 +295,7 @@ StochasticReactionDiffusion,Domain,Periodic,True
 StochasticReactionDiffusion,Domain,Reflected,False
 StochasticReactionDiffusion,Domain,Bounded Neumann,False
 StochasticReactionDiffusion,Domain,Bounded Dirichlet,False
+StochasticReactionDiffusion,Domain,Free-slip plates,False
 StochasticReactionDiffusionSystem,Feature,Order 1,True
 StochasticReactionDiffusionSystem,Feature,Order 2,True
 StochasticReactionDiffusionSystem,Feature,Order 3,True
@@ -285,6 +322,7 @@ StochasticReactionDiffusionSystem,Domain,Periodic,True
 StochasticReactionDiffusionSystem,Domain,Reflected,False
 StochasticReactionDiffusionSystem,Domain,Bounded Neumann,False
 StochasticReactionDiffusionSystem,Domain,Bounded Dirichlet,False
+StochasticReactionDiffusionSystem,Domain,Free-slip plates,False
 StochasticGrayScott,Feature,Order 1,True
 StochasticGrayScott,Feature,Order 2,True
 StochasticGrayScott,Feature,Order 3,True
@@ -311,6 +349,7 @@ StochasticGrayScott,Domain,Periodic,True
 StochasticGrayScott,Domain,Reflected,False
 StochasticGrayScott,Domain,Bounded Neumann,False
 StochasticGrayScott,Domain,Bounded Dirichlet,False
+StochasticGrayScott,Domain,Free-slip plates,False
 StochasticFisherKPP,Feature,Order 1,True
 StochasticFisherKPP,Feature,Order 2,True
 StochasticFisherKPP,Feature,Order 3,True
@@ -337,6 +376,7 @@ StochasticFisherKPP,Domain,Periodic,True
 StochasticFisherKPP,Domain,Reflected,False
 StochasticFisherKPP,Domain,Bounded Neumann,False
 StochasticFisherKPP,Domain,Bounded Dirichlet,False
+StochasticFisherKPP,Domain,Free-slip plates,False
 StochasticBrusselator,Feature,Order 1,True
 StochasticBrusselator,Feature,Order 2,True
 StochasticBrusselator,Feature,Order 3,True
@@ -363,6 +403,7 @@ StochasticBrusselator,Domain,Periodic,True
 StochasticBrusselator,Domain,Reflected,False
 StochasticBrusselator,Domain,Bounded Neumann,False
 StochasticBrusselator,Domain,Bounded Dirichlet,False
+StochasticBrusselator,Domain,Free-slip plates,False
 StochasticRealGinzburgLandau,Feature,Order 1,True
 StochasticRealGinzburgLandau,Feature,Order 2,True
 StochasticRealGinzburgLandau,Feature,Order 3,True
@@ -389,6 +430,7 @@ StochasticRealGinzburgLandau,Domain,Periodic,True
 StochasticRealGinzburgLandau,Domain,Reflected,False
 StochasticRealGinzburgLandau,Domain,Bounded Neumann,False
 StochasticRealGinzburgLandau,Domain,Bounded Dirichlet,False
+StochasticRealGinzburgLandau,Domain,Free-slip plates,False
 StochasticComplexGinzburgLandau,Feature,Order 1,True
 StochasticComplexGinzburgLandau,Feature,Order 2,True
 StochasticComplexGinzburgLandau,Feature,Order 3,True
@@ -415,6 +457,7 @@ StochasticComplexGinzburgLandau,Domain,Periodic,True
 StochasticComplexGinzburgLandau,Domain,Reflected,False
 StochasticComplexGinzburgLandau,Domain,Bounded Neumann,False
 StochasticComplexGinzburgLandau,Domain,Bounded Dirichlet,False
+StochasticComplexGinzburgLandau,Domain,Free-slip plates,False
 StochasticNewellWhiteheadSegel,Feature,Order 1,True
 StochasticNewellWhiteheadSegel,Feature,Order 2,True
 StochasticNewellWhiteheadSegel,Feature,Order 3,True
@@ -441,6 +484,7 @@ StochasticNewellWhiteheadSegel,Domain,Periodic,True
 StochasticNewellWhiteheadSegel,Domain,Reflected,False
 StochasticNewellWhiteheadSegel,Domain,Bounded Neumann,False
 StochasticNewellWhiteheadSegel,Domain,Bounded Dirichlet,False
+StochasticNewellWhiteheadSegel,Domain,Free-slip plates,False
 StochasticOregonator,Feature,Order 1,True
 StochasticOregonator,Feature,Order 2,True
 StochasticOregonator,Feature,Order 3,True
@@ -467,6 +511,7 @@ StochasticOregonator,Domain,Periodic,True
 StochasticOregonator,Domain,Reflected,False
 StochasticOregonator,Domain,Bounded Neumann,False
 StochasticOregonator,Domain,Bounded Dirichlet,False
+StochasticOregonator,Domain,Free-slip plates,False
 StochasticCahnHilliard,Feature,Order 1,True
 StochasticCahnHilliard,Feature,Order 2,True
 StochasticCahnHilliard,Feature,Order 3,True
@@ -493,6 +538,7 @@ StochasticCahnHilliard,Domain,Periodic,True
 StochasticCahnHilliard,Domain,Reflected,True
 StochasticCahnHilliard,Domain,Bounded Neumann,True
 StochasticCahnHilliard,Domain,Bounded Dirichlet,True
+StochasticCahnHilliard,Domain,Free-slip plates,False
 StochasticSwiftHohenberg,Feature,Order 1,True
 StochasticSwiftHohenberg,Feature,Order 2,True
 StochasticSwiftHohenberg,Feature,Order 3,True
@@ -519,6 +565,7 @@ StochasticSwiftHohenberg,Domain,Periodic,True
 StochasticSwiftHohenberg,Domain,Reflected,True
 StochasticSwiftHohenberg,Domain,Bounded Neumann,True
 StochasticSwiftHohenberg,Domain,Bounded Dirichlet,True
+StochasticSwiftHohenberg,Domain,Free-slip plates,False
 StochasticNavierStokesVorticity,Feature,Order 1,True
 StochasticNavierStokesVorticity,Feature,Order 2,True
 StochasticNavierStokesVorticity,Feature,Order 3,True
@@ -545,6 +592,7 @@ StochasticNavierStokesVorticity,Domain,Periodic,True
 StochasticNavierStokesVorticity,Domain,Reflected,False
 StochasticNavierStokesVorticity,Domain,Bounded Neumann,False
 StochasticNavierStokesVorticity,Domain,Bounded Dirichlet,False
+StochasticNavierStokesVorticity,Domain,Free-slip plates,False
 StochasticKolmogorovFlowVorticity,Feature,Order 1,True
 StochasticKolmogorovFlowVorticity,Feature,Order 2,True
 StochasticKolmogorovFlowVorticity,Feature,Order 3,True
@@ -571,6 +619,7 @@ StochasticKolmogorovFlowVorticity,Domain,Periodic,True
 StochasticKolmogorovFlowVorticity,Domain,Reflected,False
 StochasticKolmogorovFlowVorticity,Domain,Bounded Neumann,False
 StochasticKolmogorovFlowVorticity,Domain,Bounded Dirichlet,False
+StochasticKolmogorovFlowVorticity,Domain,Free-slip plates,False
 StochasticQuasiGeostrophic,Feature,Order 1,False
 StochasticQuasiGeostrophic,Feature,Order 2,False
 StochasticQuasiGeostrophic,Feature,Order 3,False
@@ -597,6 +646,34 @@ StochasticQuasiGeostrophic,Domain,Periodic,True
 StochasticQuasiGeostrophic,Domain,Reflected,False
 StochasticQuasiGeostrophic,Domain,Bounded Neumann,False
 StochasticQuasiGeostrophic,Domain,Bounded Dirichlet,False
+StochasticQuasiGeostrophic,Domain,Free-slip plates,False
+StochasticRayleighBenard,Feature,Order 1,False
+StochasticRayleighBenard,Feature,Order 2,False
+StochasticRayleighBenard,Feature,Order 3,False
+StochasticRayleighBenard,Feature,Order 4,True
+StochasticRayleighBenard,Feature,Taming,False
+StochasticRayleighBenard,Feature,Lie,False
+StochasticRayleighBenard,Feature,Strang,False
+StochasticRayleighBenard,Feature,Complex symbol,True
+StochasticRayleighBenard,Feature,ETDRK Taylor,False
+StochasticRayleighBenard,Feature,Wick drift,False
+StochasticRayleighBenard,Feature,Additive,True
+StochasticRayleighBenard,Feature,Multiplicative EM,False
+StochasticRayleighBenard,Feature,Milstein,False
+StochasticRayleighBenard,Feature,Multiplicative Wagner–Platen,False
+StochasticRayleighBenard,Feature,ERKM 1.5,False
+StochasticRayleighBenard,Feature,Matérn,False
+StochasticRayleighBenard,Feature,Band,False
+StochasticRayleighBenard,Feature,Conservative,False
+StochasticRayleighBenard,Feature,Modes,True
+StochasticRayleighBenard,Feature,Mean switch,False
+StochasticRayleighBenard,Feature,Even,False
+StochasticRayleighBenard,Feature,Odd,False
+StochasticRayleighBenard,Domain,Periodic,False
+StochasticRayleighBenard,Domain,Reflected,False
+StochasticRayleighBenard,Domain,Bounded Neumann,False
+StochasticRayleighBenard,Domain,Bounded Dirichlet,False
+StochasticRayleighBenard,Domain,Free-slip plates,True
 wrap_additive,Input,Stock scalar GeneralLinearStepper,True
 wrap_additive,Input,GeneralPolynomialStepper,False
 lattice_counterterm,Input,Periodic additive Allen–Cahn,True

@@ -171,6 +171,7 @@ PROBES = {
     ),
     "burgers-dimension": partial(spde.StochasticBurgers, 2, *GEOMETRY[1:]),
     "kdv-dimension": partial(spde.StochasticKortewegDeVries, 2, *GEOMETRY[1:]),
+    "bbm-dimension": partial(spde.StochasticBenjaminBonaMahony, 2, *GEOMETRY[1:]),
     "vector-dimension": partial(spde.StochasticVectorBurgers, *GEOMETRY),
     "ks-height-dimension": partial(
         spde.StochasticKuramotoSivashinsky, 4, *GEOMETRY[1:]
@@ -181,6 +182,13 @@ PROBES = {
     "ch-dimension": partial(spde.StochasticCahnHilliard, 4, *GEOMETRY[1:]),
     "sh-dimension": partial(spde.StochasticSwiftHohenberg, 4, *GEOMETRY[1:]),
     "sh-odd": partial(spde.StochasticSwiftHohenberg, *GEOMETRY, noise_symmetry="odd"),
+    "convection-dimension": partial(spde.StochasticRayleighBenard, *GEOMETRY),
+    "convection-spectrum": partial(
+        spde.StochasticRayleighBenard, 2, *GEOMETRY[1:], noise_spectrum=Matern(1)
+    ),
+    "convection-mode": partial(
+        spde.StochasticRayleighBenard, 2, *GEOMETRY[1:], noise_spectrum=Modes([(4, 1)])
+    ),
     "vorticity-dimension": partial(spde.StochasticNavierStokesVorticity, *GEOMETRY),
     "bounded-directions": partial(
         bounded.StochasticDiffusion,
