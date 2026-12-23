@@ -12,18 +12,21 @@
 | Oregonator light studies | 0 | 9 | 0 | 0 |
 | Korteweg–de Vries study | 1 | 2 | 0 | 1 |
 | β-plane study | 4 | 7 | 0 | 1 |
+| Ostrovsky study | 5 | 0 | 0 | 2 |
 
 **PASS** meets the gate. **DIAGNOSTIC** is descriptive. **INCONCLUSIVE** means unresolved. **FAIL** misses the gate.
-
-The archived Korteweg–de Vries FAIL records stock real-part weights before stochastic sampling and is superseded by the corrected-drift PASS.
-
-The archived β-plane enstrophy FAIL preceded the exact covariance gate and the single confirmatory PASS.
 
 ## How order claims are judged
 
 Strong orders use path RMS. Mean absolute errors can lower slopes.
 
 ??? info "Acceptance rule"
+
+    Archived Korteweg–de Vries FAIL: stock real-part weights before stochastic sampling. The corrected drift passed.
+
+    Archived β-plane FAIL: sampled enstrophy before the exact covariance gate and single confirmatory pass.
+
+    Archived Ostrovsky O3 FAIL: the absolute tolerance of the independent reference was too loose. The full gate passed under D71 with more accurate references.
 
     Bootstrap resampling preserves shared paths. [Higham (2001)](https://doi.org/10.1137/S0036144500378302) and [Giles (2008)](https://doi.org/10.1287/opre.1070.0496) cover discretisation. [physverify 0.10](https://github.com/rcgiri-physics/physverify/issues/120) cross-checks coupled references at independent levels.
 
