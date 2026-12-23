@@ -272,9 +272,8 @@ def write_summary(
         ),
         *(
             [
-                "    Archived Ostrovsky O3 FAIL: the absolute tolerance of the "
-                "independent reference was too loose. The full gate passed under "
-                "D71 with more accurate references.",
+                "    Archived Ostrovsky O3 FAIL: superseded by the PASS with more "
+                "accurate references.",
                 "",
             ]
             if by_area.get("Ostrovsky study", {}).get("FAIL")

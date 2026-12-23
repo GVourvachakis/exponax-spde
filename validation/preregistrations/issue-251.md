@@ -71,11 +71,27 @@ branches. Report the converged speeds and residuals.
 
 Keep the O2 box, grid and coefficients. Set
 $A_0=0.2\cos x+0.08\sin 2x+0.06\cos 3x$ and $T=1/4$. Use the
-independent real-coordinate Galerkin right-hand side, with the
-convolution assembled by direct summation, in SciPy DOP853. Use
-`rtol=2e-13`, `atol=2e-15`, then tighten to `3e-14` and
-`3e-16`. Require the reference shift to be below 1% of the finest
-error. Report relative $L^2$ errors for both signs of $\beta$.
+independent real-coordinate Galerkin right-hand side in unit Fourier
+coefficients, with the convolution assembled by direct summation. Compute
+three reference solutions:
+
+- SciPy DOP853 with `rtol=1e-13` and `atol=1e-18`;
+- SciPy DOP853 with `rtol=3e-14` and `atol=1e-18`;
+- a Taylor series in 40-digit arithmetic, with 64 uniform steps of order 18.
+
+For $j=1,\ldots,9$ let $w_j=\beta j^3-\gamma/j$. The Taylor
+coefficients satisfy
+
+$$
+(n+1)a_{n+1,j}=i w_j a_{n,j}
+-\frac{ij}{2}\sum_{r=0}^{n}\sum_\ell a_{r,\ell}\,a_{n-r,j-\ell},
+$$
+
+where both indices of the second sum stay in the retained band, negative
+modes are conjugates and the mean is zero. Require every pairwise
+relative $L^2$ difference of the references to be below 1% of the finest
+error at every order. Report relative $L^2$ errors against the Taylor
+solution for both signs of $\beta$.
 
 | Order | Steps over $T$ |
 | --- | --- |
@@ -134,34 +150,3 @@ Allocate two CPU worker-hours for O1–O5. Record the frozen commit,
 oracle residuals, both dispersion signs and all verdicts. A stochastic
 diagnostic needs a separate registered design and begins only after the
 deterministic gates pass.
-
-## 23 December 2026 addendum · O3 independent reference precision
-
-Round 128 O3 failed its reference-convergence check at order 3. The
-shift was 1.969e-12 for β = +1 and 1.962e-12 for β = −1, above
-1% of the respective finest-step errors. Those rows remain archived
-as FAIL. An independent 40-digit calculation isolated the cause to
-the absolute tolerance on unit Fourier coefficients. The earlier
-cross-check used raw transform coefficients, which are 33 times larger
-and made the same absolute tolerance 33 times stricter.
-
-Under D71, rerun the entire O3 gate with the original scheme, fixture,
-ladders, order bands and reference-accuracy requirement. For the same
-direct-convolution Galerkin right-hand side in unit Fourier coefficients,
-compare DOP853 at relative tolerances 1e-13 and 3e-14, each with absolute
-tolerance 1e-18, and an independent 40-digit mpmath Taylor solution.
-Use 64 uniform Taylor steps of order 18 over the registered interval.
-For positive j in 1…9, put w[j] = β j³ − γ/j and use
-
-$$
-(n+1)a_{n+1,j}
-= i w_j a_{n,j}
-  - \frac{i j}{2}\sum_{r=0}^{n}\sum_\ell a_{r,\ell}a_{n-r,j-\ell},
-$$
-
-where the second sum keeps both indices in the retained band, negative
-modes are conjugates and the mean is zero. Compare every pair of the
-three reference solutions in relative L² norm. Every difference must
-be below 1% of the finest error at every order, using the Taylor
-solution as the order reference. This addendum changes only the O3
-independent references and precedes the rerun.

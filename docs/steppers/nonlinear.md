@@ -284,10 +284,18 @@ regularity warning. [Benjamin, Bona and Mahony (1972)](https://doi.org/10.1098/r
 
 ## Ostrovsky {#ostrovsky}
 
-**New in 0.7.0 (unreleased).** This one-dimensional periodic stepper
-uses the linear symbol $i(\beta k^3-\gamma/k)$ for nonzero $k$ and
-the conservative flux $-\alpha\partial_x(A^2)/2$. The DC state and
-its forcing are zero. Odd symbols vanish at even-grid Nyquist.
+**New in 0.7.0 (unreleased).** The Ostrovsky equation adds weak
+background rotation to Korteweg–de Vries and models long internal waves.
+[Grimshaw and Helfrich (2008)](https://doi.org/10.1111/j.1467-9590.2008.00412.x)
+write it as $(A_t+\alpha AA_x+\beta A_{xxx})_x=\gamma A$. The periodic
+one-dimensional stepper advances the integrated form
+
+$$
+dA=[-\alpha(A^2)_x/2-\beta A_{xxx}+\gamma\,\partial_x^{-1}A]\,dt+\sigma\,dW_Q
+$$
+
+for fields of zero mean. Its linear symbol is $i(\beta k^3-\gamma/k)$
+for nonzero $k$. The DC state and its forcing are zero. Odd symbols vanish at even-grid Nyquist.
 At zero rotation the drift agrees with Korteweg–de Vries on
 zero-mean data.
 

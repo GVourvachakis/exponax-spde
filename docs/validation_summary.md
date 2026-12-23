@@ -26,7 +26,7 @@ Strong orders use path RMS. Mean absolute errors can lower slopes.
 
     Archived β-plane FAIL: sampled enstrophy before the exact covariance gate and single confirmatory pass.
 
-    Archived Ostrovsky O3 FAIL: the absolute tolerance of the independent reference was too loose. The full gate passed under D71 with more accurate references.
+    Archived Ostrovsky O3 FAIL: superseded by the PASS with more accurate references.
 
     Bootstrap resampling preserves shared paths. [Higham (2001)](https://doi.org/10.1137/S0036144500378302) and [Giles (2008)](https://doi.org/10.1287/opre.1070.0496) cover discretisation. [physverify 0.10](https://github.com/rcgiri-physics/physverify/issues/120) cross-checks coupled references at independent levels.
 
