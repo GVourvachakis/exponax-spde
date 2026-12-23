@@ -34,9 +34,10 @@ def _check_symbol(symbol, n):
 
 
 class StochasticGenericStepper(eqx.Module):
-    """Experimental scalar periodic stepper with an exact linear Gaussian kick.
+    """Scalar periodic stepper with an exact linear Gaussian kick.
 
-    Construct with [wrap_additive][exponax_spde.experimental.wrap_additive].
+    Construct a linear stepper with [wrap_additive][exponax_spde.wrap_additive].
+    The experimental wrapper also constructs this type for polynomial drifts.
     The keyed physical and Fourier methods call the original deterministic step
     directly at zero intensity. Supplied-increment replay always uses its input.
 
@@ -217,22 +218,28 @@ class StochasticGenericStepper(eqx.Module):
 
 
 def wrap_additive(
-    stepper: GeneralLinearStepper | GeneralPolynomialStepper,
+    stepper: GeneralLinearStepper,
     *,
     sigma: float,
     mean_noise: bool,
     noise_spectrum: Spectrum | None = None,
     linear_symbol: Array | None = None,
 ) -> StochasticGenericStepper:
-    """Wrap a stock periodic scalar step with an exact additive convolution.
+    r"""Wrap a stock periodic scalar linear step with an exact additive convolution.
+
+    For a drift eigenvalue $A_k$, the kick contributes variance
+    $\sigma^2 q_k h\varphi_1(2h\operatorname{Re} A_k)$ to each real
+    orthonormal Fourier coordinate. The grid and step width $h$ come
+    from the deterministic stepper.
 
     Construct outside JAX transformations. The returned step and increment
     methods support JIT and batching. In d dimensions exponax counts the
     constant coefficient d times. Odd derivatives generally need odd grids.
 
     Args:
-        stepper: A stock exponax GeneralLinearStepper or GeneralPolynomialStepper.
-        sigma: Finite non-negative noise amplitude.
+        stepper: A stock, single-channel exponax GeneralLinearStepper.
+        sigma: Finite non-negative amplitude, in field units times the
+            square root of box volume per unit time for unit spectral weights.
         mean_noise: Whether the spectrum may force the constant mode.
         noise_spectrum: Spectral power weights. Defaults to Matérn with alpha 1.
         linear_symbol: Optional explicit channel-first rFFT symbol. It must
@@ -242,10 +249,17 @@ def wrap_additive(
         A stepper with keyed physical and Fourier steps and raw rFFT replay.
 
     Restrictions
-    Only stock scalar linear or polynomial steppers are validated, with a matching
-    Hermitian symbol for the same generator. A polynomial drift with a complex
-    symbol warns about the stock ETDRK weights.
+    Requires a stock scalar linear stepper and a matching Hermitian symbol.
+    Invalid configuration raises ValueError. Use the experimental wrapper
+    for stock polynomial drift.
     """
+    if type(stepper) is not GeneralLinearStepper:
+        raise ValueError(
+            "stepper must be a stock exponax GeneralLinearStepper. "
+            "[structural] The core wrapper is limited to exact linear transitions. "
+            "For GeneralPolynomialStepper use "
+            f"exponax_spde.experimental.wrap_additive. See {_SCOPE_URL}"
+        )
     return StochasticGenericStepper(
         stepper,
         sigma=sigma,

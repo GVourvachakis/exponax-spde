@@ -597,3 +597,8 @@ StochasticQuasiGeostrophic,Domain,Periodic,True
 StochasticQuasiGeostrophic,Domain,Reflected,False
 StochasticQuasiGeostrophic,Domain,Bounded Neumann,False
 StochasticQuasiGeostrophic,Domain,Bounded Dirichlet,False
+wrap_additive,Input,Stock scalar GeneralLinearStepper,True
+wrap_additive,Input,GeneralPolynomialStepper,False
+lattice_counterterm,Input,Periodic additive Allen–Cahn,True
+lattice_counterterm,Input,Periodic additive diffusion,True
+lattice_counterterm,Input,Explicit stable reference,True

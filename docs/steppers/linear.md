@@ -74,3 +74,34 @@ trace of the velocity noise power. See the
 concerns a finite grid and does not cover damping or nonlinear forces.
 
 ::: exponax_spde.StochasticWave
+
+
+## Additive noise for stock linear steppers {#wrap-additive}
+
+**New in 0.7.0 (unreleased).** `wrap_additive(stepper, sigma=..., mean_noise=...)` wraps
+a stock scalar, periodic `exponax.stepper.generic.GeneralLinearStepper`.
+It combines the exact deterministic update with an exact finite-grid
+Ornstein–Uhlenbeck convolution. The mean switch controls DC. Spectral
+power weights default to Matérn with exponent 1.
+For a stationary pointwise continuum field, the stable symbol and the
+spectrum must give a summable modal covariance. Exactness here is on
+the finite grid.
+
+With step width $h$ and drift symbol $A_k$, the variance in a real
+orthonormal Fourier coordinate is
+$\sigma^2 q_k h \varphi_1(2h\operatorname{Re} A_k)$. In the raw rFFT,
+$\mathbb{E}|\widehat{\xi}_k|^2$ is this variance multiplied by
+$N^d/\Delta x^d$. Self-conjugate bins are real. In $d$ dimensions the
+stock step counts the constant coefficient $d$ times.
+An explicit symbol must match the stock stepper's coefficients, grid
+and dtype and be Hermitian on the stored DC and Nyquist planes.
+Odd derivatives generally require an odd grid.
+
+The result supports keyed physical and Fourier steps, raw rFFT replay
+and propagation-weighted coarsening. At zero intensity the keyed steps
+use the original deterministic step directly. For a stock polynomial
+drift, use [experimental.wrap_additive](../experimental.md#generic-additive-wrapper).
+
+::: exponax_spde.wrap_additive
+
+::: exponax_spde.StochasticGenericStepper
