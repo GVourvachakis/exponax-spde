@@ -1,7 +1,10 @@
 """Registered O1–O5 Ostrovsky gates, all on deterministic inputs."""
 
+from itertools import combinations
+
 import jax
 import jax.numpy as jnp
+import mpmath
 import numpy as np
 import pytest
 from _dispersive_gates import (
@@ -125,6 +128,47 @@ def test_o2_travelling_wave(beta):
     assert error <= 1e-8
 
 
+def _taylor_reference(beta):
+    """Integrate via the registered coefficient recurrence in scaled time."""
+    ctx = mpmath.mp.clone()
+    ctx.dps = 40
+    zero = ctx.mpc(0)
+    width = 2 * K + 1
+    state = [zero] * width
+    state[K + 1 : K + 4] = [
+        ctx.mpc("0.1"),
+        ctx.mpc(0, "-0.04"),
+        ctx.mpc("0.03"),
+    ]
+    state[:K] = [value.conjugate() for value in state[:K:-1]]
+    step = ctx.mpf(1) / 256
+    rotation = ctx.mpf("0.4")
+    linear = [ctx.j * (int(beta) * j**3 - rotation / j) for j in range(1, K + 1)]
+    pairs = [
+        [(K + k, K + j - k) for k in range(j - K, K + 1) if k not in (0, j)]
+        for j in range(1, K + 1)
+    ]
+    for _ in range(64):
+        series = [state]
+        for n in range(18):
+            row = [zero] * width
+            for j, (frequency, modes) in enumerate(zip(linear, pairs, strict=True), 1):
+                quadratic = zero
+                for r in range(n // 2 + 1):
+                    a, b = series[r], series[n - r]
+                    term = sum((a[left] * b[right] for left, right in modes), zero)
+                    quadratic += term if 2 * r == n else 2 * term
+                value = step * (
+                    frequency * series[n][K + j] - ctx.j * j * quadratic / 2
+                )
+                row[K + j] = value / (n + 1)
+                row[K - j] = row[K + j].conjugate()
+            series.append(row)
+        state = [sum(column, zero) for column in zip(*series, strict=True)]
+    return np.asarray(state[K + 1 :], dtype=np.complex128)
+
+
+@pytest.mark.slow
 @pytest.mark.parametrize("beta", [1.0, -1.0])
 def test_o3_etdrk_orders(beta):
     """Independent DOP853 integrates the real coordinates of a finite Galerkin ODE."""
@@ -151,8 +195,12 @@ def test_o3_etdrk_orders(beta):
         assert result.success, result.message
         return 2 * np.real(wave @ (result.y[:K, -1] + 1j * result.y[K:, -1]))
 
-    target = oracle(3e-14, 3e-16)
-    shift = relative_error(oracle(2e-13, 2e-15), target)
+    target = 2 * np.real(wave @ _taylor_reference(beta))
+    references = (oracle(1e-13, 1e-18), oracle(3e-14, 1e-18), target)
+    differences = [
+        max(relative_error(a, b), relative_error(b, a))
+        for a, b in combinations(references, 2)
+    ]
     for order, ladder in enumerate(LADDERS, start=1):
         errors = []
         for steps in ladder:
@@ -162,9 +210,9 @@ def test_o3_etdrk_orders(beta):
         slopes = np.log2(np.asarray(errors[:-1]) / errors[1:])
         print(
             f"O3 beta={beta:g} order={order} errors={errors} "
-            f"slopes={slopes.tolist()} shift={shift:.16g}"
+            f"slopes={slopes.tolist()} pairwise={differences}"
         )
-        assert shift < 0.01 * errors[-1]
+        assert max(differences) < 0.01 * errors[-1]
         assert np.all(np.abs(slopes - order) <= 0.1)
 
 
