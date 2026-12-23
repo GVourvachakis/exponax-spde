@@ -171,6 +171,7 @@ def test_w5_periodic_wave_measurement():
     assert all(
         not a.size for a in waves.individual_waves(x, np.ones(points), period=length)
     )
+    assert all(not a.size for a in waves.individual_waves([0], [1], period=length))
     print(
         f"W5 heights, total lengths={results!r}, height interval=[{minimum}, {maximum}]"
     )

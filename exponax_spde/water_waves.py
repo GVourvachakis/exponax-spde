@@ -69,8 +69,10 @@ def individual_waves(position, elevation, *, period):
     """
     position = _np.asarray(position, dtype=float)
     elevation = _np.asarray(elevation, dtype=float)
-    if position.ndim != 1 or elevation.shape != position.shape or position.size < 2:
-        raise ValueError("position and elevation must be matching 1-D records.")
+    if position.ndim != 1 or elevation.shape != position.shape or position.size == 0:
+        raise ValueError(
+            "position and elevation must be nonempty matching 1-D records."
+        )
     if not (_np.isfinite(position).all() and _np.isfinite(elevation).all()):
         raise ValueError("position and elevation must be finite.")
     if (
