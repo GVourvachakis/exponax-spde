@@ -100,3 +100,4 @@ convection-dimension,StochasticRayleighBenard,Dimensions other than two,not yet 
 convection-spectrum,StochasticRayleighBenard,Forcing outside sign-reflected Modes,not yet validated,Body forcing uses explicit real mode pairs in a mixed Fourier–sine basis.,#191
 convection-mode,StochasticRayleighBenard,Horizontal mean or Nyquist forcing or invalid sine index,structural,The forcing uses paired horizontal harmonics and vertical sine modes.,#191
 bbm-dimension,StochasticBenjaminBonaMahony,Dimensions other than one,structural,The regularised scalar flux uses one periodic direction.,#252
+ostrovsky-dimension,StochasticOstrovsky,Dimensions other than one,structural,The scalar flux and inverse derivative use one periodic direction.,#251

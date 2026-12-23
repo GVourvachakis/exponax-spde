@@ -59,7 +59,7 @@ projection need not be circular before averaging the rapid Hopf phase.
 
     | Reduction | Tag | Hypotheses | Milestone | Reference |
     | --- | --- | --- | --- | --- |
-    | <span id="ostrovsky-kdv"></span>Ostrovsky → KdV | [T], exact special case | Set rotation to zero and fix the periodic mean in the integrated form. | Ostrovsky planned in [v0.7.0][070] ([#251][251]); KdV implemented (unreleased). | [Grimshaw & Helfrich (2008), eq. 1](https://doi.org/10.1111/j.1467-9590.2008.00412.x). |
+    | <span id="ostrovsky-kdv"></span>Ostrovsky → KdV | [T], exact special case | Set rotation to zero and fix the periodic mean in the integrated form. | Both implemented in [v0.7.0][070] (unreleased, [#251][251]). | [Grimshaw & Helfrich (2008), eq. 1](https://doi.org/10.1111/j.1467-9590.2008.00412.x). |
     | <span id="bkg-ostrovsky"></span>Boussinesq–Klein–Gordon → two Ostrovsky equations | [T] | Periodic $H^1$ displacement and velocity, zero mean initial velocity and global $H^s$ profiles, $s\ge10$. Theorem 2 gives the $H^1_{\rm per}$ estimate to $T_0/\varepsilon$, retaining the oscillating displacement mean and higher-order corrections. The sharper bound includes linearised Ostrovsky correctors. | Planned in [v0.9.0][090] ([#254][254]). | [Khusnutdinova, Moore & Pelinovsky (2014), Theorem 2](https://doi.org/10.1111/sapm.12034) and [numerical rates (2019)](https://doi.org/10.1111/sapm.12263). |
     | <span id="coupled-boussinesq-ostrovsky"></span>Coupled Boussinesq → Ostrovsky equations | [F] | Periodic weakly coupled strains. High contrast gives separate characteristic speeds, with four zero-mean directional profiles and evolving parent means. | Planned in [v0.9.0][090] ([#254][254]). | [Khusnutdinova & Tranter (2022)](https://doi.org/10.1063/5.0112982), multiple scales and numerical comparisons. |
     | <span id="rotating-two-layer-ostrovsky"></span>Rotating two-layer system → Ostrovsky | [F] | Weak, long unidirectional waves on an $f$-plane. The scalar equation describes mean-free deviations. | Weak parent planned in [v0.9.0][090] ([#255][255]); fully nonlinear parent reference only. | [Helfrich (2007), appendix](https://doi.org/10.1063/1.2472509) and [Nirunwiroj, Tseluiko & Khusnutdinova (2025), §3](https://doi.org/10.1017/jfm.2025.10811). |
@@ -67,7 +67,7 @@ projection need not be circular before averaging the rapid Hopf phase.
 
     To explore the scalar comparisons in Nirunwiroj et al., supply their periodised,
     mean-adjusted initial data and coefficients to the deterministic KdV step for
-    the nonrotating cases. The planned scalar Ostrovsky step addresses the
+    the nonrotating cases. The scalar Ostrovsky step addresses the
     rotating displacement deviations. Parent-system mean and shear reconstruction
     require the paper's separate formulas. The fully nonlinear parent is a
     reference because short-wave Kelvin–Helmholtz instability can dominate its

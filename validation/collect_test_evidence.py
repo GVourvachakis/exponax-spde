@@ -129,6 +129,7 @@ PRESERVED_AREAS = (
     "Oregonator light studies",
     "Korteweg–de Vries study",
     "β-plane study",
+    "Ostrovsky study",
 )
 GROUP_NAMES = {
     "1": "Deterministic parity",
@@ -245,11 +246,16 @@ def write_summary(
         "**INCONCLUSIVE** means unresolved. "
         "**FAIL** misses the gate.",
         "",
+        "## How order claims are judged",
+        "",
+        "Strong orders use path RMS. Mean absolute errors can lower slopes.",
+        "",
+        '??? info "Acceptance rule"',
+        "",
         *(
             [
-                "The archived Korteweg–de Vries FAIL records stock real-part weights "
-                "before stochastic sampling and is superseded by the corrected-drift "
-                "PASS.",
+                "    Archived Korteweg–de Vries FAIL: stock real-part weights "
+                "before stochastic sampling. The corrected drift passed.",
                 "",
             ]
             if by_area.get("Korteweg–de Vries study", {}).get("FAIL")
@@ -257,19 +263,23 @@ def write_summary(
         ),
         *(
             [
-                "The archived β-plane enstrophy FAIL preceded the exact covariance "
-                "gate and the single confirmatory PASS.",
+                "    Archived β-plane FAIL: sampled enstrophy before the exact "
+                "covariance gate and single confirmatory pass.",
                 "",
             ]
             if by_area.get("β-plane study", {}).get("FAIL")
             else []
         ),
-        "## How order claims are judged",
-        "",
-        "Strong orders use path RMS. Mean absolute errors can lower slopes.",
-        "",
-        '??? info "Acceptance rule"',
-        "",
+        *(
+            [
+                "    Archived Ostrovsky O3 FAIL: the absolute tolerance of the "
+                "independent reference was too loose. The full gate passed under "
+                "D71 with more accurate references.",
+                "",
+            ]
+            if by_area.get("Ostrovsky study", {}).get("FAIL")
+            else []
+        ),
         "    Bootstrap resampling preserves shared paths. "
         "[Higham (2001)](https://doi.org/10.1137/S0036144500378302) and "
         "[Giles (2008)](https://doi.org/10.1287/opre.1070.0496) "

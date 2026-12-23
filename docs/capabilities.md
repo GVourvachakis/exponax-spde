@@ -21,6 +21,7 @@
 | StochasticAdvectionDiffusion | Exact linear, complex symbol | — | Switchable mean |
 | StochasticKortewegDeVries | ETDRK 1–4, complex symbol | — | Switchable mean |
 | StochasticBenjaminBonaMahony | ETDRK 1–4, complex symbol | — | Switchable mean |
+| StochasticOstrovsky | ETDRK 1–4, complex symbol | — | DC unforced |
 | StochasticBurgers | ETDRK 1–4, experimental ETDRK Taylor 2–4 | Reflected (odd) | Switchable mean |
 | StochasticVectorBurgers | ETDRK 1–4, experimental ETDRK Taylor 2–4 | — | DC unforced, potential forcing |
 | StochasticKuramotoSivashinsky | ETDRK 1–4, experimental ETDRK Taylor 2–4 | Reflected (even) | Switchable mean |
@@ -157,6 +158,7 @@
     | StochasticRayleighBenard | Forcing outside sign-reflected Modes | not yet validated | Body forcing uses explicit real mode pairs in a mixed Fourier–sine basis. | [#191](https://github.com/GVourvachakis/exponax-spde/issues/191) |
     | StochasticRayleighBenard | Horizontal mean or Nyquist forcing or invalid sine index | structural | The forcing uses paired horizontal harmonics and vertical sine modes. | [#191](https://github.com/GVourvachakis/exponax-spde/issues/191) |
     | StochasticBenjaminBonaMahony | Dimensions other than one | structural | The regularised scalar flux uses one periodic direction. | [#252](https://github.com/GVourvachakis/exponax-spde/issues/252) |
+    | StochasticOstrovsky | Dimensions other than one | structural | The scalar flux and inverse derivative use one periodic direction. | [#251](https://github.com/GVourvachakis/exponax-spde/issues/251) |
 
 ??? info "Estimator compatibility (D70)"
 

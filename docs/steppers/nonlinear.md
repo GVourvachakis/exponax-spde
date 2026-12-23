@@ -282,6 +282,24 @@ regularity warning. [Benjamin, Bona and Mahony (1972)](https://doi.org/10.1098/r
 
 ::: exponax_spde.StochasticBenjaminBonaMahony
 
+## Ostrovsky {#ostrovsky}
+
+**New in 0.7.0 (unreleased).** This one-dimensional periodic stepper
+uses the linear symbol $i(\beta k^3-\gamma/k)$ for nonzero $k$ and
+the conservative flux $-\alpha\partial_x(A^2)/2$. The DC state and
+its forcing are zero. Odd symbols vanish at even-grid Nyquist.
+At zero rotation the drift agrees with Korteweg–de Vries on
+zero-mean data.
+
+Each forced orthonormal real coordinate has kick variance
+$h\sigma^2q_k$ under the unitary linear propagation.
+The [registered finite-grid gates](https://github.com/GVourvachakis/exponax-spde/blob/main/validation/preregistrations/issue-251.md)
+cover the linear phase, independently computed travelling waves, the
+deterministic ETDRK orders, the supplied-path energy balance and the
+exact covariance.
+
+::: exponax_spde.StochasticOstrovsky
+
 ## Rayleigh–Bénard convection {#rayleigh-benard}
 
 **New in 0.7.0 (unreleased).** The two channels are vorticity

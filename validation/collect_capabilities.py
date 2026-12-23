@@ -38,6 +38,7 @@ STEPPERS = (
     (spde.StochasticAdvectionDiffusion, 1),
     (spde.StochasticKortewegDeVries, 1),
     (spde.StochasticBenjaminBonaMahony, 1),
+    (spde.StochasticOstrovsky, 1),
     (spde.StochasticBurgers, 1),
     (spde.StochasticVectorBurgers, 2),
     (spde.StochasticKuramotoSivashinsky, 1),
@@ -65,6 +66,7 @@ EXACT_LINEAR = {
     spde.StochasticWave,
 }
 FIXED_DC = {
+    spde.StochasticOstrovsky,
     spde.StochasticRayleighBenard,
     spde.StochasticVectorBurgers,
     spde.StochasticCahnHilliard,
@@ -205,6 +207,7 @@ def feature_case(cls, d, feature):
         if cls in (
             spde.StochasticKortewegDeVries,
             spde.StochasticBenjaminBonaMahony,
+            spde.StochasticOstrovsky,
             spde.StochasticQuasiGeostrophic,
             spde.StochasticRayleighBenard,
             spde.StochasticNewellWhiteheadSegel,
