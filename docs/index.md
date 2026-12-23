@@ -75,8 +75,9 @@ The [quickstart notebook](examples/quickstart.ipynb) adds ensembles, spectra and
 
 | Family | Models | Domains | Noise |
 | --- | --- | --- | --- |
-| [Linear](steppers/linear.md) | Diffusion, advection–diffusion | Periodic, reflected or bounded | Additive |
+| [Linear](steppers/linear.md) | Diffusion, advection–diffusion, waves | Periodic, reflected or bounded | Additive |
 | [Nonlinear](steppers/nonlinear.md) | Burgers, Kuramoto–Sivashinsky, vorticity | Periodic or reflected | Additive |
+| [Long waves, rotation and convection](steppers/nonlinear.md#kortewegde-vries) (0.7.0, unreleased) | Korteweg–de Vries, Benjamin–Bona–Mahony, Ostrovsky, β-plane flow, Rayleigh–Bénard | Periodic, or free-slip plates for convection | Additive |
 | [Reaction](steppers/reaction.md) | Allen–Cahn, Cahn–Hilliard, Swift–Hohenberg | Periodic, reflected or bounded | Additive, plus periodic multiplicative Allen–Cahn |
 | [Multi-field reaction–diffusion](steppers/reaction.md#multi-field-reactiondiffusion) | Coupled fields, Gray–Scott and Brusselator | Periodic | Independent or correlated additive |
 

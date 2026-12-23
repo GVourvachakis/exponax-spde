@@ -12,6 +12,7 @@ from exponax.stepper import Wave
 from jaxtyping import Array, PRNGKeyArray
 
 from .._increments import _validate_increment
+from .._scope import _SCOPE_URL
 from ..noise import _resolve_spectrum
 from ._block_linear import _exponential
 
@@ -78,7 +79,11 @@ class StochasticWave(eqx.Module):
     ):
         d, n = index(num_spatial_dims), index(num_points)
         if d != 1:
-            raise ValueError("StochasticWave requires one periodic spatial dimension.")
+            raise ValueError(
+                "StochasticWave is 1-D only. [not yet validated] "
+                "The displacement and velocity covariance was validated only in one "
+                f"dimension. See {_SCOPE_URL}"
+            )
         if n < 2:
             raise ValueError("num_points must be at least two.")
         for name, value, minimum, allow_equal in (

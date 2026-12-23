@@ -144,6 +144,35 @@ def test_qg_vorticity_parity_at_zero_beta():
     assert error <= 1e-12
 
 
+def test_noisy_paths_match_navier_stokes_at_zero_beta():
+    """The same key gives the same path when beta and F vanish."""
+    qg = registered_stepper(H, 0, beta=0.0, sigma=0.5, noise_spectrum=SPECTRUM)
+    vorticity = StochasticNavierStokesVorticity(
+        2,
+        LENGTH,
+        POINTS,
+        H,
+        sigma=0.5,
+        noise_spectrum=SPECTRUM,
+        diffusivity=DIFFUSIVITY,
+        drag=-DRAG,
+        vorticity_convection_scale=-1.0,
+        order=4,
+        dealiasing_fraction=0.5,
+    )
+    start = jnp.fft.rfft2(initial_field()).at[:, 0, 0].set(0)
+    keys = jax.random.split(jax.random.key(16), 50)
+
+    def path(stepper):
+        def step(state, key):
+            kick = stepper.sample_increment(key)
+            return stepper.step_with_increment(state, kick), None
+
+        return jax.jit(lambda: jax.lax.scan(step, start, keys)[0])()
+
+    assert _error(path(qg), path(vorticity)) <= 1e-12
+
+
 def _keys(root, index, path_indices):
     base = jax.random.fold_in(jax.random.key(root), index)
     return jax.vmap(lambda i: jax.random.fold_in(base, i))(path_indices)

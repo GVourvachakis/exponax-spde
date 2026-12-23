@@ -76,13 +76,15 @@ flowchart TD
     bbm["Benjamin–Bona–Mahony"]:::implemented
     wave["Wave equation"]:::implemented
     qg["β-plane flow"]:::implemented
+    ns["Navier–Stokes<br/>vorticity"]:::implemented
     ost ostkdv@-->|10| kdv
     bkg bkgost@-->|11| ost
     cb cbost@-.->|12| ost
     weak rotateost@-.->|13| ost
     kdv kdvbbm@<-->|14| bbm
-    ost ~~~ wave
-    ost ~~~ qg
+    bkg bkgwave@-->|15| wave
+    qg qgns@-->|16| ns
+    wave ~~~ qg
 ```
 
 ## Model and link list
@@ -111,6 +113,7 @@ Equations show the drift. The stepper pages give the noise.
 | [Benjamin–Bona–Mahony](steppers/nonlinear.md#benjamin-bona-mahony){data-model="bbm"} | $(1-g\partial_x^2)\,\partial_tu=-au_x-\tfrac b2(u^2)_x$ | Since v0.7.0 (unreleased) |
 | [Wave equation](steppers/linear.md#stochastic-wave-and-kleingordon-equations){data-model="wave"} | $\partial_t^2u=c^2u_{xx}-m^2u$ | Since v0.7.0 (unreleased) |
 | [β-plane flow](steppers/nonlinear.md#beta-plane-quasi-geostrophic){data-model="qg"} | $\partial_tq=-bJ(\psi,q)-\beta\psi_x-rq+\nu\Delta q$ | Since v0.7.0 (unreleased) |
+| [Navier–Stokes vorticity](steppers/nonlinear.md#navierstokes-vorticity){data-model="ns"} | $\partial_t\omega=\nu\Delta\omega-\mu\omega-b\,v\cdot\nabla\omega$ | Since v0.4.0 |
 | [Fully nonlinear rotating two-layer system](reductions.md#rotating-two-layer-ostrovsky){data-model="full"} | In the cited papers | Reference only |
 
 | Arrow | Reduction | Kind | Assumptions |
@@ -130,3 +133,5 @@ Equations show the drift. The stepper pages give the noise.
 | 12 | Coupled Boussinesq → Ostrovsky | Formal | [Multiple scales](reductions.md#coupled-boussinesq-ostrovsky){data-reduction-edge="cbost"} |
 | 13 | Weakly nonlinear two-layer → Ostrovsky | Formal | [Long one-way waves](reductions.md#rotating-two-layer-ostrovsky){data-reduction-edge="rotateost"} |
 | 14 | Korteweg–de Vries ↔ Benjamin–Bona–Mahony | Theorem | [Long-wave estimate](reductions.md#kdv-bbm){data-reduction-edge="kdvbbm"} |
+| 15 | Boussinesq–Klein–Gordon → wave equation | Exact | [Zero amplitude](reductions.md#bkg-wave){data-reduction-edge="bkgwave"} |
+| 16 | β-plane flow → Navier–Stokes vorticity | Exact | [Zero β](reductions.md#beta-plane-navier-stokes){data-reduction-edge="qgns"} |

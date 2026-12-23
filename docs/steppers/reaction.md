@@ -625,3 +625,7 @@ to 0.107 in 3,664 paths. The highest illumination level exceeded 4%
 relative standard error for crossing probability at the study's CPU limit.
 The comparisons describe this fixture and the registered observation window.
 [Kiss et al. (2003)](https://doi.org/10.1039/B308315B).
+
+::: exponax_spde.OregonatorLightProcess
+
+::: exponax_spde.oregonator_light_rollout

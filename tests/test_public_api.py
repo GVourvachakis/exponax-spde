@@ -1,5 +1,6 @@
 from dataclasses import FrozenInstanceError
 from inspect import Parameter, signature
+from pathlib import Path
 from types import ModuleType
 
 import exponax
@@ -468,3 +469,16 @@ def test_allen_cahn_scheme_keyword_defaults():
     ):
         assert params[name].kind == Parameter.KEYWORD_ONLY
         assert params[name].default is default or params[name].default == default
+
+
+def test_every_public_object_has_a_reference_entry():
+    docs = Path(__file__).resolve().parents[1] / "docs"
+    pages = "".join(page.read_text(encoding="utf-8") for page in docs.rglob("*.md"))
+    missing = [
+        name
+        for name in ROOT_API
+        if name != "__version__"
+        and not isinstance(getattr(spde, name), ModuleType)
+        and f"::: exponax_spde.{name}\n" not in pages
+    ]
+    assert not missing

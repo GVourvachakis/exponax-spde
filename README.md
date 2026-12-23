@@ -52,6 +52,22 @@ spectrum = jax.jit(spde.stochastic_structure_factor(step, 200, 16))
 power = spectrum(initial, jax.random.key(2))
 ```
 
+## New in 0.7.0 (unreleased)
+
+- [Korteweg–de Vries](docs/steppers/nonlinear.md#kortewegde-vries),
+  [Benjamin–Bona–Mahony](docs/steppers/nonlinear.md#benjamin-bona-mahony) and
+  [Ostrovsky](docs/steppers/nonlinear.md#ostrovsky) equations for long waves, and the
+  [wave and Klein–Gordon](docs/steppers/linear.md#stochastic-wave-and-kleingordon-equations) equations.
+- [β-plane flow](docs/steppers/nonlinear.md#beta-plane-quasi-geostrophic) and
+  [Rayleigh–Bénard convection](docs/steppers/nonlinear.md#rayleigh-benard) between free-slip plates.
+- [Water-wave helpers](docs/water_waves.md) with limiting heights and exact cnoidal waves,
+  and a [tutorial on choosing a wave theory](examples/water_wave_theories.ipynb).
+- Corrected exponential Runge–Kutta weights for [dispersive modes](docs/deviations_from_exponax.md).
+- [Additive noise for stock linear steppers](docs/steppers/linear.md#wrap-additive) and the
+  [lattice counterterm](docs/steppers/reaction.md#finite-lattice-wick-drifts) move to the
+  core API. Their experimental names warn.
+- Experimental [log-normal light](docs/steppers/reaction.md#log-normal-illumination) for the Oregonator.
+
 ## New in 0.6.1
 
 - Experimental [real Ginzburg–Landau](https://gvourvachakis.github.io/exponax-spde/steppers/reaction/#real-ginzburglandau-amplitude)
@@ -66,32 +82,7 @@ power = spectrum(initial, jax.random.key(2))
   with joint Swift–Hohenberg and Ginzburg–Landau forcing and fixed-observation
   refinement controls.
 
-## New in 0.6.0
-
-- Experimental [multi-field reaction–diffusion](https://gvourvachakis.github.io/exponax-spde/steppers/reaction/#multi-field-reactiondiffusion)
-  with Gray–Scott, Fisher–KPP and Brusselator presets and independent or
-  correlated additive forcing.
-- Experimental [generic Lie splitting](https://gvourvachakis.github.io/exponax-spde/steppers/reaction/#lie-splitting)
-  for scalar additive reaction–diffusion with a user-supplied exact reaction flow.
-- Periodic scalar [Itô Euler–Maruyama and Milstein](https://gvourvachakis.github.io/exponax-spde/steppers/reaction/#multiplicative-eulermaruyama-ito)
-  with exponential time-differencing Runge–Kutta drift orders 1–4. Milstein
-  requires trace-class noise. The drift order is not a stochastic convergence rate.
-- A [scope register](https://gvourvachakis.github.io/exponax-spde/capabilities/#supported-combinations-and-why)
-  explaining which combinations are rejected and why.
-- Explanation pages for [choosing an equation](https://gvourvachakis.github.io/exponax-spde/choosing_an_equation/),
-  [regularity](https://gvourvachakis.github.io/exponax-spde/regularity/) and
-  [model reductions](https://gvourvachakis.github.io/exponax-spde/reductions/).
-
-## What's new in 0.5.0
-
-- Directional Fourier forcing on unreflected periodic grids, and opt-in
-  physical-L² norm taming for periodic additive Allen–Cahn ETDRK1.
-- Experimental higher-order schemes for selected smooth-noise problems.
-  The [scheme guide](https://gvourvachakis.github.io/exponax-spde/schemes/)
-  distinguishes verified limits from fixed-grid diagnostics.
-- Experimental [multilevel Monte Carlo, dyadic Allen–Cahn rollouts and
-  additive wrapping](https://gvourvachakis.github.io/exponax-spde/experimental/)
-  of stock periodic scalar linear and polynomial steppers.
+Earlier releases are described in the [changelog](CHANGELOG.md).
 
 ## Equations
 
@@ -100,9 +91,13 @@ power = spectrum(initial, jax.random.key(2))
 | Diffusion, Cahn–Hilliard, Swift–Hohenberg | Periodic, reflected, bounded | Additive |
 | Allen–Cahn | Periodic, reflected, bounded | Additive and periodic multiplicative |
 | Advection–diffusion | Periodic | Additive with complex propagation |
+| Wave and Klein–Gordon (0.7.0) | Periodic, 1-D | Additive on velocity |
+| Korteweg–de Vries, Benjamin–Bona–Mahony, Ostrovsky (0.7.0) | Periodic, 1-D | Additive |
 | Scalar Burgers; Kuramoto–Sivashinsky (height and conservative forms) | Periodic, reflected | Additive |
 | Vector Burgers | Periodic | Additive potential forcing |
-| Navier–Stokes vorticity and Kolmogorov flow | Periodic | Additive with no mean forcing |
+| Navier–Stokes vorticity and Kolmogorov flow; β-plane flow (0.7.0) | Periodic, 2-D | Additive with no mean forcing |
+| Rayleigh–Bénard convection (0.7.0) | Periodic between free-slip plates, 2-D | Additive on vorticity |
+| Gray–Scott, Brusselator, Fisher–KPP, Oregonator and Ginzburg–Landau amplitudes (experimental) | Periodic | Additive |
 
 Bounded steppers support Neumann and Dirichlet grids. See the
 [capability matrix](https://gvourvachakis.github.io/exponax-spde/capabilities/) for dimensional, parity and scheme limits.

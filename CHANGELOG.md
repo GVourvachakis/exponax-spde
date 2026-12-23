@@ -33,6 +33,12 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   phase-weighted coarsening and a Brownian mean option.
   [#132](https://github.com/GVourvachakis/exponax-spde/issues/132)
 
+### Deprecated
+
+- `experimental.wrap_additive` for linear steppers, `experimental.lattice_counterterm`
+  and `experimental.StochasticGenericStepper` warn and will be removed in 0.9.0.
+  Use the core names. [#246](https://github.com/GVourvachakis/exponax-spde/issues/246)
+
 ### Fixed
 
 - Correct scalar ETDRK weights at complex Fourier modes, preserving the stock weights
