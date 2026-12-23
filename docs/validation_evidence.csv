@@ -2757,3 +2757,30 @@ Executed commit `874c2ebf255f5bac104a71376fce8ab0bd0d9078` · executed library t
 Executed commit `874c2ebf255f5bac104a71376fce8ab0bd0d9078` · executed library tree `6c0972214470ee9efe17ef3befe3e92d4a2881fb` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, scipy 1.18.1, exponax 0.2.1, exponax-spde 0.6.1, equinox 0.13.8, physverify 0.10.0, mpmath 1.4.1 · CPU, x64 enabled.",validation/quasi_geostrophic_jets.py
 β-plane study,Jet pilot sizing,DIAGNOSTIC,"n=1024; pilot root 133122201; bootstrap 133122202; {""rates"": [0.02, 0.08, 0.32], ""upper_cv_95"": [0.34926903140971627, 0.3271741800831685, 0.23966309511802883], ""flag_probabilities"": [0.0, 0.0, 0.0], ""constant_pilot_flag"": true, ""planned_paths"": 4096, ""cpu_seconds"": 12417.962545647}
 Executed commit `874c2ebf255f5bac104a71376fce8ab0bd0d9078` · executed library tree `6c0972214470ee9efe17ef3befe3e92d4a2881fb` · library clean · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, scipy 1.18.1, exponax 0.2.1, exponax-spde 0.6.1, equinox 0.13.8, physverify 0.10.0, mpmath 1.4.1 · CPU, x64 enabled.",validation/quasi_geostrophic_jets.py
+Ostrovsky study,O3 archived (β=+1),FAIL,"Round 128 b4d1fb0. ETDRK3 finest error 8.251381916627792e-11; registered DOP853 shift 1.96891967584375e-12, 2.386% versus <1%.",tests/test_stochastic/test_ostrovsky.py::test_o3_etdrk_orders[1.0]
+Ostrovsky study,O3 archived (β=-1),FAIL,"Round 128 b4d1fb0. ETDRK3 finest error 8.464497430176998e-11; registered DOP853 shift 1.962284613813314e-12, 2.318% versus <1%.",tests/test_stochastic/test_ostrovsky.py::test_o3_etdrk_orders[-1.0]
+Ostrovsky study,O1 registered checks,PASS,"O1 beta=1 phase=0 KdV=1.185112693857752e-19
+O1 beta=-1 phase=0 KdV=1.469951384409481e-19
+Executed commit `757c6ad9731bf034eb0f774351b038cbcb8eb3bc` · library tree `a06a498046ecc8740eec9e3471b9d15332092ff4` · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, scipy 1.18.1, mpmath 1.4.1, exponax 0.2.1, exponax-spde 0.6.1 · CPU float64.",
+Ostrovsky study,O2 registered checks,PASS,"O2 beta=1 c=-0.567130173425 residual=1.465028185571038e-16 error=5.049190675855374e-09
+O2 beta=-1 c=1.34343075692 residual=1.942890293094024e-16 error=2.249539252390732e-10
+Executed commit `757c6ad9731bf034eb0f774351b038cbcb8eb3bc` · library tree `a06a498046ecc8740eec9e3471b9d15332092ff4` · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, scipy 1.18.1, mpmath 1.4.1, exponax 0.2.1, exponax-spde 0.6.1 · CPU float64.",
+Ostrovsky study,O3 registered checks,PASS,"O3 beta=1 order=1 errors=[0.00010189880204159573, 5.095195073430937e-05, 2.54765549766809e-05, 1.2738415137939613e-05] slopes=[0.9999278035280956, 0.9999671773007732, 0.9999844103473706] pairwise=[8.171555888106263e-16, 3.416067319446144e-15, 3.6821000883602986e-15]
+O3 beta=1 order=2 errors=[1.8053808539627645e-06, 4.514499882035518e-07, 1.1287036475030635e-07, 2.8218249107952594e-08] slopes=[1.9996651334454378, 1.9998994325341188, 1.999966362564681] pairwise=[8.171555888106263e-16, 3.416067319446144e-15, 3.6821000883602986e-15]
+O3 beta=1 order=3 errors=[4.2422300032611765e-08, 5.287661808514663e-09, 6.603484561668852e-10, 8.250993232822032e-11] slopes=[3.0041210302170893, 3.001330487564093, 3.0005878116019966] pairwise=[8.171555888106263e-16, 3.416067319446144e-15, 3.6821000883602986e-15]
+O3 beta=1 order=4 errors=[8.285640547030787e-08, 5.0938620394080745e-09, 3.160002798871973e-10, 1.9677435362347575e-11] slopes=[4.02378144200834, 4.010762145295875, 4.005311730308867] pairwise=[8.171555888106263e-16, 3.416067319446144e-15, 3.6821000883602986e-15]
+O3 beta=-1 order=1 errors=[0.00010597053070552601, 5.298349656670229e-05, 2.6491244377400607e-05, 1.3245488453629916e-05] slopes=[1.0000481617192125, 1.000027442112249, 1.0000145663143722] pairwise=[1.0341541153375444e-15, 3.4554652945124005e-15, 3.744930591079215e-15]
+O3 beta=-1 order=2 errors=[1.9120033851104996e-06, 4.780067899493861e-07, 1.194973730309991e-07, 2.987349003363295e-08] slopes=[1.9999820610098715, 2.0000522083346524, 2.0000412045804636] pairwise=[1.0341541153375444e-15, 3.4554652945124005e-15, 3.744930591079215e-15]
+O3 beta=-1 order=3 errors=[4.329091716004573e-08, 5.411792114368492e-09, 6.768579194694231e-10, 8.463864689949052e-11] slopes=[2.9998860391762143, 2.9991814896392848, 2.9994645580439774] pairwise=[1.0341541153375444e-15, 3.4554652945124005e-15, 3.744930591079215e-15]
+O3 beta=-1 order=4 errors=[8.68026342639719e-08, 5.339505729903559e-09, 3.312947692228063e-10, 2.0631717152312327e-11] slopes=[4.022960720797294, 4.0105188698056455, 4.005179619984353] pairwise=[1.0341541153375444e-15, 3.4554652945124005e-15, 3.744930591079215e-15]
+Executed commit `757c6ad9731bf034eb0f774351b038cbcb8eb3bc` · library tree `a06a498046ecc8740eec9e3471b9d15332092ff4` · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, scipy 1.18.1, mpmath 1.4.1, exponax 0.2.1, exponax-spde 0.6.1 · CPU float64.",
+Ostrovsky study,O4 registered checks,PASS,"O4 beta=1 h=0.02 closure=3.581067448950847e-16 defect=7.73209649085338e-08
+O4 beta=1 h=0.01 closure=3.545131951064268e-16 defect=3.610617823242753e-09
+O4 beta=-1 h=0.02 closure=3.531597045867017e-16 defect=6.465937661835774e-08
+O4 beta=-1 h=0.01 closure=5.341010770935234e-16 defect=3.200093585182313e-09
+Executed commit `757c6ad9731bf034eb0f774351b038cbcb8eb3bc` · library tree `a06a498046ecc8740eec9e3471b9d15332092ff4` · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, scipy 1.18.1, mpmath 1.4.1, exponax 0.2.1, exponax-spde 0.6.1 · CPU float64.",
+Ostrovsky study,O5 registered checks,PASS,"O5 beta=1 steps=1 covariance=1.326597425771508e-15 unforced=1.326597425771508e-15
+O5 beta=1 steps=8 covariance=1.330440132596925e-15 unforced=1.330440132596925e-15
+O5 beta=-1 steps=1 covariance=1.326597425771508e-15 unforced=1.326597425771508e-15
+O5 beta=-1 steps=8 covariance=1.333806691546767e-15 unforced=1.333806691546767e-15
+Executed commit `757c6ad9731bf034eb0f774351b038cbcb8eb3bc` · library tree `a06a498046ecc8740eec9e3471b9d15332092ff4` · Python 3.13.18, jax 0.12.1, jaxlib 0.12.1, numpy 2.5.5, scipy 1.18.1, mpmath 1.4.1, exponax 0.2.1, exponax-spde 0.6.1 · CPU float64.",

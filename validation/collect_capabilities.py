@@ -38,6 +38,7 @@ STEPPERS = (
     (spde.StochasticAdvectionDiffusion, 1),
     (spde.StochasticKortewegDeVries, 1),
     (spde.StochasticBenjaminBonaMahony, 1),
+    (spde.StochasticOstrovsky, 1),
     (spde.StochasticBurgers, 1),
     (spde.StochasticVectorBurgers, 2),
     (spde.StochasticKuramotoSivashinsky, 1),
@@ -65,6 +66,7 @@ EXACT_LINEAR = {
     spde.StochasticWave,
 }
 FIXED_DC = {
+    spde.StochasticOstrovsky,
     spde.StochasticRayleighBenard,
     spde.StochasticVectorBurgers,
     spde.StochasticCahnHilliard,
@@ -205,6 +207,7 @@ def feature_case(cls, d, feature):
         if cls in (
             spde.StochasticKortewegDeVries,
             spde.StochasticBenjaminBonaMahony,
+            spde.StochasticOstrovsky,
             spde.StochasticQuasiGeostrophic,
             spde.StochasticRayleighBenard,
             spde.StochasticNewellWhiteheadSegel,
@@ -252,22 +255,22 @@ def render():
     lines = [
         "# Stepper capabilities",
         "",
-        "[Probe matrix (CSV)](capabilities.csv).",
+        "[Probe CSV](capabilities.csv).",
         "",
         "## Supported everywhere",
         "",
         "- Explicit JAX keys.",
-        "- Periodic steppers: " + ", ".join(common) + " noise.",
+        "- Periodic noise: " + ", ".join(common) + ".",
         "- Rayleigh–Bénard: "
         + " ".join(convection_noise).replace("Additive", "additive")
-        + " noise.",
+        + ".",
         "- Replay, coarsening, rollouts, ensembles.",
         "",
-        "## Exceptions and extensions",
+        "## Extensions {#exceptions-and-extensions}",
         "",
         '<div class="stepper-table"></div>',
         "",
-        "| Stepper | Drift | Special domains | Noise options |",
+        "| Stepper | Drift | Special domains | Noise |",
         "| --- | --- | --- | --- |",
     ]
     for cls, d in STEPPERS:
@@ -348,22 +351,7 @@ def render():
             f"issues/{issue[1:]}) |"
         )
     lines.extend(
-        (
-            "",
-            '??? info "Estimator compatibility (D70)"',
-            "",
-            "    | Stepper | Ensemble | Structure factor | "
-            "Independent Richardson | Coupled Richardson |",
-            "    | --- | --- | --- | --- | --- |",
-            "    | Periodic stepper presets | Supported | Supported | "
-            "Supported | Supported |",
-            "    | StochasticRayleighBenard | Supported | "
-            "Rejected: periodic basis required | Supported | Supported |",
-            "",
-            "    Coupled paths use matching grids, forcing and basis. "
-            "The free-slip stepper supplies its Fourier–sine transforms.",
-            "",
-        )
+        ("", "[Estimator compatibility](estimators.md#estimator-compatibility).", "")
     )
     return "\n".join(lines)
 
