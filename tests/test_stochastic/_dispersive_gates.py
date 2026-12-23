@@ -74,20 +74,24 @@ def covariance_from_unit_normals(model, steps, monkeypatch):
     """Run the actual kick map on unit inputs without consuming a key."""
     n = model.num_points
 
-    def from_normals(values):
-        with monkeypatch.context() as patch:
-            patch.setattr(jax.random, "normal", lambda *_args, **_kwargs: values)
-            return model.sample_increment(None)
+    kicks = []
+    with monkeypatch.context() as patch:
+        for unit in jnp.eye(n)[:, None, :]:
+            patch.setattr(jax.random, "normal", lambda *_, unit=unit, **__: unit)
+            kicks.append(model.sample_increment(None))
+    kicks = jnp.stack(kicks)
 
-    def evolve(normals):
-        def step(u, values):
-            return model.step_with_increment(u, from_normals(values)), None
+    def evolve(kicks):
+        def step(u, kick):
+            return model.step_with_increment(u, kick), None
 
-        initial = jnp.zeros((1, n // 2 + 1), dtype=jnp.complex128)
-        final, _ = jax.lax.scan(step, initial, normals)
+        initial = jnp.zeros(kicks.shape[1:], dtype=kicks.dtype)
+        final, _ = jax.lax.scan(step, initial, kicks)
         return jnp.fft.irfft(final, n=n)[0]
 
-    unit = jnp.eye(steps * n).reshape(steps * n, steps, 1, n)
+    # Every space-time input column has a single nonzero terminal kick.
+    unit = jnp.eye(steps)[:, None, :, None, None] * kicks[None, :, None]
+    unit = unit.reshape(steps * n, steps, *kicks.shape[1:])
     responses = np.asarray(jax.jit(jax.vmap(evolve))(unit))
     points = 2 * np.pi * np.arange(n) / n
     harmonics = np.arange(1, (n + 1) // 2)[:, None] * points
