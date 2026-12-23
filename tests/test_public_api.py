@@ -57,6 +57,7 @@ ROOT_API = [
     "symmetry",
     "bounded",
     "experimental",
+    "water_waves",
     "__version__",
 ]
 
@@ -108,6 +109,16 @@ ROOT_API = [
             ],
         ),
         (spde.nonlin_fun, ["TamedPolynomialNonlinearFun"]),
+        (
+            spde.water_waves,
+            [
+                "ursell_number",
+                "limiting_height",
+                "individual_waves",
+                "kdv_cnoidal_wave",
+                "bbm_cnoidal_wave",
+            ],
+        ),
     ],
 )
 def test_public_namespace(module, exports):
