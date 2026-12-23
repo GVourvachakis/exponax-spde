@@ -160,11 +160,4 @@
     | StochasticBenjaminBonaMahony | Dimensions other than one | structural | The regularised scalar flux uses one periodic direction. | [#252](https://github.com/GVourvachakis/exponax-spde/issues/252) |
     | StochasticOstrovsky | Dimensions other than one | structural | The scalar flux and inverse derivative use one periodic direction. | [#251](https://github.com/GVourvachakis/exponax-spde/issues/251) |
 
-??? info "Estimator compatibility (D70)"
-
-    | Stepper | Ensemble | Structure factor | Independent Richardson | Coupled Richardson |
-    | --- | --- | --- | --- | --- |
-    | Periodic stepper presets | Supported | Supported | Supported | Supported |
-    | StochasticRayleighBenard | Supported | Rejected: periodic basis required | Supported | Supported |
-
-    Coupled paths use matching grids, forcing and basis. The free-slip stepper supplies its Fourier–sine transforms.
+[Estimator compatibility](estimators.md#estimator-compatibility).

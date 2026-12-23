@@ -351,22 +351,7 @@ def render():
             f"issues/{issue[1:]}) |"
         )
     lines.extend(
-        (
-            "",
-            '??? info "Estimator compatibility (D70)"',
-            "",
-            "    | Stepper | Ensemble | Structure factor | "
-            "Independent Richardson | Coupled Richardson |",
-            "    | --- | --- | --- | --- | --- |",
-            "    | Periodic stepper presets | Supported | Supported | "
-            "Supported | Supported |",
-            "    | StochasticRayleighBenard | Supported | "
-            "Rejected: periodic basis required | Supported | Supported |",
-            "",
-            "    Coupled paths use matching grids, forcing and basis. "
-            "The free-slip stepper supplies its Fourier–sine transforms.",
-            "",
-        )
+        ("", "[Estimator compatibility](estimators.md#estimator-compatibility).", "")
     )
     return "\n".join(lines)
 
