@@ -9,13 +9,28 @@ import pytest
 
 import exponax_spde as spde
 from exponax_spde._scope import _SCOPE_URL
-from validation.collect_capabilities import STEPPERS
+from validation.collect_capabilities import STEPPERS, domain_case
+
+STEPPER_CASES = [pytest.param(cls, d, {}, id=cls.__name__) for cls, d in STEPPERS]
+for cls in (
+    spde.StochasticDiffusion,
+    spde.StochasticAllenCahn,
+    spde.StochasticCahnHilliard,
+    spde.StochasticSwiftHohenberg,
+):
+    for boundary in ("Neumann", "Dirichlet"):
+        constructor, options = domain_case(cls, f"Bounded {boundary}")
+        STEPPER_CASES.append(
+            pytest.param(
+                constructor, 1, options, id=f"bounded-{cls.__name__}-{boundary}"
+            )
+        )
 
 
-def _case(cls, d):
+def _case(cls, d, supplied):
     points = 9
     shape = (points,) * d
-    options = {}
+    options = dict(supplied)
     if "num_vertical_points" in signature(cls).parameters:
         options["num_vertical_points"] = 6
         shape = (points, 6)
@@ -41,14 +56,14 @@ def _case(cls, d):
     return build, fine, initial
 
 
-@pytest.mark.parametrize(
-    ("cls", "d"), STEPPERS, ids=[cls.__name__ for cls, _ in STEPPERS]
-)
+@pytest.mark.parametrize(("cls", "d", "options"), STEPPER_CASES)
 @pytest.mark.parametrize(
     "estimator", ("ensemble", "spectrum", "independent", "coupled")
 )
-def test_estimator_compatibility(cls, d, estimator):
-    build, fine, initial = _case(cls, d)
+def test_estimator_compatibility(cls, d, options, estimator):
+    build, fine, initial = _case(cls, d, options)
+    boundary = options.get("boundary")
+    model = f"bounded.{cls.__name__} ({boundary})" if boundary else cls.__name__
     key = jax.random.key(128070)
     if estimator == "ensemble":
         result = jax.jit(spde.stochastic_ensemble_rollout(fine, 2, 2))(initial, key)
@@ -60,7 +75,7 @@ def test_estimator_compatibility(cls, d, estimator):
             ) as error:
                 spde.stochastic_structure_factor(fine, 2, 2)
             assert _SCOPE_URL in str(error.value)
-            print(f"{cls.__name__},{estimator},DOCUMENTED_REJECTION")
+            print(f"{model},{estimator},DOCUMENTED_REJECTION")
             return
         result = jax.jit(spde.stochastic_structure_factor(fine, 2, 2))(initial, key)
         assert result.shape == (*initial.shape[:-1], initial.shape[-1] // 2 + 1)
@@ -79,4 +94,4 @@ def test_estimator_compatibility(cls, d, estimator):
     assert all(
         np.isfinite(np.asarray(value)).all() for value in jax.tree.leaves(result)
     )
-    print(f"{cls.__name__},{estimator},PASS")
+    print(f"{model},{estimator},PASS")
