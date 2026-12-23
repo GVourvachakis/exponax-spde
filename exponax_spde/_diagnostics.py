@@ -171,7 +171,10 @@ def _validate_richardson_pair(coarse, fine):
     for name in (
         "num_spatial_dims",
         "num_points",
+        "num_vertical_points",
         "domain_extent",
+        "prandtl",
+        "rayleigh",
         "noise_type",
         "sigma",
         "noise_alpha",

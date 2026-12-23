@@ -18,7 +18,7 @@ flowchart TD
         swift["Swift–Hohenberg<br/>v0.5.0 implemented"]:::stable
         gl["Real Ginzburg–Landau<br/>v0.6.1 implemented"]:::stable
         rolls["Newell–Whitehead–Segel<br/>v0.6.1 implemented"]:::stable
-        rb["Free-slip Rayleigh–Bénard<br/>v0.7.0 planned"]:::seven
+        rb["Free-slip Rayleigh–Bénard<br/>v0.7.0 implemented (unreleased)"]:::stable
         swift sh1d@-->|1| gl
         swift shrolls@-->|2| rolls
         rb rbrolls@-->|3| rolls
@@ -75,7 +75,7 @@ flowchart TD
 2. Swift–Hohenberg also links to the Newell–Whitehead–Segel roll envelope
    (implemented in [v0.6.1][061], [#187][187]).
    [Two-dimensional roll reduction](reductions.md#swift-hohenberg-rolls){data-reduction-edge="shrolls"}
-3. Free-slip Rayleigh–Bénard ([planned #191][191], [v0.7.0][070]) links to
+3. Free-slip Rayleigh–Bénard (implemented in 0.7.0, unreleased) links to
    the same roll equation.
    [Convection roll reduction](reductions.md#rayleigh-benard-rolls){data-reduction-edge="rbrolls"}
 4. Rayleigh–Bénard and Swift–Hohenberg also share a modelling correspondence.
