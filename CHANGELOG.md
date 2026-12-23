@@ -6,6 +6,9 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Free-slip Rayleigh–Bénard convection with fixed-temperature plates and
+  additive body forcing on vorticity.
+  [#191](https://github.com/GVourvachakis/exponax-spde/issues/191)
 - Periodic β-plane quasi-geostrophic flow with Rossby-wave OU forcing and
   corrected ETDRK4 drift.
   [#133](https://github.com/GVourvachakis/exponax-spde/issues/133)
