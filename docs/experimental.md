@@ -1,7 +1,7 @@
 # Experimental
 
-`mlmc`, `adaptive_rollout`, `wrap_additive` and their result types are
-experimental. Their signatures and behaviour may change without deprecation.
+`mlmc`, `adaptive_rollout` and the polynomial form of `wrap_additive`
+remain experimental. Their signatures and behaviour may change.
 
 !!! warning "Hybrid SSA–SPDE scaffold"
     The SSA half-steps call Python. Each hybrid step returns to the host and
@@ -91,35 +91,20 @@ the tested model, not an error-control guarantee.
 
 ## Generic additive wrapper
 
-`wrap_additive(stepper, sigma=..., mean_noise=...)` accepts exponax's scalar,
-periodic `GeneralLinearStepper` or `GeneralPolynomialStepper`. Specify whether
-to force the mean explicitly.
-Use `noise_spectrum` to choose spectral weights. The default is Matérn with
-exponent 1. This is a finite-grid update. Its exact law does not guarantee
-a well-defined continuum field for rough spectra.
+Use `experimental.wrap_additive` for exponax's scalar, periodic
+`GeneralPolynomialStepper`. Specify the noise amplitude and mean switch
+explicitly. Spectral weights, raw rFFT increments, replay and coarsening
+follow the [linear wrapper's conventions](steppers/linear.md#wrap-additive).
 
-The wrapper advances the deterministic field and adds an exact Gaussian
-Ornstein–Uhlenbeck convolution. With symbol $A_k$, its raw rFFT increment
-has power $N^d\sigma^2 q_k h\varphi_1(2h\mathrm{Re}\,A_k)/\Delta x^d$.
-Self-conjugate bins are real. In $d$ dimensions exponax counts the constant
-coefficient **$d$ times**, so the DC eigenvalue is $d a_0$. An explicit
-`linear_symbol` must match the stock stepper. Its DC and, on even grids,
-Nyquist planes must have conjugate symmetry. Use odd grids for odd derivatives
-when the even-grid symbol is incompatible.
+For a stock `GeneralLinearStepper`, use the core
+[wrap_additive](steppers/linear.md#wrap-additive). Through v0.8.x the
+experimental function still accepts linear steppers with a deprecation
+warning for linear steppers only. From v0.9.0 the experimental
+function accepts polynomial steppers only.
 
-On a 1-D grid `Modes(reflect=False)` stores the pair $k,-k$ once, at
-$|k|$, with the same power used by `StochasticDiffusion`. Interior bins
-have two real coordinates and DC and even Nyquist have one.
-
-The result has keyed physical and Fourier steps. Replay with a supplied
-raw rFFT increment, or coarsen consecutive kicks with the modal propagator
-for their remaining time. At zero intensity the keyed upper-level calls
-use the original deterministic step directly.
-
-The transition is exact **for the linear system**. The polynomial wrapper
-uses the stock deterministic ETDRK step plus exact stochastic convolution,
-following the convolution idea of exponential Euler. It does not add
-stochastic order to the nonlinear update. The logistic order verification
+The polynomial wrapper uses the stock deterministic ETDRK step plus the
+exact linear stochastic convolution, following the convolution idea of
+exponential Euler. The logistic order verification
 is deterministic, and the smooth-noise coupled refinement is diagnostic.
 No stochastic rate is established for this wrapper.
 [Da Prato and Zabczyk, ch. 5](https://doi.org/10.1017/CBO9781107295513) ·
@@ -128,13 +113,20 @@ No stochastic rate is established for this wrapper.
 
 ::: exponax_spde.experimental.wrap_additive
 
-::: exponax_spde.experimental.StochasticGenericStepper
+<a id="exponax_spde.experimental.StochasticGenericStepper"></a>
+
+Import the shared result type as `exponax_spde.StochasticGenericStepper`.
+The experimental alias warns through v0.8.x and is removed in v0.9.0.
 
 ## Lattice counterterm
 
-**New in 0.6.1.** Compute the exact stationary point variance
-for a stable periodic reference. The two-dimensional subtraction uses
-the noise profile's limiting power. In three dimensions the record gives
-the variance alone. See the [normalisation and Wick drift example](steppers/reaction.md#finite-lattice-wick-drifts).
+The core [lattice_counterterm](steppers/reaction.md#exponax_spde.lattice_counterterm)
+returns a `LatticeCounterterm` record with the exact stationary point variance
+of a finite Gaussian lattice field. Its full-grid variance can exceed the
+variance of the masked field in a dealiased cubic, shifting the Wick drift
+by a finite mass. The Wick drift remains experimental.
+[Normalisation and worked example](steppers/reaction.md#finite-lattice-wick-drifts).
+
+The experimental alias warns through v0.8.x and is removed in v0.9.0.
 
 ::: exponax_spde.experimental.lattice_counterterm

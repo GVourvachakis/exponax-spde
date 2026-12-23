@@ -12,6 +12,7 @@ from jaxtyping import Array, PRNGKeyArray
 
 from ._increments import _validate_increment
 from ._scope import _SCOPE_URL
+from ._warnings import SchemeScopeWarning, _warn_at_caller
 from .noise import Spectrum, _resolve_spectrum
 from .stepper._base import _coarsen_additive, phi1
 
@@ -33,9 +34,10 @@ def _check_symbol(symbol, n):
 
 
 class StochasticGenericStepper(eqx.Module):
-    """Experimental scalar periodic stepper with an exact linear Gaussian kick.
+    """Scalar periodic stepper with an exact linear Gaussian kick.
 
-    Construct with [wrap_additive][exponax_spde.experimental.wrap_additive].
+    Construct a linear stepper with [wrap_additive][exponax_spde.wrap_additive].
+    The experimental wrapper also constructs this type for polynomial drifts.
     The keyed physical and Fourier methods call the original deterministic step
     directly at zero intensity. Supplied-increment replay always uses its input.
 
@@ -136,6 +138,16 @@ class StochasticGenericStepper(eqx.Module):
             symbol = jnp.asarray(supplied, dtype=dtype)
 
         self._linear_symbol = symbol
+        if isinstance(stepper, GeneralPolynomialStepper) and bool(
+            jnp.any(symbol.imag != 0)
+        ):
+            _warn_at_caller(
+                "wrap_additive uses the stock Exponax polynomial drift for complex "
+                "symbols. Exponax 0.2.1 does not expose its ETDRK order or contour "
+                "settings for reconstruction. The stock weights can reduce the "
+                "deterministic order. See the Deviations from Exponax page.",
+                SchemeScopeWarning,
+            )
         self._propagator = jnp.exp(self.dt * symbol)
         spectrum = _resolve_spectrum(1.0, noise_spectrum)
         q = spectrum(-jnp.sum(derivative**2, axis=0, keepdims=True).real)
@@ -206,22 +218,28 @@ class StochasticGenericStepper(eqx.Module):
 
 
 def wrap_additive(
-    stepper: GeneralLinearStepper | GeneralPolynomialStepper,
+    stepper: GeneralLinearStepper,
     *,
     sigma: float,
     mean_noise: bool,
     noise_spectrum: Spectrum | None = None,
     linear_symbol: Array | None = None,
 ) -> StochasticGenericStepper:
-    """Wrap a stock periodic scalar step with an exact additive convolution.
+    r"""Wrap a stock periodic scalar linear step with an exact additive convolution.
+
+    For a drift eigenvalue $A_k$, the kick contributes variance
+    $\sigma^2 q_k h\varphi_1(2h\operatorname{Re} A_k)$ to each real
+    orthonormal Fourier coordinate. The grid and step width $h$ come
+    from the deterministic stepper.
 
     Construct outside JAX transformations. The returned step and increment
     methods support JIT and batching. In d dimensions exponax counts the
     constant coefficient d times. Odd derivatives generally need odd grids.
 
     Args:
-        stepper: A stock exponax GeneralLinearStepper or GeneralPolynomialStepper.
-        sigma: Finite non-negative noise amplitude.
+        stepper: A stock, single-channel exponax GeneralLinearStepper.
+        sigma: Finite non-negative amplitude, in field units times the
+            square root of box volume per unit time for unit spectral weights.
         mean_noise: Whether the spectrum may force the constant mode.
         noise_spectrum: Spectral power weights. Defaults to Matérn with alpha 1.
         linear_symbol: Optional explicit channel-first rFFT symbol. It must
@@ -231,9 +249,17 @@ def wrap_additive(
         A stepper with keyed physical and Fourier steps and raw rFFT replay.
 
     Restrictions
-    Only stock scalar linear or polynomial steppers are validated, with a matching
-    Hermitian symbol for the same generator.
+    Requires a stock scalar linear stepper and a matching Hermitian symbol.
+    Invalid configuration raises ValueError. Use the experimental wrapper
+    for stock polynomial drift.
     """
+    if type(stepper) is not GeneralLinearStepper:
+        raise ValueError(
+            "stepper must be a stock exponax GeneralLinearStepper. "
+            "[structural] The core wrapper is limited to exact linear transitions. "
+            "For GeneralPolynomialStepper use "
+            f"exponax_spde.experimental.wrap_additive. See {_SCOPE_URL}"
+        )
     return StochasticGenericStepper(
         stepper,
         sigma=sigma,

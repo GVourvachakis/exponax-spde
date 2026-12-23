@@ -36,6 +36,9 @@ STEPPERS = (
     (spde.StochasticDiffusion, 1),
     (spde.StochasticWave, 1),
     (spde.StochasticAdvectionDiffusion, 1),
+    (spde.StochasticKortewegDeVries, 1),
+    (spde.StochasticBenjaminBonaMahony, 1),
+    (spde.StochasticOstrovsky, 1),
     (spde.StochasticBurgers, 1),
     (spde.StochasticVectorBurgers, 2),
     (spde.StochasticKuramotoSivashinsky, 1),
@@ -53,6 +56,8 @@ STEPPERS = (
     (spde.StochasticSwiftHohenberg, 1),
     (spde.StochasticNavierStokesVorticity, 2),
     (spde.StochasticKolmogorovFlowVorticity, 2),
+    (spde.StochasticQuasiGeostrophic, 2),
+    (spde.StochasticRayleighBenard, 2),
 )
 
 EXACT_LINEAR = {
@@ -61,8 +66,11 @@ EXACT_LINEAR = {
     spde.StochasticWave,
 }
 FIXED_DC = {
+    spde.StochasticOstrovsky,
+    spde.StochasticRayleighBenard,
     spde.StochasticVectorBurgers,
     spde.StochasticCahnHilliard,
+    spde.StochasticQuasiGeostrophic,
     spde.StochasticNavierStokesVorticity,
     spde.StochasticKolmogorovFlowVorticity,
 }
@@ -121,11 +129,21 @@ NOISE_FEATURES = (
     "Odd",
 )
 FEATURES = (*DRIFT_FEATURES, *NOISE_FEATURES)
-DOMAINS = ("Periodic", "Reflected", "Bounded Neumann", "Bounded Dirichlet")
+DOMAINS = (
+    "Periodic",
+    "Reflected",
+    "Bounded Neumann",
+    "Bounded Dirichlet",
+    "Free-slip plates",
+)
 
 
 def domain_case(cls, domain):
     """Return the constructor and options for the selected domain probe."""
+    if domain == "Free-slip plates":
+        return (cls, {}) if cls is spde.StochasticRayleighBenard else (None, {})
+    if cls is spde.StochasticRayleighBenard:
+        return None, {}
     if domain == "Periodic":
         return cls, {}
     if domain == "Reflected":
@@ -143,7 +161,10 @@ def domain_case(cls, domain):
 def feature_case(cls, d, feature):
     """Return the declared outcome and concrete constructor probe."""
     if feature.startswith("Order "):
-        return cls not in EXACT_LINEAR, {"order": int(feature[-1])}
+        order = int(feature[-1])
+        if cls in (spde.StochasticQuasiGeostrophic, spde.StochasticRayleighBenard):
+            return (True, {}) if order == 4 else (False, {"order": order})
+        return cls not in EXACT_LINEAR, {"order": order}
     if feature == "Wick drift":
         options = {"wick_variance": 0.1}
         if cls is spde.StochasticAllenCahn:
@@ -183,7 +204,14 @@ def feature_case(cls, d, feature):
     if feature == "ETDRK Taylor":
         return cls in TAYLOR, {"scheme": "etdrk_taylor", "order": 2}
     if feature == "Complex symbol":
-        if cls is spde.StochasticNewellWhiteheadSegel:
+        if cls in (
+            spde.StochasticKortewegDeVries,
+            spde.StochasticBenjaminBonaMahony,
+            spde.StochasticOstrovsky,
+            spde.StochasticQuasiGeostrophic,
+            spde.StochasticRayleighBenard,
+            spde.StochasticNewellWhiteheadSegel,
+        ):
             return True, {}
         return cls is spde.StochasticAdvectionDiffusion, {"velocity": 0.5}
     if feature == "Mean switch":
@@ -205,38 +233,51 @@ def feature_case(cls, d, feature):
         "Modes": Modes([(1,) * d]),
     }
     spectrum = spectra[feature]
+    if cls is spde.StochasticRayleighBenard:
+        return feature == "Modes", {"noise_spectrum": spectrum}
     if cls in SYSTEM_CHANNELS and cls not in SHARED_SPECTRUM:
         spectrum = (spectrum,) * SYSTEM_CHANNELS[cls]
     return True, {"noise_spectrum": spectrum}
 
 
 def render():
+    periodic = [(cls, d) for cls, d in STEPPERS if domain_case(cls, "Periodic")[0]]
     common = [
         feature
-        for feature in FEATURES
-        if all(feature_case(cls, d, feature)[0] for cls, d in STEPPERS)
+        for feature in NOISE_FEATURES
+        if all(feature_case(cls, d, feature)[0] for cls, d in periodic)
+    ]
+    convection_noise = [
+        feature
+        for feature in NOISE_FEATURES
+        if feature_case(spde.StochasticRayleighBenard, 2, feature)[0]
     ]
     lines = [
         "# Stepper capabilities",
         "",
-        "[Download probe matrix (CSV)](capabilities.csv).",
+        "[Probe CSV](capabilities.csv).",
         "",
         "## Supported everywhere",
         "",
-        "- Periodic stepping with explicit JAX keys.",
-        "- Noise support: " + ", ".join(common) + ".",
-        "- Replay, coarsening, rollouts and ensembles.",
+        "- Explicit JAX keys.",
+        "- Periodic noise: " + ", ".join(common) + ".",
+        "- Rayleigh–Bénard: "
+        + " ".join(convection_noise).replace("Additive", "additive")
+        + ".",
+        "- Replay, coarsening, rollouts, ensembles.",
         "",
-        "## Exceptions and extensions",
+        "## Extensions {#exceptions-and-extensions}",
         "",
         '<div class="stepper-table"></div>',
         "",
-        "| Stepper | Drift | Domains beyond periodic | Extra noise options |",
+        "| Stepper | Drift | Special domains | Noise |",
         "| --- | --- | --- | --- |",
     ]
     for cls, d in STEPPERS:
         available = {f for f in FEATURES if feature_case(cls, d, f)[0]}
         drift = "Exact linear" if cls in EXACT_LINEAR else "ETDRK 1–4"
+        if cls in (spde.StochasticQuasiGeostrophic, spde.StochasticRayleighBenard):
+            drift = "ETDRK 4"
         if cls is spde.StochasticAllenCahn:
             drift += ", taming, Lie and Strang"
         if cls is spde.StochasticReactionDiffusion:
@@ -265,7 +306,9 @@ def render():
             noise += ", Wagner–Platen, ERKM 1.5"
         if cls is spde.StochasticVectorBurgers:
             noise += ", potential forcing"
-        if cls in CIRCULAR_PRESETS:
+        if cls is spde.StochasticRayleighBenard:
+            noise = "Vorticity mode pairs"
+        elif cls in CIRCULAR_PRESETS:
             noise += ", circular forcing"
         elif cls is spde.StochasticOregonator:
             noise += ", independent channels"
@@ -279,11 +322,16 @@ def render():
     lines.extend(
         (
             "",
-            "**New in 0.6.0:** reaction system, Gray–Scott, Fisher–KPP, "
-            "Brusselator, scalar Lie and multiplicative Euler–Maruyama and Milstein.",
+            '??? info "Core utilities"',
             "",
-            "**New in 0.6.1:** real and complex Ginzburg–Landau, "
-            "two-dimensional Newell–Whitehead–Segel, and Oregonator.",
+            "    | Utility | Accepted inputs | Result |",
+            "    | --- | --- | --- |",
+            "    | [wrap_additive](steppers/linear.md#wrap-additive) | Stock scalar "
+            "`GeneralLinearStepper` | `StochasticGenericStepper`, exact OU kicks |",
+            "    | [lattice_counterterm]"
+            "(steppers/reaction.md#exponax_spde.lattice_counterterm) "
+            "| Periodic unreflected additive Allen–Cahn or diffusion, or explicit "
+            "stable reference | `LatticeCounterterm`, full-grid point variance |",
             "",
             "## Supported combinations and why {#supported-combinations-and-why}",
             "",
@@ -302,7 +350,9 @@ def render():
             f"[{issue}](https://github.com/GVourvachakis/exponax-spde/"
             f"issues/{issue[1:]}) |"
         )
-    lines.append("")
+    lines.extend(
+        ("", "[Estimator compatibility](estimators.md#estimator-compatibility).", "")
+    )
     return "\n".join(lines)
 
 
@@ -324,6 +374,15 @@ def write_csv(path):
                         domain_case(cls, domain)[0] is not None,
                     )
                 )
+        writer.writerows(
+            (
+                ("wrap_additive", "Input", "Stock scalar GeneralLinearStepper", True),
+                ("wrap_additive", "Input", "GeneralPolynomialStepper", False),
+                ("lattice_counterterm", "Input", "Periodic additive Allen–Cahn", True),
+                ("lattice_counterterm", "Input", "Periodic additive diffusion", True),
+                ("lattice_counterterm", "Input", "Explicit stable reference", True),
+            )
+        )
 
 
 if __name__ == "__main__":

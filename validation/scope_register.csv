@@ -29,6 +29,7 @@ unkeyed-step,Periodic stochastic step,Calling the deterministic unkeyed step ent
 taylor-order,Additive stochastic Taylor,Taylor corrections on ETDRK1,mathematical,A first-order deterministic drift would still limit the combined order.,#14
 taylor-reflection,Additive stochastic Taylor,Reflected Taylor corrections,not yet validated,The Taylor covariance and trace corrections are validated only without reflection.,#14
 burgers-dimension,StochasticBurgers,Conservative scalar Burgers in higher dimensions,structural,The conservative scalar form has one differentiated flux; use StochasticVectorBurgers for d ≥ 2.,#120
+kdv-dimension,StochasticKortewegDeVries,Scalar Korteweg–de Vries in higher dimensions,structural,The scalar dispersive flux uses one periodic direction.,#132
 vector-dimension,StochasticVectorBurgers,Vector Burgers outside two or three dimensions,structural,The multidimensional potential-forcing implementation is for two or three components.,#120
 ks-height-dimension,StochasticKuramotoSivashinsky,Height form outside dimensions 1–3,not yet validated,The height dynamics were validated only for the supported periodic dimensions.,#96
 ks-conservative-dimension,StochasticKuramotoSivashinskyConservative,Conservative scalar Kuramoto–Sivashinsky in higher dimensions,structural,The conservative scalar form has one differentiated flux; use the StochasticKuramotoSivashinsky height form for d ≥ 2.,#96
@@ -53,7 +54,8 @@ richardson-grid,richardson_weak_extrapolation,"Mismatched geometry, scheme or no
 richardson-reflection,richardson_weak_extrapolation,Mismatched reflection,structural,The fine and coarse steps must represent the same reflected Wiener process.,#120
 richardson-spectrum,richardson_weak_extrapolation,Mismatched spectra,structural,The fine and coarse steps must have the same forcing covariance.,#120
 wrapper-parity,wrap_additive,Non-Hermitian stored Fourier symbol,mathematical,The Fourier conjugacy constraints are required for a real-valued field.,#78
-wrapper-family,wrap_additive,Unsupported upstream stepper class,not yet validated,The wrapper has only been validated with the stock linear and polynomial coefficient conventions.,#78
+wrapper-family,experimental.wrap_additive,Unsupported upstream stepper class,not yet validated,The wrapper has only been validated with the stock linear and polynomial coefficient conventions.,#78
+wrapper-core-family,wrap_additive,Polynomial or non-stock stepper,structural,The core wrapper is limited to exact linear transitions.,#246
 wrapper-channels,wrap_additive,Multichannel stock stepper,not yet validated,The generic wrapper implements scalar forcing rather than cross-channel covariance.,#78
 wrapper-symbol,wrap_additive,Symbol incompatible with the stock drift,structural,The additive convolution must use the same generator as the deterministic stepper.,#78
 system-spectra,StochasticReactionDiffusionSystem,Explicit channel spectra together with per-channel Matérn exponents,structural,Each channel needs one unambiguous spectral specification.,#97
@@ -94,3 +96,8 @@ rd-additive-milstein,StochasticReactionDiffusion,Milstein with additive noise,st
 generic-taming,Non-Allen–Cahn steppers,Taming keyword,reaction-specific,Only taming of the Allen–Cahn cubic is validated.,#77
 isotropic-diffusion,Diffusion and advection–diffusion,Per-axis diffusivity,not yet validated,The stochastic convolution has been validated only for an isotropic symbol.,#8
 mlmc-variance-range,mlmc,Positive target RMSE whose variance budget is not representable,structural,The variance budget must be positive and representable in floating point.,#137
+convection-dimension,StochasticRayleighBenard,Dimensions other than two,not yet validated,The mixed basis and vorticity–temperature system cover two dimensions.,#191
+convection-spectrum,StochasticRayleighBenard,Forcing outside sign-reflected Modes,not yet validated,Body forcing uses explicit real mode pairs in a mixed Fourier–sine basis.,#191
+convection-mode,StochasticRayleighBenard,Horizontal mean or Nyquist forcing or invalid sine index,structural,The forcing uses paired horizontal harmonics and vertical sine modes.,#191
+bbm-dimension,StochasticBenjaminBonaMahony,Dimensions other than one,structural,The regularised scalar flux uses one periodic direction.,#252
+ostrovsky-dimension,StochasticOstrovsky,Dimensions other than one,structural,The scalar flux and inverse derivative use one periodic direction.,#251

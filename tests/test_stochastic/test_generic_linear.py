@@ -8,7 +8,7 @@ from exponax.stepper import Diffusion
 from exponax.stepper.generic import GeneralLinearStepper
 from scipy.stats import chi2, norm
 
-from exponax_spde.experimental import StochasticGenericStepper, wrap_additive
+from exponax_spde import StochasticGenericStepper, wrap_additive
 from exponax_spde.noise import Modes
 
 L = 2 * np.pi
@@ -45,12 +45,12 @@ def compare(actual, expected, tolerance=1e-13):
 def test_generic_symbol_all_modes(d, n):
     coefficients = (-0.2, 0.3 if n % 2 else 0.0, 0.1)
     deterministic = GeneralLinearStepper(d, L, n, H, linear_coefficients=coefficients)
-    check_symbol(deterministic, coefficients)
+    check_symbol(deterministic, coefficients, wrap_additive)
 
 
-def check_symbol(deterministic, coefficients):
+def check_symbol(deterministic, coefficients, wrap):
     d, n = deterministic.num_spatial_dims, deterministic.num_points
-    wrapper = wrap_additive(deterministic, sigma=SIGMA, mean_noise=True)
+    wrapper = wrap(deterministic, sigma=SIGMA, mean_noise=True)
     symbol = independent_symbol(d, n, coefficients)
     shape = symbol.shape
     modes = jnp.eye(symbol.size, dtype=jnp.complex128).reshape((-1, *shape))
@@ -308,10 +308,10 @@ def test_generic_exact_modal_laws(case):
     at DC and Nyquist, and sqrt(2 L^d)/M on a conjugate pair. Their variance is
     then sigma² q times the same integral, including the zero-symbol limit.
     """
-    check_modal_laws(case, GeneralLinearStepper, 641100)
+    check_modal_laws(case, GeneralLinearStepper, 641100, wrap_additive)
 
 
-def check_modal_laws(case, make_stepper, namespace):
+def check_modal_laws(case, make_stepper, namespace, wrap):
     d, n, coefficients, modes, weights, dc, reflect = LAW_CASES[case]
     initial, allowed, indices, component, scale, q = law_coordinates(
         d, n, modes, weights, dc
@@ -319,7 +319,7 @@ def check_modal_laws(case, make_stepper, namespace):
     a = independent_symbol(d, n, coefficients)
     spectrum = Modes(modes, weights, reflect=reflect)
     fine, wide = (
-        wrap_additive(
+        wrap(
             make_stepper(d, L, n, m * H, linear_coefficients=coefficients),
             sigma=SIGMA,
             mean_noise=dc,

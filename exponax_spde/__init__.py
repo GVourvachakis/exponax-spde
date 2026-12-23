@@ -2,12 +2,23 @@
 
 from importlib.metadata import version as _distribution_version
 
-from . import bounded, experimental, functionals, noise, nonlin_fun, stepper, symmetry
+from . import (
+    bounded,
+    experimental,
+    functionals,
+    noise,
+    nonlin_fun,
+    stepper,
+    symmetry,
+    water_waves,
+)
+from ._counterterm import LatticeCounterterm, lattice_counterterm
 from ._diagnostics import (
     richardson_weak_extrapolation,
     stochastic_structure_factor,
     structure_factor,
 )
+from ._generic import wrap_additive
 from ._oregonator_light import OregonatorLightProcess, oregonator_light_rollout
 from ._rollout import stochastic_ensemble_rollout, stochastic_rollout
 from ._splitting import strang_split_step
@@ -16,19 +27,25 @@ from .nonlin_fun import TamedPolynomialNonlinearFun
 from .stepper import (
     StochasticAdvectionDiffusion,
     StochasticAllenCahn,
+    StochasticBenjaminBonaMahony,
     StochasticBrusselator,
     StochasticBurgers,
     StochasticCahnHilliard,
     StochasticComplexGinzburgLandau,
     StochasticDiffusion,
     StochasticFisherKPP,
+    StochasticGenericStepper,
     StochasticGrayScott,
     StochasticKolmogorovFlowVorticity,
+    StochasticKortewegDeVries,
     StochasticKuramotoSivashinsky,
     StochasticKuramotoSivashinskyConservative,
     StochasticNavierStokesVorticity,
     StochasticNewellWhiteheadSegel,
     StochasticOregonator,
+    StochasticOstrovsky,
+    StochasticQuasiGeostrophic,
+    StochasticRayleighBenard,
     StochasticReactionDiffusion,
     StochasticReactionDiffusionSystem,
     StochasticRealGinzburgLandau,
@@ -40,22 +57,29 @@ from .stepper import (
 __version__ = _distribution_version("exponax-spde")
 
 __all__ = [
+    "LatticeCounterterm",
     "OregonatorLightProcess",
     "StochasticAdvectionDiffusion",
     "StochasticAllenCahn",
+    "StochasticBenjaminBonaMahony",
     "StochasticBrusselator",
     "StochasticBurgers",
     "StochasticCahnHilliard",
     "StochasticComplexGinzburgLandau",
     "StochasticDiffusion",
     "StochasticFisherKPP",
+    "StochasticGenericStepper",
     "StochasticGrayScott",
     "StochasticKolmogorovFlowVorticity",
+    "StochasticKortewegDeVries",
     "StochasticKuramotoSivashinsky",
     "StochasticKuramotoSivashinskyConservative",
     "StochasticNavierStokesVorticity",
     "StochasticNewellWhiteheadSegel",
     "StochasticOregonator",
+    "StochasticOstrovsky",
+    "StochasticQuasiGeostrophic",
+    "StochasticRayleighBenard",
     "StochasticReactionDiffusion",
     "StochasticReactionDiffusionSystem",
     "StochasticRealGinzburgLandau",
@@ -66,6 +90,8 @@ __all__ = [
     "NoiseRegularityWarning",
     "TamingOrderWarning",
     "SchemeScopeWarning",
+    "lattice_counterterm",
+    "wrap_additive",
     "oregonator_light_rollout",
     "stochastic_rollout",
     "stochastic_ensemble_rollout",
@@ -80,5 +106,6 @@ __all__ = [
     "symmetry",
     "bounded",
     "experimental",
+    "water_waves",
     "__version__",
 ]

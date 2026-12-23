@@ -11,12 +11,12 @@ import numpy as np
 import pytest
 
 import exponax_spde as spde
-from exponax_spde import bounded
+from exponax_spde import bounded, wrap_additive
 from exponax_spde._adaptive import _output_ticks, _validate_stepper
 from exponax_spde._diagnostics import _validate_richardson_pair
 from exponax_spde._mlmc import _allocation
 from exponax_spde._scope import _SCOPE_URL
-from exponax_spde.experimental import mlmc, wrap_additive
+from exponax_spde.experimental import mlmc
 from exponax_spde.noise import Conservative, Matern, Modes
 from validation.scope_register import SCOPE_REGISTER
 
@@ -170,6 +170,9 @@ PROBES = {
         ac, scheme="etdrk_taylor", order=2, noise_symmetry="even"
     ),
     "burgers-dimension": partial(spde.StochasticBurgers, 2, *GEOMETRY[1:]),
+    "kdv-dimension": partial(spde.StochasticKortewegDeVries, 2, *GEOMETRY[1:]),
+    "bbm-dimension": partial(spde.StochasticBenjaminBonaMahony, 2, *GEOMETRY[1:]),
+    "ostrovsky-dimension": partial(spde.StochasticOstrovsky, 2, *GEOMETRY[1:]),
     "vector-dimension": partial(spde.StochasticVectorBurgers, *GEOMETRY),
     "ks-height-dimension": partial(
         spde.StochasticKuramotoSivashinsky, 4, *GEOMETRY[1:]
@@ -180,6 +183,13 @@ PROBES = {
     "ch-dimension": partial(spde.StochasticCahnHilliard, 4, *GEOMETRY[1:]),
     "sh-dimension": partial(spde.StochasticSwiftHohenberg, 4, *GEOMETRY[1:]),
     "sh-odd": partial(spde.StochasticSwiftHohenberg, *GEOMETRY, noise_symmetry="odd"),
+    "convection-dimension": partial(spde.StochasticRayleighBenard, *GEOMETRY),
+    "convection-spectrum": partial(
+        spde.StochasticRayleighBenard, 2, *GEOMETRY[1:], noise_spectrum=Matern(1)
+    ),
+    "convection-mode": partial(
+        spde.StochasticRayleighBenard, 2, *GEOMETRY[1:], noise_spectrum=Modes([(4, 1)])
+    ),
     "vorticity-dimension": partial(spde.StochasticNavierStokesVorticity, *GEOMETRY),
     "bounded-directions": partial(
         bounded.StochasticDiffusion,
@@ -208,7 +218,14 @@ PROBES = {
     "richardson-reflection": partial(richardson, noise_symmetry="odd"),
     "richardson-spectrum": partial(richardson, noise_spectrum=Matern(2)),
     "wrapper-parity": partial(wrapper, linear_coefficients=(0.0, 1.0)),
-    "wrapper-family": lambda: wrap_additive(ac(), sigma=0, mean_noise=True),
+    "wrapper-family": lambda: spde.experimental.wrap_additive(
+        ac(), sigma=0, mean_noise=True
+    ),
+    "wrapper-core-family": lambda: wrap_additive(
+        ex.stepper.generic.GeneralPolynomialStepper(*GEOMETRY),
+        sigma=0,
+        mean_noise=True,
+    ),
     "wrapper-channels": wrapper_channels,
     "wrapper-symbol": lambda: wrap_additive(
         ex.stepper.generic.GeneralLinearStepper(
@@ -278,13 +295,13 @@ PROBES = {
         spde.StochasticNewellWhiteheadSegel, 2, *GEOMETRY[1:], wick_variance=0.1
     ),
     "counterterm-stepper": partial(
-        spde.experimental.lattice_counterterm, object(), diffusivity=1, mass=1
+        spde.lattice_counterterm, object(), diffusivity=1, mass=1
     ),
-    "counterterm-duplicate": lambda: spde.experimental.lattice_counterterm(
+    "counterterm-duplicate": lambda: spde.lattice_counterterm(
         spde.StochasticDiffusion(*GEOMETRY), diffusivity=1, mass=1, sigma=0.2
     ),
     "counterterm-spectrum": partial(
-        spde.experimental.lattice_counterterm,
+        spde.lattice_counterterm,
         num_spatial_dims=2,
         domain_extent=1,
         num_points=8,

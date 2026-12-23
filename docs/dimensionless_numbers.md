@@ -24,6 +24,19 @@ Bénard–Marangoni flow is planned for [Later](https://github.com/GVourvachakis
 tracked in [#193](https://github.com/GVourvachakis/exponax-spde/issues/193).
 [Pearson (1958)](https://doi.org/10.1017/S0022112058000616)
 
+## Rotating flow
+
+Let $\beta$ be the meridional vorticity gradient and $\varepsilon$ the
+energy input per unit area. Use RMS speed $U$.
+
+| Quantity | Definition | Convention |
+| --- | --- | --- |
+| Zonostrophy index | $R_\beta=\beta^{1/10}U^{1/2}/(\sqrt{2}\,\varepsilon^{1/5})$ | Drag estimate $U=(\varepsilon/r)^{1/2}$. |
+| Rhines wavenumber | $k_R=(\beta/(2U))^{1/2}$ | Angular wavenumber. |
+| Deformation parameter | $FL^2$ | $F$ is inverse squared Rossby deformation radius, with $L$ the box side. |
+
+[β-plane convention](steppers/nonlinear.md#jet-diagnostic).
+
 ## Reaction–diffusion
 
 On a domain with reference length $L_0$, state which species sets the
@@ -54,9 +67,11 @@ inverse depth.
 
 For the rigid-plate values, see [Reid & Harris (1958)](https://doi.org/10.1063/1.1705871).
 
-The planned free-slip solver is [#191](https://github.com/GVourvachakis/exponax-spde/issues/191)
-in [v0.7.0](https://github.com/GVourvachakis/exponax-spde/milestone/8).
-Rigid walls are a reference, not a feature of that solver.
+[StochasticRayleighBenard](steppers/nonlinear.md#rayleigh-benard)
+uses two free-slip, fixed-temperature plates. Its finite-box neutral
+curve is $\mathrm{Ra}_c=(k_x^2+n^2\pi^2)^3/k_x^2$ for the discrete
+positive resolved horizontal wavenumbers below Nyquist and vertical
+sine indices $n\ge1$.
 [Pellew & Southwell (1940)](https://doi.org/10.1098/rspa.1940.0092) ·
 [Rayleigh–Bénard reduction](reductions.md#rayleigh-benard-rolls)
 

@@ -1,28 +1,39 @@
+from dataclasses import FrozenInstanceError
 from inspect import Parameter, signature
 from types import ModuleType
 
 import exponax
+import jax
+import jax.numpy as jnp
+import numpy as np
 import pytest
 
 import exponax_spde as spde
 
 ROOT_API = [
+    "LatticeCounterterm",
     "OregonatorLightProcess",
     "StochasticAdvectionDiffusion",
     "StochasticAllenCahn",
+    "StochasticBenjaminBonaMahony",
     "StochasticBrusselator",
     "StochasticBurgers",
     "StochasticCahnHilliard",
     "StochasticComplexGinzburgLandau",
     "StochasticDiffusion",
     "StochasticFisherKPP",
+    "StochasticGenericStepper",
     "StochasticGrayScott",
     "StochasticKolmogorovFlowVorticity",
+    "StochasticKortewegDeVries",
     "StochasticKuramotoSivashinsky",
     "StochasticKuramotoSivashinskyConservative",
     "StochasticNavierStokesVorticity",
     "StochasticNewellWhiteheadSegel",
     "StochasticOregonator",
+    "StochasticOstrovsky",
+    "StochasticQuasiGeostrophic",
+    "StochasticRayleighBenard",
     "StochasticReactionDiffusion",
     "StochasticReactionDiffusionSystem",
     "StochasticRealGinzburgLandau",
@@ -33,6 +44,8 @@ ROOT_API = [
     "NoiseRegularityWarning",
     "TamingOrderWarning",
     "SchemeScopeWarning",
+    "lattice_counterterm",
+    "wrap_additive",
     "oregonator_light_rollout",
     "stochastic_rollout",
     "stochastic_ensemble_rollout",
@@ -47,6 +60,7 @@ ROOT_API = [
     "symmetry",
     "bounded",
     "experimental",
+    "water_waves",
     "__version__",
 ]
 
@@ -60,19 +74,25 @@ ROOT_API = [
             [
                 "StochasticAdvectionDiffusion",
                 "StochasticAllenCahn",
+                "StochasticBenjaminBonaMahony",
                 "StochasticBrusselator",
                 "StochasticBurgers",
                 "StochasticCahnHilliard",
                 "StochasticComplexGinzburgLandau",
                 "StochasticDiffusion",
                 "StochasticFisherKPP",
+                "StochasticGenericStepper",
                 "StochasticGrayScott",
                 "StochasticKolmogorovFlowVorticity",
+                "StochasticKortewegDeVries",
                 "StochasticKuramotoSivashinsky",
                 "StochasticKuramotoSivashinskyConservative",
                 "StochasticNavierStokesVorticity",
                 "StochasticNewellWhiteheadSegel",
                 "StochasticOregonator",
+                "StochasticOstrovsky",
+                "StochasticQuasiGeostrophic",
+                "StochasticRayleighBenard",
                 "StochasticReactionDiffusion",
                 "StochasticReactionDiffusionSystem",
                 "StochasticRealGinzburgLandau",
@@ -95,6 +115,16 @@ ROOT_API = [
             ],
         ),
         (spde.nonlin_fun, ["TamedPolynomialNonlinearFun"]),
+        (
+            spde.water_waves,
+            [
+                "ursell_number",
+                "limiting_height",
+                "individual_waves",
+                "kdv_cnoidal_wave",
+                "bbm_cnoidal_wave",
+            ],
+        ),
     ],
 )
 def test_public_namespace(module, exports):
@@ -103,7 +133,11 @@ def test_public_namespace(module, exports):
     assert public == set(exports) - {"__version__"}
 
     for name in exports:
-        value = getattr(module, name)
+        if module is spde.experimental and name == "StochasticGenericStepper":
+            with pytest.warns(DeprecationWarning, match="v0.9.0"):
+                value = getattr(module, name)
+        else:
+            value = getattr(module, name)
         if name == "__version__":
             assert isinstance(value, str)
         else:
@@ -111,6 +145,71 @@ def test_public_namespace(module, exports):
                 value.__name__ if isinstance(value, ModuleType) else value.__module__
             )
             assert origin.startswith("exponax_spde."), name
+
+
+def test_linear_additive_graduation_is_bitwise():
+    """Both entry points must preserve the same keyed update and raw increments."""
+    stock = exponax.stepper.generic.GeneralLinearStepper(
+        1, 2 * np.pi, 9, 0.125, linear_coefficients=(-0.1, 0.5, 0.2)
+    )
+    options = dict(sigma=0.25, mean_noise=True)
+    core = spde.wrap_additive(stock, **options)
+    with pytest.warns(DeprecationWarning, match=r"exponax_spde\.wrap_additive"):
+        legacy = spde.experimental.wrap_additive(stock, **options)
+    with pytest.warns(DeprecationWarning, match="v0.9.0"):
+        assert spde.experimental.StochasticGenericStepper is type(core)
+    assert type(core) is type(legacy) is spde.StochasticGenericStepper
+
+    @jax.jit
+    def update(stepper, state, key):
+        next_key, other_key = jax.random.split(key)
+        kick = stepper.sample_increment(next_key)
+        other = stepper.sample_increment(other_key)
+        replay = stepper.step_with_increment(jnp.fft.rfft(state), kick)
+        coarse = stepper.coarsen_increments(jnp.stack((kick, other)))
+        return stepper.step(state, key=next_key), kick, replay, coarse
+
+    u = jnp.cos(2 * jnp.pi * jnp.arange(9)[None, :] / 9)
+    key = jax.random.key(126246001)
+    for actual, expected in zip(
+        update(core, u, key), update(legacy, u, key), strict=True
+    ):
+        assert actual.dtype == expected.dtype
+        assert np.asarray(actual).tobytes() == np.asarray(expected).tobytes()
+
+
+def test_polynomial_additive_wrapper_stays_experimental(recwarn):
+    stock = exponax.stepper.generic.GeneralPolynomialStepper(1, 2 * np.pi, 9, 0.125)
+    options = dict(sigma=0.25, mean_noise=True)
+    with pytest.raises(ValueError, match=r"exponax_spde\.experimental\.wrap_additive"):
+        spde.wrap_additive(stock, **options)
+    wrapped = spde.experimental.wrap_additive(stock, **options)
+    assert isinstance(wrapped, spde.StochasticGenericStepper)
+    assert not any(issubclass(item.category, DeprecationWarning) for item in recwarn)
+
+
+def test_lattice_counterterm_graduation_is_bitwise():
+    """The new path supplies the same frozen finite-lattice variance record."""
+    options = dict(
+        num_spatial_dims=2,
+        domain_extent=2 * np.pi,
+        num_points=15,
+        sigma=0.3,
+        diffusivity=0.5,
+        mass=1.0,
+    )
+    core = spde.lattice_counterterm(**options)
+    with pytest.warns(DeprecationWarning, match=r"exponax_spde\.lattice_counterterm"):
+        legacy = spde.experimental.lattice_counterterm(**options)
+    assert type(core) is type(legacy) is spde.LatticeCounterterm
+    assert core == legacy
+    for field in ("variance", "divergent_part", "finite_part"):
+        assert (
+            np.float64(getattr(core, field)).tobytes()
+            == np.float64(getattr(legacy, field)).tobytes()
+        )
+    with pytest.raises(FrozenInstanceError):
+        core.variance = 0.0
 
 
 def test_stochastic_classes_use_upstream_bases():

@@ -199,3 +199,21 @@ and freeze the tested commit before drawing paths. Keep fast and slow
 tests within the repository limits. If the diagnostic budget is reached,
 retain completed batches and report the achieved denominators and
 uncertainty.
+
+## 2026-12-22 addendum — complex-symbol deterministic drift
+
+The original K3 prerequisite failed without drawing any registered keys.
+D64, amended by D65, keeps Exponax's Korteweg–de Vries symbol and conservative
+quadratic flux with full complex ETDRK weights at dispersive modes. Real
+modes retain the stock contour weights. See the [corrected integrator](https://github.com/GVourvachakis/exponax-spde/pull/244).
+
+K1's nonlinear subcheck uses the same $U_0$ and $h=1/64$. At $a_3=0$ it
+requires bitwise parity with the public stock step. At $a_3=0.25$ the
+reference is a NumPy ETDRK4 step with direct signed-mode convolution and
+complex weights computed from the integral definitions by 32-node
+Gauss–Legendre quadrature. Its normwise bound is $10^{-12}$.
+
+For K3, both deterministic reference levels use the corrected drift.
+The steps, independent DOP853 comparison, tolerances, law, keys and
+verdict remain as registered. The earlier failed reference comparisons
+are retained in the evidence record.

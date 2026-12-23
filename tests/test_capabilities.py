@@ -1,5 +1,6 @@
 """Execute every supported stepper/feature pair and check unsupported probes."""
 
+from inspect import signature
 from pathlib import Path
 
 import exponax as ex
@@ -51,6 +52,12 @@ def test_stepper_feature(cls, d, feature):
                 match = "requires additive noise"
             elif feature == "ERKM 1.5":
                 match = "scheme must be"
+        if cls is spde.StochasticRayleighBenard and feature in (
+            "Matérn",
+            "Band",
+            "Conservative",
+        ):
+            match = "Body forcing uses explicit real mode pairs"
         if cls is spde.StochasticNewellWhiteheadSegel and feature == "Wick drift":
             match = "degenerate roll operator"
         with pytest.raises((TypeError, ValueError), match=match):
@@ -75,6 +82,20 @@ def test_stepper_feature(cls, d, feature):
         state = ex.fft(jnp.stack((carrier, jnp.zeros_like(carrier))))
         drift = model.step_with_increment(state, jnp.zeros_like(state))
         assert abs(complex(drift[1, 1, 1]).imag) > 1e-8
+    elif feature == "Complex symbol" and cls is spde.StochasticQuasiGeostrophic:
+        carrier = 0.1 * jnp.broadcast_to(jnp.sin(points[:, None]), (n, n))[None]
+        state = ex.fft(carrier)
+        drift = model.step_with_increment(state, jnp.zeros_like(state))
+        assert abs(complex(drift[0, 1, 0]).real) > 1e-8
+    elif feature == "Complex symbol" and cls is spde.StochasticRayleighBenard:
+        temperature = jnp.sin(points[:, None]) * jnp.sin(
+            jnp.pi * (jnp.arange(n) + 0.5) / n
+        )
+        state = model.to_coefficients(
+            jnp.stack((jnp.zeros_like(temperature), temperature))
+        )
+        drift = model.step_with_increment(state, jnp.zeros_like(state))
+        assert abs(complex(drift[0, 1, 0]).real) > 1e-8
     elif feature == "Complex symbol":
         state = ex.fft(initial)
         drift = model.step_with_increment(state, jnp.zeros_like(state))
@@ -89,7 +110,8 @@ def test_stepper_domain(cls, d, domain):
     constructor, options = domain_case(cls, domain)
     if constructor is None:
         if domain == "Reflected":
-            error = TypeError if cls in SYSTEM_CHANNELS else ValueError
+            accepts_symmetry = "noise_symmetry" in signature(cls.__init__).parameters
+            error = ValueError if accepts_symmetry else TypeError
             with pytest.raises(error, match="noise_symmetry"):
                 cls(
                     d,
@@ -97,6 +119,26 @@ def test_stepper_domain(cls, d, domain):
                     8,
                     0.002,
                     noise_symmetry="even",
+                    **_reaction_defaults(cls),
+                )
+        elif domain == "Free-slip plates":
+            with pytest.raises(TypeError, match="unexpected keyword argument"):
+                cls(
+                    d,
+                    2 * np.pi,
+                    8,
+                    0.002,
+                    num_vertical_points=4,
+                    **_reaction_defaults(cls),
+                )
+        elif domain == "Periodic":
+            with pytest.raises(TypeError, match="unexpected keyword argument"):
+                cls(
+                    d,
+                    2 * np.pi,
+                    8,
+                    0.002,
+                    boundary="periodic",
                     **_reaction_defaults(cls),
                 )
         else:
@@ -116,7 +158,9 @@ def test_stepper_domain(cls, d, domain):
 
 def test_capabilities_document_is_current(tmp_path):
     assert {cls.__name__ for cls, _ in STEPPERS} == {
-        name for name in spde.stepper.__all__ if name.startswith("Stochastic")
+        name
+        for name in spde.stepper.__all__
+        if name.startswith("Stochastic") and name != "StochasticGenericStepper"
     }
     docs = Path(__file__).resolve().parents[1] / "docs"
     assert (docs / "capabilities.md").read_text() == render()

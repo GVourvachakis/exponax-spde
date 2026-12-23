@@ -5,21 +5,31 @@
 | Area | PASS | DIAGNOSTIC | INCONCLUSIVE | FAIL |
 | --- | --- | --- | --- | --- |
 | Allen–Cahn notebook | 49 | 2 | 0 | 0 |
-| Frozen tests | 977 | 74 | 0 | 0 |
+| Frozen tests | 1023 | 83 | 0 | 0 |
 | Gallery smoke | 0 | 10 | 0 | 0 |
 | Amplitude ladder | 7 | 12 | 0 | 0 |
 | Oregonator light calibration | 0 | 1 | 0 | 0 |
 | Oregonator light studies | 0 | 9 | 0 | 0 |
+| Korteweg–de Vries study | 1 | 2 | 0 | 1 |
+| β-plane study | 4 | 7 | 0 | 1 |
+| Ostrovsky study | 5 | 0 | 0 | 2 |
+| Water-wave helpers | 5 | 0 | 0 | 0 |
 
 **PASS** meets the gate. **DIAGNOSTIC** is descriptive. **INCONCLUSIVE** means unresolved. **FAIL** misses the gate.
 
 ## How order claims are judged
 
-Bootstrap resampling preserves shared paths. [Higham (2001)](https://doi.org/10.1137/S0036144500378302) and [Giles (2008)](https://doi.org/10.1287/opre.1070.0496) cover discretisation. [physverify 0.10](https://github.com/rcgiri-physics/physverify/issues/120) cross-checks coupled references at independent levels.
-
-Strong orders use path RMS (L²). Mean absolute errors can lower coarse-step slopes.
+Strong orders use path RMS. Mean absolute errors can lower slopes.
 
 ??? info "Acceptance rule"
+
+    Archived Korteweg–de Vries FAIL: stock real-part weights before stochastic sampling. The corrected drift passed.
+
+    Archived β-plane FAIL: sampled enstrophy before the exact covariance gate and single confirmatory pass.
+
+    Archived Ostrovsky O3 FAIL: superseded by the PASS with more accurate references.
+
+    Bootstrap resampling preserves shared paths. [Higham (2001)](https://doi.org/10.1137/S0036144500378302) and [Giles (2008)](https://doi.org/10.1287/opre.1070.0496) cover discretisation. [physverify 0.10](https://github.com/rcgiri-physics/physverify/issues/120) cross-checks coupled references at independent levels.
 
     An opt-in option may merge with only **DIAGNOSTIC** stochastic-order evidence if defaults and all 86 fingerprints are unchanged, the exact implementation and exact-limit gates pass, a deterministic order gate against a closed form passes, and the documentation states that no theorem gives the option's stochastic rate.
 
@@ -27,13 +37,13 @@ Strong orders use path RMS (L²). Mean absolute errors can lower coarse-step slo
 
     New comparisons of independently assembled computations use a pre-registered round-off bound. Existing exact comparisons of distinct implementations are grandfathered while they pass. If one fails after a dependency or compiler change, use its pre-registered fallback from the [exact-gate audit](https://github.com/GVourvachakis/exponax-spde/blob/main/validation/exact_gate_audit.csv) and record the old miss as **DIAGNOSTIC** `FAIL, specification error`, not a regression. The fallback itself must pass.
 
-At equal path count and confidence, coupling narrowed additive Allen–Cahn intervals roughly 3×. Other intervals changed little. [Three order rows](validation_evidence.csv)
+    At equal path count and confidence, coupling narrowed additive Allen–Cahn intervals roughly 3×. Other intervals changed little. [Three order rows](validation_evidence.csv)
 
 ## Allen–Cahn notebook
 
 [Methods and reproducible code](validation/validate_stochastic_allen_cahn.ipynb).
 
-§ numbers follow the notebook sections; sections without numerical checks are omitted.
+§ numbers identify notebook sections with numerical checks.
 
 ??? info "Notebook provenance"
 
@@ -260,16 +270,20 @@ At equal path count and confidence, coupling narrowed additive Allen–Cahn inte
     | test_brusselator | 7 | 4 | 0 | 0 |
     | test_reaction_diffusion_lie | 15 | 1 | 0 | 0 |
     | test_reaction_diffusion_multiplicative | 16 | 0 | 0 | 0 |
-    | test_reaction_diffusion_milstein | 14 | 0 | 0 | 0 |
     | test_cole_hopf_spatial_noise | 2 | 1 | 0 | 0 |
+    | test_reaction_diffusion_milstein | 14 | 0 | 0 | 0 |
     | test_real_ginzburg_landau | 10 | 2 | 0 | 0 |
     | test_block_linear | 5 | 0 | 0 | 0 |
     | test_complex_ginzburg_landau | 15 | 1 | 0 | 0 |
     | test_newell_whitehead_segel | 19 | 0 | 0 | 0 |
     | test_wick | 40 | 4 | 0 | 0 |
     | test_oregonator | 13 | 2 | 0 | 0 |
+    | test_sh_gl_coupling | 8 | 0 | 0 | 0 |
     | test_stochastic_wave | 9 | 1 | 0 | 0 |
     | test_oregonator_light | 19 | 0 | 0 | 0 |
-    | test_sh_gl_coupling | 8 | 0 | 0 | 0 |
+    | test_korteweg_de_vries | 10 | 0 | 0 | 0 |
+    | test_complex_etdrk | 19 | 4 | 0 | 0 |
+    | test_complex_etdrk_space_time | 5 | 5 | 0 | 0 |
+    | test_quasi_geostrophic | 12 | 0 | 0 | 0 |
 
 Dashes mark empty output.

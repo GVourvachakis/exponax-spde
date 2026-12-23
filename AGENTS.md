@@ -94,6 +94,8 @@ and a Strang-split hybrid scaffold. Deterministic behaviour must agree with `exp
 
 - Back every variance, scaling or convergence-order claim with a statistical test
   against an analytical reference. Include the derivation in the test docstring.
+  Where a covariance can be computed without sampling, that check is the gate
+  for covariance and sampled moments only confirm the random-number path.
 - Use two-sided acceptance bands for convergence orders. For Monte Carlo slopes,
   require the paired-bootstrap confidence interval to lie inside the prescribed band.
 - Test changes to stochastic update formulas against an independent NumPy oracle

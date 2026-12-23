@@ -12,6 +12,7 @@ NOTEBOOK_CLASSES = {
     "brusselator_modes": "standard",
     "advection_diffusion_phase": "quick",
     "wall_bounded_diffusion": "quick",
+    "water_wave_theories": "standard",
     "vector_burgers_gradient": "standard",
     "reaction_ou_splitting": "quick",
     "cole_hopf_controls": "standard",
@@ -31,6 +32,7 @@ SMOKE_SECONDS = {
     "brusselator_modes": 30,
     "advection_diffusion_phase": 30,
     "wall_bounded_diffusion": 30,
+    "water_wave_theories": 30,
     "vector_burgers_gradient": 30,
     "reaction_ou_splitting": 30,
     "cole_hopf_controls": 30,
@@ -63,27 +65,31 @@ SHARD_BASELINE = {
     "examples/reaction_ou_splitting.ipynb": 9.54,
     "examples/vector_burgers_gradient.ipynb": 5.63,
     "examples/wall_bounded_diffusion.ipynb": 8.74,
+    "examples/water_wave_theories.ipynb": 55.0,
 }
 SHARDS = (
-    ("validation/validate_stochastic_allen_cahn.ipynb",),
+    (
+        "validation/validate_stochastic_allen_cahn.ipynb",
+        "examples/quickstart.ipynb",
+        "examples/gray_scott_covariance.ipynb",
+        "examples/exact_diffusion.ipynb",
+    ),
     (
         "examples/cahn_hilliard_cook_nucleation.ipynb",
+        "examples/fisher_kpp_front.ipynb",
+        "examples/wall_bounded_diffusion.ipynb",
         "examples/vector_burgers_gradient.ipynb",
     ),
     (
         "examples/ks_roughening.ipynb",
+        "examples/water_wave_theories.ipynb",
         "examples/two_dimensional_turbulence.ipynb",
         "examples/cole_hopf_controls.ipynb",
         "examples/additive_order_comparison.ipynb",
         "examples/brusselator_modes.ipynb",
         "examples/swift_hohenberg_onset.ipynb",
-        "examples/fisher_kpp_front.ipynb",
         "examples/reaction_ou_splitting.ipynb",
-        "examples/quickstart.ipynb",
-        "examples/wall_bounded_diffusion.ipynb",
         "examples/advection_diffusion_phase.ipynb",
-        "examples/gray_scott_covariance.ipynb",
-        "examples/exact_diffusion.ipynb",
     ),
 )
 

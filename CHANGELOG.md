@@ -6,12 +6,38 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Water-wave helpers: Ursell number, limiting heights, individual waves and exact
+  Korteweg–de Vries and Benjamin–Bona–Mahony waves, with a tutorial on choosing
+  a wave theory. [#253](https://github.com/GVourvachakis/exponax-spde/issues/253)
+- Periodic mean-free stochastic Ostrovsky with additive forcing and complex
+  ETDRK orders 1–4. [#251](https://github.com/GVourvachakis/exponax-spde/issues/251)
+- Free-slip Rayleigh–Bénard convection with fixed-temperature plates and
+  additive body forcing on vorticity.
+  [#191](https://github.com/GVourvachakis/exponax-spde/issues/191)
+- Periodic stochastic Benjamin–Bona–Mahony with additive post-inversion
+  forcing, exact linear covariance and complex ETDRK orders 1–4.
+  [#252](https://github.com/GVourvachakis/exponax-spde/issues/252)
+- Periodic β-plane quasi-geostrophic flow with Rossby-wave OU forcing and
+  corrected ETDRK4 drift.
+  [#133](https://github.com/GVourvachakis/exponax-spde/issues/133)
+- Promote the stock linear additive wrapper and finite-lattice counterterm
+  to the core API, with their result types.
+  [#246](https://github.com/GVourvachakis/exponax-spde/issues/246)
 - Exact finite-grid stochastic wave and Klein–Gordon stepping with jointly
   sampled velocity and displacement kicks.
   [#134](https://github.com/GVourvachakis/exponax-spde/issues/134)
 - Experimental one-dimensional Oregonator with correlated log-normal light,
   supplied-light replay and an exact finite-grid light law.
   [#221](https://github.com/GVourvachakis/exponax-spde/issues/221)
+- Periodic stochastic Korteweg–de Vries with exact linear additive kicks,
+  phase-weighted coarsening and a Brownian mean option.
+  [#132](https://github.com/GVourvachakis/exponax-spde/issues/132)
+
+### Fixed
+
+- Correct scalar ETDRK weights at complex Fourier modes, preserving the stock weights
+  at real modes. Warn when the generic additive wrapper retains a complex-symbol
+  polynomial drift with stock weights.
 
 ## [0.6.1] - 2026-12-14
 

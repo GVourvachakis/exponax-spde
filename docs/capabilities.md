@@ -1,23 +1,27 @@
 # Stepper capabilities
 
-[Download probe matrix (CSV)](capabilities.csv).
+[Probe CSV](capabilities.csv).
 
 ## Supported everywhere
 
-- Periodic stepping with explicit JAX keys.
-- Noise support: Additive, Matérn, Band, Conservative, Modes.
-- Replay, coarsening, rollouts and ensembles.
+- Explicit JAX keys.
+- Periodic noise: Additive, Matérn, Band, Conservative, Modes.
+- Rayleigh–Bénard: additive Modes.
+- Replay, coarsening, rollouts, ensembles.
 
-## Exceptions and extensions
+## Extensions {#exceptions-and-extensions}
 
 <div class="stepper-table"></div>
 
-| Stepper | Drift | Domains beyond periodic | Extra noise options |
+| Stepper | Drift | Special domains | Noise |
 | --- | --- | --- | --- |
 | StochasticAllenCahn | ETDRK 1–4, taming, Lie and Strang, experimental ETDRK Taylor 2–4, Wick drift (1-D and 2-D) | Reflected (even/odd), Bounded Neumann, Bounded Dirichlet | Switchable mean, multiplicative Euler–Maruyama and Milstein, Wagner–Platen, ERKM 1.5 |
 | StochasticDiffusion | Exact linear | Reflected (even/odd), Bounded Neumann, Bounded Dirichlet | Switchable mean |
 | StochasticWave | Exact linear (1-D) | — | Switchable mean, velocity forcing |
 | StochasticAdvectionDiffusion | Exact linear, complex symbol | — | Switchable mean |
+| StochasticKortewegDeVries | ETDRK 1–4, complex symbol | — | Switchable mean |
+| StochasticBenjaminBonaMahony | ETDRK 1–4, complex symbol | — | Switchable mean |
+| StochasticOstrovsky | ETDRK 1–4, complex symbol | — | DC unforced |
 | StochasticBurgers | ETDRK 1–4, experimental ETDRK Taylor 2–4 | Reflected (odd) | Switchable mean |
 | StochasticVectorBurgers | ETDRK 1–4, experimental ETDRK Taylor 2–4 | — | DC unforced, potential forcing |
 | StochasticKuramotoSivashinsky | ETDRK 1–4, experimental ETDRK Taylor 2–4 | Reflected (even) | Switchable mean |
@@ -35,10 +39,15 @@
 | StochasticSwiftHohenberg | ETDRK 1–4, experimental ETDRK Taylor 2–4 | Reflected (even/odd), Bounded Neumann, Bounded Dirichlet | Switchable mean |
 | StochasticNavierStokesVorticity | ETDRK 1–4, experimental ETDRK Taylor 2–4 | — | DC unforced |
 | StochasticKolmogorovFlowVorticity | ETDRK 1–4, experimental ETDRK Taylor 2–4 | — | DC unforced |
+| StochasticQuasiGeostrophic | ETDRK 4, complex symbol | — | DC unforced |
+| StochasticRayleighBenard | ETDRK 4, complex symbol | Free-slip plates | Vorticity mode pairs |
 
-**New in 0.6.0:** reaction system, Gray–Scott, Fisher–KPP, Brusselator, scalar Lie and multiplicative Euler–Maruyama and Milstein.
+??? info "Core utilities"
 
-**New in 0.6.1:** real and complex Ginzburg–Landau, two-dimensional Newell–Whitehead–Segel, and Oregonator.
+    | Utility | Accepted inputs | Result |
+    | --- | --- | --- |
+    | [wrap_additive](steppers/linear.md#wrap-additive) | Stock scalar `GeneralLinearStepper` | `StochasticGenericStepper`, exact OU kicks |
+    | [lattice_counterterm](steppers/reaction.md#exponax_spde.lattice_counterterm) | Periodic unreflected additive Allen–Cahn or diffusion, or explicit stable reference | `LatticeCounterterm`, full-grid point variance |
 
 ## Supported combinations and why {#supported-combinations-and-why}
 
@@ -78,6 +87,7 @@
     | Additive stochastic Taylor | Taylor corrections on ETDRK1 | mathematical | A first-order deterministic drift would still limit the combined order. | [#14](https://github.com/GVourvachakis/exponax-spde/issues/14) |
     | Additive stochastic Taylor | Reflected Taylor corrections | not yet validated | The Taylor covariance and trace corrections are validated only without reflection. | [#14](https://github.com/GVourvachakis/exponax-spde/issues/14) |
     | StochasticBurgers | Conservative scalar Burgers in higher dimensions | structural | The conservative scalar form has one differentiated flux; use StochasticVectorBurgers for d ≥ 2. | [#120](https://github.com/GVourvachakis/exponax-spde/issues/120) |
+    | StochasticKortewegDeVries | Scalar Korteweg–de Vries in higher dimensions | structural | The scalar dispersive flux uses one periodic direction. | [#132](https://github.com/GVourvachakis/exponax-spde/issues/132) |
     | StochasticVectorBurgers | Vector Burgers outside two or three dimensions | structural | The multidimensional potential-forcing implementation is for two or three components. | [#120](https://github.com/GVourvachakis/exponax-spde/issues/120) |
     | StochasticKuramotoSivashinsky | Height form outside dimensions 1–3 | not yet validated | The height dynamics were validated only for the supported periodic dimensions. | [#96](https://github.com/GVourvachakis/exponax-spde/issues/96) |
     | StochasticKuramotoSivashinskyConservative | Conservative scalar Kuramoto–Sivashinsky in higher dimensions | structural | The conservative scalar form has one differentiated flux; use the StochasticKuramotoSivashinsky height form for d ≥ 2. | [#96](https://github.com/GVourvachakis/exponax-spde/issues/96) |
@@ -102,7 +112,8 @@
     | richardson_weak_extrapolation | Mismatched reflection | structural | The fine and coarse steps must represent the same reflected Wiener process. | [#120](https://github.com/GVourvachakis/exponax-spde/issues/120) |
     | richardson_weak_extrapolation | Mismatched spectra | structural | The fine and coarse steps must have the same forcing covariance. | [#120](https://github.com/GVourvachakis/exponax-spde/issues/120) |
     | wrap_additive | Non-Hermitian stored Fourier symbol | mathematical | The Fourier conjugacy constraints are required for a real-valued field. | [#78](https://github.com/GVourvachakis/exponax-spde/issues/78) |
-    | wrap_additive | Unsupported upstream stepper class | not yet validated | The wrapper has only been validated with the stock linear and polynomial coefficient conventions. | [#78](https://github.com/GVourvachakis/exponax-spde/issues/78) |
+    | experimental.wrap_additive | Unsupported upstream stepper class | not yet validated | The wrapper has only been validated with the stock linear and polynomial coefficient conventions. | [#78](https://github.com/GVourvachakis/exponax-spde/issues/78) |
+    | wrap_additive | Polynomial or non-stock stepper | structural | The core wrapper is limited to exact linear transitions. | [#246](https://github.com/GVourvachakis/exponax-spde/issues/246) |
     | wrap_additive | Multichannel stock stepper | not yet validated | The generic wrapper implements scalar forcing rather than cross-channel covariance. | [#78](https://github.com/GVourvachakis/exponax-spde/issues/78) |
     | wrap_additive | Symbol incompatible with the stock drift | structural | The additive convolution must use the same generator as the deterministic stepper. | [#78](https://github.com/GVourvachakis/exponax-spde/issues/78) |
     | StochasticReactionDiffusionSystem | Explicit channel spectra together with per-channel Matérn exponents | structural | Each channel needs one unambiguous spectral specification. | [#97](https://github.com/GVourvachakis/exponax-spde/issues/97) |
@@ -143,3 +154,10 @@
     | Non-Allen–Cahn steppers | Taming keyword | reaction-specific | Only taming of the Allen–Cahn cubic is validated. | [#77](https://github.com/GVourvachakis/exponax-spde/issues/77) |
     | Diffusion and advection–diffusion | Per-axis diffusivity | not yet validated | The stochastic convolution has been validated only for an isotropic symbol. | [#8](https://github.com/GVourvachakis/exponax-spde/issues/8) |
     | mlmc | Positive target RMSE whose variance budget is not representable | structural | The variance budget must be positive and representable in floating point. | [#137](https://github.com/GVourvachakis/exponax-spde/issues/137) |
+    | StochasticRayleighBenard | Dimensions other than two | not yet validated | The mixed basis and vorticity–temperature system cover two dimensions. | [#191](https://github.com/GVourvachakis/exponax-spde/issues/191) |
+    | StochasticRayleighBenard | Forcing outside sign-reflected Modes | not yet validated | Body forcing uses explicit real mode pairs in a mixed Fourier–sine basis. | [#191](https://github.com/GVourvachakis/exponax-spde/issues/191) |
+    | StochasticRayleighBenard | Horizontal mean or Nyquist forcing or invalid sine index | structural | The forcing uses paired horizontal harmonics and vertical sine modes. | [#191](https://github.com/GVourvachakis/exponax-spde/issues/191) |
+    | StochasticBenjaminBonaMahony | Dimensions other than one | structural | The regularised scalar flux uses one periodic direction. | [#252](https://github.com/GVourvachakis/exponax-spde/issues/252) |
+    | StochasticOstrovsky | Dimensions other than one | structural | The scalar flux and inverse derivative use one periodic direction. | [#251](https://github.com/GVourvachakis/exponax-spde/issues/251) |
+
+[Estimator compatibility](estimators.md#estimator-compatibility).
