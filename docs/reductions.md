@@ -51,6 +51,28 @@ gains $\mu^{3/2}$. The projection identity follows by taking the variance
 of $(e^\dagger)^\mathrm{H}\,dW$ with covariance $Q\,dt$. A real-noise
 projection need not be circular before averaging the rapid Hopf phase.
 
+## Waves and rotating flow
+
+??? info "Deterministic wave reductions"
+
+    These reductions are deterministic. The sources give no rule for transporting noise through them.
+
+    | Reduction | Tag | Hypotheses | Milestone | Reference |
+    | --- | --- | --- | --- | --- |
+    | <span id="ostrovsky-kdv"></span>Ostrovsky → KdV | [T], exact special case | Set rotation to zero and fix the periodic mean in the integrated form. | Ostrovsky planned in [v0.7.0][070] ([#251][251]); KdV implemented (unreleased). | [Grimshaw & Helfrich (2008), eq. 1](https://doi.org/10.1111/j.1467-9590.2008.00412.x). |
+    | <span id="bkg-ostrovsky"></span>Boussinesq–Klein–Gordon → two Ostrovsky equations | [T] | Periodic $H^1$ displacement and velocity, zero mean initial velocity and global $H^s$ profiles, $s\ge10$. Theorem 2 gives the $H^1_{\rm per}$ estimate to $T_0/\varepsilon$, retaining the oscillating displacement mean and higher-order corrections. The sharper bound includes linearised Ostrovsky correctors. | Planned in [v0.9.0][090] ([#254][254]). | [Khusnutdinova, Moore & Pelinovsky (2014), Theorem 2](https://doi.org/10.1111/sapm.12034) and [numerical rates (2019)](https://doi.org/10.1111/sapm.12263). |
+    | <span id="coupled-boussinesq-ostrovsky"></span>Coupled Boussinesq → Ostrovsky equations | [F] | Periodic weakly coupled strains. High contrast gives separate characteristic speeds, with four zero-mean directional profiles and evolving parent means. | Planned in [v0.9.0][090] ([#254][254]). | [Khusnutdinova & Tranter (2022)](https://doi.org/10.1063/5.0112982), multiple scales and numerical comparisons. |
+    | <span id="rotating-two-layer-ostrovsky"></span>Rotating two-layer system → Ostrovsky | [F] | Weak, long unidirectional waves on an $f$-plane. The scalar equation describes mean-free deviations. | Weak parent planned in [v0.9.0][090] ([#255][255]); fully nonlinear parent reference only. | [Helfrich (2007), appendix](https://doi.org/10.1063/1.2472509) and [Nirunwiroj, Tseluiko & Khusnutdinova (2025), §3](https://doi.org/10.1017/jfm.2025.10811). |
+    | <span id="kdv-bbm"></span>KdV ↔ Benjamin–Bona–Mahony | [T] | Common real-line data $\varepsilon g(\varepsilon^{1/2} x)$ with $g\in H^{k+5}$ and $k\ge0$. Deterministic estimates hold to $t=\varepsilon^{-3/2}$. | KdV implemented in [v0.7.0][070] (unreleased); BBM planned ([#252][252]). | [Bona, Pritchard & Scott (1983), Theorem 1](https://homepages.math.uic.edu/~bona/papers/1983-2.pdf); [Benjamin, Bona & Mahony (1972)](https://doi.org/10.1098/rsta.1972.0032). |
+
+    To explore the scalar comparisons in Nirunwiroj et al., supply their periodised,
+    mean-adjusted initial data and coefficients to the deterministic KdV step for
+    the nonrotating cases. The planned scalar Ostrovsky step addresses the
+    rotating displacement deviations. Parent-system mean and shear reconstruction
+    require the paper's separate formulas. The fully nonlinear parent is a
+    reference because short-wave Kelvin–Helmholtz instability can dominate its
+    high-resolution discretisation.
+
 ## Using a reduction as a check
 
 Make a reduction a gate only if its hypotheses, independent reference,
@@ -69,3 +91,8 @@ Use [dimensionless numbers](dimensionless_numbers.md) to record scales and
 [060]: https://github.com/GVourvachakis/exponax-spde/milestone/6
 [061]: https://github.com/GVourvachakis/exponax-spde/milestone/10
 [070]: https://github.com/GVourvachakis/exponax-spde/milestone/8
+[090]: https://github.com/GVourvachakis/exponax-spde/milestone/12
+[251]: https://github.com/GVourvachakis/exponax-spde/issues/251
+[252]: https://github.com/GVourvachakis/exponax-spde/issues/252
+[254]: https://github.com/GVourvachakis/exponax-spde/issues/254
+[255]: https://github.com/GVourvachakis/exponax-spde/issues/255
