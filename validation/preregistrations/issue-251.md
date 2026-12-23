@@ -134,3 +134,34 @@ Allocate two CPU worker-hours for O1–O5. Record the frozen commit,
 oracle residuals, both dispersion signs and all verdicts. A stochastic
 diagnostic needs a separate registered design and begins only after the
 deterministic gates pass.
+
+## 23 December 2026 addendum · O3 independent reference precision
+
+Round 128 O3 failed its reference-convergence check at order 3. The
+shift was 1.969e-12 for β = +1 and 1.962e-12 for β = −1, above
+1% of the respective finest-step errors. Those rows remain archived
+as FAIL. An independent 40-digit calculation isolated the cause to
+the absolute tolerance on unit Fourier coefficients. The earlier
+cross-check used raw transform coefficients, which are 33 times larger
+and made the same absolute tolerance 33 times stricter.
+
+Under D71, rerun the entire O3 gate with the original scheme, fixture,
+ladders, order bands and reference-accuracy requirement. For the same
+direct-convolution Galerkin right-hand side in unit Fourier coefficients,
+compare DOP853 at relative tolerances 1e-13 and 3e-14, each with absolute
+tolerance 1e-18, and an independent 40-digit mpmath Taylor solution.
+Use 64 uniform Taylor steps of order 18 over the registered interval.
+For positive j in 1…9, put w[j] = β j³ − γ/j and use
+
+$$
+(n+1)a_{n+1,j}
+= i w_j a_{n,j}
+  - \frac{i j}{2}\sum_{r=0}^{n}\sum_\ell a_{r,\ell}a_{n-r,j-\ell},
+$$
+
+where the second sum keeps both indices in the retained band, negative
+modes are conjugates and the mean is zero. Compare every pair of the
+three reference solutions in relative L² norm. Every difference must
+be below 1% of the finest error at every order, using the Taylor
+solution as the order reference. This addendum changes only the O3
+independent references and precedes the rerun.
