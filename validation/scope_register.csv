@@ -99,3 +99,4 @@ mlmc-variance-range,mlmc,Positive target RMSE whose variance budget is not repre
 convection-dimension,StochasticRayleighBenard,Dimensions other than two,not yet validated,The mixed basis and vorticity–temperature system cover two dimensions.,#191
 convection-spectrum,StochasticRayleighBenard,Forcing outside sign-reflected Modes,not yet validated,Body forcing uses explicit real mode pairs in a mixed Fourier–sine basis.,#191
 convection-mode,StochasticRayleighBenard,Horizontal mean or Nyquist forcing or invalid sine index,structural,The forcing uses paired horizontal harmonics and vertical sine modes.,#191
+bbm-dimension,StochasticBenjaminBonaMahony,Dimensions other than one,structural,The regularised scalar flux uses one periodic direction.,#252

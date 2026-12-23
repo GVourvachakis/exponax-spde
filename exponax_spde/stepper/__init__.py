@@ -4,6 +4,7 @@ from .._generic import StochasticGenericStepper
 from ._advection_diffusion import StochasticAdvectionDiffusion
 from ._allen_cahn import StochasticAllenCahn
 from ._base import phi1
+from ._benjamin_bona_mahony import StochasticBenjaminBonaMahony
 from ._block_reaction_diffusion import (
     StochasticComplexGinzburgLandau,
     StochasticNewellWhiteheadSegel,
@@ -37,6 +38,7 @@ from ._wave import StochasticWave
 __all__ = [
     "StochasticAdvectionDiffusion",
     "StochasticAllenCahn",
+    "StochasticBenjaminBonaMahony",
     "StochasticBrusselator",
     "StochasticBurgers",
     "StochasticCahnHilliard",

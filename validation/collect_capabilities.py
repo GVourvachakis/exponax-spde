@@ -37,6 +37,7 @@ STEPPERS = (
     (spde.StochasticWave, 1),
     (spde.StochasticAdvectionDiffusion, 1),
     (spde.StochasticKortewegDeVries, 1),
+    (spde.StochasticBenjaminBonaMahony, 1),
     (spde.StochasticBurgers, 1),
     (spde.StochasticVectorBurgers, 2),
     (spde.StochasticKuramotoSivashinsky, 1),
@@ -203,6 +204,7 @@ def feature_case(cls, d, feature):
     if feature == "Complex symbol":
         if cls in (
             spde.StochasticKortewegDeVries,
+            spde.StochasticBenjaminBonaMahony,
             spde.StochasticQuasiGeostrophic,
             spde.StochasticRayleighBenard,
             spde.StochasticNewellWhiteheadSegel,

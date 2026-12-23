@@ -257,6 +257,31 @@ grid, drag and integration time.
 
 ::: exponax_spde.StochasticQuasiGeostrophic
 
+## Benjamin–Bona–Mahony {#benjamin-bona-mahony}
+
+**New in 0.7.0 (unreleased).** For a periodic one-dimensional
+field the deterministic drift is
+$(1-g\partial_{xx})^{-1}[-a u_x-b\partial_x(u^2)/2]$, with $g>0$.
+Its Fourier symbol is $-iak/(1+gk^2)$ and the conservative quadratic
+flux multiplier is $-ibk/(2(1+gk^2))$. On an even grid the odd
+multipliers vanish at Nyquist.
+
+Additive noise enters **after** inverting $1-g\partial_{xx}$.
+For a force applied before inversion, convert the input powers
+$q_k$ to $q_k/(1+gk^2)^2$. Each orthonormal real coordinate then
+has kick variance $h\sigma^2q_k$ with $q_k$ in the post-inversion
+convention. The optional Brownian mean follows the same convention
+with $k=0$.
+
+The [registered finite-grid checks](https://github.com/GVourvachakis/exponax-spde/blob/main/validation/preregistrations/issue-252.md)
+cover the exact cnoidal wave, deterministic ETDRK orders 1–4,
+the supplied-path $\int (u^2+g u_x^2)\,dx$ balance and the exact
+linear covariance. The order tests use deterministic drift. For
+rough forcing the finite-grid model remains available with a
+regularity warning. [Benjamin, Bona and Mahony (1972)](https://doi.org/10.1098/rsta.1972.0032)
+
+::: exponax_spde.StochasticBenjaminBonaMahony
+
 ## Rayleigh–Bénard convection {#rayleigh-benard}
 
 **New in 0.7.0 (unreleased).** The two channels are vorticity

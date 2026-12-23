@@ -15,6 +15,7 @@ ROOT_API = [
     "OregonatorLightProcess",
     "StochasticAdvectionDiffusion",
     "StochasticAllenCahn",
+    "StochasticBenjaminBonaMahony",
     "StochasticBrusselator",
     "StochasticBurgers",
     "StochasticCahnHilliard",
@@ -71,6 +72,7 @@ ROOT_API = [
             [
                 "StochasticAdvectionDiffusion",
                 "StochasticAllenCahn",
+                "StochasticBenjaminBonaMahony",
                 "StochasticBrusselator",
                 "StochasticBurgers",
                 "StochasticCahnHilliard",
