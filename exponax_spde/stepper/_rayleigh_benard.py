@@ -51,6 +51,11 @@ class StochasticRayleighBenard(eqx.Module):
     excluded. The vertical sine basis imposes the plate conditions.
     """
 
+    boundary: str = eqx.field(static=True)
+    prandtl: float = eqx.field(static=True)
+    rayleigh: float = eqx.field(static=True)
+    sigma: float = eqx.field(static=True)
+    noise_spectrum: Modes
     num_spatial_dims: int = eqx.field(static=True)
     num_channels: int = eqx.field(static=True)
     num_points: int = eqx.field(static=True)
@@ -124,6 +129,9 @@ class StochasticRayleighBenard(eqx.Module):
                     f"See {_SCOPE_URL}"
                 )
 
+        self.boundary = "free-slip"
+        self.prandtl, self.rayleigh, self.sigma = map(float, (prandtl, rayleigh, sigma))
+        self.noise_spectrum = spectrum
         self.num_spatial_dims, self.num_channels = 2, 2
         self.num_points, self.num_vertical_points = nx, nz
         self.domain_extent, self.dt = float(domain_extent), float(dt)
@@ -191,7 +199,7 @@ class StochasticRayleighBenard(eqx.Module):
             _vertical_transform(real, bounded.to_physical, boundary) / self._cell_scale
         )
 
-    def to_fourier(self, state: Array) -> Array:
+    def to_coefficients(self, state: Array) -> Array:
         """Map physical values to volume-normalised Fourier–sine coordinates."""
         _validate_increment(state, self._physical_spec())
         return self._cell_scale * self._forward(state)
@@ -210,7 +218,7 @@ class StochasticRayleighBenard(eqx.Module):
 
     def velocity(self, state: Array) -> Array:
         """Return the horizontal and vertical velocity on the physical grid."""
-        stream = -self.to_fourier(state)[:1] / self._laplace
+        stream = -self.to_coefficients(state)[:1] / self._laplace
         return jnp.concatenate(
             (
                 -self._vertical_derivative(stream),
@@ -297,6 +305,6 @@ class StochasticRayleighBenard(eqx.Module):
 
     def step(self, state: Array, *, key: PRNGKeyArray) -> Array:
         """Advance the physical vorticity and temperature fields."""
-        return self.to_physical(self.step_fourier(self.to_fourier(state), key=key))
+        return self.to_physical(self.step_fourier(self.to_coefficients(state), key=key))
 
     __call__ = step

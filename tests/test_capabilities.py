@@ -91,7 +91,9 @@ def test_stepper_feature(cls, d, feature):
         temperature = jnp.sin(points[:, None]) * jnp.sin(
             jnp.pi * (jnp.arange(n) + 0.5) / n
         )
-        state = model.to_fourier(jnp.stack((jnp.zeros_like(temperature), temperature)))
+        state = model.to_coefficients(
+            jnp.stack((jnp.zeros_like(temperature), temperature))
+        )
         drift = model.step_with_increment(state, jnp.zeros_like(state))
         assert abs(complex(drift[0, 1, 0]).real) > 1e-8
     elif feature == "Complex symbol":

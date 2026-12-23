@@ -293,7 +293,7 @@ The coupled linear block is exact. ETDRK4 advances the dealiased
 quadratic Jacobians. `step_with_increment` and `coarsen_increments`
 use orthonormal Fourier–sine coordinates, with the complex horizontal
 half spectrum stored along the first spatial axis. See the [registered
-linear and Lorenz comparisons](../reductions.md#rayleigh-benard-rolls)
+linear and Lorenz comparisons](https://github.com/GVourvachakis/exponax-spde/blob/main/validation/preregistrations/issue-191.md)
 and the [free-slip threshold](../dimensionless_numbers.md#pattern-formation).
 The Lorenz comparison applies to the isolated three-mode Galerkin
 truncation. Nusselt, mean shear and envelope studies are diagnostic.

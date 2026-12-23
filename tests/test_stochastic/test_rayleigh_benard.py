@@ -120,7 +120,7 @@ def test_r1_shear():
     )
     dt_rates = H * np.array([10 * np.pi**2, 4 * np.pi**2])
     expected = np.asarray(state) * np.exp(-dt_rates[:, None, None])
-    coefficients = model.to_fourier(state)
+    coefficients = model.to_coefficients(state)
     stepped = jax.jit(lambda u, kick: model.step_with_increment(u, kick))(
         coefficients, jnp.zeros_like(coefficients)
     )
@@ -152,7 +152,7 @@ def test_r2_covariance(steps):
     """Compose the linear kick maps, then integrate the independent continuous block."""
     rayleigh = 0.8 * RA_CRITICAL
     model = _model(1.0, rayleigh, sigma=np.sqrt(POWER))
-    zero = model.to_fourier(jnp.zeros(GRID))
+    zero = model.to_coefficients(jnp.zeros(GRID))
 
     def terminal(normals):
         def step(state, values):
@@ -358,6 +358,7 @@ def test_r3_lorenz_projection():
     assert max(errors) <= 1e-12
 
 
+@pytest.mark.slow
 def test_random_number_confirmation():
     """Diagnostic, using the exact covariance and the registered 512 path keys."""
     rayleigh = 0.8 * RA_CRITICAL
@@ -387,9 +388,9 @@ def test_random_number_confirmation():
     ]
     squares = whitened**2
     cross = whitened[..., 0] * whitened[..., 1]
-    observed_rse = np.std(squares.mean(axis=(1, 2)), ddof=1) / (
-        np.sqrt(512) * squares.mean()
-    )
+    spread = np.std(squares.mean(axis=(1, 2)), ddof=1)
+    assert spread > 0
+    observed_rse = spread / (np.sqrt(512) * squares.mean())
     exact_se = np.array([1 / np.sqrt(8192), np.sqrt(2 / 8192), 1 / 64])
     estimates = np.array([whitened.mean(), squares.mean(), cross.mean()])
     halfwidths = norm.ppf(1 - 0.01 / 6) * exact_se

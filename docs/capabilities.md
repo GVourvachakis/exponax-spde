@@ -5,7 +5,8 @@
 ## Supported everywhere
 
 - Explicit JAX keys.
-- Noise: Additive, Modes.
+- Periodic steppers: Additive, Matérn, Band, Conservative, Modes noise.
+- Rayleigh–Bénard: additive Modes noise.
 - Replay, coarsening, rollouts, ensembles.
 
 ## Exceptions and extensions
@@ -38,10 +39,6 @@
 | StochasticKolmogorovFlowVorticity | ETDRK 1–4, experimental ETDRK Taylor 2–4 | — | DC unforced |
 | StochasticQuasiGeostrophic | ETDRK 4, complex symbol | — | DC unforced |
 | StochasticRayleighBenard | ETDRK 4, complex symbol | Free-slip plates | Vorticity mode pairs |
-
-**New in 0.6.0:** reaction system, Gray–Scott, Fisher–KPP, Brusselator, scalar Lie, multiplicative EM/Milstein.
-
-**New in 0.6.1:** real and complex Ginzburg–Landau, 2-D Newell–Whitehead–Segel, Oregonator.
 
 ??? info "Core utilities"
 
@@ -158,3 +155,12 @@
     | StochasticRayleighBenard | Dimensions other than two | not yet validated | The mixed basis and vorticity–temperature system cover two dimensions. | [#191](https://github.com/GVourvachakis/exponax-spde/issues/191) |
     | StochasticRayleighBenard | Forcing outside sign-reflected Modes | not yet validated | Body forcing uses explicit real mode pairs in a mixed Fourier–sine basis. | [#191](https://github.com/GVourvachakis/exponax-spde/issues/191) |
     | StochasticRayleighBenard | Horizontal mean or Nyquist forcing or invalid sine index | structural | The forcing uses paired horizontal harmonics and vertical sine modes. | [#191](https://github.com/GVourvachakis/exponax-spde/issues/191) |
+
+??? info "Estimator compatibility (D70)"
+
+    | Stepper | Ensemble | Structure factor | Independent Richardson | Coupled Richardson |
+    | --- | --- | --- | --- | --- |
+    | Periodic stepper presets | Supported | Supported | Supported | Supported |
+    | StochasticRayleighBenard | Supported | Rejected: periodic basis required | Supported | Supported |
+
+    Coupled paths use matching grids, forcing and basis. The free-slip stepper supplies its Fourier–sine transforms.

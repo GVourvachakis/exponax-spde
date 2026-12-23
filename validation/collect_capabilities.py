@@ -236,10 +236,16 @@ def feature_case(cls, d, feature):
 
 
 def render():
+    periodic = [(cls, d) for cls, d in STEPPERS if domain_case(cls, "Periodic")[0]]
     common = [
         feature
-        for feature in FEATURES
-        if all(feature_case(cls, d, feature)[0] for cls, d in STEPPERS)
+        for feature in NOISE_FEATURES
+        if all(feature_case(cls, d, feature)[0] for cls, d in periodic)
+    ]
+    convection_noise = [
+        feature
+        for feature in NOISE_FEATURES
+        if feature_case(spde.StochasticRayleighBenard, 2, feature)[0]
     ]
     lines = [
         "# Stepper capabilities",
@@ -249,7 +255,10 @@ def render():
         "## Supported everywhere",
         "",
         "- Explicit JAX keys.",
-        "- Noise: " + ", ".join(common) + ".",
+        "- Periodic steppers: " + ", ".join(common) + " noise.",
+        "- Rayleigh–Bénard: "
+        + " ".join(convection_noise).replace("Additive", "additive")
+        + " noise.",
         "- Replay, coarsening, rollouts, ensembles.",
         "",
         "## Exceptions and extensions",
@@ -308,12 +317,6 @@ def render():
     lines.extend(
         (
             "",
-            "**New in 0.6.0:** reaction system, Gray–Scott, Fisher–KPP, "
-            "Brusselator, scalar Lie, multiplicative EM/Milstein.",
-            "",
-            "**New in 0.6.1:** real and complex Ginzburg–Landau, "
-            "2-D Newell–Whitehead–Segel, Oregonator.",
-            "",
             '??? info "Core utilities"',
             "",
             "    | Utility | Accepted inputs | Result |",
@@ -342,7 +345,24 @@ def render():
             f"[{issue}](https://github.com/GVourvachakis/exponax-spde/"
             f"issues/{issue[1:]}) |"
         )
-    lines.append("")
+    lines.extend(
+        (
+            "",
+            '??? info "Estimator compatibility (D70)"',
+            "",
+            "    | Stepper | Ensemble | Structure factor | "
+            "Independent Richardson | Coupled Richardson |",
+            "    | --- | --- | --- | --- | --- |",
+            "    | Periodic stepper presets | Supported | Supported | "
+            "Supported | Supported |",
+            "    | StochasticRayleighBenard | Supported | "
+            "Rejected: periodic basis required | Supported | Supported |",
+            "",
+            "    Coupled paths use matching grids, forcing and basis. "
+            "The free-slip stepper supplies its Fourier–sine transforms.",
+            "",
+        )
+    )
     return "\n".join(lines)
 
 
