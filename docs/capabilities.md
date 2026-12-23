@@ -4,15 +4,15 @@
 
 ## Supported everywhere
 
-- Periodic stepping, explicit JAX keys.
-- Noise: Additive, Matérn, Band, Conservative, Modes.
+- Explicit JAX keys.
+- Noise: Additive, Modes.
 - Replay, coarsening, rollouts, ensembles.
 
 ## Exceptions and extensions
 
 <div class="stepper-table"></div>
 
-| Stepper | Drift | Other domains | Extra noise options |
+| Stepper | Drift | Additional or mixed domains | Extra noise options |
 | --- | --- | --- | --- |
 | StochasticAllenCahn | ETDRK 1–4, taming, Lie and Strang, experimental ETDRK Taylor 2–4, Wick drift (1-D and 2-D) | Reflected (even/odd), Bounded Neumann, Bounded Dirichlet | Switchable mean, multiplicative Euler–Maruyama and Milstein, Wagner–Platen, ERKM 1.5 |
 | StochasticDiffusion | Exact linear | Reflected (even/odd), Bounded Neumann, Bounded Dirichlet | Switchable mean |
@@ -37,6 +37,7 @@
 | StochasticNavierStokesVorticity | ETDRK 1–4, experimental ETDRK Taylor 2–4 | — | DC unforced |
 | StochasticKolmogorovFlowVorticity | ETDRK 1–4, experimental ETDRK Taylor 2–4 | — | DC unforced |
 | StochasticQuasiGeostrophic | ETDRK 4, complex symbol | — | DC unforced |
+| StochasticRayleighBenard | ETDRK 4, complex symbol | Free-slip plates | Vorticity mode pairs |
 
 **New in 0.6.0:** reaction system, Gray–Scott, Fisher–KPP, Brusselator, scalar Lie and multiplicative Euler–Maruyama and Milstein.
 
@@ -154,3 +155,6 @@
     | Non-Allen–Cahn steppers | Taming keyword | reaction-specific | Only taming of the Allen–Cahn cubic is validated. | [#77](https://github.com/GVourvachakis/exponax-spde/issues/77) |
     | Diffusion and advection–diffusion | Per-axis diffusivity | not yet validated | The stochastic convolution has been validated only for an isotropic symbol. | [#8](https://github.com/GVourvachakis/exponax-spde/issues/8) |
     | mlmc | Positive target RMSE whose variance budget is not representable | structural | The variance budget must be positive and representable in floating point. | [#137](https://github.com/GVourvachakis/exponax-spde/issues/137) |
+    | StochasticRayleighBenard | Dimensions other than two | not yet validated | The mixed basis and vorticity–temperature system cover two dimensions. | [#191](https://github.com/GVourvachakis/exponax-spde/issues/191) |
+    | StochasticRayleighBenard | Forcing outside sign-reflected Modes | not yet validated | Body forcing uses explicit real mode pairs in a mixed Fourier–sine basis. | [#191](https://github.com/GVourvachakis/exponax-spde/issues/191) |
+    | StochasticRayleighBenard | Horizontal mean or Nyquist forcing or invalid sine index | structural | The forcing uses paired horizontal harmonics and vertical sine modes. | [#191](https://github.com/GVourvachakis/exponax-spde/issues/191) |

@@ -55,6 +55,7 @@ STEPPERS = (
     (spde.StochasticNavierStokesVorticity, 2),
     (spde.StochasticKolmogorovFlowVorticity, 2),
     (spde.StochasticQuasiGeostrophic, 2),
+    (spde.StochasticRayleighBenard, 2),
 )
 
 EXACT_LINEAR = {
@@ -63,6 +64,7 @@ EXACT_LINEAR = {
     spde.StochasticWave,
 }
 FIXED_DC = {
+    spde.StochasticRayleighBenard,
     spde.StochasticVectorBurgers,
     spde.StochasticCahnHilliard,
     spde.StochasticQuasiGeostrophic,
@@ -124,11 +126,21 @@ NOISE_FEATURES = (
     "Odd",
 )
 FEATURES = (*DRIFT_FEATURES, *NOISE_FEATURES)
-DOMAINS = ("Periodic", "Reflected", "Bounded Neumann", "Bounded Dirichlet")
+DOMAINS = (
+    "Periodic",
+    "Reflected",
+    "Bounded Neumann",
+    "Bounded Dirichlet",
+    "Free-slip plates",
+)
 
 
 def domain_case(cls, domain):
     """Return the constructor and options for the selected domain probe."""
+    if domain == "Free-slip plates":
+        return (cls, {}) if cls is spde.StochasticRayleighBenard else (None, {})
+    if cls is spde.StochasticRayleighBenard:
+        return None, {}
     if domain == "Periodic":
         return cls, {}
     if domain == "Reflected":
@@ -147,7 +159,7 @@ def feature_case(cls, d, feature):
     """Return the declared outcome and concrete constructor probe."""
     if feature.startswith("Order "):
         order = int(feature[-1])
-        if cls is spde.StochasticQuasiGeostrophic:
+        if cls in (spde.StochasticQuasiGeostrophic, spde.StochasticRayleighBenard):
             return (True, {}) if order == 4 else (False, {"order": order})
         return cls not in EXACT_LINEAR, {"order": order}
     if feature == "Wick drift":
@@ -192,6 +204,7 @@ def feature_case(cls, d, feature):
         if cls in (
             spde.StochasticKortewegDeVries,
             spde.StochasticQuasiGeostrophic,
+            spde.StochasticRayleighBenard,
             spde.StochasticNewellWhiteheadSegel,
         ):
             return True, {}
@@ -215,6 +228,8 @@ def feature_case(cls, d, feature):
         "Modes": Modes([(1,) * d]),
     }
     spectrum = spectra[feature]
+    if cls is spde.StochasticRayleighBenard:
+        return feature == "Modes", {"noise_spectrum": spectrum}
     if cls in SYSTEM_CHANNELS and cls not in SHARED_SPECTRUM:
         spectrum = (spectrum,) * SYSTEM_CHANNELS[cls]
     return True, {"noise_spectrum": spectrum}
@@ -233,7 +248,7 @@ def render():
         "",
         "## Supported everywhere",
         "",
-        "- Periodic stepping, explicit JAX keys.",
+        "- Explicit JAX keys.",
         "- Noise: " + ", ".join(common) + ".",
         "- Replay, coarsening, rollouts, ensembles.",
         "",
@@ -241,13 +256,13 @@ def render():
         "",
         '<div class="stepper-table"></div>',
         "",
-        "| Stepper | Drift | Other domains | Extra noise options |",
+        "| Stepper | Drift | Additional or mixed domains | Extra noise options |",
         "| --- | --- | --- | --- |",
     ]
     for cls, d in STEPPERS:
         available = {f for f in FEATURES if feature_case(cls, d, f)[0]}
         drift = "Exact linear" if cls in EXACT_LINEAR else "ETDRK 1–4"
-        if cls is spde.StochasticQuasiGeostrophic:
+        if cls in (spde.StochasticQuasiGeostrophic, spde.StochasticRayleighBenard):
             drift = "ETDRK 4"
         if cls is spde.StochasticAllenCahn:
             drift += ", taming, Lie and Strang"
@@ -277,7 +292,9 @@ def render():
             noise += ", Wagner–Platen, ERKM 1.5"
         if cls is spde.StochasticVectorBurgers:
             noise += ", potential forcing"
-        if cls in CIRCULAR_PRESETS:
+        if cls is spde.StochasticRayleighBenard:
+            noise = "Vorticity mode pairs"
+        elif cls in CIRCULAR_PRESETS:
             noise += ", circular forcing"
         elif cls is spde.StochasticOregonator:
             noise += ", independent channels"

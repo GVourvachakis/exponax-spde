@@ -257,3 +257,48 @@ The present [diagnostic](../validation_summary.md) uses the registered
 grid, drag and integration time.
 
 ::: exponax_spde.StochasticQuasiGeostrophic
+
+## Rayleigh–Bénard convection {#rayleigh-benard}
+
+**New in 0.7.0 (unreleased).** The two channels are vorticity
+$\omega=\Delta\psi$ and temperature deviation $\theta=T-(1-z)$ on
+$[0,L_x)\times[0,1]$. Units are layer depth, thermal-diffusion time
+and plate temperature difference. With $(u,w)=(-\psi_z,\psi_x)$ and
+$J(\psi,f)=\psi_x f_z-\psi_z f_x$, the drift is
+
+$$
+\begin{aligned}
+\partial_t\omega&=\Pr\Delta\omega+\Pr\mathrm{Ra}\,\theta_x-J(\psi,\omega),\\
+\partial_t\theta&=\Delta\theta+\psi_x-J(\psi,\theta).
+\end{aligned}
+$$
+
+The horizontal basis is periodic Fourier. The vertical sine basis
+uses cell centres and gives impermeable, free-slip plates with fixed
+temperatures. The horizontal velocity uses a vertical cosine basis.
+The horizontally averaged vorticity remains in the state so convection
+can drive depth-dependent shear. Equal wall streamfunction values
+fix the bulk horizontal momentum to zero.
+
+With `noise_spectrum=spde.noise.Modes([(j, n)])`, the body force drives
+the horizontal sine and cosine vorticity harmonics at positive index
+$j$ and vertical sine index $n\ge1$. With modal weight $q$, each
+orthonormal real harmonic has vorticity variance rate $\sigma^2q$.
+The temperature channel has no direct forcing. The exact linear
+convolution carries the coupled kick into both channels. The modes
+exclude the horizontal mean and the even-grid horizontal Nyquist.
+Finite support gives spatially smooth forcing.
+
+The coupled linear block is exact. ETDRK4 advances the dealiased
+quadratic Jacobians. `step_with_increment` and `coarsen_increments`
+use orthonormal Fourier–sine coordinates, with the complex horizontal
+half spectrum stored along the first spatial axis. See the [registered
+linear and Lorenz comparisons](../reductions.md#rayleigh-benard-rolls)
+and the [free-slip threshold](../dimensionless_numbers.md#pattern-formation).
+The Lorenz comparison applies to the isolated three-mode Galerkin
+truncation. Nusselt, mean shear and envelope studies are diagnostic.
+[Saltzman (1962)](https://doi.org/10.1175/1520-0469%281962%29019%3C0329%3AFAFCAA%3E2.0.CO%3B2) ·
+[Lorenz (1963)](https://doi.org/10.1175/1520-0469%281963%29020%3C0130%3ADNF%3E2.0.CO%3B2) ·
+[Goluskin et al. (2014)](https://doi.org/10.1017/jfm.2014.577).
+
+::: exponax_spde.StochasticRayleighBenard

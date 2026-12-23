@@ -67,9 +67,10 @@ inverse depth.
 
 For the rigid-plate values, see [Reid & Harris (1958)](https://doi.org/10.1063/1.1705871).
 
-The planned free-slip solver is [#191](https://github.com/GVourvachakis/exponax-spde/issues/191)
-in [v0.7.0](https://github.com/GVourvachakis/exponax-spde/milestone/8).
-Rigid walls are a reference, not a feature of that solver.
+[StochasticRayleighBenard](steppers/nonlinear.md#rayleigh-benard)
+uses two free-slip, fixed-temperature plates. Its finite-box neutral
+curve is $\mathrm{Ra}_c=(k_x^2+n^2\pi^2)^3/k_x^2$ for the discrete
+horizontal wavenumbers $k_x>0$ and vertical sine indices $n\ge1$.
 [Pellew & Southwell (1940)](https://doi.org/10.1098/rspa.1940.0092) ·
 [Rayleigh–Bénard reduction](reductions.md#rayleigh-benard-rolls)
 
