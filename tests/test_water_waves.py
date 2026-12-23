@@ -26,7 +26,7 @@ def test_w1_elliptic_quantities_against_mpmath():
         1 - 10.0 ** (-np.arange(2, 13)),
     ]
     length = 7.0
-    positions = np.linspace(-0.75 * length, 0.75 * length, 33)
+    positions = np.linspace(-1.5 * length, 1.5 * length, 33)
     evaluate = jax.jit(lambda m, x: _kdv(x, m, length)[0])
     errors = []
     for m in parameters:
