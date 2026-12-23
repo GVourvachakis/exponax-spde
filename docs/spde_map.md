@@ -5,7 +5,7 @@ questions their reductions help answer. Every numbered edge points to
 the [reduction register](reductions.md) for its assumptions, status and
 verification. An arrow does not add a claim.
 
-**Legend.** Gold marks released implementations and verified controls,
+**Legend.** Gold marks implemented steppers and verified controls,
 blue marks reference material and green marks planned models. The words **implemented**, **planned** and **reference only**
 distinguish software from mathematical descriptions.
 
@@ -18,7 +18,7 @@ flowchart TD
         swift["Swift–Hohenberg<br/>v0.5.0 implemented"]:::stable
         gl["Real Ginzburg–Landau<br/>v0.6.1 implemented"]:::stable
         rolls["Newell–Whitehead–Segel<br/>v0.6.1 implemented"]:::stable
-        rb["Free-slip Rayleigh–Bénard<br/>0.7.0 unreleased"]:::stable
+        rb["Free-slip Rayleigh–Bénard<br/>v0.7.0 implemented (unreleased)"]:::stable
         swift sh1d@-->|1| gl
         swift shrolls@-->|2| rolls
         rb rbrolls@-->|3| rolls
