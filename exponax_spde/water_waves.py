@@ -35,9 +35,8 @@ def ursell_number(height, wavelength, depth):
 def limiting_height(wavelength, depth, *, criterion="fenton"):
     """Return the limiting crest-to-trough height for a periodic gravity wave.
 
-    Select Fenton's fit to limiting wave calculations or Miche's empirical
-    criterion. Wavelength and depth must use the same units. The result uses
-    those units.
+    Select Fenton's (1990) fit or Miche's (1944) criterion
+    H/L = 0.140 tanh(2πh/L). The inputs and output use the same units.
     """
     _check(wavelength, "wavelength", lambda length: length > 0, "positive")
     _check(depth, "depth", lambda h: h > 0, "positive")
@@ -64,7 +63,7 @@ def individual_waves(position, elevation, *, period):
     Give one period of increasing positions and one elevation per position,
     omitting the repeated endpoint. Interpolate each up-crossing from the
     last nonpositive sample to the next positive sample, including across
-    the periodic seam. Orders start at the first crossing after position[0].
+    the periodic seam. Start at the first crossing at or after position[0].
     The dynamically sized outputs require host execution outside JAX JIT.
     An elevation record without an up-crossing gives two empty arrays.
     """
@@ -100,9 +99,9 @@ def individual_waves(position, elevation, *, period):
 
 
 def _elliptic_parameters(m, wavelength):
-    _check(m, "m", lambda m: (m >= 0) & (m < 1), "in [0, 1)")
-    _check(wavelength, "wavelength", lambda length: length > 0, "positive")
     m = _jnp.asarray(m, dtype=_jnp.result_type(m, 1.0))
+    _check(m, "m", lambda m: (m >= 0) & (m < 1), "in [0, 1) at working precision")
+    _check(wavelength, "wavelength", lambda length: length > 0, "positive")
     a, b = _jnp.ones_like(m), _jnp.sqrt(1 - m)
     corrections = []
     correction = _jnp.zeros_like(m)
