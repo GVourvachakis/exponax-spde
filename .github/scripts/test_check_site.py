@@ -58,7 +58,7 @@ def test_page_word_budgets_match_baseline():
         "higher_order_additive/index.html": 700,
         "deviations_from_exponax/index.html": 400,
         "exact_results/index.html": 450,
-        "spde_map/index.html": 350,
+        "spde_map/index.html": 400,
         "reductions/index.html": 860,
         "regularity/index.html": 420,
         "dimensionless_numbers/index.html": 480,

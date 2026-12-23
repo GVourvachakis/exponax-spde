@@ -36,13 +36,47 @@ assert bool(jnp.allclose(u1_filtered, u1))
     )
 
 
-def test_reduction_map_links_cover_every_edge():
+def test_reduction_map_tables_cover_every_block_and_arrow():
     source = PAGE.with_name("spde_map.md").read_text(encoding="utf-8")
-    edges = re.findall(r"(\w+)@(?:-->|-\.->)", source)
-    links = re.findall(
-        r'\]\(reductions\.md#([^)]*)\)\{data-reduction-edge="([^"]*)"\}', source
-    )
+    diagrams = re.findall(r"```mermaid\n(.*?)\n```", source, re.DOTALL)
+    assert len(diagrams) == 4
+
+    # Colour, destination and status of a block must agree.
+    blocks = re.findall(r'(\w+)\["[^"]+"\]:::(\w+)', "\n".join(diagrams))
+    rows = {
+        name: (target, status)
+        for target, name, status in re.findall(
+            r'^\| \[[^\]]+\]\(([^)]+)\)\{data-model="(\w+)"\} \|.*\| ([^|]+) \|$',
+            source,
+            re.MULTILINE,
+        )
+    }
+    assert sorted(rows) == sorted(name for name, _ in blocks)
+    issue = "https://github.com/GVourvachakis/exponax-spde/issues/"
+    for name, kind in blocks:
+        target, status = rows[name]
+        destination, wording = {
+            "implemented": (("steppers/", "exact_results.md#"), "ince v"),
+            "planned": ((issue,), "Planned for v"),
+            "reference": (("reductions.md#",), "Reference only"),
+        }[kind]
+        assert target.startswith(destination) and wording in status, name
+
+    # A solid arrow is a theorem or an exact identity.
+    arrows = re.findall(r"(\w+)@(<?-->|-\.->)\|(\d+)\|", "\n".join(diagrams))
+    links = {
+        edge: (number, kind, target)
+        for number, kind, target, edge in re.findall(
+            r"^\| (\d+) \| [^|]+ \| ([^|]+) \| "
+            r'\[[^\]]+\]\(reductions\.md#([^)]+)\)\{data-reduction-edge="(\w+)"\} \|$',
+            source,
+            re.MULTILINE,
+        )
+    }
+    assert sorted(links) == sorted(edge for edge, _, _ in arrows)
     reductions = PAGE.with_name("reductions.md").read_text(encoding="utf-8")
-    assert edges and sorted(edges) == sorted(edge for _, edge in links)
-    assert len(edges) == len(set(edges))
-    assert all(f'id="{target}"' in reductions for target, _ in links)
+    for edge, line, number in arrows:
+        listed, kind, target = links[edge]
+        row = next(r for r in reductions.splitlines() if f'id="{target}"' in r)
+        assert listed == number
+        assert (line != "-.->") == (kind in {"Theorem", "Exact"}) == ("| [T]" in row)

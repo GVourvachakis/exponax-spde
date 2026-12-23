@@ -59,6 +59,13 @@ import exponax_spde as spde
 step = spde.StochasticKuramotoSivashinsky(1, 22.0, 64, 0.025, order=4)
 ```
 
+With `second_order_scale=-nu`, `fourth_order_scale=0` and
+`gradient_norm_scale=-2*nu` the same stepper advances the centred
+Kardar–Parisi–Zhang equation
+$dH=\nu[\Delta H+\|\nabla H\|^2-\overline{\|\nabla H\|^2}]\,dt+\sigma\,dW_Q$
+on a fixed grid. Space–time white noise needs
+[renormalisation](../regularity.md#finite-grids-and-continuum-limits).
+
 **Validated by** [automated tests](../../tests/test_stochastic/test_kuramoto_sivashinsky.py) and the [notebook](../examples/ks_roughening.ipynb).
 
 ::: exponax_spde.StochasticKuramotoSivashinsky
@@ -267,11 +274,29 @@ flux multiplier is $-ibk/(2(1+gk^2))$. On an even grid the odd
 multipliers vanish at Nyquist.
 
 Additive noise enters **after** inverting $1-g\partial_{xx}$.
-For a force applied before inversion, convert the input powers
-$q_k$ to $q_k/(1+gk^2)^2$. Each orthonormal real coordinate then
-has kick variance $h\sigma^2q_k$ with $q_k$ in the post-inversion
-convention. The optional Brownian mean follows the same convention
-with $k=0$.
+The [additive pseudo-parabolic preprint](https://arxiv.org/abs/2509.08453)
+and the [multiplicative BBM preprint](https://arxiv.org/abs/2603.08496)
+put the force on the right-hand side of $(1-\Delta)\,du$. To use that
+pre-inversion convention with additive forcing, divide the input powers
+by $(1+gk^2)^2$. For example, with `numpy as np` and
+`exponax_spde as spde`:
+
+```python
+j = np.arange(N // 2 + 1)
+k2 = (2 * np.pi * j / L) ** 2
+power = np.asarray(spde.noise.Matern(1.0)(k2)) / (1 + g * k2) ** 2
+spectrum = spde.noise.Modes([(int(i),) for i in j], power.tolist())
+```
+
+With post-inversion powers $q_k$, each orthonormal real coordinate
+has kick variance $h\sigma^2q_k$, including the optional Brownian
+mean. The injection rate in the conserved energy $\int(u^2+g u_x^2)\,dx$
+is $\sigma^2\sum_k(1+gk^2)q_k$, counting real coordinates. For
+power-law decay this sum grows with grid size unless the spectrum
+decays faster than $k^{-3}$. With the default $k^{-2}$ tail, $g=1$
+and $L=2\pi$, the trace over the nonzero modes is 64, 256 and 1,024
+on 65, 257 and 1,025 points. The default has finite point variance
+while the energy trace grows.
 
 The [registered finite-grid checks](https://github.com/GVourvachakis/exponax-spde/blob/main/validation/preregistrations/issue-252.md)
 cover the exact cnoidal wave, deterministic ETDRK orders 1–4,
