@@ -255,22 +255,22 @@ def render():
     lines = [
         "# Stepper capabilities",
         "",
-        "[Probe matrix (CSV)](capabilities.csv).",
+        "[Probe CSV](capabilities.csv).",
         "",
         "## Supported everywhere",
         "",
         "- Explicit JAX keys.",
-        "- Periodic steppers: " + ", ".join(common) + " noise.",
+        "- Periodic noise: " + ", ".join(common) + ".",
         "- Rayleigh–Bénard: "
         + " ".join(convection_noise).replace("Additive", "additive")
-        + " noise.",
+        + ".",
         "- Replay, coarsening, rollouts, ensembles.",
         "",
-        "## Exceptions and extensions",
+        "## Extensions {#exceptions-and-extensions}",
         "",
         '<div class="stepper-table"></div>',
         "",
-        "| Stepper | Drift | Special domains | Noise options |",
+        "| Stepper | Drift | Special domains | Noise |",
         "| --- | --- | --- | --- |",
     ]
     for cls, d in STEPPERS:

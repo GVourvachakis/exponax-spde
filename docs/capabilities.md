@@ -1,19 +1,19 @@
 # Stepper capabilities
 
-[Probe matrix (CSV)](capabilities.csv).
+[Probe CSV](capabilities.csv).
 
 ## Supported everywhere
 
 - Explicit JAX keys.
-- Periodic steppers: Additive, Matérn, Band, Conservative, Modes noise.
-- Rayleigh–Bénard: additive Modes noise.
+- Periodic noise: Additive, Matérn, Band, Conservative, Modes.
+- Rayleigh–Bénard: additive Modes.
 - Replay, coarsening, rollouts, ensembles.
 
-## Exceptions and extensions
+## Extensions {#exceptions-and-extensions}
 
 <div class="stepper-table"></div>
 
-| Stepper | Drift | Special domains | Noise options |
+| Stepper | Drift | Special domains | Noise |
 | --- | --- | --- | --- |
 | StochasticAllenCahn | ETDRK 1–4, taming, Lie and Strang, experimental ETDRK Taylor 2–4, Wick drift (1-D and 2-D) | Reflected (even/odd), Bounded Neumann, Bounded Dirichlet | Switchable mean, multiplicative Euler–Maruyama and Milstein, Wagner–Platen, ERKM 1.5 |
 | StochasticDiffusion | Exact linear | Reflected (even/odd), Bounded Neumann, Bounded Dirichlet | Switchable mean |
