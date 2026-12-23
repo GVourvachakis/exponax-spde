@@ -53,9 +53,10 @@ projection need not be circular before averaging the rapid Hopf phase.
 
 ## Waves and rotating flow
 
-??? info "Deterministic wave reductions"
+??? info "Wave and rotating-flow reductions"
 
-    These reductions are deterministic. The sources give no rule for transporting noise through them.
+    The published limits are deterministic. Their sources give no rule for transporting noise.
+    The β-plane row also holds along noisy paths.
 
     | Reduction | Tag | Hypotheses | Milestone | Reference |
     | --- | --- | --- | --- | --- |
@@ -64,6 +65,8 @@ projection need not be circular before averaging the rapid Hopf phase.
     | <span id="coupled-boussinesq-ostrovsky"></span>Coupled Boussinesq → Ostrovsky equations | [F] | Periodic weakly coupled strains. High contrast gives separate characteristic speeds, with four zero-mean directional profiles and evolving parent means. | Planned in [v0.9.0][090] ([#254][254]). | [Khusnutdinova & Tranter (2022)](https://doi.org/10.1063/5.0112982), multiple scales and numerical comparisons. |
     | <span id="rotating-two-layer-ostrovsky"></span>Rotating two-layer system → Ostrovsky | [F] | Weak, long unidirectional waves on an $f$-plane. The scalar equation describes mean-free deviations. | Weak parent planned in [v0.9.0][090] ([#255][255]); fully nonlinear parent reference only. | [Helfrich (2007), appendix](https://doi.org/10.1063/1.2472509) and [Nirunwiroj, Tseluiko & Khusnutdinova (2025), §3](https://doi.org/10.1017/jfm.2025.10811). |
     | <span id="kdv-bbm"></span>KdV ↔ Benjamin–Bona–Mahony | [T] | Common real-line data $\varepsilon g(\varepsilon^{1/2} x)$ with $g\in H^{k+5}$ and $k\ge0$. Deterministic estimates hold to $t=\varepsilon^{-3/2}$. | Both implemented in [v0.7.0][070] (unreleased). | [Bona, Pritchard & Scott (1983), Theorem 1](https://homepages.math.uic.edu/~bona/papers/1983-2.pdf); [Benjamin, Bona & Mahony (1972)](https://doi.org/10.1098/rsta.1972.0032). |
+    | <span id="bkg-wave"></span>Boussinesq–Klein–Gordon → wave equation | [T], exact special case | Set $\varepsilon=0$. The limit has unit speed and zero mass. | Parent planned in [v0.9.0][090] ([#254][254]); wave stepper in [v0.7.0][070] (unreleased). | [Khusnutdinova, Moore & Pelinovsky (2014)](https://doi.org/10.1111/sapm.12034). |
+    | <span id="beta-plane-navier-stokes"></span>β-plane flow → Navier–Stokes vorticity | [T], exact special case | Set $\beta=F=0$ and reverse the sign of the convection scale, since the steppers define the stream function with opposite signs. | Navier–Stokes since v0.4.0; β-plane in [v0.7.0][070] (unreleased). | [Path comparison](../tests/test_stochastic/test_quasi_geostrophic.py). |
 
     To explore the scalar comparisons in Nirunwiroj et al., supply their periodised,
     mean-adjusted initial data and coefficients to the deterministic KdV step for

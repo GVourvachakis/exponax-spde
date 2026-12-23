@@ -159,5 +159,6 @@
     | StochasticRayleighBenard | Horizontal mean or Nyquist forcing or invalid sine index | structural | The forcing uses paired horizontal harmonics and vertical sine modes. | [#191](https://github.com/GVourvachakis/exponax-spde/issues/191) |
     | StochasticBenjaminBonaMahony | Dimensions other than one | structural | The regularised scalar flux uses one periodic direction. | [#252](https://github.com/GVourvachakis/exponax-spde/issues/252) |
     | StochasticOstrovsky | Dimensions other than one | structural | The scalar flux and inverse derivative use one periodic direction. | [#251](https://github.com/GVourvachakis/exponax-spde/issues/251) |
+    | StochasticWave | Dimensions other than one | not yet validated | The displacement and velocity covariance was validated only in one dimension. | [#134](https://github.com/GVourvachakis/exponax-spde/issues/134) |
 
 [Estimator compatibility](estimators.md#estimator-compatibility).

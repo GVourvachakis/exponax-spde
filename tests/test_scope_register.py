@@ -173,6 +173,7 @@ PROBES = {
     "kdv-dimension": partial(spde.StochasticKortewegDeVries, 2, *GEOMETRY[1:]),
     "bbm-dimension": partial(spde.StochasticBenjaminBonaMahony, 2, *GEOMETRY[1:]),
     "ostrovsky-dimension": partial(spde.StochasticOstrovsky, 2, *GEOMETRY[1:]),
+    "wave-dimension": partial(spde.StochasticWave, 2, *GEOMETRY[1:]),
     "vector-dimension": partial(spde.StochasticVectorBurgers, *GEOMETRY),
     "ks-height-dimension": partial(
         spde.StochasticKuramotoSivashinsky, 4, *GEOMETRY[1:]
