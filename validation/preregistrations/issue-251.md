@@ -43,7 +43,7 @@ $\beta=\pm1$ and zero kicks. Check all nonzero resolved indices on
 unit sine and cosine inputs against $e^{-i\omega_k h}$ with maximum
 normwise relative discrepancy at most $10^{-12}$. Verify the zero DC
 state. Repeat at $\gamma=0$ and $\alpha=1$ against
-\`StochasticKortewegDeVries\` with $b_1=\alpha$, $a_3=\beta$,
+`StochasticKortewegDeVries` with $b_1=\alpha$, $a_3=\beta$,
 zero diffusion and hyperdiffusion, and the same mask and order.
 Use the O3 initial field and zero terminal kicks with the same bound.
 
@@ -73,8 +73,8 @@ Keep the O2 box, grid and coefficients. Set
 $A_0=0.2\cos x+0.08\sin 2x+0.06\cos 3x$ and $T=1/4$. Use the
 independent real-coordinate Galerkin right-hand side, with the
 convolution assembled by direct summation, in SciPy DOP853. Use
-\`rtol=2e-13\`, \`atol=2e-15\`, then tighten to \`3e-14\` and
-\`3e-16\`. Require the reference shift to be below 1% of the finest
+`rtol=2e-13`, `atol=2e-15`, then tighten to `3e-14` and
+`3e-16`. Require the reference shift to be below 1% of the finest
 error. Report relative $L^2$ errors for both signs of $\beta$.
 
 | Order | Steps over $T$ |
