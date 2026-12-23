@@ -112,6 +112,7 @@ nav:
       - Spectra and reflection API: noise.md
       - Schemes: schemes.md
       - Diagnostics: diagnostics.md
+      - Estimators and uncertainty: estimators.md
       - Capabilities: capabilities.md
       - Experimental: experimental.md
       - References: references.md
