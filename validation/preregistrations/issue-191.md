@@ -257,3 +257,48 @@ SE of the pooled second moment from the 512 independent path averages and
 assert that it is at most 4%.
 The random-number verdict stays **DIAGNOSTIC**. Run the deterministic
 R1–R3 gates before the random-number confirmation.
+
+## 23 December 2026 addendum · multimode advection and temporal order
+
+R4 uses deterministic inputs and leaves the R1–R3 fixtures and the
+registered random-number diagnostic unchanged. Use the horizontal
+basis $(1,\cos(jkx),\sin(jkx))$ and the vertical basis
+$\sin(n\pi z)$, where $k=2\pi/L_x$. On the $16\times12$ solver grid
+use all retained modes, $0\le j\le5$ and $1\le n\le7$. Let
+$\ell=0$ for the mean, $2j-1$ for cosine and $2j$ for sine. In the
+unscaled trigonometric basis initialise mode $(\ell,n)$ with
+$$
+\omega_{\ell n} =
+ \frac{8\cos(2\ell+3n)}{1+j^2+n^2},
+\qquad
+\theta_{\ell n} =
+ \frac{0.12\sin(3\ell+2n)}{1+j^2+n^2}.
+$$
+Set $L_x=2\sqrt2$. This includes depth-dependent mean shear and
+both horizontal harmonic orientations.
+
+**R4a.** Form $\psi_k=-\omega_k/(k_x^2+n^2\pi^2)$
+in an independent real trigonometric basis. Evaluate the exact
+derivatives and products on a $24\times24$ horizontal-periodic,
+vertical-midpoint quadrature. This quadrature integrates all
+products with the retained target harmonics exactly. Compare both
+projected Jacobians with the stepper's deterministic tendency
+minus its linear tendency at $\Pr=1$, $\mathrm{Ra}=0$. Require
+relative maximum error at most $10^{-12}$ for each field.
+
+**R4b.** From those same projected Jacobians, check the vorticity
+pairings against $\omega$ and $\psi$ and the temperature pairing
+against $\theta$. Each absolute pairing divided by the product of
+the corresponding spatial $L^2$ norms must be at most $10^{-12}$.
+Periodicity and impermeability make advection skew under these
+pairings. Orthogonal Galerkin projection preserves them.
+
+**R4c.** At $\Pr=2$, $\mathrm{Ra}=900$, integrate the full nonlinear
+drift to $T=0.02$ with zero kicks and 16, 32, 64 and 128 equal steps.
+The independent real-coordinate Galerkin system uses the same
+quadrature construction and SciPy DOP853 at relative and absolute
+tolerances $2\cdot10^{-13}$ and $2\cdot10^{-15}$. Compare with a
+reference tightened to $3\cdot10^{-14}$ and $3\cdot10^{-16}$ and
+require the shift to be below 1% of the finest measured error.
+Measure the final relative $L^2$ error of the two channels together.
+Require slopes in $[3.9,4.1]$ on the last two adjacent pairs.
