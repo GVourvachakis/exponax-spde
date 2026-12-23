@@ -1,19 +1,19 @@
 # Stepper capabilities
 
-[Probe matrix (CSV)](capabilities.csv).
+[Probe CSV](capabilities.csv).
 
 ## Supported everywhere
 
 - Explicit JAX keys.
-- Periodic steppers: Additive, Matérn, Band, Conservative, Modes noise.
-- Rayleigh–Bénard: additive Modes noise.
+- Periodic noise: Additive, Matérn, Band, Conservative, Modes.
+- Rayleigh–Bénard: additive Modes.
 - Replay, coarsening, rollouts, ensembles.
 
-## Exceptions and extensions
+## Extensions {#exceptions-and-extensions}
 
 <div class="stepper-table"></div>
 
-| Stepper | Drift | Special domains | Noise options |
+| Stepper | Drift | Special domains | Noise |
 | --- | --- | --- | --- |
 | StochasticAllenCahn | ETDRK 1–4, taming, Lie and Strang, experimental ETDRK Taylor 2–4, Wick drift (1-D and 2-D) | Reflected (even/odd), Bounded Neumann, Bounded Dirichlet | Switchable mean, multiplicative Euler–Maruyama and Milstein, Wagner–Platen, ERKM 1.5 |
 | StochasticDiffusion | Exact linear | Reflected (even/odd), Bounded Neumann, Bounded Dirichlet | Switchable mean |
@@ -21,6 +21,7 @@
 | StochasticAdvectionDiffusion | Exact linear, complex symbol | — | Switchable mean |
 | StochasticKortewegDeVries | ETDRK 1–4, complex symbol | — | Switchable mean |
 | StochasticBenjaminBonaMahony | ETDRK 1–4, complex symbol | — | Switchable mean |
+| StochasticOstrovsky | ETDRK 1–4, complex symbol | — | DC unforced |
 | StochasticBurgers | ETDRK 1–4, experimental ETDRK Taylor 2–4 | Reflected (odd) | Switchable mean |
 | StochasticVectorBurgers | ETDRK 1–4, experimental ETDRK Taylor 2–4 | — | DC unforced, potential forcing |
 | StochasticKuramotoSivashinsky | ETDRK 1–4, experimental ETDRK Taylor 2–4 | Reflected (even) | Switchable mean |
@@ -157,5 +158,6 @@
     | StochasticRayleighBenard | Forcing outside sign-reflected Modes | not yet validated | Body forcing uses explicit real mode pairs in a mixed Fourier–sine basis. | [#191](https://github.com/GVourvachakis/exponax-spde/issues/191) |
     | StochasticRayleighBenard | Horizontal mean or Nyquist forcing or invalid sine index | structural | The forcing uses paired horizontal harmonics and vertical sine modes. | [#191](https://github.com/GVourvachakis/exponax-spde/issues/191) |
     | StochasticBenjaminBonaMahony | Dimensions other than one | structural | The regularised scalar flux uses one periodic direction. | [#252](https://github.com/GVourvachakis/exponax-spde/issues/252) |
+    | StochasticOstrovsky | Dimensions other than one | structural | The scalar flux and inverse derivative use one periodic direction. | [#251](https://github.com/GVourvachakis/exponax-spde/issues/251) |
 
 [Estimator compatibility](estimators.md#estimator-compatibility).

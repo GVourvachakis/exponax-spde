@@ -6,6 +6,8 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Periodic mean-free stochastic Ostrovsky with additive forcing and complex
+  ETDRK orders 1–4. [#251](https://github.com/GVourvachakis/exponax-spde/issues/251)
 - Free-slip Rayleigh–Bénard convection with fixed-temperature plates and
   additive body forcing on vorticity.
   [#191](https://github.com/GVourvachakis/exponax-spde/issues/191)

@@ -161,6 +161,33 @@ StochasticBenjaminBonaMahony,Domain,Reflected,False
 StochasticBenjaminBonaMahony,Domain,Bounded Neumann,False
 StochasticBenjaminBonaMahony,Domain,Bounded Dirichlet,False
 StochasticBenjaminBonaMahony,Domain,Free-slip plates,False
+StochasticOstrovsky,Feature,Order 1,True
+StochasticOstrovsky,Feature,Order 2,True
+StochasticOstrovsky,Feature,Order 3,True
+StochasticOstrovsky,Feature,Order 4,True
+StochasticOstrovsky,Feature,Taming,False
+StochasticOstrovsky,Feature,Lie,False
+StochasticOstrovsky,Feature,Strang,False
+StochasticOstrovsky,Feature,Complex symbol,True
+StochasticOstrovsky,Feature,ETDRK Taylor,False
+StochasticOstrovsky,Feature,Wick drift,False
+StochasticOstrovsky,Feature,Additive,True
+StochasticOstrovsky,Feature,Multiplicative EM,False
+StochasticOstrovsky,Feature,Milstein,False
+StochasticOstrovsky,Feature,Multiplicative Wagner–Platen,False
+StochasticOstrovsky,Feature,ERKM 1.5,False
+StochasticOstrovsky,Feature,Matérn,True
+StochasticOstrovsky,Feature,Band,True
+StochasticOstrovsky,Feature,Conservative,True
+StochasticOstrovsky,Feature,Modes,True
+StochasticOstrovsky,Feature,Mean switch,False
+StochasticOstrovsky,Feature,Even,False
+StochasticOstrovsky,Feature,Odd,False
+StochasticOstrovsky,Domain,Periodic,True
+StochasticOstrovsky,Domain,Reflected,False
+StochasticOstrovsky,Domain,Bounded Neumann,False
+StochasticOstrovsky,Domain,Bounded Dirichlet,False
+StochasticOstrovsky,Domain,Free-slip plates,False
 StochasticBurgers,Feature,Order 1,True
 StochasticBurgers,Feature,Order 2,True
 StochasticBurgers,Feature,Order 3,True

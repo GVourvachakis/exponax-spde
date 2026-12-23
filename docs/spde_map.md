@@ -49,7 +49,7 @@ flowchart TD
         kdv["Korteweg–de Vries<br/>implemented in v0.7.0 (unreleased)"]:::stable
         linearwave["Linear wave equation<br/>implemented in v0.7.0 (unreleased)"]:::stable
         qgbeta["β-plane flow<br/>implemented in v0.7.0 (unreleased)"]:::stable
-        ost["Ostrovsky<br/>v0.7.0 planned"]:::seven
+        ost["Ostrovsky<br/>v0.7.0 implemented (unreleased)"]:::stable
         bbm["Benjamin–Bona–Mahony<br/>implemented in v0.7.0 (unreleased)"]:::stable
         bkg["Boussinesq–Klein–Gordon<br/>v0.9.0 planned"]:::seven
         cb["Coupled Boussinesq<br/>v0.9.0 planned"]:::seven
@@ -98,8 +98,8 @@ flowchart TD
 9. The [#190][190] Oregonator diagnostic also illustrates
    the [formal scaling and covariance projection](reductions.md#amplitude-noise){data-reduction-edge="covariance"}.
 
-10. Planned [Ostrovsky][251] reduces to [KdV](steppers/nonlinear.md#kortewegde-vries)
-    at zero rotation. KdV, the [linear wave equation](steppers/linear.md#stochastic-wave-and-kleingordon-equations)
+10. [Ostrovsky][251] reduces to [KdV](steppers/nonlinear.md#kortewegde-vries)
+    at zero rotation. Ostrovsky, KdV, the [linear wave equation](steppers/linear.md#stochastic-wave-and-kleingordon-equations)
     and [β-plane flow](steppers/nonlinear.md#beta-plane-quasi-geostrophic)
     are implemented in v0.7.0 (unreleased).
     [Zero-rotation identity](reductions.md#ostrovsky-kdv){data-reduction-edge="ostkdv"}
