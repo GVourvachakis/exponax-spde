@@ -38,7 +38,13 @@ assert bool(jnp.allclose(u1_filtered, u1))
 
 def test_reduction_map_links_cover_every_edge():
     source = PAGE.with_name("spde_map.md").read_text(encoding="utf-8")
-    edges = re.findall(r"(\w+)@(?:-->|-\.->)", source)
+    diagrams = re.findall(r"```mermaid\n(.*?)\n```", source, re.DOTALL)
+    assert len(diagrams) == 4
+    edges_by_diagram = [
+        re.findall(r"(\w+)@(?:-->|-\.->)", diagram) for diagram in diagrams
+    ]
+    assert [len(edges) for edges in edges_by_diagram] == [4, 3, 3, 5]
+    edges = [edge for diagram in edges_by_diagram for edge in diagram]
     links = re.findall(
         r'\]\(reductions\.md#([^)]*)\)\{data-reduction-edge="([^"]*)"\}', source
     )

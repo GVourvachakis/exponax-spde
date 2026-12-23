@@ -9,58 +9,94 @@ verification. An arrow does not add a claim.
 blue marks reference material and green marks planned models. The words **implemented**, **planned** and **reference only**
 distinguish software from mathematical descriptions.
 
+## Pattern formation and convection
+
 ```mermaid
 flowchart TD
-    accTitle: Model families and their reduction references
-    accDescr: Every edge is numbered. The following text list gives the same links and version statuses.
+    accTitle: Pattern formation and convection
+    accDescr: Every edge is numbered. The model and link list gives the same references.
 
-    subgraph pattern["Pattern formation and convection"]
-        swift["Swift–Hohenberg<br/>v0.5.0 implemented"]:::stable
-        gl["Real Ginzburg–Landau<br/>v0.6.1 implemented"]:::stable
-        rolls["Newell–Whitehead–Segel<br/>v0.6.1 implemented"]:::stable
-        rb["Free-slip Rayleigh–Bénard<br/>v0.7.0 planned"]:::seven
-        swift sh1d@-->|1| gl
-        swift shrolls@-->|2| rolls
-        rb rbrolls@-->|3| rolls
-        rb convection@-.->|4| swift
-    end
+    swift["Swift–Hohenberg<br/>v0.5.0 implemented"]:::stable
+    gl["Real Ginzburg–Landau<br/>v0.6.1 implemented"]:::stable
+    rolls["Newell–Whitehead–Segel<br/>v0.6.1 implemented"]:::stable
+    rb["Free-slip Rayleigh–Bénard<br/>v0.7.0 planned"]:::seven
+    swift sh1d@-->|1| gl
+    swift shrolls@-->|2| rolls
+    rb rbrolls@-->|3| rolls
+    rb convection@-.->|4| swift
 
-    subgraph chemistry["Reaction–diffusion"]
-        oregonator["Oregonator<br/>v0.6.1 implemented"]:::stable
-        cgl["Stochastic complex Ginzburg–Landau<br/>v0.6.1 implemented"]:::stable
-        brusselator["Brusselator<br/>implemented in v0.6.0"]:::stable
-        brusselator_amp["Brusselator amplitude equations<br/>v0.6.0 reference only"]:::six
-        oregonator hopf@-->|5| cgl
-        brusselator bramp@-->|6| brusselator_amp
-        oregonator covariance@-.->|9| cgl
-    end
+    classDef stable fill:#f9e3a9,color:#171a1f,stroke:#795400
+    classDef six fill:#c9e6f4,color:#171a1f,stroke:#1e587a
+    classDef seven fill:#cce9d5,color:#171a1f,stroke:#2c6543
+```
 
-    subgraph interfaces["Heat, interfaces and velocity"]
-        heat["Multiplicative heat, mean mode control<br/>v0.5.0 verified reference"]:::stable
-        height["Kardar–Parisi–Zhang height configuration<br/>v0.5.0 implemented"]:::stable
-        burgers["Conservative Burgers<br/>v0.5.0 implemented"]:::stable
-        ks["Kuramoto–Sivashinsky<br/>v0.5.0 implemented"]:::stable
-        heat coleheat@-->|7| height
-        height coleburgers@-->|7| burgers
-        ks crossover@-.->|8| height
-    end
+## Reaction–diffusion
 
-    subgraph waves["Waves and rotating flow"]
-        kdv["Korteweg–de Vries<br/>implemented in v0.7.0 (unreleased)"]:::stable
-        linearwave["Linear wave equation<br/>implemented in v0.7.0 (unreleased)"]:::stable
-        qgbeta["β-plane flow<br/>implemented in v0.7.0 (unreleased)"]:::stable
-        ost["Ostrovsky<br/>v0.7.0 planned"]:::seven
-        bbm["Benjamin–Bona–Mahony<br/>v0.7.0 planned"]:::seven
-        bkg["Boussinesq–Klein–Gordon<br/>v0.9.0 planned"]:::seven
-        cb["Coupled Boussinesq<br/>v0.9.0 planned"]:::seven
-        wl["Weakly nonlinear rotating two-layer system<br/>v0.9.0 planned"]:::seven
-        fl["Fully nonlinear rotating two-layer system<br/>reference only"]:::six
-        ost ostkdv@-->|10| kdv
-        bkg bkgost@-->|11| ost
-        cb cbost@-.->|12| ost
-        wl rotateost@-.->|13| ost
-        kdv kdvbbm@-->|14| bbm
-    end
+```mermaid
+flowchart TD
+    accTitle: Reaction–diffusion
+    accDescr: Every edge is numbered. The model and link list gives the same references.
+
+    oregonator["Oregonator<br/>v0.6.1 implemented"]:::stable
+    cgl["Stochastic complex Ginzburg–Landau<br/>v0.6.1 implemented"]:::stable
+    brusselator["Brusselator<br/>implemented in v0.6.0"]:::stable
+    brusselator_amp["Brusselator amplitude equations<br/>v0.6.0 reference only"]:::six
+    oregonator hopf@-->|5| cgl
+    brusselator bramp@-->|6| brusselator_amp
+    oregonator covariance@-.->|9| cgl
+
+    classDef stable fill:#f9e3a9,color:#171a1f,stroke:#795400
+    classDef six fill:#c9e6f4,color:#171a1f,stroke:#1e587a
+    classDef seven fill:#cce9d5,color:#171a1f,stroke:#2c6543
+```
+
+## Heat, interfaces and velocity
+
+```mermaid
+flowchart TD
+    accTitle: Heat, interfaces and velocity
+    accDescr: Every edge is numbered. The model and link list gives the same references.
+
+    heat["Multiplicative heat, mean mode control<br/>v0.5.0 verified reference"]:::stable
+    height["Kardar–Parisi–Zhang height configuration<br/>v0.5.0 implemented"]:::stable
+    burgers["Conservative Burgers<br/>v0.5.0 implemented"]:::stable
+    ks["Kuramoto–Sivashinsky<br/>v0.5.0 implemented"]:::stable
+    heat coleheat@-->|7| height
+    height coleburgers@-->|7| burgers
+    ks crossover@-.->|8| height
+
+    classDef stable fill:#f9e3a9,color:#171a1f,stroke:#795400
+    classDef six fill:#c9e6f4,color:#171a1f,stroke:#1e587a
+    classDef seven fill:#cce9d5,color:#171a1f,stroke:#2c6543
+```
+
+## Waves and rotating flow
+
+```mermaid
+---
+config:
+  flowchart:
+    nodeSpacing: 24
+---
+flowchart TD
+    accTitle: Waves and rotating flow
+    accDescr: Every edge is numbered. The model and link list gives the same references.
+
+    kdv["Korteweg–de Vries<br/>v0.7.0 implemented<br/>(unreleased)"]:::stable
+    linearwave["Linear wave equation<br/>v0.7.0 implemented<br/>(unreleased)"]:::stable
+    qgbeta["β-plane flow<br/>v0.7.0 implemented<br/>(unreleased)"]:::stable
+    ost["Ostrovsky<br/>v0.7.0 planned"]:::seven
+    bbm["Benjamin–Bona–Mahony<br/>v0.7.0 planned"]:::seven
+    bkg["Boussinesq–<br/>Klein–Gordon<br/>v0.9.0 planned"]:::seven
+    cb["Coupled Boussinesq<br/>v0.9.0 planned"]:::seven
+    wl["Weakly nonlinear<br/>rotating two-layer system<br/>v0.9.0 planned"]:::seven
+    fl["Fully nonlinear<br/>rotating two-layer system<br/>reference only"]:::six
+    ost ostkdv@-->|10| kdv
+    bkg bkgost@-->|11| ost
+    cb cbost@-.->|12| ost
+    wl rotateost@-.->|13| ost
+    kdv kdvbbm@-->|14| bbm
+    linearwave ~~~ qgbeta ~~~ fl
 
     classDef stable fill:#f9e3a9,color:#171a1f,stroke:#795400
     classDef six fill:#c9e6f4,color:#171a1f,stroke:#1e587a
