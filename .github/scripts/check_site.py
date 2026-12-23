@@ -20,6 +20,7 @@ PAGE_WORD_BUDGETS = {
     "capabilities/index.html": 360,
     "validation_summary/index.html": 215,
     "noise_model/index.html": 450,
+    "estimators/index.html": 1100,
     "contributing/index.html": 250,
     "extending/index.html": 550,
     "migration-0.3/index.html": 620,
