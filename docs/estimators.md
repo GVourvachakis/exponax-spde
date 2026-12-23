@@ -57,17 +57,14 @@ levels and sample counts. The result gives `estimate`,
 `standard_error`, a separate weak-tail `bias_estimate`, and the
 per-level counts, variances, means and costs. A bias estimate is a
 proxy. Use an independently justified bound before expanding a
-sampling interval to cover the time-continuous target. The graduation
-gates check total error against an exact reference, fitted weak and
-variance rates with a floor of 0.5 and Giles' consistency and kurtosis
-checks, and coverage with a bias allowance.
+sampling interval to cover the time-continuous target. It is experimental.
+[#169](https://github.com/GVourvachakis/exponax-spde/issues/169) lists the checks it must pass before it joins the core.
 [Giles (2008)](https://doi.org/10.1287/opre.1070.0496) ·
 [Giles (2015)](https://doi.org/10.1017/S096249291500001X) ·
-[Barth, Lang and Schwab](https://doi.org/10.1007/s10543-012-0401-5) ·
-[Cliffe et al. (2011)](https://doi.org/10.1007/s00791-011-0160-x) ·
-[#169](https://github.com/GVourvachakis/exponax-spde/issues/169)
+[Barth, Lang and Schwab (2013)](https://doi.org/10.1007/s10543-012-0401-5) ·
+[Cliffe et al. (2011)](https://doi.org/10.1007/s00791-011-0160-x)
 
-## Stepper compatibility (D70)
+## Estimator compatibility
 
 | Estimator | Periodic stepper presets | Bounded stepper presets | Free-slip Rayleigh–Bénard |
 | --- | --- | --- | --- |
@@ -100,6 +97,7 @@ equal contiguous batches and use the standard deviation of their
 means divided by the square root of the number of batches. Vary the
 batch length and check how the estimate changes. Substantial
 dependence between batch means can understate uncertainty.
+[Flegal and Jones (2010)](https://doi.org/10.1214/09-AOS735)
 
 ### Sampled frequencies
 
