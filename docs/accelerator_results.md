@@ -59,18 +59,23 @@ float64 and failed in float32.
 
 ### Wave equation in float32
 
-Round-off explains the Wave result. Each Fourier transform rounds the
-displacement by about 1e-7 of its size, and the equation turns that error
-into velocity at a rate equal to the wave frequency, up to 128 on this grid.
-The CPU alone shows the same: paths computed on a shifted grid with the same
-kicks differ by 1.3e-04 in float32 and 3.1e-13 in float64. The gate asked
-for more than float32 can give here.
+Round-off explains the Wave result. Each step takes the state to physical
+space and back, which rounds the displacement by about 1e-7 of its size. The
+equation turns that error into velocity at a rate equal to the wave
+frequency, up to 128 on this grid. The CPU alone shows the same: paths
+computed on a shifted grid with the same kicks differ by 1.3e-04 in float32
+and 3.1e-13 in float64. The gate asked for more than float32 can give here.
 
-In the norm of $L^2\times H^{-1}$, used by
-[Cohen, Larsson and Sigg (2013)](https://doi.org/10.1137/12087030X) for the
-stochastic wave equation, the exact flow is an isometry and does not amplify
-round-off. A second run with new keys and 256 paths compared both
-second-order equations in that norm.
+[Cohen, Larsson and Sigg (2013)](https://doi.org/10.1137/12087030X) study the
+stochastic wave equation in the norm of $L^2\times H^{-1}$, which divides
+each velocity mode by its frequency. In that norm the exact flow only rotates
+an oscillating mode, so it does not amplify round-off. The mean of a massless
+wave does not oscillate: its displacement grows by time times its mean
+velocity. The runs start from zero mean and do not force it, and the norm
+gives that mode weight one.
+
+A second run with new keys and 256 paths compared both second-order equations
+in that norm.
 
 | Case | float64 max | float32 max | Verdict |
 | --- | ---: | ---: | --- |
@@ -78,6 +83,16 @@ second-order equations in that norm.
 | Klein–Gordon | 6.929e-15 | 4.325e-06 | PASS |
 
 Both cases passed the unchanged gates.
+
+The second run also compared float32 with CPU float64 for the same kicks. The
+table gives the largest relative Euclidean difference over 64 paths, taken
+over displacement and velocity together. In both cases the T4 is as accurate
+as the CPU.
+
+| Case | CPU float32 | T4 float32 |
+| --- | ---: | ---: |
+| Wave | 1.075e-04 | 1.057e-04 |
+| Klein–Gordon | 3.976e-05 | 4.006e-05 |
 
 [Evidence and SHA-256 digests on #268](https://github.com/GVourvachakis/exponax-spde/issues/268#issuecomment-8017156269).
 

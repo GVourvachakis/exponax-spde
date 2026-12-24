@@ -74,10 +74,12 @@ trace of the velocity noise power. See the
 concerns a finite grid and does not cover damping or nonlinear forces.
 
 In float32, round-off in the displacement becomes velocity error at a rate
-equal to the wave frequency, so the error grows with the grid size. With
-$c=1$ and 256 points on $[0,2\pi]$, the state is off by up to about
-$10^{-4}$ after 100 steps of 0.01. Use float64 when the small scales of the velocity
-matter. See [Accelerator results](../accelerator_results.md).
+equal to the wave frequency, so it grows with the grid size. With $c=1$ and
+256 points on $[0,2\pi]$, 100 steps of 0.01 in float32 and in float64 with the
+same kicks differed by up to 1.1e-4. This is a relative Euclidean norm over
+displacement and velocity together. Use float64 when the small scales of the
+velocity matter. See
+[the comparison](../accelerator_results.md#wave-equation-in-float32).
 
 ::: exponax_spde.StochasticWave
 
