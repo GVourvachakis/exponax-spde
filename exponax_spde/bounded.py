@@ -10,6 +10,7 @@ import jax.numpy as jnp
 from jax.scipy.fft import dctn, idctn
 from jaxtyping import Array
 
+from ._cutoff import _nonlinear_fraction, _warn_bounded_cutoff
 from ._increments import _validate_increment
 from ._scope import _SCOPE_URL
 from ._warnings import NoiseRegularityWarning, _warn_at_caller
@@ -204,6 +205,7 @@ class _BoundedStepper(eqx.Module):
         num_circle_points,
         circle_radius,
         conservative=False,
+        nonlinear_coefficients=(),
     ):
         if d not in (1, 2, 3):
             raise ValueError(
@@ -279,6 +281,10 @@ class _BoundedStepper(eqx.Module):
         if order == 0:
             self._integrator = _ETDRK[0](dt, linear)
         else:
+            fraction = _nonlinear_fraction(dealiasing_fraction, *nonlinear_coefficients)
+            _warn_bounded_cutoff(
+                linear, fraction, m, length, low, dt, sigma, noise_alpha
+            )
             parent = self._parent._build_nonlinear_fun(context, derivative)
             nonlinear = _NonlinearOnGrid(parent, boundary, self._mask)
             self._integrator = _ETDRK[order](
@@ -483,6 +489,7 @@ class StochasticAllenCahn(_BoundedStepper):
             order=order,
             num_circle_points=num_circle_points,
             circle_radius=circle_radius,
+            nonlinear_coefficients=(lambda_,),
         )
 
     @property
@@ -573,6 +580,7 @@ class StochasticCahnHilliard(_BoundedStepper):
             num_circle_points=num_circle_points,
             circle_radius=circle_radius,
             conservative=True,
+            nonlinear_coefficients=(diffusivity * third_order_coefficient,),
         )
 
 
@@ -662,4 +670,5 @@ class StochasticSwiftHohenberg(_BoundedStepper):
             order=order,
             num_circle_points=num_circle_points,
             circle_radius=circle_radius,
+            nonlinear_coefficients=polynomial_coefficients[2:],
         )

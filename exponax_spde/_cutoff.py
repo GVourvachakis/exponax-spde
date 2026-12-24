@@ -1,0 +1,110 @@
+"""Construction-time checks for unstable modes excluded from nonlinear drift."""
+
+from math import ceil, floor, pi
+
+import jax
+import numpy as np
+
+from ._warnings import _warn_at_caller
+
+_CUTOFF_URL = "https://gvourvachakis.github.io/exponax-spde/schemes/#dealiasing-cutoff"
+
+
+def _concrete(*values):
+    return not any(isinstance(v, jax.core.Tracer) for v in jax.tree.leaves(values))
+
+
+def _nonlinear_fraction(fraction, *coefficients):
+    if _concrete(coefficients) and any(c != 0 for c in coefficients):
+        return fraction
+    return None
+
+
+def _cutoff_index(fraction, count):
+    dtype = np.float64 if jax.config.x64_enabled else np.float32
+    return floor(float(dtype(fraction * count - 1)))
+
+
+def _minimum_count(fraction, mode):
+    count = ceil((int(mode) + 1) / fraction)
+    # The cutoff comparison can round to the mode just below this estimate.
+    left = 1
+    right = count + 1
+    while left < right:
+        mid = (left + right) // 2
+        if _cutoff_index(fraction, mid) < mode:
+            left = mid + 1
+        else:
+            right = mid
+    return left
+
+
+def _warn_unstable_modes(growth, modes, cutoffs, spacings, minimum_grid):
+    indices = np.nonzero(np.asarray(growth) > 0)
+    coordinates = np.stack([axis[i] for axis, i in zip(modes, indices, strict=True)])
+    excluded = np.any(coordinates > np.asarray(cutoffs)[:, None], axis=0)
+    if not np.any(excluded):
+        return
+
+    wavenumbers = coordinates[:, excluded] * np.asarray(spacings)[:, None]
+    largest = float(np.max(np.linalg.norm(wavenumbers, axis=0)))
+    cutoff = cutoffs[0] if len(set(cutoffs)) == 1 else cutoffs
+    if minimum_grid is None:
+        grid = "This dealiasing fraction cannot retain those modes on any grid."
+    else:
+        minimum = minimum_grid(coordinates.max(axis=1))
+        grid = f"The smallest grid retaining these modes has {minimum}."
+    _warn_at_caller(
+        "Largest unstable wavenumber outside the dealiasing cutoff "
+        f"is |k|={largest:.6g}. "
+        f"The cutoff is {cutoff} in per-axis mode indices. {grid} See {_CUTOFF_URL}.",
+        UserWarning,
+    )
+
+
+def _warn_periodic_cutoff(symbol, fraction, n, length, *parameters, block=False):
+    if fraction is None or not _concrete(symbol, fraction, length, parameters):
+        return
+    if not np.isfinite(fraction):
+        return
+
+    def minimum_grid(modes):
+        points = 2 * _minimum_count(fraction, max(modes))
+        return f"{points} points per axis" if len(modes) > 1 else f"{points} points"
+
+    values = np.asarray(symbol)
+    growth = (
+        np.linalg.eigvals(values).real.max(axis=-1)
+        if block
+        else values.real.max(axis=0)
+    )
+    axis = np.arange(n)
+    modes = (np.minimum(axis, n - axis),) * (growth.ndim - 1) + (np.arange(n // 2 + 1),)
+    _warn_unstable_modes(
+        growth,
+        modes,
+        (_cutoff_index(fraction, n // 2),) * growth.ndim,
+        (2 * pi / length,) * growth.ndim,
+        minimum_grid if fraction > 0 else None,
+    )
+
+
+def _warn_bounded_cutoff(symbol, fraction, n, length, low, *parameters):
+    if fraction is None or not _concrete(symbol, fraction, length, parameters):
+        return
+    if not np.isfinite(fraction):
+        return
+
+    def minimum_grid(modes):
+        largest = int(max(modes))
+        points = max(largest - low + 1, _minimum_count(fraction, largest))
+        return f"{points} points per axis" if len(modes) > 1 else f"{points} points"
+
+    growth = np.asarray(symbol).real.max(axis=0)
+    _warn_unstable_modes(
+        growth,
+        (np.arange(low, low + n),) * growth.ndim,
+        (_cutoff_index(fraction, n),) * growth.ndim,
+        (pi / length,) * growth.ndim,
+        minimum_grid if fraction > 0 else None,
+    )

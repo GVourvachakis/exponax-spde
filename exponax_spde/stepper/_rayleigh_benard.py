@@ -9,6 +9,7 @@ import numpy as np
 from jaxtyping import Array, PRNGKeyArray
 
 from .. import bounded
+from .._cutoff import _warn_unstable_modes
 from .._increments import _validate_increment
 from .._scope import _SCOPE_URL
 from ..noise import Modes
@@ -172,6 +173,13 @@ class StochasticRayleighBenard(eqx.Module):
         self._half_propagator = None
         self._weights = ()
         if nonlinear:
+            _warn_unstable_modes(
+                np.linalg.eigvals(blocks).real.max(axis=-1),
+                (j, n),
+                ((nx - 1) // 3, (2 * nz - 1) // 3),
+                (2 * np.pi / domain_extent, np.pi),
+                lambda modes: f"{3 * modes[0] + 1} × {3 * modes[1] // 2 + 1} points",
+            )
             self._half_propagator = jnp.asarray(_exponential(scaled / 2), dtype=dtype)
             phi1, phi2, phi3 = (_phi(scaled, j) for j in (1, 2, 3))
             weights = (

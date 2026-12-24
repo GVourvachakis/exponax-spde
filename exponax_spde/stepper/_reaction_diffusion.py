@@ -252,7 +252,12 @@ class StochasticReactionDiffusion(_TaylorStepper):
             order=0 if scheme in ("ewp", "ewp_ou", "lie") else order,
         )
         if noise_type == "additive":
-            self._prepare_additive_noise(sigma, spectrum, mean_noise=mean_noise)
+            self._prepare_additive_noise(
+                sigma,
+                spectrum,
+                mean_noise=mean_noise,
+                dealiasing_fraction=dealiasing_fraction,
+            )
         else:
             if concrete:
                 _warn_for_rough_noise(
@@ -277,6 +282,7 @@ class StochasticReactionDiffusion(_TaylorStepper):
                 dt,
                 mean_noise=mean_noise,
                 noise_symmetry=None,
+                dealiasing_fraction=dealiasing_fraction,
             )
         self._prepare_taylor()
         self._wiener_amplitude = None

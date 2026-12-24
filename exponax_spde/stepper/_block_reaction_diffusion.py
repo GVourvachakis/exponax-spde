@@ -9,6 +9,7 @@ import numpy as np
 from exponax import fft, ifft, spectral
 from jaxtyping import Array, PRNGKeyArray
 
+from .._cutoff import _warn_periodic_cutoff
 from .._increments import _validate_increment
 from .._scope import _SCOPE_URL
 from .._warnings import NoiseRegularityWarning, _warn_at_caller
@@ -86,6 +87,7 @@ class _BlockReactionDiffusion(eqx.Module):
         self._drift = None
         if reaction is not None:
             self._drift = _SystemReaction(d, n, fraction, reaction)
+            _warn_periodic_cutoff(blocks, fraction, n, length, block=True)
             phi1 = _phi(scaled, 1)
             if order == 1:
                 weights = (dt * phi1,)

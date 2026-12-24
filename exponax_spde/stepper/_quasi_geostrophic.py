@@ -9,6 +9,7 @@ from exponax import fft, ifft, spectral
 from exponax.nonlin_fun import VorticityConvection2d
 from jaxtyping import Array
 
+from .._cutoff import _nonlinear_fraction
 from ..noise import Spectrum
 from ._base import _BaseStochasticStepper
 from ._complex_etdrk import _make_etdrk
@@ -107,7 +108,14 @@ class StochasticQuasiGeostrophic(_BaseStochasticStepper):
             self._build_linear_operator(derivative),
             self._build_nonlinear_fun(derivative),
         )
-        self._prepare_additive_noise(sigma, spectrum, mean_noise=False)
+        self._prepare_additive_noise(
+            sigma,
+            spectrum,
+            mean_noise=False,
+            dealiasing_fraction=_nonlinear_fraction(
+                dealiasing_fraction, convection_scale
+            ),
+        )
 
     def _build_linear_operator(self, derivative_operator):
         laplacian = spectral.build_laplace_operator(derivative_operator)

@@ -14,6 +14,7 @@ from exponax.nonlin_fun import BaseNonlinearFun
 from exponax.stepper.reaction import FisherKPP, GrayScott
 from jaxtyping import Array, PRNGKeyArray
 
+from .._cutoff import _warn_periodic_cutoff
 from .._increments import _validate_increment
 from .._scope import _SCOPE_URL
 from .._warnings import NoiseRegularityWarning, _warn_at_caller
@@ -254,6 +255,8 @@ class StochasticReactionDiffusionSystem(eqx.Module):
         spectrum,
         mixing,
         stock=None,
+        *,
+        nonlinear=True,
     ):
         d, n, order = index(d), index(n), index(order)
         if not (1 <= d <= 3 and n >= 2 and 1 <= order <= 4):
@@ -294,6 +297,8 @@ class StochasticReactionDiffusionSystem(eqx.Module):
         symbol = symbol + jnp.asarray(a, dtype=laplace.real.dtype).reshape(expand)
         if not np.isfinite(symbol).all():
             raise ValueError("The linear symbol must be finite.")
+        if nonlinear:
+            _warn_periodic_cutoff(symbol, fraction, n, length)
         self._propagator = jnp.exp(dt * symbol)
         if not np.isfinite(self._propagator).all():
             raise ValueError("The linear propagator must be finite.")
@@ -492,6 +497,7 @@ class StochasticFisherKPP(StochasticReactionDiffusionSystem):
             noise_spectrum,
             noise_factor,
             stock,
+            nonlinear=reactivity != 0,
         )
 
 
@@ -617,19 +623,20 @@ class StochasticRealGinzburgLandau(StochasticReactionDiffusionSystem):
             real, imag = state
             return (-g * (real**2 + imag**2)) * state
 
-        super().__init__(
+        self._initialise(
             num_spatial_dims,
             domain_extent,
             num_points,
             dt,
-            diffusivity=(diffusivity, diffusivity),
-            first_order_coefficient=(mu, mu),
-            reaction=reaction,
-            order=order,
-            dealiasing_fraction=dealiasing_fraction,
-            sigma=sigma,
-            mean_noise=mean_noise,
-            noise_alpha=noise_alpha,
-            noise_spectrum=noise_spectrum,
-            noise_factor=noise_factor,
+            (diffusivity, diffusivity),
+            (mu, mu),
+            reaction,
+            order,
+            dealiasing_fraction,
+            sigma,
+            mean_noise,
+            noise_alpha,
+            noise_spectrum,
+            noise_factor,
+            nonlinear=g != 0,
         )
