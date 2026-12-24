@@ -48,6 +48,15 @@ def test_generated_citation_follows_cff(tmp_path):
     assert f"version {version}." not in changed
 
 
+def test_citation_abstract_describes_the_current_minor_release():
+    """Zenodo copies the abstract into the record of each release."""
+    path = Path(__file__).resolve().parents[2] / "CITATION.cff"
+    metadata = yaml.safe_load(path.read_text(encoding="utf-8"))
+    minor = metadata["version"].rpartition(".")[0]
+    assert metadata["abstract"].count("New in version") == 1
+    assert f"New in version {minor}: " in metadata["abstract"]
+
+
 def missing_status_guards(jobs):
     def needs(job):
         value = job.get("needs", [])

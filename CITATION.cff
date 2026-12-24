@@ -22,6 +22,15 @@ keywords:
   - Kuramoto–Sivashinsky equation
   - Burgers equation
   - Navier–Stokes equations
+  - wave equation
+  - Klein–Gordon equation
+  - Korteweg–de Vries equation
+  - Benjamin–Bona–Mahony equation
+  - Ostrovsky equation
+  - Rayleigh–Bénard convection
+  - quasi-geostrophic flow
+  - Ginzburg–Landau equation
+  - water waves
   - Fourier spectral methods
   - discrete cosine and sine transforms
   - exponential integrators
@@ -32,29 +41,25 @@ keywords:
   - JAX
 abstract: >-
   exponax-spde adds Gaussian stochastic forcing to the Fourier pseudo-spectral
-  exponential time-differencing steppers of exponax, in JAX. It provides
-  stochastic diffusion, advection–diffusion, Allen–Cahn, Cahn–Hilliard–Cook,
-  Swift–Hohenberg, Kuramoto–Sivashinsky, scalar and vector Burgers, and
-  two-dimensional Navier–Stokes vorticity and Kolmogorov-flow steppers on
-  periodic grids, with reflection-symmetric noise for most scalar steppers and
-  DCT/DST bounded domains for diffusion, Allen–Cahn, Cahn–Hilliard and
-  Swift–Hohenberg. Additive noise is sampled as exact stochastic convolutions
-  of the linear part with Matérn, band-limited, conservative or explicit-mode
-  spectra; vector Burgers uses gradient noise, and Allen–Cahn also supports
-  multiplicative noise. Version 0.5 adds directional Fourier forcing and optional
-  norm taming. Experimental options add stochastic Taylor corrections for smooth,
-  unreflected periodic additive forcing and exponential Wagner–Platen and
-  ERKM1.5 schemes for periodic multiplicative Allen–Cahn. Experimental
-  interfaces provide scalar additive reaction–diffusion, generic additive
-  wrapping, adaptive Allen–Cahn rollouts and multilevel Monte Carlo.
-  Version 0.6 adds experimental periodic multi-field reaction–diffusion with
-  diagonal diffusion, pointwise reactions, independent or correlated additive
-  forcing, and Gray–Scott, Fisher–KPP and Brusselator presets. It extends
-  scalar reaction–diffusion with additive Lie splitting and periodic
-  multiplicative Euler–Maruyama and Milstein stepping.
-  Keyed rollouts, coupled increments,
-  Richardson extrapolation and ensemble diagnostics support reproducible
-  convergence and validation studies.
+  exponential time-differencing steppers of exponax, in JAX. It covers
+  diffusion, advection–diffusion, wave, Klein–Gordon, Allen–Cahn,
+  Cahn–Hilliard–Cook, Swift–Hohenberg, Kuramoto–Sivashinsky, Burgers,
+  Korteweg–de Vries, Benjamin–Bona–Mahony and Ostrovsky equations,
+  two-dimensional Navier–Stokes and β-plane flow, and Rayleigh–Bénard
+  convection between free-slip plates. Experimental steppers cover
+  Ginzburg–Landau and Newell–Whitehead–Segel amplitudes and reaction–diffusion
+  systems such as Gray–Scott, Brusselator, Fisher–KPP and Oregonator. Additive
+  noise is sampled as exact stochastic convolutions of the linear part with
+  Matérn, band-limited, conservative or explicit-mode spectra. Allen–Cahn also
+  supports multiplicative noise. Diffusion, Allen–Cahn, Cahn–Hilliard and
+  Swift–Hohenberg also run on bounded domains with discrete cosine and sine
+  transforms. Keyed rollouts, coupled increments, Richardson extrapolation,
+  ensemble diagnostics and experimental multilevel Monte Carlo support
+  reproducible convergence and validation studies. New in version 0.7: wave,
+  Klein–Gordon, Korteweg–de Vries, Benjamin–Bona–Mahony, Ostrovsky, β-plane and
+  Rayleigh–Bénard steppers, water-wave helpers with exact cnoidal waves and
+  limiting heights, exponential Runge–Kutta weights corrected for dispersive
+  modes, and log-normal light for the Oregonator.
 references:
   - type: conference-paper
     title: "APEBench: A Benchmark for Autoregressive Neural Emulators of PDEs"
