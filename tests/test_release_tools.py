@@ -109,6 +109,38 @@ def test_readme_citation_versions_match_project():
         assert all(version.strip('{}"') == current for version in versions)
 
 
+def test_public_descriptions_agree():
+    """PyPI, Zenodo and the site each take their text from one of these files."""
+    project, readme, index, citation, site = (
+        (ROOT / name).read_text(encoding="utf-8")
+        for name in (
+            "pyproject.toml",
+            "README.md",
+            "docs/index.md",
+            "CITATION.cff",
+            "mkdocs.yml",
+        )
+    )
+    version, summary = (
+        re.search(rf'^{field} = "(.+)"$', project, re.MULTILINE)[1]
+        for field in ("version", "description")
+    )
+    base, candidate, _ = version.partition("rc")
+    released = re.search(r'^version: "(.+)"$', citation, re.MULTILINE)[1]
+    assert candidate or released == base
+    for page in (readme, index):
+        assert f"Install the {released} release from PyPI." in page
+    latest = re.search(r"^## New in (.+)$", readme, re.MULTILINE)[1]
+    assert latest == (f"{base} (unreleased)" if candidate else base)
+    assert f"site_description: {summary}\n" in site
+    if not candidate:
+        table = readme.split("## Equations")[1].split("\n## ")[0]
+        names = set(re.findall(r"[A-Z]\w+(?:–(?:de )?[A-Z]\w+)+", table))
+        assert names
+        abstract = " ".join(citation.split("abstract: >-")[1].split())
+        assert not {name for name in names if name not in abstract}
+
+
 @pytest.mark.parametrize(
     ("tag", "heading", "expected"),
     [

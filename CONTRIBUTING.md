@@ -92,6 +92,11 @@ redirect stub at the old path. Stable URLs must not redirect to development.
    If the run fails or the live tag is stale, dispatch **Documentation**
    on `main` with both inputs blank and verify again.
    [actions/deploy-pages#383](https://github.com/actions/deploy-pages/issues/383)
+6. Read the published description on PyPI, Zenodo, GitHub and the documentation
+   site. Each must describe the new version and the same equations. PyPI shows
+   `README.md` and Zenodo shows the abstract in `CITATION.cff`, so an error there
+   is corrected in the next release. The description on the GitHub repository page
+   is edited by hand.
 
 To roll back the site, dispatch **Documentation** from `main` and supply the
 previous manifest's `development_sha` as `dev_ref` and its `stable_tag` as
