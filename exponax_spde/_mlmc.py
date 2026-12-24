@@ -11,6 +11,7 @@ import jax.numpy as jnp
 import numpy as np
 from exponax import fft, ifft
 
+from ._increments import _keep_real_field
 from ._scope import _SCOPE_URL
 
 
@@ -47,8 +48,14 @@ def _path_kernel(make_stepper, sample_initial, payoff, dt, steps, paired):
 
         def to_physical(u):
             return ifft(u, num_spatial_dims=d, num_points=n)
+
+        def clean(u_hat):
+            return _keep_real_field(u_hat, d, n)
     else:
         to_physical = fine.to_physical
+
+        def clean(coefficients):
+            return coefficients
 
     if paired:
         coarse = make_stepper(2 * dt)
@@ -63,7 +70,7 @@ def _path_kernel(make_stepper, sample_initial, payoff, dt, steps, paired):
                 zf = fine.step_with_increment(zf, first)
                 zf = fine.step_with_increment(zf, second)
                 zc = coarse.step_with_increment(zc, fine.coarsen_increments(kicks))
-                return zf, zc
+                return clean(zf), clean(zc)
 
             zf, zc = jax.lax.fori_loop(0, steps // 2, advance, (u, u))
             return payoff(to_physical(zf)) - payoff(to_physical(zc))
@@ -72,7 +79,7 @@ def _path_kernel(make_stepper, sample_initial, payoff, dt, steps, paired):
         def solve(u, key):
             def advance(i, state):
                 kick = fine.sample_increment(jax.random.fold_in(key, i))
-                return fine.step_with_increment(state, kick)
+                return clean(fine.step_with_increment(state, kick))
 
             return payoff(to_physical(jax.lax.fori_loop(0, steps, advance, u)))
 
