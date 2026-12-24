@@ -13,13 +13,18 @@ import exponax_spde as spde
 _MESSAGE = "Largest unstable wavenumber outside the dealiasing cutoff"
 
 
-def test_allen_cahn_warns_once_with_smallest_grid():
+@pytest.mark.parametrize(
+    "fraction", [2 / 3, jnp.asarray(2 / 3)], ids=["float", "array"]
+)
+def test_allen_cahn_warns_once_with_smallest_grid(fraction):
     # On a 2π box λ_j = 1 - 0.01 j². The last unstable index is 9.
     # The two-thirds mask first retains 9 when N // 2 = 15.
     with pytest.warns(
         UserWarning, match=r"\|k\|=9.*cutoff is 7.*has 30 points"
     ) as seen:
-        spde.StochasticAllenCahn(1, 2 * pi, 24, 0.02, diffusivity=0.01)
+        spde.StochasticAllenCahn(
+            1, 2 * pi, 24, 0.02, diffusivity=0.01, dealiasing_fraction=fraction
+        )
     assert len(seen) == 1 and seen[0].category is UserWarning
     assert "schemes/#dealiasing-cutoff" in str(seen[0].message)
 

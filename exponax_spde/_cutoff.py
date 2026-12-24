@@ -21,9 +21,21 @@ def _nonlinear_fraction(fraction, *coefficients):
     return None
 
 
+def _host_fraction(fraction):
+    if isinstance(fraction, (jax.Array, np.ndarray)):
+        value = np.asarray(fraction)
+        return value if np.issubdtype(value.dtype, np.floating) else float(value)
+    return fraction
+
+
 def _cutoff_index(fraction, count):
     dtype = np.float64 if jax.config.x64_enabled else np.float32
-    return floor(float(dtype(fraction * count - 1)))
+    if isinstance(fraction, np.ndarray):
+        scalar = fraction.dtype.type
+        width = fraction * scalar(count) - scalar(1)
+    else:
+        width = fraction * count - 1
+    return floor(float(dtype(width)))
 
 
 def _minimum_count(fraction, mode, limit):
@@ -68,6 +80,7 @@ def _warn_periodic_cutoff(symbol, fraction, n, length, *parameters, block=False)
         return
     if not np.isfinite(fraction):
         return
+    fraction = _host_fraction(fraction)
 
     def minimum_grid(modes):
         half = _minimum_count(fraction, max(modes), maxsize // 2)
@@ -98,6 +111,7 @@ def _warn_bounded_cutoff(symbol, fraction, n, length, low, *parameters):
         return
     if not np.isfinite(fraction):
         return
+    fraction = _host_fraction(fraction)
 
     def minimum_grid(modes):
         largest = int(max(modes))
