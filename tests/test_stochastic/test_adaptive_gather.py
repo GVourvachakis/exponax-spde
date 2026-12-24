@@ -24,16 +24,22 @@ def test_gather_switch_replay(noise, stiff):
     old = jax.jit(jax.vmap(adaptive(noise, stiff, refinement=4)))
     new = jax.jit(jax.vmap(gathered(noise, stiff, refinement=4)))
     delta = 0.0
+    state_scale = 0.0
+    eps = 0.0
     bitwise = True
     identical_decisions = True
 
     def compare(a, b):
-        nonlocal delta, bitwise, identical_decisions
+        nonlocal delta, state_scale, eps, bitwise, identical_decisions
         for name, x, y in zip(a._fields, a, b, strict=True):
             x, y = np.asarray(x), np.asarray(y)
             if name in ("state", "outputs", "after_decision"):
                 assert np.all(np.isfinite(x)) and np.all(np.isfinite(y)), name
                 delta = max(delta, float(np.max(np.abs(x - y))))
+                state_scale = max(
+                    state_scale, float(np.max(np.abs(x))), float(np.max(np.abs(y)))
+                )
+                eps = max(eps, float(np.finfo(x.real.dtype).eps))
                 bitwise &= x.tobytes() == y.tobytes()
             else:
                 identical_decisions &= np.array_equal(x, y)
@@ -48,14 +54,22 @@ def test_gather_switch_replay(noise, stiff):
         jax.jit(adaptive(noise, stiff))(k0, k1, watch, watch),
         jax.jit(gathered(noise, stiff))(k0, k1, watch, watch)[0],
     )
+    # The archived Fourier states span different scales. Allow round-off
+    # proportional to the largest state and keep all width decisions exact.
+    roundoff = eps * state_scale
     print(
         json.dumps(
             dict(
-                max_abs=delta, bitwise=bitwise, identical_decisions=identical_decisions
+                max_abs=delta,
+                state_scale=state_scale,
+                scaled_epsilons=delta / roundoff if roundoff else 0.0,
+                bound=8 * roundoff,
+                bitwise=bitwise,
+                identical_decisions=identical_decisions,
             )
         )
     )
-    assert identical_decisions and delta <= 1e-14
+    assert identical_decisions and delta <= 8 * roundoff
 
 
 @pytest.mark.parametrize("noise", ["additive", "multiplicative"])
