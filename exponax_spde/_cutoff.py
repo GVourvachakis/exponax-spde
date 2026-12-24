@@ -1,6 +1,7 @@
 """Construction-time checks for unstable modes excluded from nonlinear drift."""
 
-from math import ceil, floor, pi
+from math import floor, pi
+from sys import maxsize
 
 import jax
 import numpy as np
@@ -25,11 +26,11 @@ def _cutoff_index(fraction, count):
     return floor(float(dtype(fraction * count - 1)))
 
 
-def _minimum_count(fraction, mode):
-    count = ceil((int(mode) + 1) / fraction)
-    # The cutoff comparison can round to the mode just below this estimate.
-    left = 1
-    right = count + 1
+def _minimum_count(fraction, mode, limit):
+    # Search the actual rounded cutoff, without dividing by the fraction.
+    if _cutoff_index(fraction, limit) < mode:
+        return None
+    left, right = 1, limit
     while left < right:
         mid = (left + right) // 2
         if _cutoff_index(fraction, mid) < mode:
@@ -49,10 +50,10 @@ def _warn_unstable_modes(growth, modes, cutoffs, spacings, minimum_grid):
     wavenumbers = coordinates[:, excluded] * np.asarray(spacings)[:, None]
     largest = float(np.max(np.linalg.norm(wavenumbers, axis=0)))
     cutoff = cutoffs[0] if len(set(cutoffs)) == 1 else cutoffs
-    if minimum_grid is None:
-        grid = "This dealiasing fraction cannot retain those modes on any grid."
+    minimum = None if minimum_grid is None else minimum_grid(coordinates.max(axis=1))
+    if minimum is None:
+        grid = "No representable grid size retains these modes at this fraction."
     else:
-        minimum = minimum_grid(coordinates.max(axis=1))
         grid = f"The smallest grid retaining these modes has {minimum}."
     _warn_at_caller(
         "Largest unstable wavenumber outside the dealiasing cutoff "
@@ -69,7 +70,10 @@ def _warn_periodic_cutoff(symbol, fraction, n, length, *parameters, block=False)
         return
 
     def minimum_grid(modes):
-        points = 2 * _minimum_count(fraction, max(modes))
+        half = _minimum_count(fraction, max(modes), maxsize // 2)
+        if half is None:
+            return None
+        points = 2 * half
         return f"{points} points per axis" if len(modes) > 1 else f"{points} points"
 
     values = np.asarray(symbol)
@@ -97,7 +101,10 @@ def _warn_bounded_cutoff(symbol, fraction, n, length, low, *parameters):
 
     def minimum_grid(modes):
         largest = int(max(modes))
-        points = max(largest - low + 1, _minimum_count(fraction, largest))
+        count = _minimum_count(fraction, largest, maxsize)
+        if count is None:
+            return None
+        points = max(largest - low + 1, count)
         return f"{points} points per axis" if len(modes) > 1 else f"{points} points"
 
     growth = np.asarray(symbol).real.max(axis=0)

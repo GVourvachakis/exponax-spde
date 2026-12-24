@@ -31,6 +31,13 @@ def test_no_warning_when_cutoff_contains_the_unstable_modes():
     assert all(_MESSAGE not in str(item.message) for item in seen)
 
 
+def test_tiny_retained_fraction_still_constructs_a_stepper():
+    with pytest.warns(UserWarning, match="No representable grid size retains"):
+        spde.StochasticAllenCahn(
+            1, 2 * pi, 24, 0.02, diffusivity=0.01, dealiasing_fraction=1e-320
+        )
+
+
 def test_generic_wrapper_requires_a_nonlinearity():
     linear = (1.0, 0.0, 0.01)
     with warnings.catch_warnings(record=True) as seen:
