@@ -46,7 +46,7 @@ step = spde.StochasticAdvectionDiffusion(1, 1.0, 33, 0.01, velocity=0.5)
 
 ## Stochastic wave and Klein–Gordon equations
 
-**New in 0.7.0 (unreleased).** `StochasticWave` advances displacement
+**New in 0.7.0.** `StochasticWave` advances displacement
 and velocity on a one-dimensional periodic grid. Set `mass=0` for the
 wave equation or a positive mass for the Klein–Gordon equation.
 Additive Wiener forcing enters velocity.
@@ -73,12 +73,20 @@ trace of the velocity noise power. See the
 [validation evidence](../validation_summary.md). The validation
 concerns a finite grid and does not cover damping or nonlinear forces.
 
+In float32, round-off in the displacement becomes velocity error at a rate
+equal to the wave frequency, so it grows with the grid size. With $c=1$ and
+256 points on $[0,2\pi]$, 100 steps of 0.01 in float32 and in float64 with the
+same kicks differed by up to 1.1e-4. This is a relative Euclidean norm over
+displacement and velocity together. Use float64 when the small scales of the
+velocity matter. See
+[the comparison](../accelerator_results.md#wave-equation-in-float32).
+
 ::: exponax_spde.StochasticWave
 
 
 ## Additive noise for stock linear steppers {#wrap-additive}
 
-**New in 0.7.0 (unreleased).** `wrap_additive(stepper, sigma=..., mean_noise=...)` wraps
+**New in 0.7.0.** `wrap_additive(stepper, sigma=..., mean_noise=...)` wraps
 a stock scalar, periodic `exponax.stepper.generic.GeneralLinearStepper`.
 It combines the exact deterministic update with an exact finite-grid
 Ornstein–Uhlenbeck convolution. The mean switch controls DC. Spectral

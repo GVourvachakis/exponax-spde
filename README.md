@@ -22,7 +22,7 @@
 
 ## Installation
 
-Install the 0.6.1 release from PyPI. It supports Python 3.12–3.14.
+Install the 0.7.0 release from PyPI. It supports Python 3.12–3.14.
 
 ```bash
 pip install exponax-spde
@@ -52,21 +52,21 @@ spectrum = jax.jit(spde.stochastic_structure_factor(step, 200, 16))
 power = spectrum(initial, jax.random.key(2))
 ```
 
-## New in 0.7.0 (unreleased)
+## New in 0.7.0
 
-- [Korteweg–de Vries](docs/steppers/nonlinear.md#kortewegde-vries),
-  [Benjamin–Bona–Mahony](docs/steppers/nonlinear.md#benjamin-bona-mahony) and
-  [Ostrovsky](docs/steppers/nonlinear.md#ostrovsky) equations for long waves, and the
-  [wave and Klein–Gordon](docs/steppers/linear.md#stochastic-wave-and-kleingordon-equations) equations.
-- [β-plane flow](docs/steppers/nonlinear.md#beta-plane-quasi-geostrophic) and
-  [Rayleigh–Bénard convection](docs/steppers/nonlinear.md#rayleigh-benard) between free-slip plates.
-- [Water-wave helpers](docs/water_waves.md) with limiting heights and exact cnoidal waves,
-  and a [tutorial on choosing a wave theory](examples/water_wave_theories.ipynb).
-- Corrected exponential Runge–Kutta weights for [dispersive modes](docs/deviations_from_exponax.md).
-- [Additive noise for stock linear steppers](docs/steppers/linear.md#wrap-additive) and the
-  [lattice counterterm](docs/steppers/reaction.md#finite-lattice-wick-drifts) move to the
+- [Korteweg–de Vries](https://gvourvachakis.github.io/exponax-spde/steppers/nonlinear/#kortewegde-vries),
+  [Benjamin–Bona–Mahony](https://gvourvachakis.github.io/exponax-spde/steppers/nonlinear/#benjamin-bona-mahony) and
+  [Ostrovsky](https://gvourvachakis.github.io/exponax-spde/steppers/nonlinear/#ostrovsky) equations for long waves, and the
+  [wave and Klein–Gordon](https://gvourvachakis.github.io/exponax-spde/steppers/linear/#stochastic-wave-and-kleingordon-equations) equations.
+- [β-plane flow](https://gvourvachakis.github.io/exponax-spde/steppers/nonlinear/#beta-plane-quasi-geostrophic) and
+  [Rayleigh–Bénard convection](https://gvourvachakis.github.io/exponax-spde/steppers/nonlinear/#rayleigh-benard) between free-slip plates.
+- [Water-wave helpers](https://gvourvachakis.github.io/exponax-spde/water_waves/) with limiting heights and exact cnoidal waves,
+  and a [tutorial on choosing a wave theory](https://gvourvachakis.github.io/exponax-spde/examples/water_wave_theories/).
+- Corrected exponential Runge–Kutta weights for [dispersive modes](https://gvourvachakis.github.io/exponax-spde/deviations_from_exponax/).
+- [Additive noise for stock linear steppers](https://gvourvachakis.github.io/exponax-spde/steppers/linear/#wrap-additive) and the
+  [lattice counterterm](https://gvourvachakis.github.io/exponax-spde/steppers/reaction/#finite-lattice-wick-drifts) move to the
   core API. Their experimental names warn.
-- Experimental [log-normal light](docs/steppers/reaction.md#log-normal-illumination) for the Oregonator.
+- Experimental [log-normal light](https://gvourvachakis.github.io/exponax-spde/steppers/reaction/#log-normal-illumination) for the Oregonator.
 
 ## New in 0.6.1
 

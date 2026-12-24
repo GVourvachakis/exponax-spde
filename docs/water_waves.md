@@ -1,6 +1,6 @@
 # Water waves
 
-**New in 0.7.0 (unreleased).** These deterministic helpers describe regular
+**New in 0.7.0.** These deterministic helpers describe regular
 waves of crest-to-trough height $H$ and wavelength $L$ in water of depth $h$.
 Use any consistent units. The
 [wave-theory tutorial](examples/water_wave_theories.ipynb) uses all of them

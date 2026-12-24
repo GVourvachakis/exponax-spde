@@ -175,7 +175,7 @@ step = spde.StochasticKolmogorovFlowVorticity(
 
 ## Korteweg–de Vries
 
-**New in 0.7.0 (unreleased).** `StochasticKortewegDeVries` uses Exponax's
+**New in 0.7.0.** `StochasticKortewegDeVries` uses Exponax's
 conservative scalar flux on a periodic interval, with
 [complex ETDRK weights](../deviations_from_exponax.md) at dispersive modes. With flux
 coefficient $b_1$, dispersivity $a_3$, diffusion $\nu$ and hyperdiffusion
@@ -211,7 +211,7 @@ finite continuum point variance.
 
 ## β-plane quasi-geostrophic flow {#beta-plane-quasi-geostrophic}
 
-**New in 0.7.0 (unreleased).** `StochasticQuasiGeostrophic` evolves the
+**New in 0.7.0.** `StochasticQuasiGeostrophic` evolves the
 potential-vorticity anomaly $q=(\Delta-F)\psi$ on a two-dimensional periodic
 square. $F=0$ gives the barotropic model. Positive $F$ sets the inverse squared
 deformation radius.
@@ -266,7 +266,7 @@ grid, drag and integration time.
 
 ## Benjamin–Bona–Mahony {#benjamin-bona-mahony}
 
-**New in 0.7.0 (unreleased).** For a periodic one-dimensional
+**New in 0.7.0.** For a periodic one-dimensional
 field the deterministic drift is
 $(1-g\partial_{xx})^{-1}[-a u_x-b\partial_x(u^2)/2]$, with $g>0$.
 Its Fourier symbol is $-iak/(1+gk^2)$ and the conservative quadratic
@@ -309,7 +309,7 @@ regularity warning. [Benjamin, Bona and Mahony (1972)](https://doi.org/10.1098/r
 
 ## Ostrovsky {#ostrovsky}
 
-**New in 0.7.0 (unreleased).** The Ostrovsky equation adds weak
+**New in 0.7.0.** The Ostrovsky equation adds weak
 background rotation to Korteweg–de Vries and models long internal waves.
 [Grimshaw and Helfrich (2008)](https://doi.org/10.1111/j.1467-9590.2008.00412.x)
 write it as $(A_t+\alpha AA_x+\beta A_{xxx})_x=\gamma A$. The periodic
@@ -335,7 +335,7 @@ exact covariance.
 
 ## Rayleigh–Bénard convection {#rayleigh-benard}
 
-**New in 0.7.0 (unreleased).** The two channels are vorticity
+**New in 0.7.0.** The two channels are vorticity
 $\omega=\Delta\psi$ and temperature deviation $\theta=T-(1-z)$ on
 $[0,L_x)\times[0,1]$. Units are layer depth, thermal-diffusion time
 and plate temperature difference. With $(u,w)=(-\psi_z,\psi_x)$ and
