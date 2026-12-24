@@ -11,6 +11,7 @@ import jax.numpy as jnp
 from exponax import spectral
 from jaxtyping import Array, Float, PRNGKeyArray
 
+from ._increments import _keep_real_field
 from ._rollout import _map_paths, _validate_batch_size
 from ._scope import _SCOPE_URL
 
@@ -353,6 +354,9 @@ def richardson_weak_extrapolation(
                     )
                     fine = stepper_fine.step_with_increment(fine, first)
                     fine = stepper_fine.step_with_increment(fine, second)
+                    if not bounded:
+                        coarse = _keep_real_field(coarse, dims, points)
+                        fine = _keep_real_field(fine, dims, points)
                     return (coarse, fine, rng), None
 
                 (coarse, fine, _), _ = jax.lax.scan(

@@ -395,6 +395,18 @@ Expand a topic for the normalisation, assumptions and evidence.
     coupling preserves the correct marginal noise and exposes the strong
     time-discretisation error. [Higham (2001)](https://doi.org/10.1137/S0036144500378302)
 
+    In two or more dimensions, a long loop over Fourier states needs one more
+    operation per step. The raw coefficients of a real field have a conjugate
+    symmetry, which round-off breaks slightly. Linearly unstable modes amplify
+    the broken part, because the inverse transform hides it from the nonlinear
+    term, until it spoils the field. Apply
+    `u_hat = ex.fft(ex.ifft(u_hat, num_spatial_dims=d, num_points=n), num_spatial_dims=d)`
+    after each step, or step the physical field. The package's rollouts and
+    estimators already keep the symmetry. Dedalus
+    ([Burns et al., 2020](https://doi.org/10.1103/PhysRevResearch.2.023068))
+    uses the same remedy every 100 steps by default, and its documentation
+    [explains the growth](https://dedalus-project.readthedocs.io/en/v2_master/pages/troubleshooting.html).
+
 <span id="multiplicative-noise-and-milstein"></span>
 
 ??? note "Multiplicative noise and Milstein"

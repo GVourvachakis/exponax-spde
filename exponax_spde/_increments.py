@@ -1,5 +1,6 @@
-"""Validation shared by the experimental increment consumers."""
+"""Helpers shared by the experimental increment consumers."""
 
+import jax.numpy as jnp
 from jax.tree_util import tree_flatten
 
 
@@ -36,3 +37,22 @@ def _validate_increment(increment, expected, *, stacked=False):
                 f"for leaf {i} of {structure}, got {shape} and "
                 f"{getattr(leaf, 'dtype', None)}."
             )
+
+
+def _keep_real_field(u_hat, num_spatial_dims, num_points):
+    """Remove the part of raw rFFT coefficients that no real field can have.
+
+    In two or more dimensions, the zero and Nyquist columns of the halved axis
+    hold both members of each conjugate pair. Round-off separates the members, and
+    linearly unstable modes amplify the difference, because the inverse transform
+    hides it from the nonlinear term. In one dimension there is no such pair.
+    """
+    if num_spatial_dims == 1:
+        return u_hat
+    axes = tuple(range(1 - num_spatial_dims, 0))
+    for column in (0,) if num_points % 2 else (0, num_points // 2):
+        plane = u_hat[..., column]
+        partner = jnp.roll(jnp.flip(plane, axes), 1, axes).conj()
+        # Halve before adding, so that large finite values do not overflow.
+        u_hat = u_hat.at[..., column].set(0.5 * plane + 0.5 * partner)
+    return u_hat

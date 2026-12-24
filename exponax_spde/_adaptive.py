@@ -9,6 +9,7 @@ import jax.numpy as jnp
 import numpy as np
 from exponax import etdrk, fft, ifft, spectral
 
+from ._increments import _keep_real_field
 from ._scope import _SCOPE_URL
 from .noise import Matern
 from .stepper import StochasticAllenCahn, phi1
@@ -170,6 +171,7 @@ def _direct_loop(start, counts, key, end, choose, at, apply, record, d, n):
             jax.random.fold_in(key, r.steps), coeff.amplitude, d, n
         )
         new = apply(r.state, increment, coeff, backstop, p, f)
+        new = _keep_real_field(new, d, n)
         r, accepted = record(r, new, level, backstop)
         return r, counts.at[level].add(accepted)
 

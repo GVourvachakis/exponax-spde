@@ -386,7 +386,9 @@ class _BaseStochasticStepper(BaseStepper):
         """Perform a stochastic step with Fourier-space input and output.
 
         The multiplicative kick is evaluated on the physical grid. Use this
-        method when the caller already holds the Fourier representation.
+        method when the caller already holds the Fourier representation. For long
+        loops in two or more dimensions, see the increment API in the noise-model
+        documentation.
 
         **Arguments:**
 

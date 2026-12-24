@@ -46,6 +46,10 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Correct scalar ETDRK weights at complex Fourier modes, preserving the stock weights
   at real modes. Warn when the generic additive wrapper retains a complex-symbol
   polynomial drift with stock weights.
+- Keep the conjugate symmetry of Fourier states in coupled Richardson
+  extrapolation, `experimental.mlmc` and `experimental.adaptive_rollout`. Without it,
+  long runs of linearly unstable equations in two or more dimensions returned
+  wrong values. One-dimensional and bounded results are unchanged.
 
 ## [0.6.1] - 2026-12-14
 
