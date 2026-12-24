@@ -30,11 +30,13 @@ def _host_fraction(fraction):
 
 def _cutoff_index(fraction, count):
     dtype = np.float64 if jax.config.x64_enabled else np.float32
-    if isinstance(fraction, np.ndarray):
+    if isinstance(fraction, np.ndarray) and count <= float(
+        np.finfo(fraction.dtype).max
+    ):
         scalar = fraction.dtype.type
         width = fraction * scalar(count) - scalar(1)
     else:
-        width = fraction * count - 1
+        width = float(fraction) * count - 1
     return floor(float(dtype(width)))
 
 

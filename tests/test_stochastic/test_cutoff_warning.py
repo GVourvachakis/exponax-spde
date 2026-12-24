@@ -14,7 +14,9 @@ _MESSAGE = "Largest unstable wavenumber outside the dealiasing cutoff"
 
 
 @pytest.mark.parametrize(
-    "fraction", [2 / 3, jnp.asarray(2 / 3)], ids=["float", "array"]
+    "fraction",
+    [2 / 3, jnp.asarray(2 / 3), jnp.asarray(2 / 3, dtype=jnp.float16)],
+    ids=["float", "array", "half-precision-array"],
 )
 def test_allen_cahn_warns_once_with_smallest_grid(fraction):
     # On a 2π box λ_j = 1 - 0.01 j². The last unstable index is 9.
