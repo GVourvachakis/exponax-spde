@@ -12,7 +12,8 @@ tags:
 # Demonstration gallery
 
 Each card identifies the version that provides its
-stepper. The runtime class describes the full preset's execution budget.
+stepper. The Cahn–Hilliard and water-wave pages also need SciPy, which JAX no
+longer installs from 0.12.2. The runtime class describes the full preset's execution budget.
 
 ## Numerical methods
 
@@ -198,7 +199,7 @@ stepper. The runtime class describes the full preset's execution budget.
 
     **[Choosing a water-wave theory](examples/water_wave_theories.ipynb)**
 
-    <span class="gallery-status">Implemented · v0.7.0, unreleased</span> · Standard
+    <span class="gallery-status">Implemented · v0.7.0</span> · Standard
 
     Which theory suits a wave, and how often does noise push it past a height limit? [Frozen wave helper checks](../tests/test_water_waves.py).
 
@@ -346,7 +347,7 @@ stepper. The runtime class describes the full preset's execution budget.
 
 -   **Free-slip Rayleigh–Bénard convection**
 
-    <span class="gallery-status">Stepper implemented · v0.7.0, unreleased</span>
+    <span class="gallery-status">Stepper implemented · v0.7.0</span>
 
     The [free-slip stepper](steppers/nonlinear.md#rayleigh-benard) shipped in
     [#191](https://github.com/GVourvachakis/exponax-spde/issues/191). A demonstration follows the

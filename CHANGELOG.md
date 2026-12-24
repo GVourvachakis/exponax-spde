@@ -2,9 +2,9 @@
 
 This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-<a id="unreleased"></a>
+## [Unreleased]
 
-## [0.7.0rc1] - 2026-12-23
+## [0.7.0] - 2026-12-24
 
 ### Added
 
@@ -408,8 +408,8 @@ removed deterministic names. Default stochastic paths stayed identical.
   [#7](https://github.com/GVourvachakis/exponax-spde/issues/7),
   [PR #23](https://github.com/GVourvachakis/exponax-spde/pull/23).
 
-[Unreleased]: https://github.com/GVourvachakis/exponax-spde/compare/v0.6.1...HEAD
-[0.7.0rc1]: https://github.com/GVourvachakis/exponax-spde/compare/v0.6.1...v0.7.0rc1
+[Unreleased]: https://github.com/GVourvachakis/exponax-spde/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/GVourvachakis/exponax-spde/compare/v0.6.1...v0.7.0
 [0.6.1]: https://github.com/GVourvachakis/exponax-spde/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/GVourvachakis/exponax-spde/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/GVourvachakis/exponax-spde/compare/v0.4.0...v0.5.0

@@ -93,7 +93,7 @@ Equations show the drift. The stepper pages give the noise.
 
 | Model | Drift equation | Status |
 | --- | --- | --- |
-| [Rayleigh–Bénard](steppers/nonlinear.md#rayleigh-benard){data-model="rb"} | $\partial_t\omega=\Pr\Delta\omega+\Pr\mathrm{Ra}\,\theta_x-J(\psi,\omega)$<br>$\partial_t\theta=\Delta\theta+\psi_x-J(\psi,\theta)$ | Since v0.7.0 (unreleased) |
+| [Rayleigh–Bénard](steppers/nonlinear.md#rayleigh-benard){data-model="rb"} | $\partial_t\omega=\Pr\Delta\omega+\Pr\mathrm{Ra}\,\theta_x-J(\psi,\omega)$<br>$\partial_t\theta=\Delta\theta+\psi_x-J(\psi,\theta)$ | Since v0.7.0 |
 | [Swift–Hohenberg](steppers/reaction.md#swifthohenberg){data-model="swift"} | $\partial_tu=ru-(k_c+\Delta)^2u+P(u)$ | Since v0.4.0 |
 | [Newell–Whitehead–Segel](steppers/reaction.md#newellwhiteheadsegel-roll-amplitude){data-model="rolls"} | $\partial_tA=\mu A+4\bigl(\partial_X-\tfrac i2\partial_Y^2\bigr)^2A-g\lvert A\rvert^2A$ | Since v0.6.1 |
 | [Real Ginzburg–Landau](steppers/reaction.md#real-ginzburglandau-amplitude){data-model="gl"} | $\partial_tA=\mu A+D\Delta A-g\lvert A\rvert^2A$ | Since v0.6.1 |
@@ -108,11 +108,11 @@ Equations show the drift. The stepper pages give the noise.
 | [Boussinesq–Klein–Gordon](https://github.com/GVourvachakis/exponax-spde/issues/254){data-model="bkg"} | $(1-\varepsilon\partial_x^2)\,\partial_t^2u-u_{xx}=\varepsilon\bigl[\tfrac12(u^2)_{xx}-\gamma u\bigr]$ | Planned for v0.9.0 |
 | [Coupled Boussinesq](https://github.com/GVourvachakis/exponax-spde/issues/254){data-model="cb"} | In the issue | Planned for v0.9.0 |
 | [Weakly nonlinear rotating two-layer system](https://github.com/GVourvachakis/exponax-spde/issues/255){data-model="weak"} | In the issue | Planned for v0.9.0 |
-| [Ostrovsky](steppers/nonlinear.md#ostrovsky){data-model="ost"} | $\partial_tA=-\tfrac\alpha2(A^2)_x-\beta A_{xxx}+\gamma\partial_x^{-1}A$ | Since v0.7.0 (unreleased) |
-| [Korteweg–de Vries](steppers/nonlinear.md#kortewegde-vries){data-model="kdv"} | $\partial_tu=-\tfrac{b_1}2(u^2)_x-a_3u_{xxx}$ | Since v0.7.0 (unreleased) |
-| [Benjamin–Bona–Mahony](steppers/nonlinear.md#benjamin-bona-mahony){data-model="bbm"} | $(1-g\partial_x^2)\,\partial_tu=-au_x-\tfrac b2(u^2)_x$ | Since v0.7.0 (unreleased) |
-| [Wave equation](steppers/linear.md#stochastic-wave-and-kleingordon-equations){data-model="wave"} | $\partial_t^2u=c^2u_{xx}-m^2u$ | Since v0.7.0 (unreleased) |
-| [β-plane flow](steppers/nonlinear.md#beta-plane-quasi-geostrophic){data-model="qg"} | $\partial_tq=-bJ(\psi,q)-\beta\psi_x-rq+\nu\Delta q$ | Since v0.7.0 (unreleased) |
+| [Ostrovsky](steppers/nonlinear.md#ostrovsky){data-model="ost"} | $\partial_tA=-\tfrac\alpha2(A^2)_x-\beta A_{xxx}+\gamma\partial_x^{-1}A$ | Since v0.7.0 |
+| [Korteweg–de Vries](steppers/nonlinear.md#kortewegde-vries){data-model="kdv"} | $\partial_tu=-\tfrac{b_1}2(u^2)_x-a_3u_{xxx}$ | Since v0.7.0 |
+| [Benjamin–Bona–Mahony](steppers/nonlinear.md#benjamin-bona-mahony){data-model="bbm"} | $(1-g\partial_x^2)\,\partial_tu=-au_x-\tfrac b2(u^2)_x$ | Since v0.7.0 |
+| [Wave equation](steppers/linear.md#stochastic-wave-and-kleingordon-equations){data-model="wave"} | $\partial_t^2u=c^2u_{xx}-m^2u$ | Since v0.7.0 |
+| [β-plane flow](steppers/nonlinear.md#beta-plane-quasi-geostrophic){data-model="qg"} | $\partial_tq=-bJ(\psi,q)-\beta\psi_x-rq+\nu\Delta q$ | Since v0.7.0 |
 | [Navier–Stokes vorticity](steppers/nonlinear.md#navierstokes-vorticity){data-model="ns"} | $\partial_t\omega=\nu\Delta\omega-\mu\omega-b\,v\cdot\nabla\omega$ | Since v0.4.0 |
 | [Fully nonlinear rotating two-layer system](reductions.md#rotating-two-layer-ostrovsky){data-model="full"} | In the cited papers | Reference only |
 

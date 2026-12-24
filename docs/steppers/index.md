@@ -3,7 +3,7 @@
 Choose the equation and boundary conditions first. $W_Q$ denotes the Wiener process
 with covariance $Q$. The table shows **P** periodic, **R** reflected on a periodic grid,
 **B** bounded on a cell-centred Neumann or Dirichlet grid, and **F** periodic between
-free-slip plates. Rows marked † are new in 0.7.0 (unreleased).
+free-slip plates. Rows marked † are new in 0.7.0.
 In the Kuramoto–Sivashinsky height row, the linear drift uses unmixed fourth derivatives
 and the gradient-norm term is centred.
 

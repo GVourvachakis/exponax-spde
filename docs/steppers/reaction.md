@@ -468,7 +468,7 @@ c_mask = spde.lattice_counterterm(
 ).variance
 ```
 
-**Core since 0.7.0 (unreleased).** The public `LatticeCounterterm` record describes a finite Gaussian
+**Core since 0.7.0.** The public `LatticeCounterterm` record describes a finite Gaussian
 reference. Validation of the experimental Wick drift is separate.
 
 ::: exponax_spde.lattice_counterterm
@@ -566,7 +566,7 @@ of the measured amplitude-growth bracket.
 
 #### Log-normal illumination
 
-**New in 0.7.0 (unreleased).** For the one-dimensional periodic
+**New in 0.7.0.** For the one-dimensional periodic
 Oregonator, `OregonatorLightProcess` supplies the positive finite-grid
 field $\phi=m\exp(G-\operatorname{Var}(G)/2)$. The point variances of the
 listed Fourier modes add to $\operatorname{Var}(G)$. Each pair of sine
