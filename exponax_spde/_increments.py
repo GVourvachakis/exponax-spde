@@ -53,5 +53,6 @@ def _keep_real_field(u_hat, num_spatial_dims, num_points):
     for column in (0,) if num_points % 2 else (0, num_points // 2):
         plane = u_hat[..., column]
         partner = jnp.roll(jnp.flip(plane, axes), 1, axes).conj()
-        u_hat = u_hat.at[..., column].set(0.5 * (plane + partner))
+        # Halve before adding, so that large finite values do not overflow.
+        u_hat = u_hat.at[..., column].set(0.5 * plane + 0.5 * partner)
     return u_hat

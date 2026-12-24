@@ -402,9 +402,10 @@ Expand a topic for the normalisation, assumptions and evidence.
     term, until it spoils the field. Apply
     `u_hat = ex.fft(ex.ifft(u_hat, num_spatial_dims=d, num_points=n), num_spatial_dims=d)`
     after each step, or step the physical field. The package's rollouts and
-    estimators already keep the symmetry. The
-    [Dedalus documentation](https://dedalus-project.readthedocs.io/en/latest/pages/troubleshooting.html)
-    describes the same instability and remedy.
+    estimators already keep the symmetry. Dedalus
+    ([Burns et al., 2020](https://doi.org/10.1103/PhysRevResearch.2.023068))
+    uses the same remedy every 100 steps by default, and its documentation
+    [explains the growth](https://dedalus-project.readthedocs.io/en/v2_master/pages/troubleshooting.html).
 
 <span id="multiplicative-noise-and-milstein"></span>
 

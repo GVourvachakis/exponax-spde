@@ -56,6 +56,12 @@ def test_projection_leaves_one_dimensional_states_alone():
     assert _keep_real_field(state, 1, 8) is state
 
 
+def test_projection_keeps_the_largest_finite_values():
+    state = jnp.zeros((1, 8, 5)) + 0j
+    state = state.at[0, 0, jnp.array([0, 4])].set(jnp.finfo(U0.dtype).max)
+    assert jnp.array_equal(_keep_real_field(state, 2, 8), state)
+
+
 def test_coupled_extrapolation_matches_physical_space_stepping():
     coarse, fine = allen_cahn(2 * H), allen_cahn(H)
     key = jax.random.key(2)
