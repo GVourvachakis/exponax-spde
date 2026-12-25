@@ -8,6 +8,7 @@ import jax.numpy as jnp
 from exponax import spectral
 from exponax.nonlin_fun import ConvectionNonlinearFun
 
+from .._cutoff import _nonlinear_fraction
 from .._scope import _SCOPE_URL
 from .._warnings import NoiseRegularityWarning, _warn_at_caller
 from ..noise import Spectrum, _resolve_spectrum
@@ -127,7 +128,13 @@ class StochasticBenjaminBonaMahony(_BaseStochasticStepper):
             circle_radius=circle_radius,
         )
         self._prepare_additive_noise(
-            sigma, spectrum, mean_noise=mean_noise, linear_symbol=linear
+            sigma,
+            spectrum,
+            mean_noise=mean_noise,
+            linear_symbol=linear,
+            dealiasing_fraction=_nonlinear_fraction(
+                dealiasing_fraction, convection_scale
+            ),
         )
 
     def _regularised_derivative(self, derivative):

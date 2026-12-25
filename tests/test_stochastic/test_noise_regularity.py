@@ -33,10 +33,9 @@ WARNING_MESSAGES = {
 def test_rough_noise_warns(d, alpha, noise_type):
     with pytest.warns(NoiseRegularityWarning) as notices:
         StochasticAllenCahn(d, 1.0, 4, 0.001, noise_alpha=alpha, noise_type=noise_type)
-    assert len(notices) == 1
-    assert notices[0].category is NoiseRegularityWarning
-    assert issubclass(notices[0].category, UserWarning)
-    assert str(notices[0].message) == WARNING_MESSAGES[noise_type]
+    (notice,) = [item for item in notices if item.category is NoiseRegularityWarning]
+    assert issubclass(notice.category, UserWarning)
+    assert str(notice.message) == WARNING_MESSAGES[noise_type]
 
 
 @pytest.mark.parametrize("noise_type", ["additive", "multiplicative"])
@@ -69,9 +68,12 @@ def test_selective_regularity_warning_suppression():
         StochasticAllenCahn(
             2, 1.0, 4, 0.001, noise_alpha=0, noise_type="multiplicative"
         )
-    assert [str(notice.message) for notice in notices] == [
-        WARNING_MESSAGES["multiplicative"]
+    regularity = [
+        str(notice.message)
+        for notice in notices
+        if notice.category is NoiseRegularityWarning
     ]
+    assert regularity == [WARNING_MESSAGES["multiplicative"]]
 
 
 def test_no_regularity_warning_from_jitted_step():
@@ -135,7 +137,7 @@ def test_warning_points_to_constructor_call():
     with pytest.warns(NoiseRegularityWarning) as records:
         line = sys._getframe().f_lineno + 1
         StochasticAllenCahn(2, 1.0, 4, 0.001, noise_alpha=0)
-    (record,) = records
+    (record,) = [item for item in records if item.category is NoiseRegularityWarning]
     assert record.filename == __file__
     assert record.lineno == line
     print(f"{record.filename}:{record.lineno}")

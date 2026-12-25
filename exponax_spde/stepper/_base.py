@@ -10,6 +10,7 @@ import jax.numpy as jnp
 from exponax import BaseStepper, fft, ifft, spectral
 from jaxtyping import Array, Complex, Float, PRNGKeyArray
 
+from .._cutoff import _warn_periodic_cutoff
 from .._increments import _validate_increment
 from .._scope import _SCOPE_URL
 from .._warnings import NoiseRegularityWarning, TamingOrderWarning, _warn_at_caller
@@ -140,6 +141,7 @@ class _BaseStochasticStepper(BaseStepper):
         mean_noise: bool = True,
         noise_symmetry: Parity | None = None,
         linear_symbol: Array | None = None,
+        dealiasing_fraction: float | None = None,
     ) -> None:
         self.sigma = sigma
         self._set_noise_spectrum(noise_spectrum)
@@ -158,6 +160,7 @@ class _BaseStochasticStepper(BaseStepper):
             self.dt,
             mean_noise=mean_noise,
             noise_symmetry=noise_symmetry,
+            dealiasing_fraction=dealiasing_fraction,
         )
 
     def _prepare_noise(
@@ -171,6 +174,7 @@ class _BaseStochasticStepper(BaseStepper):
         *,
         mean_noise: bool,
         noise_symmetry: Parity | None,
+        dealiasing_fraction: float | None = None,
     ) -> None:
         if noise_symmetry is not None:
             if self.noise_type != "additive":
@@ -201,6 +205,16 @@ class _BaseStochasticStepper(BaseStepper):
         self.noise_symmetry = noise_symmetry
         self.mean_noise = mean_noise
         self._linear_symbol = linear_symbol
+        _warn_periodic_cutoff(
+            linear_symbol,
+            dealiasing_fraction,
+            num_points,
+            domain_extent,
+            dt,
+            self.sigma,
+            self.noise_alpha,
+            self.noise_spectrum,
+        )
         noise_type = self.noise_type
         if self._complex_symbol and noise_type != "additive":
             raise ValueError(
