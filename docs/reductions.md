@@ -18,7 +18,7 @@ practice and **[R]** recommendation. A continuum theorem alone does not test a s
 The slow envelope satisfies
 $\partial_T a=4\partial_X^2a+\nu a-3|a|^2a+\sqrt{\hat q(1)}\,\eta$,
 where $\eta$ is complex space–time white noise. The approximation is
-$U(x,t)\approx2\varepsilon\operatorname{Re}(a(\varepsilon x,\varepsilon^2t)e^{ix})$.
+$U(x,t)\approx2\varepsilon\,\mathrm{Re}(a(\varepsilon x,\varepsilon^2t)e^{ix})$.
 The bound uses suitable joint realisations of the two noises. The
 [ladder in #190][190] couples the corresponding Wiener modes.
 

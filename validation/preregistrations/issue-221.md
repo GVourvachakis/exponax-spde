@@ -16,11 +16,11 @@ Extend the existing
 under D48 and D56. With the existing Tyson–Fife variables, the activator
 reaction is
 
-$$
+```math
 R_u(u,v,\phi)=\epsilon^{-1}
 \left[u-u^2-fv\frac{u-q}{u+q}-\phi\frac{u-q}{u+q}\right],
 \qquad R_v(u,v)=u-v .
-$$
+```
 
 The illumination occupies the existing photosensitivity term.
 Its coefficient depends on the activator, so the fluctuations enter
@@ -40,28 +40,28 @@ the primary law and replay fixtures. Let $Z_0,Z_{1c},Z_{1s},Z_{2c},Z_{2s}$
 be independent stationary, unit-variance Ornstein–Uhlenbeck coordinates,
 with the common correlation time $\tau_c=1/4$. Form
 
-$$
+```math
 G(x,t)=\sqrt{0.01}Z_0(t)+\sum_{k=1}^2\sqrt{v_k}
 \left[ Z_{kc}(t)\cos(2\pi kx/L)+Z_{ks}(t)\sin(2\pi kx/L)\right],
 \qquad (v_1,v_2)=(0.02,0.01).
-$$
+```
 
 These weights specify the physical point covariance directly. Each sine
 and cosine pair contributes $v_k$ to the point variance. The stationary
 variance is $s^2=0.04$. For a step $\Delta$, initialise each coordinate
 as $N(0,1)$ and update it by
-$Z_{n+1}=a_\Delta Z_n+\sqrt{-\operatorname{expm1}(-2\Delta/\tau_c)}\,\xi_n$
+$Z_{n+1}=a_\Delta Z_n+\sqrt{-\mathrm{expm1}(-2\Delta/\tau_c)}\thinspace\xi_n$
 with $a_\Delta=e^{-\Delta/\tau_c}$ and independent standard normal
 $\xi_n$. The exact finite-grid covariance at lag $\ell$ is
 
-$$
+```math
  C_{ij}(\ell)=e^{-|\ell|/\tau_c}
  \left[0.01+0.02\cos(\theta_i-\theta_j)+0.01\cos(2(\theta_i-\theta_j))\right].
-$$
+```
 
 Set $\phi_i=m_i\exp(G_i-s^2/2)$. The Gaussian exponential moment gives
 $E[\phi_i]=m_i$ and
-$\operatorname{Cov}(\phi_i(t),\phi_j(t+\ell))=m_i m_j\operatorname{expm1}(C_{ij}(\ell))$.
+$\mathrm{Cov}(\phi_i(t),\phi_j(t+\ell))=m_i m_j\thinspace\mathrm{expm1}(C_{ij}(\ell))$.
 Use a zero field for $m=0$ and constant $m$ for zero modal variance.
 
 For $\tau_c>0$ the light is a continuous random coefficient in a
@@ -90,7 +90,7 @@ from the pole, the drift is Lipschitz in the state and illumination.
 A sample path of $\phi$ is Hölder of any exponent $0<\alpha<1/2$ on
 a compact time interval. Over a step the frozen-light perturbation
 contributes a state error bounded by a trajectory-dependent constant
-times $\int_0^h s^\alpha\,ds=O(h^{1+\alpha})$. Smooth autonomous
+times $\int_0^h s^\alpha\thinspace ds=O(h^{1+\alpha})$. Smooth autonomous
 reaction stepping on the frozen field contributes $O(h^3)$ locally.
 A discrete Grönwall bound then gives the worst-case pathwise
 $O(h^\alpha)$ estimate on the pole-separated interval. The random
@@ -107,8 +107,8 @@ the light-only system used by D1. Compare exact OU updates on the same
 Wiener path. Write $F(y,Z)$ for the full semidiscrete chemistry drift
 and $\mathcal L$ for the augmented generator. Apply Itô's formula to
 $F$, then integrate in time. The frozen-light defect has an ordinary
-term $\int_0^h (h-r)\mathcal L F\,dr$ and a martingale term with
-integrand $(h-r)D_ZF\,\Sigma_{\rm OU}$. The first has conditional
+term $\int_0^h (h-r)\mathcal L F\thinspace dr$ and a martingale term with
+integrand $(h-r)D_ZF\thinspace\Sigma_{\rm OU}$. The first has conditional
 mean $O(h^2)$ and the second has zero conditional mean and variance
 $O(h^3)$. The smooth ETDRK2 step at fixed light contributes $O(h^3)$.
 Thus the local conditional mean is $O(h^2)$ and the conditional
@@ -253,7 +253,7 @@ exact zero.
 | L5. Light moments | Use the ten comparisons and rules in the next section. Targets come from the analytic finite-grid law. |
 | L6. Deterministic forcing | Use the independent smooth-light reference below. Check the first-order error bound and pole clearance. |
 | L7. Pole | Replay a positive spatially constant light $m$, with additive forcing zero. Start from the safe homogeneous equilibrium and then repeat with activator exactly $-q$ or $-2q$ at one point. Use key 221160104. The safe control must be finite and the invalid steps must return all NaN on both exact repeats. |
-| L8. Spatial forcing | Supply $\phi(x)=m(1+\cos(2\pi x/L)/4)$ for one step from the homogeneous equilibrium at $m$. Compare the complete chemical state with the NumPy Fourier step oracle below. The reference cosine coefficient of the activator at $k=1$ must exceed $10^{-12}$ in absolute value, using the coefficient $2\,\mathrm{Re}(\hat u_1)/N$. |
+| L8. Spatial forcing | Supply $\phi(x)=m(1+\cos(2\pi x/L)/4)$ for one step from the homogeneous equilibrium at $m$. Compare the complete chemical state with the NumPy Fourier step oracle below. The reference cosine coefficient of the activator at $k=1$ must exceed $10^{-12}$ in absolute value, using the coefficient $2\thinspace\mathrm{Re}(\hat u_1)/N$. |
 | L9. Invalid supplied light | Start from the safe homogeneous equilibrium at $m$. Check that the constant field $m$ gives a finite step. Replace its first entry in turn by $-m$, NaN, $+\infty$ and $-\infty$. Use key 221160107 for the control and each replacement with additive forcing zero. Require every entry of both chemical channels to be NaN in each invalid case. |
 | L10. One-dimensional scope | Construct the constant-light Oregonator in two dimensions with the registered $N$ per axis. Require both construction of `oregonator_light_rollout` for this stepper and a `step_with_light` call with a constant $(N,N)$ field on the homogeneous equilibrium to raise `ValueError` for the dimension. Use key 221160108 for the step. The light-process constructor has no grid-size argument. Require `field` with $K=2$, $N=4$ and a zero OU state to raise `ValueError` for the mode bound. |
 
@@ -272,7 +272,7 @@ root key 221160106. Generate the five initial normal coordinates and
 32 vectors of normal innovations with the registered key convention.
 Supply the same arrays to the light update and an independent NumPy
 oracle. Set $a=\exp(-h/\tau_c)$ and
-$\eta_n=\sqrt{1-\exp(-2h/\tau_c)}\,\xi_n$ in float64. Reference each
+$\eta_n=\sqrt{1-\exp(-2h/\tau_c)}\thinspace\xi_n$ in float64. Reference each
 step by the direct weighted sum
 $Z_n=a^n Z_0+\sum_{j=0}^{n-1}a^{n-1-j}\eta_j$.
 Compare the complete five-coordinate array and reconstructed light
@@ -283,18 +283,18 @@ statistical observations.
 For $X=\phi_i/m_i$ and $Y=\phi_j/m_j$ at the chosen lag, let
 $c=C_{ij}(\ell)$ and define
 
-$$
+```math
  M(a,b)=E[X^aY^b]
  =\exp\left[\tfrac12s^2\{a(a-1)+b(b-1)\}+ab\,c\right].
-$$
+```
 
 The means have coefficient of variation
-$\sqrt{\operatorname{expm1}(s^2)}$. The covariance product divided by
-$m_i m_j$ has expectation $\operatorname{expm1}(c)$ and second moment
+$\sqrt{\mathrm{expm1}(s^2)}$. The covariance product divided by
+$m_i m_j$ has expectation $\mathrm{expm1}(c)$ and second moment
 
-$$
+```math
  M(2,2)-2M(2,1)-2M(1,2)+4M(1,1)+M(2,0)+M(0,2)-3 .
-$$
+```
 
 Subtract the squared expectation to get its variance. The largest
 analytic coefficient of variation is below 4.802. The path count
@@ -302,7 +302,7 @@ covers both 2.5% planned relative standard error and the five-standard
 error, 99.9% power calculation for a 10% contrast to the corresponding
 analytic target. With the conservative contrast CV $4.802/0.1$, the
 precision size is $\lceil (4.802/0.025)^2\rceil=36{,}895$ and the power
-size is $\lceil ((5+3.090232)\,4.802/0.1)^2\rceil=150{,}927$.
+size is $\lceil ((5+3.090232)\thinspace4.802/0.1)^2\rceil=150{,}927$.
 Here $3.090232$ is the standard normal 99.9th percentile to six
 decimals. Use the sample standard error for each verdict. All ten
 comparisons require $|z|\le3.29$ (two-sided Bonferroni, family-wise
@@ -333,14 +333,14 @@ the DOP853 and Radau reference trajectories. Require the two $e$
 references to agree within $10^{-8}$ normwise at the observation
 times. For each numerical step size require the maximum absolute
 state error over the observation times to be at most
-$2h\,\max_j\|e(j/128)\|_\infty$ and all compared states to satisfy
+$2h\thinspace\max_j\Vert e(j/128)\Vert_\infty$ and all compared states to satisfy
 $u+q>q$. The factor of two is a preregistered allowance for the
 higher-order terms. For the signed error
 $\mathrm{err}_h(t_j)=y_h(t_j)-y_{\rm ref}(t_j)$ require
-$$
+```math
 r(h)=\max_j \|\mathrm{err}_h(t_j)/h-e(t_j)\|_\infty
 \le 0.1\max_j \|e(t_j)\|_\infty
-$$
+```
 at each registered $h$. Require $r(h/2)\le r(h)/1.5$ for both
 adjacent pairs. Report actual error, leading-term reference, both
 remainder ratios and minimum pole clearance.
@@ -350,7 +350,7 @@ remainder ratios and minimum pole clearance.
 Independently construct the homogeneous equilibrium at $m$ and
 its point Jacobian $J_m$ from the rational drift. For centred
 state $w=y-(s,s)$ use the linear symbol
-$A_k=J_m-\operatorname{diag}(D_u,D_v)(2\pi k/L)^2$.
+$A_k=J_m-\mathrm{diag}(D_u,D_v)(2\pi k/L)^2$.
 Use NumPy real FFTs and retain $|k|\le3$ in the nonlinear input and
 output on this $N=16$ half-rule grid. At each stage evaluate
 $R((s,s)+w,\phi)-J_m w$ on the masked state and transform the result
@@ -360,7 +360,7 @@ $h\varphi_2(hA)$ from SciPy's exponential of a block upper triangular
 matrix with $hA$ as its first diagonal block, zero remaining diagonal
 blocks and identity blocks on the first superdiagonal. Form
 $a=Ew+h\varphi_1(hA)r(w,\phi)$, then
-$a+h\varphi_2(hA)\{r(a,\phi)-r(w,\phi)\}$. Restore the equilibrium
+$a+h\varphi_2(hA)\lbrace r(a,\phi)-r(w,\phi)\rbrace$. Restore the equilibrium
 before comparing physical states within the round-off bound.
 
 For L6 compare the signed first-step state at each registered $h$
@@ -400,11 +400,11 @@ caption gives $\epsilon=0.004,0.005$, while the text gives $0.04,0.05$.
 Use the text's $\epsilon=0.05$.
 
 For each mean $m$, compute its equilibrium $s(m)$ and initialise by
-$$
+```math
 d_L(x,12)=\min_{n\in\mathbb Z}|x-12+nL|,\qquad
 u_0(x)=s(m)+0.9\exp\left[-\frac{d_L(x,12)^2}{2(0.8)^2}\right],
 \qquad v_0(x)=s(m).
-$$
+```
 The bump has height 0.9 and standard deviation 0.8 in the spatial
 coordinate. Sample $u$ at both probes $x=18,24$ at every time step
 and use linear interpolation between consecutive samples for the
@@ -425,7 +425,7 @@ unresolved. Report the final bracket and $\phi_c^h$ beside the
 literature $\phi_m$. The bisection estimates the finite-bump
 threshold for this fixture.
 
-Use four mean light levels $\phi_c^h\{0.94,0.98,1.02,1.06\}$, rounded
+Use four mean light levels $\phi_c^h\lbrace0.94,0.98,1.02,1.06\rbrace$, rounded
 to the nearest $10^{-5}$ with ties to even. Run the constant-light
 controls at those levels and verify their ordering. Compare with
 log-normal light with the registered $v_k$ and $\tau_c$ if the

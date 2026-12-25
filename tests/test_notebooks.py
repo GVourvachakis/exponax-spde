@@ -53,6 +53,22 @@ def test_notebook_math_rejects_lost_escapes():
     check_notebook_markdown(r"Log notes: $L_k\Delta x+\text{log gamma}$", "example")
 
 
+def test_math_uses_macros_that_github_renders():
+    pages = [*ROOT.glob("*.md"), *(ROOT / "exponax_spde").rglob("*.py"), *NOTEBOOKS]
+    for folder in ("docs", "validation"):
+        pages += (ROOT / folder).rglob("*.md")
+    for page in pages:
+        text = page.read_text(encoding="utf-8").replace(r"`\operatorname`", "")
+        assert r"\operatorname" not in text, f"{page.name}: use \\mathrm"
+    for page in (ROOT / "validation" / "preregistrations").glob("*.md"):
+        text = page.read_text(encoding="utf-8")
+        text = re.sub(r"```.*?```|`[^`\n]+`", "", text, flags=re.DOTALL)
+        assert "$$" not in text, f"{page.name}: use a math code block"
+        for _, expression in MATH.findall(text):
+            lost = re.search(r"\\[^A-Za-z]", expression)
+            assert lost is None, f"{page.name}: GitHub alters {expression}"
+
+
 @pytest.mark.parametrize(
     "page",
     sorted((ROOT / "docs").rglob("*.md")),

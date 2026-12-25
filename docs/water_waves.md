@@ -25,7 +25,7 @@ integrals, $\kappa=2K/L$ and $s=4\kappa^2(3E/K-2+m)$. With spatial mean
 $\bar u$, both waves have the form
 
 $$
-u=\bar u+A\left[\operatorname{cn}^2(\kappa(x-ct)\,|\,m)-\frac{E/K-1+m}{m}\right].
+u=\bar u+A\left[\mathrm{cn}^2(\kappa(x-ct)\,|\,m)-\frac{E/K-1+m}{m}\right].
 $$
 
 | Equation | Speed $c$ | Height $A$ |

@@ -13,12 +13,12 @@ be $1-z+\theta$. Use
 $(u,w)=(-\psi_z,\psi_x)$, $\omega=\Delta\psi$, and
 $J(\psi,f)=\psi_x f_z-\psi_z f_x$. Write the equations as
 
-$$
+```math
 d\omega=(\Pr\,\Delta\omega+\Pr\,\mathrm{Ra}\,\theta_x-J(\psi,\omega))\,dt
         +dW_{\omega},
 \qquad
 d\theta=(\Delta\theta+\psi_x-J(\psi,\theta))\,dt.
-$$
+```
 
 Fourier modes impose horizontal periodicity. Vertical sine bases for
 $\psi$, $\omega$ and $\theta$ impose $\psi=\omega=\theta=0$ at the plates.
@@ -38,7 +38,7 @@ $-\sqrt{q}/d$ on its independent standard Wiener coordinate. Its curl
 supplies vorticity variance rate $q$. The nonzero horizontal sine and cosine
 harmonics of $e_{j,n}$ have normalisation $\sqrt{4/L_x}$ on the layer.
 For the linear and random-number fixtures use $q=0.36$ on both real
-harmonics of each $(j,n)\in\{1,2\}\times\{1,2\}$. All other forcing
+harmonics of each $(j,n)\in\lbrace1,2\rbrace\times\lbrace1,2\rbrace$. All other forcing
 coordinates, including $k_x=0$ and temperature, have zero variance.
 This specifies a body force. Thermal and random-stress flux models
 fall outside the proposed tests.
@@ -48,15 +48,15 @@ fall outside the proposed tests.
 With the Jacobians and forcing off, each pair $(\omega_{\cos},\theta_{\sin})$
 or $(\omega_{\sin},-\theta_{\cos})$ has the real block
 
-$$
+```math
 A=\begin{pmatrix}
 -\Pr d & \Pr\,\mathrm{Ra}\, k_j\\
 k_j/d & -d
 \end{pmatrix}.
-$$
+```
 
 Use the analytic roots
-$-(1+\Pr)d/2\pm\sqrt{(1-\Pr)^2d^2/4+\Pr\,\mathrm{Ra}\,k_j^2/d}$.
+$-(1+\Pr)d/2\pm\sqrt{(1-\Pr)^2d^2/4+\Pr\thinspace\mathrm{Ra}\thinspace k_j^2/d}$.
 For $k_j>0$ the neutral curve is
 $\mathrm{Ra}_c(k_j,n)=d^3/k_j^2$. The continuous minimum is at
 $n=1$, $k_c=\pi/\sqrt{2}$, with $\mathrm{Ra}_c=27\pi^4/4$.
@@ -81,9 +81,9 @@ Use the R1 box and grid at $\mathrm{Ra}=0.8\mathrm{Ra}_c$, $\Pr=1$,
 $h=1/256$ and the specified body force. Within each real pair set
 $G=(\sqrt{0.36},0)^\mathsf{T}$. Compute independently
 
-$$
+```math
 C(t)=\int_0^t e^{sA}GG^\mathsf{T}e^{sA^\mathsf{T}}\,ds.
-$$
+```
 
 Reference each block with Gauss–Legendre integration of SciPy matrix
 exponentials. Use 32 and 64 nodes and require their relative normwise
@@ -95,10 +95,10 @@ off-diagonal entries together to meet the $10^{-12}$ relative
 normwise bound against $C(t)$, including the velocity–temperature
 cross-covariance. For every entry of every forced block at $t=h,8h$,
 also require
-$$
+```math
 \frac{|C_{ij}-C_{ij,\mathrm{ref}}|}
 {\sqrt{C_{ii,\mathrm{ref}}C_{jj,\mathrm{ref}}}}\le 10^{-10}.
-$$
+```
 Retain the independent quadrature convergence check above. Check
 cross-mode blocks and unforced modes to
 $10^{-12}$ of the largest nonzero target entry. Independently solve the
@@ -132,11 +132,11 @@ In rescaled time $\tau=(k^2+\pi^2)t$, use
 $X=\pi k A_1/(\sqrt{2}d)$, $Y=\pi r B_1/\sqrt{2}$ and
 $Z=-\pi r C_2$. The independent target drift is
 
-$$
+```math
 \frac{dX}{d\tau}=\Pr(Y-X),\qquad
 \frac{dY}{d\tau}=rX-Y-XZ,\qquad
 \frac{dZ}{d\tau}=XY-\frac{4\pi^2}{d}Z.
-$$
+```
 
 Require the projected drift to meet the $10^{-12}$ normwise relative
 bound on $(X,Y,Z)=(0.25,-0.125,0.05)$, its three unit vectors and
@@ -221,14 +221,14 @@ the bounds and fixtures above.
 
 For R3 put the full coupled linear operator in the ETDRK4 propagator
 and $\varphi$ weights:
-$$
+```math
 L=\begin{pmatrix}
 -\Pr & \Pr & 0\\
 r & -1 & 0\\
 0 & 0 & -4\pi^2/d
 \end{pmatrix},
 \qquad N(X,Y,Z)=(0,-XZ,XY).
-$$
+```
 Use the equivalent split in the convection stepper. A diagonal-only
 split changes the 32-step comparison by about $1.2\times10^{-7}$ in the
 reviewer's calculation. Register the three-mode comparison on a
@@ -242,7 +242,7 @@ In the random-number diagnostic whiten each ordered real pair with
 the inverse of the lower Cholesky factor of the independent $C(h)$.
 Pool both whitened coordinates, giving $8\times2\times512=8192$
 values. The exact mean SE is $1/\sqrt{8192}=0.01105$, and the exact
-relative SE of the second moment is $\sqrt{2/8192}=1.5625\%$.
+relative SE of the second moment is $\sqrt{2/8192}=1.5625$%.
 Also pool the products of the two coordinates within each pair,
 giving 4,096 observations for the zero cross-moment, with exact
 SE $1/64$. Use the registered root and path folding. The 1% two-sided
@@ -267,13 +267,13 @@ $\sin(n\pi z)$, where $k=2\pi/L_x$. On the $16\times12$ solver grid
 use all retained modes, $0\le j\le5$ and $1\le n\le7$. Let
 $\ell=0$ for the mean, $2j-1$ for cosine and $2j$ for sine. In the
 unscaled trigonometric basis initialise mode $(\ell,n)$ with
-$$
+```math
 \omega_{\ell n} =
  \frac{8\cos(2\ell+3n)}{1+j^2+n^2},
 \qquad
 \theta_{\ell n} =
  \frac{0.12\sin(3\ell+2n)}{1+j^2+n^2}.
-$$
+```
 Set $L_x=2\sqrt2$. This includes depth-dependent mean shear and
 both horizontal harmonic orientations.
 

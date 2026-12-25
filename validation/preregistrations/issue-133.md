@@ -12,10 +12,10 @@ Use a square periodic domain with $x$ eastward and $y$ northward. Evolve
 the potential-vorticity anomaly $q$ and define the streamfunction and
 velocity by
 
-$$
+```math
 q=(\Delta-F)\psi,\qquad \mathbf u=(-\partial_y\psi,\partial_x\psi),\qquad
 dq=[-J(\psi,q)-\beta\partial_x\psi-rq+\nu\Delta q]dt+dW_Q.
-$$
+```
 
 Here $J(\psi,q)=\psi_xq_y-\psi_yq_x$, $F\ge0$ is the inverse squared
 deformation radius, $r\ge0$ is linear drag and $\nu\ge0$ is potential-
@@ -31,10 +31,10 @@ $-1/(|k|^2+F)$ on nonzero modes. Independent references use full complex
 Fourier coefficients with explicit retained-mode convolution. For a
 wave written as $e^{i(k_xx+k_yy-\omega t)}$,
 
-$$
+```math
 \omega=-\frac{\beta k_x}{|k|^2+F},\qquad
 A_k=-r-\nu|k|^2-i\omega .
-$$
+```
 
 For nonzero $\omega$, $A_k$ is complex. The nonlinear drift uses the
 D64/D65 ETDRK4 weights: stock weights at real modes and full complex
@@ -47,7 +47,7 @@ moves west. Purely zonal states, with $k_x=0$, have zero Rossby frequency.
 The paired sine and cosine coordinates receive the same noise intensity.
 Their one-step kick covariance is $q_kh\varphi_1(-2h(r+\nu|k|^2))I$,
 where $q_k$ is the Wiener variance rate in each unit real coordinate and
-$\varphi_1(z)=\operatorname{expm1}(z)/z$ with $\varphi_1(0)=1$. Coarsen
+$\varphi_1(z)=\mathrm{expm1}(z)/z$ with $\varphi_1(0)=1$. Coarsen
 supplied kicks with $e^{(m-1-j)hA_k}$ for fine index $j=0,\ldots,m-1$.
 
 ## Balance references
@@ -55,10 +55,10 @@ supplied kicks with $e^{(m-1-j)hA_k}$ for fine index $j=0,\ldots,m-1$.
 Use grid weight $(L/N)^2$. In unit real Fourier coordinates the energy
 and potential enstrophy are
 
-$$
+```math
 E=\frac12\sum_{\ell}\frac{q_\ell^2}{|k_\ell|^2+F},\qquad
 Z=\frac12\sum_{\ell}q_\ell^2.
-$$
+```
 
 Here $q_\ell$ is a state coordinate, distinct from the forcing rate
 $Q_\ell$. The sum includes each real sine or cosine coordinate once and
@@ -96,9 +96,9 @@ maximum absolute reference, at most $10^{-12}$, unless stated below.
 
 ### Q5. Nonlinear deterministic order
 
-Set $r=1/8$, $\nu=1/64$, $\beta=3$ and $F\in\{0,4\}$, using the
+Set $r=1/8$, $\nu=1/64$, $\beta=3$ and $F\in\lbrace0,4\rbrace$, using the
 three-wave initial state from Q3, zero supplied kicks and ETDRK4.
-Integrate to $T=1/2$ at $h\in\{1/8,1/16,1/32,1/64\}$ on the same
+Integrate to $T=1/2$ at $h\in\lbrace1/8,1/16,1/32,1/64\rbrace$ on the same
 $25^2$ grid. An independent DOP853 reference evolves the full signed band
 by explicit mode-pair convolution with coefficient
 $-(\ell_x m_y-\ell_y m_x)/(|\ell|^2+F)$ for $\ell+m=k$, excluding DC.
