@@ -82,7 +82,7 @@ at $m$ gains $(\phi(x,t_n)-m)b(u)$, where
 $b(u)=-\epsilon^{-1}(u-q)/(u+q)$ in the activator channel. Evaluate this
 product on the collocation grid using the existing state dealiasing
 convention. Advance the light to the next grid time with the exact OU
-transition. The constant-light limit uses the same constant-$m$ path
+transition. The constant-light limit uses the same constant-$`m`$ path
 as the existing stepper.
 
 For any fixed finite spatial grid, on a bounded trajectory separated
@@ -336,7 +336,7 @@ state error over the observation times to be at most
 $2h\thinspace\max_j\Vert e(j/128)\Vert_\infty$ and all compared states to satisfy
 $u+q>q$. The factor of two is a preregistered allowance for the
 higher-order terms. For the signed error
-$\mathrm{err}_h(t_j)=y_h(t_j)-y_{\rm ref}(t_j)$ require
+$`\mathrm{err}_h(t_j)=y_h(t_j)-y_{\rm ref}(t_j)`$ require
 ```math
 r(h)=\max_j \|\mathrm{err}_h(t_j)/h-e(t_j)\|_\infty
 \le 0.1\max_j \|e(t_j)\|_\infty
