@@ -21,6 +21,36 @@ two experimental Wagner–Platen schemes alongside ETDRK. See the
 [formulae, assumptions and verification results](higher_order_additive.md)
 and the [reaction stepper API](steppers/reaction.md#additive-reactiondiffusion).
 
+## Preconditioned invariant-measure sampler
+
+The experimental PreconditionedSampler approximates the invariant law of a
+one-dimensional periodic gradient SPDE with additive space–time white noise.
+The pointwise drift must be globally Lipschitz, with Lipschitz constant below
+the smallest retained eigenvalue of the positive diffusion and damping
+operator. Cubic drifts such as Allen–Cahn are outside this scope.
+
+The sampler applies the inverse of that operator as a preconditioner.
+Positive damping permits a random mean. With a fixed mean the sampler
+removes the zero mode of the drift and noise and holds the mean constant.
+It uses the same Gaussian draw for the next latent state and the
+postprocessed sample, following Eq. (30) of
+[Bréhier, Busnot Laurent, Debussche and Vilmart (2025)](https://arxiv.org/abs/2512.17714).
+[Bréhier and Vilmart (2016)](https://doi.org/10.1137/15M1021088) analyse
+an earlier postprocessed method.
+
+Continue a chain with the returned latent state and a fresh key. The step
+size controls the sampler. Samples carry no physical time and do not give
+transition estimates or physical time correlations.
+[Registered checks](https://github.com/GVourvachakis/exponax-spde/blob/d95d53ff0b5393121f0001e401cf28ce71d79f45/validation/preregistrations/issue-57.md)
+
+::: exponax_spde.experimental.PreconditionedSampler
+
+## Stiff Oregonator kinetics
+
+The Oregonator's experimental [split scheme](steppers/reaction.md#stiff-reaction-splitting)
+uses pointwise reaction substeps, exact diffusion and one supplied increment.
+It supports constant illumination.
+
 ## Multilevel Monte Carlo
 
 `exponax_spde.experimental.mlmc` estimates a scalar terminal payoff from a

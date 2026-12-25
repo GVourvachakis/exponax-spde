@@ -9,10 +9,10 @@ and fresh keys.
 ## Model and scope
 
 Start with the one-dimensional periodic additive equation
-$$
+```math
 du=v\,dt,\qquad
 dv=(c^2\partial_x^2u-m^2u)\,dt+dW_Q .
-$$
+```
 Use two channels (displacement, velocity). The mass $m=0$ gives the wave
 equation and $m>0$ the Klein–Gordon equation. Force only velocity. Use
 finite non-negative modal power on a finite grid. There is no damping,
@@ -33,27 +33,27 @@ mode frequency $m$.
 
 In an orthonormal real Fourier coordinate with frequency
 $\omega=\sqrt{c^2|k|^2+m^2}$, let
-$$
+```math
 F_h=\begin{bmatrix}
 \cos(\omega h)&\sin(\omega h)/\omega\\
 -\omega\sin(\omega h)&\cos(\omega h)
 \end{bmatrix}.
-$$
+```
 At $\omega=0$, take the shear limit $F_h=\left[\begin{smallmatrix}
-1&h\\0&1\end{smallmatrix}\right]$. The update is $F_h X_n+\xi_n$.
+1&h\cr 0&1\end{smallmatrix}\right]$. The update is $F_h X_n+\xi_n$.
 For power $q_k$ in the real velocity coordinate the kick consists of
 the stochastic integrals of $\sin(\omega s)/\omega$ and
 $\cos(\omega s)$ on the same Wiener path, with the time-to-end
 variable $s\in[0,h]$. Integrating their products gives
-$$
+```math
 \Sigma_h=q_k\begin{bmatrix}
 \bigl(h/2-\sin(2\omega h)/(4\omega)\bigr)/\omega^2&
 \sin^2(\omega h)/(2\omega^2)\\
 \sin^2(\omega h)/(2\omega^2)&h/2+\sin(2\omega h)/(4\omega)
 \end{bmatrix}.
-$$
+```
 At zero frequency this is $q_k\left[\begin{smallmatrix}
-h^3/3&h^2/2\\h^2/2&h\end{smallmatrix}\right]$, including displacement
+h^3/3&h^2/2\cr h^2/2&h\end{smallmatrix}\right]$, including displacement
 variance and the cross term. Sample the full correlated covariance
 with stable small-$\omega h$ limits. Propagation and covariance at
 $nh$ are these same formulas with $h$ replaced by $nh$. Fine kicks
@@ -94,13 +94,13 @@ against an all-zero reference.
 | W2. Independent covariance oracle | With $h=1/16$, use 32-node Gauss–Legendre quadrature of the two propagated velocity responses on each active real mode. Require round-off agreement of the closed-form reference, including its cross term and DC limit, with the quadrature. Check positive semidefiniteness in the reference. W3 checks the sampled covariance through the public path. Check finite values at $\omega h=10^{-8}$ using the zero-frequency Taylor limit and the next nonzero terms. |
 | W3. Joint covariance | From zero state, measure $E[u_k^2],E[u_kv_k],E[v_k^2]$ separately for each active real coordinate and both masses after one step against $\Sigma_h$. There are 24 comparisons. Use seed 134119301 and the statistical rule below. Check the inactive wavenumbers remain zero in exact coordinates to round-off relative to the active amplitudes. |
 | W4. Replay and coarsening | With seed 134119302, require a repeated draw and an own-draw supplied-increment replay to agree bit for bit. Coarsen four fine kicks and compare with independent propagation of the individual kicks in NumPy. Compare coarse and fine final states on the same kicks against the round-off bound. |
-| W5. Energy trace | From zero state measure energy at steps 4 and 8 for both masses using one trajectory per path and new seed 134119303. Compare against $E H_t=t\operatorname{tr}(Q)/2$ for the four active real modes. Use the same family-wise rule as W3. |
+| W5. Energy trace | From zero state measure energy at steps 4 and 8 for both masses using one trajectory per path and new seed 134119303. Compare against $E H_t=t\thinspace\mathrm{tr}(Q)/2$ for the four active real modes. Use the same family-wise rule as W3. |
 
 For W5, $H=\sum_k(v_k^2+\omega_k^2u_k^2)/2$ in the orthonormal real
 coordinates. The drift is skew relative to this quadratic form.
 Itô's formula leaves the velocity quadratic variation
-$\operatorname{tr}(Q)\,dt/2$, and the stochastic integral has zero
-expectation. In this fixture $\operatorname{tr}(Q)=4(0.36)$. The
+$\mathrm{tr}(Q)\thinspace dt/2$, and the stochastic integral has zero
+expectation. In this fixture $\mathrm{tr}(Q)=4(0.36)$. The
 massless DC displacement has no energy weight.
 
 ### Statistics and keys
@@ -117,7 +117,7 @@ standard errors, signed normal scores and verdicts.
 
 Each squared normal has coefficient of variation $\sqrt2$. For a
 centred Gaussian pair $(U,V)$ with covariance entries $(a,b,d)$,
-$\operatorname{Var}(UV)=ad+b^2$ by Gaussian contraction. The registered
+$\mathrm{Var}(UV)=ad+b^2$ by Gaussian contraction. The registered
 W3 product coefficients of variation are below 1.554 using the
 analytic moments. A non-negative Gaussian quadratic form has
 coefficient of variation at most $\sqrt2$, by diagonalising its

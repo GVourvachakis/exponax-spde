@@ -204,7 +204,7 @@ does not implement intrinsic chemical noise or cross diffusion.
 ### Real Ginzburg–Landau amplitude
 
 **New in 0.6.1.** This experimental preset stores $A$ as the
-two channels $(\operatorname{Re} A,\operatorname{Im} A)$. Both use the
+two channels $(\mathrm{Re}\,A,\mathrm{Im}\,A)$. Both use the
 diagonal symbol $\lambda_k=\mu-D|k|^2$. The pointwise drift
 $-g|A|^2 A$ couples the channels. Defaults are $D=4$ and $g=3$ for the
 Swift–Hohenberg $-u^3$ convention. The periodic isotropic model supports
@@ -248,7 +248,7 @@ Swift–Hohenberg box $[-L/\varepsilon,L/\varepsilon]$ with $L=2\pi$ and
 $L\in\varepsilon\pi\mathbb N$, growth $\varepsilon^2\nu$ with $\nu=1$,
 and real white forcing $\varepsilon^{3/2}\xi_\varepsilon$. The envelope
 starts at $A_0(X)=0.4+0.2e^{iX/2}$ and the initial physical field is
-$U_0(x)=2\varepsilon\operatorname{Re}(A_0(\varepsilon x)e^{ix})$.
+$U_0(x)=2\varepsilon\,\mathrm{Re}(A_0(\varepsilon x)e^{ix})$.
 Both steppers use order two and the half-rule cubic mask. The slow horizon
 is $T_0=1$, the slow step is $1/400$, and the physical horizon is
 $T_0/\varepsilon^2$.
@@ -531,7 +531,7 @@ physical and raw Fourier conventions.
 
 The noise is additive with independent channel amplitudes and a shared
 spatial spectrum. The per-mode forcing matrix is the spectral power
-times $\operatorname{diag}(\sigma_u^2,\sigma_v^2)$. The exact linear
+times $\mathrm{diag}(\sigma_u^2,\sigma_v^2)$. The exact linear
 convolution supports replay and weighted coarsening. In two and three
 dimensions, the regularity screen warns if an active channel lacks
 positive linear regularity. The Matérn exponent must exceed $d/2-1$
@@ -563,16 +563,60 @@ of the measured amplitude-growth bracket.
 
 ::: exponax_spde.StochasticOregonator
 
+#### Stiff reaction splitting
+
+**New in 0.8.0 (unreleased).** The experimental split scheme applies two
+pointwise reaction half steps around exact Ornstein–Uhlenbeck diffusion. Use
+`scheme="strang"` with `order=2`. The reaction runs on the physical grid
+without a dealiasing mask. A single supplied increment belongs to the
+diffusion operator, and coarsening uses that same operator. ETDRK kicks
+include the homogeneous reaction block and require their own scheme.
+
+With $g=(fv+\phi)/(u+q)$ the reaction reads
+
+$$
+\epsilon u_t=(u+qg)-(u+g)\,u,\qquad v_t=u-v .
+$$
+
+Each half step integrates these production and loss terms with the
+second-order α-QSS predictor–corrector of Mott, Oran and van Leer (2000),
+Eqs. (31)–(34) with the rational weight (39). With frozen production $P$ and
+loss rate $R$ over a substep $\tau$, both stages take the form
+
+$$
+y^+=E(\tau R)\,y+\frac{1-E(\tau R)}{R}\,P,\qquad
+E(z)=\frac{12\,[(z-5)^2+5]}{360+240z+72z^2+12z^3+z^4}\approx e^{-z}.
+$$
+
+Since $0<E\le1$ for $z\ge0$, the reaction keeps non-negative concentrations
+non-negative at any substep length and stays away from the pole at $u=-q$.
+The original paper proves A-stability for linear equations only, and accuracy
+still needs short substeps. The number of substeps per half step defaults to at least
+four, with substep length at most $\epsilon/32$. Supply a positive integer
+as `reaction_substeps` when `dt` or `epsilon` is traced. Constant light is
+supported. Supplied light raises `ValueError`. Additive noise can still push
+a concentration below zero. A state that reaches $u\le-q$ gives NaN.
+
+On the registered deterministic excitation fixture, the temporal order
+falls from two to about one for steps above about $\epsilon/10$.
+ETDRK4 is more accurate wherever its step is stable. At $\epsilon=0.05$,
+the split's maximum error at $h=0.02$ was $9.63\times10^{-3}$, while
+ETDRK4 was finite at $h=0.00125$ and returned NaN at $h=0.0025$.
+This scheme claims no strong order with noise. Use a separately justified
+weak order for Richardson extrapolation or multilevel bias estimates.
+[α-QSS](https://doi.org/10.1006/jcph.2000.6605) ·
+[Stiff splitting](https://ir.cwi.nl/pub/4597) ·
+[Registered gates](https://github.com/GVourvachakis/exponax-spde/blob/main/validation/preregistrations/issue-192.md)
 
 #### Log-normal illumination
 
 **New in 0.7.0.** For the one-dimensional periodic
 Oregonator, `OregonatorLightProcess` supplies the positive finite-grid
-field $\phi=m\exp(G-\operatorname{Var}(G)/2)$. The point variances of the
-listed Fourier modes add to $\operatorname{Var}(G)$. Each pair of sine
+field $\phi=m\exp(G-\mathrm{Var}(G)/2)$. The point variances of the
+listed Fourier modes add to $\mathrm{Var}(G)$. Each pair of sine
 and cosine coordinates shares the same variance weight and all
 coordinates share the correlation time. The field has mean $m$ and
-covariance $m^2\operatorname{expm1}(C_{ij}(\tau))$, where $C$ is the
+covariance $m^2\,\mathrm{expm1}(C_{ij}(\tau))$, where $C$ is the
 finite-grid covariance of $G$. The light enters the photosensitivity
 coefficient as a random function of time. This uses finite correlation
 time and makes no white-in-time light claim.

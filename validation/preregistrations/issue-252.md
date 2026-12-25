@@ -9,11 +9,11 @@ registration schedules no sampled runs.
 ## Equation, force placement and units
 
 Write the evolution of $u$ as
-$$
+```math
 du=(1-g\partial_{xx})^{-1}
    \left[-a u_x-\frac b2 \partial_x(u^2)\right]dt+\sigma\,dW,
    \qquad g>0.
-$$
+```
 Thus the linear symbol is $-iak/(1+gk^2)$ and the quadratic
 multiplier is $-ibk/(2(1+gk^2))$. Noise in this contract enters after
 the inversion. A spatial force with power $q_j$ applied before the
@@ -33,15 +33,15 @@ and each covariance target are finite-grid choices for this solver.
 
 Set $y=\mathrm{cn}^2(\kappa(x-ct)\mid m)$ and $u=B+Ay$. The
 once-integrated travelling equation has left-hand side
-$gc\,u''+(a-c)u+bu^2/2$. The
+$gc\thinspace u''+(a-c)u+bu^2/2$. The
 [Jacobi differential identities](https://dlmf.nist.gov/22.13)
 give $y''=\kappa^2[2(1-m)+4(2m-1)y-6my^2]$.
 Setting the coefficients of $y^2$ and $y$ to zero yields
-$$
+```math
  A=\frac{12m\kappa^2 cg}{b}, \qquad
  B=\frac{c-a-4gc\kappa^2(2m-1)}{b},\qquad
  L=\frac{2K(m)}{\kappa}.
-$$
+```
 Independently verify that the variable part of the integrated
 residual, evaluated by SciPy elliptic functions and analytic
 derivatives at 129 points, is at most $10^{-12}$ relative to the
@@ -65,20 +65,20 @@ orders on one smooth fixture.
 
 Use $a=b=g=1$, $L=2\pi$, $N=33$, ETDRK4 and
 $u_0=0.2\cos x+0.08\sin 2x+0.06\cos 3x$. Fix
-$h\in\{0.02,0.01\}$, $T=0.4$, $\sigma=0.3$, $q_1=1$ and $q_2=1/4$,
+$h\in\lbrace0.02,0.01\rbrace$, $T=0.4$, $\sigma=0.3$, $q_1=1$ and $q_2=1/4$,
 with other powers zero. In each pair use the deterministic supplied
 kick of amplitude $\sqrt{2h\sigma^2q_j}$ and angle
 $2\pi(n+1)j/\sqrt5$ for steps $n=0,\ldots,T/h-1$.
 
-Use $\|u\|_g^2=\int(u^2+g u_x^2)\,dx$. Applying
+Use $\Vert u\Vert_g^2=\int(u^2+g u_x^2)\thinspace dx$. Applying
 $1-g\partial_{xx}$ to the drift and integrating by parts gives
 zero energy derivative in the alias-free Galerkin system. Compute
 the three quadratic terms in
-$$
+```math
 \|u_{n+1}\|_g^2
  =\|\Phi_h(u_n)\|_g^2
  +2\langle\Phi_h(u_n),\xi_n\rangle_g+\|\xi_n\|_g^2
-$$
+```
 with independent Fourier differentiation and physical quadrature.
 Require relative normwise closure at $10^{-12}$. Report the
 accumulated signed drift defect and require its magnitude divided

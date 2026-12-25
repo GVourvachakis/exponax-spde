@@ -97,7 +97,7 @@ the finite grid.
 
 With step width $h$ and drift symbol $A_k$, the variance in a real
 orthonormal Fourier coordinate is
-$\sigma^2 q_k h \varphi_1(2h\operatorname{Re} A_k)$. In the raw rFFT,
+$\sigma^2 q_k h \varphi_1(2h\,\mathrm{Re}\,A_k)$. In the raw rFFT,
 $\mathbb{E}|\widehat{\xi}_k|^2$ is this variance multiplied by
 $N^d/\Delta x^d$. Self-conjugate bins are real. In $d$ dimensions the
 stock step counts the constant coefficient $d$ times.
