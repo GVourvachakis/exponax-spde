@@ -132,6 +132,7 @@ PRESERVED_AREAS = (
     "β-plane study",
     "Ostrovsky study",
     "Water-wave helpers",
+    "Preconditioned sampler",
 )
 GROUP_NAMES = {
     "1": "Deterministic parity",

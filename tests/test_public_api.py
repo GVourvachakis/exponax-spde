@@ -108,6 +108,7 @@ ROOT_API = [
             [
                 "AdaptiveRolloutResult",
                 "MLMCResult",
+                "PreconditionedSampler",
                 "StochasticGenericStepper",
                 "adaptive_rollout",
                 "lattice_counterterm",

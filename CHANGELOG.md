@@ -6,6 +6,8 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Experimental preconditioned sampling of invariant measures for 1-D gradient
+  SPDEs with globally Lipschitz drift. [#57](https://github.com/GVourvachakis/exponax-spde/issues/57)
 - Experimental Oregonator Strang splitting with a pointwise production–loss
   solver, exact OU diffusion and one supplied increment. [#192](https://github.com/GVourvachakis/exponax-spde/issues/192)
 

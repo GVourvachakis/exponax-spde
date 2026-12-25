@@ -14,6 +14,7 @@
 | β-plane study | 4 | 7 | 0 | 1 |
 | Ostrovsky study | 5 | 0 | 0 | 2 |
 | Water-wave helpers | 5 | 0 | 0 | 0 |
+| Preconditioned sampler | 4 | 1 | 0 | 0 |
 | Oregonator split | 8 | 1 | 0 | 0 |
 
 **PASS** meets the gate. **DIAGNOSTIC** is descriptive. **INCONCLUSIVE** means unresolved. **FAIL** misses the gate.
