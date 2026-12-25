@@ -29,10 +29,10 @@ propagator contains the reaction block, so the two cannot be exchanged.
 The reaction half step consists of $m$ equal substeps $\tau=h/(2m)$ of the
 α-QSS predictor–corrector of
 [Mott, Oran and van Leer (2000)](https://doi.org/10.1006/jcph.2000.6605).
-The formulas are restated in
-[Guidry and Harris (2011)](https://arxiv.org/abs/1112.4750), Eqs. (4)–(6),
-where the first coefficient of $\alpha$ is printed as 160. Order two needs
-$\alpha(0)=1/2$ and therefore 180.
+Use their Eqs. (31)–(34) with one corrector and the rational weight of
+Eq. (39). The restatement in
+[Guidry and Harris (2011)](https://arxiv.org/abs/1112.4750), Eq. (4), prints
+160 instead of 180 in this weight, which reduces the order to one.
 With $g=(fv+\phi)/(u+q)$ the reaction splits into production and loss,
 
 ```math
