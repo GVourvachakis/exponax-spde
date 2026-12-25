@@ -55,16 +55,16 @@ class PreconditionedSampler(eqx.Module):
 
     def __init__(
         self,
-        num_points,
-        domain_extent,
-        drift,
+        num_points: int,
+        domain_extent: float,
+        drift: Callable[[Array], Array],
         *,
-        step_size,
-        diffusivity,
-        damping,
-        sigma,
-        fixed_mean=None,
-    ):
+        step_size: float,
+        diffusivity: float,
+        damping: float,
+        sigma: float,
+        fixed_mean: float | None = None,
+    ) -> None:
         self.num_points = _positive_count(num_points, "num_points")
         try:
             extent, h, nu, kappa, sigma = map(
