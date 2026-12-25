@@ -7,6 +7,7 @@ import pytest
 from exponax import fft, ifft
 
 import exponax_spde as spde
+from exponax_spde.stepper._oregonator import _reaction_substep
 
 
 def _model(dt=0.001, **options):
@@ -29,7 +30,7 @@ def test_split_step_replays_the_diffusion_kick():
 
 
 def test_split_step_matches_independent_supplied_increment_reference():
-    """Solve both ROS2 stages directly at each point around the raw FFT kick."""
+    """Solve the production-loss stages at each point around the raw FFT kick."""
     dt, epsilon, f, q, phi = 0.01, 0.05, 1.4, 0.002, 0.003
     counts, diffusion = 4, np.array([1.0, 0.6])
     model = _model(
@@ -45,35 +46,28 @@ def test_split_step_matches_independent_supplied_increment_reference():
     state = np.array([0.13 + 0.02 * np.cos(x), 0.08 + 0.01 * np.sin(x)])
     kick = np.fft.rfft(np.array([0.002 * np.sin(2 * x), 0.001 * np.cos(3 * x)]))
     tau = dt / (2 * counts)
-    gamma = 1 + 1 / np.sqrt(2)
 
-    def rhs(y):
+    def rates(y):
         u, v = y
-        return np.array(
-            [(u * (1 - u) - (f * v + phi) * (u - q) / (u + q)) / epsilon, u - v]
-        )
+        g = (f * v + phi) / (u + q)
+        gain = np.array([(u + q * g) / epsilon, u])
+        return gain, np.array([(u + g) / epsilon, np.ones_like(v)])
+
+    def alpha(z):
+        r = 1 / z
+        top = 180 * r**3 + 60 * r**2 + 11 * r + 1
+        return top / (360 * r**3 + 60 * r**2 + 12 * r + 1)
 
     def half_step(y):
-        result = []
-        for value in y.T:
-            for _ in range(counts):
-                u, v = value
-                jac = np.array(
-                    [
-                        [
-                            (1 - 2 * u - 2 * q * (f * v + phi) / (u + q) ** 2)
-                            / epsilon,
-                            -f * (u - q) / (epsilon * (u + q)),
-                        ],
-                        [1, -1],
-                    ]
-                )
-                stage = np.eye(2) - gamma * tau * jac
-                k1 = np.linalg.solve(stage, rhs(value))
-                k2 = np.linalg.solve(stage, rhs(value + tau * k1) - 2 * k1)
-                value = value + tau * (1.5 * k1 + 0.5 * k2)
-            result.append(value)
-        return np.asarray(result).T
+        for _ in range(counts):
+            gain, loss = rates(y)
+            z = tau * loss
+            predicted = (y * (1 + (alpha(z) - 1) * z) + tau * gain) / (1 + alpha(z) * z)
+            next_gain, next_loss = rates(predicted)
+            z = tau * (loss + next_loss) / 2
+            gain = alpha(z) * next_gain + (1 - alpha(z)) * gain
+            y = (y * (1 + (alpha(z) - 1) * z) + tau * gain) / (1 + alpha(z) * z)
+        return y
 
     # L = 2π gives integer k. A raw FFT kick needs no dx or N factor.
     decay = np.exp(-dt * diffusion[:, None] * np.arange(9) ** 2)
@@ -86,6 +80,17 @@ def test_split_step_matches_independent_supplied_increment_reference():
     assert np.max(np.abs(actual - expected)) <= (
         32 * np.finfo(actual.dtype).eps * np.max(np.abs(expected))
     )
+
+
+@pytest.mark.parametrize("ratio", [0.03, 1.0, 100.0])
+def test_reaction_keeps_concentrations_non_negative(ratio):
+    """The collapse behind a wave cannot carry u to the pole at any substep."""
+    epsilon, q = 0.05, 2e-4
+    u, v = np.meshgrid([0.0, 1e-6, 1e-3, 0.1, 1.0], [0.0, 1e-3, 0.1, 0.5])
+    state = jnp.asarray(np.stack([u.ravel(), v.ravel()]))
+    for _ in range(50):
+        state = _reaction_substep(state, ratio * epsilon, epsilon, 2.5, q, 0.0)
+        assert np.min(np.asarray(state)) >= 0
 
 
 def test_split_step_size_gradient_with_unforced_mean():

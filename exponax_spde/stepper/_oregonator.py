@@ -1,6 +1,6 @@
 """Experimental stochastic two-variable Oregonator."""
 
-from math import ceil, sqrt
+from math import ceil
 from operator import index
 
 import equinox as eqx
@@ -28,33 +28,41 @@ def _equilibrium(f, q, phi):
     return np.max(roots.real[(roots.imag == 0) & (roots.real > 0)], initial=0)
 
 
-def _ros2_substep(state, tau, epsilon, f, q, phi):
-    """Apply the two autonomous ROS2 stages of Verwer et al. (1999), Eq. (3.4)."""
+def _alpha(z):
+    """Rational weight of the alpha-QSS method for loss times step z."""
+    return (180 + z * (60 + z * (11 + z))) / (360 + z * (60 + z * (12 + z)))
+
+
+def _production_loss_step(value, production, loss, tau):
+    """Advance value' = production - loss * value with frozen rates."""
+    z = tau * loss
+    return value + tau * (production - loss * value) / (1 + _alpha(z) * z)
+
+
+def _reaction_substep(state, tau, epsilon, f, q, phi):
+    """Apply one predictor-corrector step of Mott, Oran and van Leer (2000).
+
+    With g = (f*v + phi)/(u + q) the activator has production (u + q*g)/epsilon
+    and loss rate (u + g)/epsilon. Both are non-negative for u, v >= 0, so u and
+    v stay non-negative for every tau.
+    """
     u, v = state
-    gamma_tau = (1 + 1 / sqrt(2)) * tau
-    denominator = u + q
-    safe = jnp.where(denominator > 0, denominator, 1)
-    j00 = (1 - 2 * u - 2 * q * (f * v + phi) / safe**2) / epsilon
-    j01 = -f * (1 - 2 * q / safe) / epsilon
-    a, b = 1 - gamma_tau * j00, -gamma_tau * j01
-    c, d = -gamma_tau, 1 + gamma_tau
-    determinant = a * d - b * c
 
-    def solve(rhs):
-        left, right = rhs
-        return jnp.stack((d * left - b * right, a * right - c * left)) / determinant
-
-    def reaction(y):
-        x, z = y
+    def rates(x, z):
         valid = x > -q
-        shifted = jnp.where(valid, x + q, 1)
-        rate = (x * (1 - x) - (f * z + phi) * (1 - 2 * q / shifted)) / epsilon
-        return jnp.stack((jnp.where(valid, rate, jnp.nan), x - z))
+        g = (f * z + phi) / jnp.where(valid, x + q, 1)
+        return jnp.where(valid, (x + q * g) / epsilon, jnp.nan), (x + g) / epsilon
 
-    first = solve(reaction(state))
-    second = solve(reaction(state + tau * first) - 2 * first)
-    result = state + tau * (1.5 * first + 0.5 * second)
-    return jnp.where(result[0] > -q, result, jnp.nan)
+    production, loss = rates(u, v)
+    first = _production_loss_step(u, production, loss, tau)
+    next_production, next_loss = rates(first, _production_loss_step(v, u, 1, tau))
+    loss = (loss + next_loss) / 2
+    weight = _alpha(tau * loss)
+    production = weight * next_production + (1 - weight) * production
+    activator = _production_loss_step(u, production, loss, tau)
+    weight = _alpha(tau)
+    inhibitor = _production_loss_step(v, weight * first + (1 - weight) * u, 1, tau)
+    return jnp.where(activator > -q, jnp.stack((activator, inhibitor)), jnp.nan)
 
 
 class StochasticOregonator(_BlockReactionDiffusion):
@@ -86,10 +94,11 @@ class StochasticOregonator(_BlockReactionDiffusion):
         noise_alpha (float): Matérn exponent if no spectrum is given.
         noise_spectrum (Spectrum or None): Shared spectrum for the two fields.
         scheme (str): "etdrk" or experimental "strang". The split scheme applies
-            pointwise ROS2 around exact diffusion and its additive convolution.
+            a pointwise production-loss solver around exact diffusion and its
+            additive convolution.
         reaction_substeps (int or None): Substeps per split reaction half step.
-            None uses at least four, with width at most epsilon times
-            min(1/16, 8*q). A traced dt, epsilon or q requires an explicit count.
+            None uses at least four, with width at most epsilon/32. A traced dt or
+            epsilon requires an explicit count.
 
     Attributes:
         equilibrium: The positive real equilibrium (s, s). The largest real
@@ -264,10 +273,10 @@ class StochasticOregonator(_BlockReactionDiffusion):
             raise ValueError(
                 'scheme="strang" requires default or None dealiasing_fraction.'
             )
-        traced = any(isinstance(v, jax.core.Tracer) for v in (dt, epsilon, q))
+        traced = any(isinstance(v, jax.core.Tracer) for v in (dt, epsilon))
         if substeps is None and traced:
             raise ValueError(
-                "Supply explicit reaction_substeps without concrete dt, epsilon and q."
+                "Supply explicit reaction_substeps without concrete dt and epsilon."
             )
         if substeps is not None:
             if isinstance(substeps, (bool, np.bool_)):
@@ -304,9 +313,7 @@ class StochasticOregonator(_BlockReactionDiffusion):
             raise ValueError("mean_noise must be a bool.")
 
         if substeps is None:
-            substeps = max(
-                4, ceil(float(dt) / (2 * float(epsilon) * min(1 / 16, 8 * float(q))))
-            )
+            substeps = max(4, ceil(16 * float(dt) / float(epsilon)))
         self._reaction_substeps = substeps
         self._reaction_tau = jnp.asarray(dt / (2 * substeps))
         self._reaction_parameters = jnp.asarray((epsilon, f, q, phi))
@@ -378,7 +385,7 @@ class StochasticOregonator(_BlockReactionDiffusion):
 
         def half_step(y):
             def react(_, pointwise):
-                return _ros2_substep(
+                return _reaction_substep(
                     pointwise, self._reaction_tau, *self._reaction_parameters
                 )
 

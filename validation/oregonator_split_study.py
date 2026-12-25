@@ -19,7 +19,6 @@ from scipy.optimize import brentq
 import exponax_spde as spde
 
 F, Q, EPSILON = 1.4, 0.002, 0.05
-GAMMA = 1 + 1 / np.sqrt(2)
 N, LENGTH = 384, 15
 DIFFUSION = (1.0, 0.6)
 FINE_STEPS = (800, 1600, 3200)
@@ -45,6 +44,32 @@ def jacobian(u, v, epsilon, f, q):
     du = (1 - 2 * u - 2 * q * f * v / (u + q) ** 2) / epsilon
     dv = -f * (u - q) / (epsilon * (u + q))
     return np.array([[du, dv], [np.ones_like(u), -np.ones_like(u)]])
+
+
+def reaction_tangent(s, tau, epsilon, f, q):
+    """Differentiate one substep by hand at the equilibrium, where rates balance."""
+
+    def alpha(z):
+        return (180 + 60 * z + 11 * z**2 + z**3) / (360 + 60 * z + 12 * z**2 + z**3)
+
+    g = f * s / (s + q)
+    loss = (s + g) / epsilon
+    dp = np.array([1 - q * g / (s + q), q * f / (s + q)]) / epsilon
+    dr = np.array([1 - g / (s + q), f / (s + q)]) / epsilon
+    du, dv = np.eye(2)
+    # The net rates vanish at the equilibrium, so weights need no derivative.
+    z, a, b = tau * loss, alpha(tau * loss), alpha(tau)
+    first_u = du + tau * (dp - s * dr - loss * du) / (1 + a * z)
+    first_v = dv + tau * (du - dv) / (1 + b * tau)
+    first = np.stack((first_u, first_v))
+    mean_dr = (dr + dr @ first) / 2
+    mean_dp = a * dp @ first + (1 - a) * dp
+    return np.stack(
+        (
+            du + tau * (mean_dp - s * mean_dr - loss * du) / (1 + a * z),
+            dv + tau * (b * first_u + (1 - b) * du - dv) / (1 + b * tau),
+        )
+    )
 
 
 def radau(epsilon, duration, rtol):
@@ -117,7 +142,7 @@ def second_order(values):
 
 
 def s1():
-    from exponax_spde.stepper._oregonator import _ros2_substep
+    from exponax_spde.stepper._oregonator import _reaction_substep
 
     rows = []
 
@@ -143,7 +168,10 @@ def s1():
 
             def integrate(u, *, count=count, tau=tau):
                 return jax.lax.fori_loop(
-                    0, count, lambda _, y: _ros2_substep(y, tau, EPSILON, F, Q, 0), u
+                    0,
+                    count,
+                    lambda _, y: _reaction_substep(y, tau, EPSILON, F, Q, 0),
+                    u,
                 )
 
             estimate = np.asarray(jax.jit(integrate)(jnp.array(y0)))
@@ -199,12 +227,8 @@ def s2():
                 np.asarray,
                 jax.jit(jax.jacfwd(response, (0, 1)))(jnp.zeros(2), jnp.zeros(2)),
             )
-            z = h * jq / 8
-            denominator = np.eye(2) - GAMMA * z
-            stability = np.linalg.solve(
-                denominator @ denominator, np.eye(2) + (1 - 2 * GAMMA) * z
-            )
-            expected_kick = np.linalg.matrix_power(stability, 4)
+            substep = reaction_tangent(s, h / 8, EPSILON, f, Q)
+            expected_kick = np.linalg.matrix_power(substep, 4)
             expected_matrix = (
                 expected_kick @ np.diag(np.exp(-h * decay)) @ expected_kick
             )
@@ -304,11 +328,11 @@ def s4(reference, secondary):
 
 
 def s5():
-    from exponax_spde.stepper._oregonator import _ros2_substep
+    from exponax_spde.stepper._oregonator import _reaction_substep
 
-    rows = []
-    for q, ratio in product((0.0002, 0.0008, 0.002, 0.01), (0.1, 0.4, 1, 4)):
-        initial_values = np.array(
+    u, v, f, epsilon = map(
+        jnp.asarray,
+        np.array(
             list(
                 product(
                     (0.05, 0.3, 0.5, 0.8, 1),
@@ -317,18 +341,21 @@ def s5():
                     (0.01, 0.05),
                 )
             )
-        )
-        u, v, f, epsilon = map(jnp.asarray, initial_values.T)
-        m = max(4, int(np.ceil(ratio / (2 * min(1 / 16, 8 * q)))))
+        ).T,
+    )
+    rows = []
+    for q, ratio, default in product(
+        (0.0002, 0.0008, 0.002, 0.01), (0.1, 0.4, 1, 4), (True, False)
+    ):
+        m = max(4, int(np.ceil(16 * ratio))) if default else 1
         total = round(120 / ratio) * m
-
         tau = ratio * epsilon / (2 * m)
 
-        def run(state, *, tau=tau, epsilon=epsilon, f=f, q=q, total=total):
+        def run(state, *, tau=tau, q=q, total=total):
             def step(_, carry):
                 y, minimum = carry
-                y = _ros2_substep(y, tau, epsilon, f, q, 0)
-                return y, jnp.minimum(minimum, jnp.min((y[0] + q) / q))
+                y = _reaction_substep(y, tau, epsilon, f, q, 0)
+                return y, jnp.minimum(minimum, jnp.min(y[0]) / q)
 
             return jax.lax.fori_loop(0, total, step, (state, jnp.inf))[1]
 
@@ -339,7 +366,7 @@ def s5():
                 ratio=ratio,
                 substeps=m,
                 minimum=minimum,
-                passed=np.isfinite(minimum) and minimum >= 1,
+                passed=np.isfinite(minimum) and minimum > 0,
             )
         )
     return dict(passed=all(row["passed"] for row in rows), cases=rows)
@@ -530,7 +557,7 @@ def d1(reference):
     for name, opts in (
         ("ETDRK2", dict(scheme="etdrk", order=2)),
         ("ETDRK4", dict(scheme="etdrk", order=4)),
-        ("Strang ROS2", dict(scheme="strang")),
+        ("Strang", dict(scheme="strang")),
     ):
         for steps in (50, 200, 800, 1600, 3200):
             h = 1 / steps

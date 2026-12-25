@@ -23,7 +23,7 @@ and the [reaction stepper API](steppers/reaction.md#additive-reactiondiffusion).
 
 ## Stiff Oregonator kinetics
 
-The Oregonator's experimental [ROS2 split](steppers/reaction.md#stiff-reaction-splitting)
+The Oregonator's experimental [split scheme](steppers/reaction.md#stiff-reaction-splitting)
 uses pointwise reaction substeps, exact diffusion and one supplied increment.
 It supports constant illumination.
 
