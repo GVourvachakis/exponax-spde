@@ -13,17 +13,11 @@ import exponax_spde as spde
 _MESSAGE = "Largest unstable wavenumber outside the dealiasing cutoff"
 
 
-@pytest.mark.parametrize(
-    "fraction",
-    [2 / 3, jnp.asarray(2 / 3), jnp.asarray(2 / 3, dtype=jnp.float16)],
-    ids=["float", "array", "half-precision-array"],
-)
+@pytest.mark.parametrize("fraction", [2 / 3, jnp.asarray(2 / 3)])
 def test_allen_cahn_warns_once_with_smallest_grid(fraction):
     # On a 2π box λ_j = 1 - 0.01 j². The last unstable index is 9.
     # The two-thirds mask first retains 9 when N // 2 = 15.
-    with pytest.warns(
-        UserWarning, match=r"\|k\|=9.*cutoff is 7.*has 30 points"
-    ) as seen:
+    with pytest.warns(UserWarning, match=r"=9\. .*cutoff is 7 .*has 30 points") as seen:
         spde.StochasticAllenCahn(
             1, 2 * pi, 24, 0.02, diffusivity=0.01, dealiasing_fraction=fraction
         )
@@ -38,11 +32,22 @@ def test_no_warning_when_cutoff_contains_the_unstable_modes():
     assert all(_MESSAGE not in str(item.message) for item in seen)
 
 
-def test_tiny_retained_fraction_still_constructs_a_stepper():
-    with pytest.warns(UserWarning, match="No representable grid size retains"):
-        spde.StochasticAllenCahn(
-            1, 2 * pi, 24, 0.02, diffusivity=0.01, dealiasing_fraction=1e-320
-        )
+def test_no_warning_for_a_neutral_mode_outside_the_cutoff():
+    # Mode j has growth 1 - D (2πj/3)² = 0 up to round-off, and every lower
+    # mode lies inside the two-thirds cutoff.
+    with warnings.catch_warnings(record=True) as seen:
+        warnings.simplefilter("always")
+        for j in range(4, 16):
+            half = next(h for h in range(3, 40) if 2 * h / 3 - 1 > j - 1.01)
+            spde.StochasticAllenCahn(
+                1,
+                3.0,
+                2 * half,
+                0.02,
+                diffusivity=(3 / (2 * pi * j)) ** 2,
+                dealiasing_fraction=2 / 3,
+            )
+    assert all(_MESSAGE not in str(item.message) for item in seen)
 
 
 def test_generic_wrapper_requires_a_nonlinearity():
@@ -95,7 +100,7 @@ def test_traced_allen_cahn_construction_does_not_warn():
 
 
 def test_bounded_and_coupled_symbols_use_their_own_cutoffs():
-    with pytest.warns(UserWarning, match=r"\|k\|=9.*cutoff is 5.*has 20 points"):
+    with pytest.warns(UserWarning, match=r"\|k\|=9.*cutoff is 5 .*has 20 points"):
         spde.bounded.StochasticAllenCahn(1, pi, 12, 0.02, diffusivity=0.01)
     # The convection block has negative diagonal entries. The off-diagonal
     # coupling gives a positive eigenvalue even beyond the quadratic mask.

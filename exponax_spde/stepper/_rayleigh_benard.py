@@ -174,11 +174,11 @@ class StochasticRayleighBenard(eqx.Module):
         self._weights = ()
         if nonlinear:
             _warn_unstable_modes(
-                np.linalg.eigvals(blocks).real.max(axis=-1),
+                np.linalg.eigvals(blocks),
+                self._mask,
                 (j, n),
-                ((nx - 1) // 3, (2 * nz - 1) // 3),
                 (2 * np.pi / domain_extent, np.pi),
-                lambda modes: f"{3 * modes[0] + 1} × {3 * modes[1] // 2 + 1} points",
+                lambda top: f"{3 * top[0] + 1} × {3 * top[1] // 2 + 1} points",
             )
             self._half_propagator = jnp.asarray(_exponential(scaled / 2), dtype=dtype)
             phi1, phi2, phi3 = (_phi(scaled, j) for j in (1, 2, 3))

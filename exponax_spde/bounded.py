@@ -283,7 +283,7 @@ class _BoundedStepper(eqx.Module):
         else:
             fraction = _nonlinear_fraction(dealiasing_fraction, *nonlinear_coefficients)
             _warn_bounded_cutoff(
-                linear, fraction, m, length, low, dt, sigma, noise_alpha
+                linear, fraction, self._mask, length, low, dt, sigma, noise_alpha
             )
             parent = self._parent._build_nonlinear_fun(context, derivative)
             nonlinear = _NonlinearOnGrid(parent, boundary, self._mask)
