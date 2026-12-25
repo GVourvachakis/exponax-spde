@@ -34,7 +34,7 @@
 | StochasticRealGinzburgLandau | ETDRK 1–4 (experimental), Wick drift (1-D and 2-D) | — | Switchable mean, independent or correlated channels |
 | StochasticComplexGinzburgLandau | ETDRK 1–4 (experimental), Wick drift (1-D and 2-D) | — | Switchable mean, circular forcing |
 | StochasticNewellWhiteheadSegel | ETDRK 1–4 (experimental), complex symbol | — | Switchable mean, circular forcing |
-| StochasticOregonator | ETDRK 1–4, ROS2 split (experimental) | — | Switchable mean, independent channels |
+| StochasticOregonator | ETDRK 1–4, [Strang](steppers/reaction.md#stiff-reaction-splitting) (experimental) | — | Switchable mean, independent channels |
 | StochasticCahnHilliard | ETDRK 1–4, experimental ETDRK Taylor 2–4 | Reflected (even/odd), Bounded Neumann, Bounded Dirichlet | DC unforced |
 | StochasticSwiftHohenberg | ETDRK 1–4, experimental ETDRK Taylor 2–4 | Reflected (even/odd), Bounded Neumann, Bounded Dirichlet | Switchable mean |
 | StochasticNavierStokesVorticity | ETDRK 1–4, experimental ETDRK Taylor 2–4 | — | DC unforced |

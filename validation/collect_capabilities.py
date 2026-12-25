@@ -281,7 +281,7 @@ def render():
         if cls is spde.StochasticAllenCahn:
             drift += ", taming, Lie and Strang"
         if cls is spde.StochasticOregonator:
-            drift += ", ROS2 split"
+            drift += ", [Strang](steppers/reaction.md#stiff-reaction-splitting)"
         if cls is spde.StochasticReactionDiffusion:
             drift += ", experimental EWP and EWP OU, additive Lie (1-D and 2-D)"
         if cls is spde.StochasticWave:
