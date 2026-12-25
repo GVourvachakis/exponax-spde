@@ -13,6 +13,7 @@ from ._adaptive import AdaptiveRolloutResult, adaptive_rollout
 from ._counterterm import lattice_counterterm as _lattice_counterterm
 from ._generic import StochasticGenericStepper as _StochasticGenericStepper
 from ._mlmc import MLMCResult, mlmc
+from ._preconditioned_sampler import PreconditionedSampler
 from ._warnings import _warn_at_caller
 from .noise import Spectrum as _Spectrum
 
@@ -22,6 +23,7 @@ if _TYPE_CHECKING:
 __all__ = [
     "AdaptiveRolloutResult",
     "MLMCResult",
+    "PreconditionedSampler",
     "StochasticGenericStepper",
     "adaptive_rollout",
     "lattice_counterterm",
