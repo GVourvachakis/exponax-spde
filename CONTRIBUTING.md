@@ -98,8 +98,9 @@ redirect stub at the old path. Stable URLs must not redirect to development.
    next release. Zenodo copies the abstract in `CITATION.cff`. The record owner can
    edit the description of a published record without a new version, and
    `CITATION.cff` is corrected as well. The description on the GitHub repository
-   page is edited by hand. Record the release tag and the result for each of the four
-   pages in a comment on the release pull request.
+   page is edited by hand. Publish each edit and read that page again. Record the
+   release tag and the final result for each of the four pages in a comment on the
+   release pull request.
 
 To roll back the site, dispatch **Documentation** from `main` and supply the
 previous manifest's `development_sha` as `dev_ref` and its `stable_tag` as

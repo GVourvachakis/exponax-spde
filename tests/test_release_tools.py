@@ -141,17 +141,51 @@ def test_public_descriptions_agree():
             if line.startswith("|")
         ]
         descriptions = [label.split(" (")[0] for label in rows[2:]]
-        names = {
-            re.sub(
-                r"^(?:Scalar|Vector) | (?:amplitudes|convection|flow|vorticity)$",
-                "",
-                name,
-            )
-            for label in descriptions
-            for name in re.split(r", |; | and ", label)
-        }
+
+        def model_names(descriptions):
+            return {
+                re.sub(
+                    r"^(?:Scalar|Vector) | (?:amplitudes|convection|flow|vorticity)$",
+                    "",
+                    name,
+                )
+                for label in descriptions
+                for name in re.split(r", |; | and ", label)
+            }
+
+        names = model_names(descriptions)
         assert names
-        abstract = " ".join(citation.split("abstract: >-")[1].split())
+        model_table = index.split("## Choose a model")[1].split("\n\nSee the ")[0]
+        site_rows = [
+            line.split("|")[2].strip()
+            for line in model_table.splitlines()
+            if line.startswith("|")
+        ]
+        site_names = {name.casefold() for name in model_names(site_rows[2:])}
+        # The landing page groups fast and slow linear waves, and uses
+        # “vorticity” to cover Navier–Stokes and the forced Kolmogorov case.
+        for group, equations in {
+            "waves": {"wave", "klein–gordon"},
+            "vorticity": {"navier–stokes", "kolmogorov"},
+        }.items():
+            if group in site_names:
+                site_names.remove(group)
+                site_names.update(equations)
+        # These experimental choices are on the detailed reference pages.
+        expected = {name.casefold() for name in names} - {
+            "fisher–kpp",
+            "oregonator",
+            "ginzburg–landau",
+        }
+        missing_from_site = expected - site_names
+        assert not missing_from_site, (
+            f"Missing from site model table: {sorted(missing_from_site)}"
+        )
+
+        abstract_lines = re.search(
+            r"^abstract: >-\n((?: +[^\n]*\n)+)", citation, re.MULTILINE
+        )[1]
+        abstract = " ".join(abstract_lines.split())
         missing = {
             name
             for name in names
