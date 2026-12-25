@@ -1,5 +1,7 @@
 """Contract checks for the experimental Oregonator split scheme."""
 
+from fractions import Fraction
+
 import jax
 import jax.numpy as jnp
 import numpy as np
@@ -91,6 +93,52 @@ def test_reaction_keeps_concentrations_non_negative(ratio):
     for _ in range(50):
         state = _reaction_substep(state, ratio * epsilon, epsilon, 2.5, q, 0.0)
         assert np.min(np.asarray(state)) >= 0
+
+
+@pytest.mark.parametrize(
+    ("activator", "inhibitor"),
+    [(0.8, 1), (1e2, 1), (1e4, 1), (1e6, 1), (0.1, -1.3097)],
+)
+def test_reaction_matches_exact_arithmetic(activator, inhibitor):
+    """Evaluate Eqs. (31)-(34) and (39) of Mott et al. (2000) in rationals.
+
+    A form that subtracts loss times value loses all digits of the activator
+    once the loss exceeds the inverse substep by the inverse precision. In the
+    last case noise made v negative and loss times substep is close to -1.
+    """
+    dtype = jnp.asarray(1.0).dtype
+    values = [
+        jnp.asarray(c, dtype)
+        for c in (activator, inhibitor, 0.05 / 32, 0.05, 2.5, 2e-3)
+    ]
+    u, v, tau, epsilon, f, q = [Fraction(float(c)) for c in values]
+
+    def alpha(z):
+        return (180 + z * (60 + z * (11 + z))) / (360 + z * (60 + z * (12 + z)))
+
+    def advance(y, gain, loss):
+        return y + tau * (gain - loss * y) / (1 + alpha(tau * loss) * tau * loss)
+
+    def rates(a, b):
+        g = f * b / (a + q)
+        return (a + q * g) / epsilon, (a + g) / epsilon
+
+    gain, loss = rates(u, v)
+    first = advance(u, gain, loss)
+    next_gain, next_loss = rates(first, advance(v, u, Fraction(1)))
+    loss = (loss + next_loss) / 2
+    weight = alpha(tau * loss)
+    expected = advance(u, weight * next_gain + (1 - weight) * gain, loss)
+    state = np.asarray(_reaction_substep(jnp.stack(values[:2]), *values[2:], 0.0))
+    error = abs(Fraction(float(state[0])) - expected) / abs(expected)
+    assert float(error) <= 1e3 * np.finfo(state.dtype).eps
+
+
+@pytest.mark.parametrize("activator", [1e8, 1e12, 1e16])
+def test_reaction_stays_finite_and_non_negative_at_extreme_concentrations(activator):
+    state = jnp.asarray([[activator], [1.0]])
+    state = np.asarray(_reaction_substep(state, 0.05 / 32, 0.05, 2.5, 2e-3, 0.0))
+    assert np.isfinite(state).all() and (state >= 0).all()
 
 
 def test_split_step_size_gradient_with_unforced_mean():

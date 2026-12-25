@@ -28,15 +28,22 @@ def _equilibrium(f, q, phi):
     return np.max(roots.real[(roots.imag == 0) & (roots.real > 0)], initial=0)
 
 
-def _alpha(z):
-    """Rational weight of the alpha-QSS method for loss times step z."""
-    return (180 + z * (60 + z * (11 + z))) / (360 + z * (60 + z * (12 + z)))
+def _frozen_rate_weights(z):
+    """Return the decay, gain and averaging weights for loss times step z.
 
-
-def _production_loss_step(value, production, loss, tau):
-    """Advance value' = production - loss * value with frozen rates."""
-    z = tau * loss
-    return value + tau * (production - loss * value) / (1 + _alpha(z) * z)
+    The decay is the (2,4) Padé approximant of exp(-z), the gain is
+    (1 - decay)/z and the average is the weight alpha of Mott, Oran and van
+    Leer (2000), Eq. (39). The polynomials are homogeneous in s and t = z*s,
+    which are bounded, and all terms are non-negative for z >= 0. Large
+    rates therefore neither cancel nor overflow.
+    """
+    s = 1 / (1 + jnp.abs(z))
+    t = z * s
+    lower = t**3 + 12 * s * t**2 + 60 * s**2 * t + 360 * s**3
+    upper = t**4 + 12 * s * t**3 + 72 * s**2 * t**2 + 240 * s**3 * t + 360 * s**4
+    decay = 12 * s**2 * ((t - 5 * s) ** 2 + 5 * s**2) / upper
+    average = (t**3 + 11 * s * t**2 + 60 * s**2 * t + 180 * s**3) / lower
+    return decay, s * lower / upper, average
 
 
 def _reaction_substep(state, tau, epsilon, f, q, phi):
@@ -54,14 +61,14 @@ def _reaction_substep(state, tau, epsilon, f, q, phi):
         return jnp.where(valid, (x + q * g) / epsilon, jnp.nan), (x + g) / epsilon
 
     production, loss = rates(u, v)
-    first = _production_loss_step(u, production, loss, tau)
-    next_production, next_loss = rates(first, _production_loss_step(v, u, 1, tau))
-    loss = (loss + next_loss) / 2
-    weight = _alpha(tau * loss)
-    production = weight * next_production + (1 - weight) * production
-    activator = _production_loss_step(u, production, loss, tau)
-    weight = _alpha(tau)
-    inhibitor = _production_loss_step(v, weight * first + (1 - weight) * u, 1, tau)
+    decay, gain, _ = _frozen_rate_weights(tau * loss)
+    first = decay * u + tau * gain * production
+    decay_v, gain_v, average_v = _frozen_rate_weights(tau)
+    next_production, next_loss = rates(first, decay_v * v + tau * gain_v * u)
+    decay, gain, average = _frozen_rate_weights(tau * (loss + next_loss) / 2)
+    production = average * next_production + (1 - average) * production
+    activator = decay * u + tau * gain * production
+    inhibitor = decay_v * v + tau * gain_v * (average_v * first + (1 - average_v) * u)
     return jnp.where(activator > -q, jnp.stack((activator, inhibitor)), jnp.nan)
 
 

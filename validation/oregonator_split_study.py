@@ -365,8 +365,8 @@ def s5():
                 q=q,
                 ratio=ratio,
                 substeps=m,
-                minimum=minimum,
-                passed=np.isfinite(minimum) and minimum > 0,
+                minimum=minimum if np.isfinite(minimum) else None,
+                passed=bool(np.isfinite(minimum) and minimum > 0),
             )
         )
     return dict(passed=all(row["passed"] for row in rows), cases=rows)

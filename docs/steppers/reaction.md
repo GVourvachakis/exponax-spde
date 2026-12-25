@@ -579,10 +579,19 @@ $$
 $$
 
 Each half step integrates these production and loss terms with the
-second-order α-QSS predictor–corrector of Mott, Oran and van Leer (2000).
-For $u,v\ge0$ both terms are non-negative, so the reaction keeps the
-concentrations non-negative at any substep length and stays away from the
-pole at $u=-q$. The number of substeps per half step defaults to at least
+second-order α-QSS predictor–corrector of Mott, Oran and van Leer (2000),
+Eqs. (31)–(34) with the rational weight (39). With frozen production $P$ and
+loss rate $R$ over a substep $\tau$, both stages take the form
+
+$$
+y^+=E(\tau R)\,y+\frac{1-E(\tau R)}{R}\,P,\qquad
+E(z)=\frac{12\,[(z-5)^2+5]}{360+240z+72z^2+12z^3+z^4}\approx e^{-z}.
+$$
+
+Since $0<E\le1$ for $z\ge0$, the reaction keeps non-negative concentrations
+non-negative at any substep length and stays away from the pole at $u=-q$.
+The original paper proves A-stability for linear equations only, and accuracy
+still needs short substeps. The number of substeps per half step defaults to at least
 four, with substep length at most $\epsilon/32$. Supply a positive integer
 as `reaction_substeps` when `dt` or `epsilon` is traced. Constant light is
 supported. Supplied light raises `ValueError`. Additive noise can still push
