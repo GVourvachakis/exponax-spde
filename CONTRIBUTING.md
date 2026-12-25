@@ -95,8 +95,9 @@ redirect stub at the old path. Stable URLs must not redirect to development.
 6. Read the published description on PyPI, Zenodo, GitHub and the documentation
    site. Each must describe the new version and the same equations. PyPI shows
    the `README.md` of the uploaded files, so an error there is corrected in the
-   next release. Zenodo copies the abstract in `CITATION.cff`. The record owner can
-   edit the description of a published record without a new version, and
+   next release. Zenodo copies the abstract in `CITATION.cff` when the release is
+   published, so the abstract says what is new in this version before the tag. The
+   record owner can edit the description of a published record without a new version, and
    `CITATION.cff` is corrected as well. The description on the GitHub repository
    page is edited by hand. Publish each edit and read that page again. Record the
    release tag and the final result for each of the four pages in a comment on the
