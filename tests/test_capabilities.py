@@ -47,6 +47,8 @@ def test_stepper_feature(cls, d, feature):
         )
         if cls in TAYLOR and feature in ("Lie", "Strang"):
             match = "scheme must be"
+        if cls is spde.StochasticOregonator and feature in ("Lie", "ETDRK Taylor"):
+            match = "scheme must be"
         if cls is spde.StochasticReactionDiffusion:
             if feature == "Multiplicative Wagner–Platen":
                 match = "requires additive noise"

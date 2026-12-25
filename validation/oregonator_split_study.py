@@ -417,7 +417,10 @@ def s6():
         max_relative(law(coarse, 1), expected[1]),
     ]
     return dict(
-        passed=max(replay_error, *deviations) <= 1e-12,
+        passed=all(
+            np.isfinite(value) and value <= 1e-12
+            for value in (replay_error, *deviations)
+        ),
         replay=replay_error,
         covariance=deviations,
     )
@@ -547,7 +550,9 @@ def d1(reference):
                     seconds_per_unit=seconds / h,
                 )
             )
-    return dict(rows=rows, device=jax.devices()[0].platform, precision="float64")
+    return dict(
+        rows=rows, device=jax.devices()[0].platform, precision=output.dtype.name
+    )
 
 
 def main():
@@ -559,6 +564,11 @@ def main():
         choices=("S1", "S2", "S3", "S4", "S4-float32", "S5", "S6", "S7", "D1"),
     )
     args = parser.parse_args()
+    precision = "float64" if jax.config.x64_enabled else "float32"
+    for gate in args.gates:
+        expected = "float32" if gate == "S4-float32" else "float64"
+        if precision != expected:
+            parser.error(f"{gate} requires {expected}. Set JAX_ENABLE_X64 accordingly.")
     function = {"S1": s1, "S2": s2, "S5": s5, "S6": s6, "S7": s7}
     for gate in args.gates:
         if gate in function:
@@ -570,9 +580,12 @@ def main():
                 elif gate == "S4":
                     result = s4(refs["main"], refs["secondary"])
                 elif gate == "S4-float32":
-                    error = wave_error(1.0, 50, EPSILON, refs["main"])
+                    output = terminal(wave_model(EPSILON, 0.02), initial(), 50)
+                    error = float(np.max(np.abs(output - refs["main"])))
                     result = dict(
-                        passed=error is not None and error <= 0.02, error=error
+                        passed=bool(output.dtype == np.float32 and error <= 0.02),
+                        error=error if np.isfinite(error) else None,
+                        precision=output.dtype.name,
                     )
                 else:
                     result = d1(refs["main"])

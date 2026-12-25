@@ -352,7 +352,11 @@ class StochasticOregonator(_BlockReactionDiffusion):
         diagonal = jnp.eye(2, dtype=jnp.result_type(1j))
         self._propagator = jnp.exp(z)[..., None] * diagonal
         scale = np.divide(sigma, self.dx ** (d / 2))
-        factor = jnp.sqrt(dt * phi1(2 * z) * power[..., None]) * scale
+        zero_power = power[..., None] == 0
+        variance = dt * phi1(2 * z) * power[..., None]
+        # A zero-power mode has zero tangent, including through the square root.
+        factor = jnp.where(zero_power, 0, jnp.sqrt(jnp.where(zero_power, 1, variance)))
+        factor = factor * scale
         self._factor = factor[..., None] * diagonal
 
         self._warn_regularity(diffusion, sigma, spectrum)

@@ -192,6 +192,8 @@ def feature_case(cls, d, feature):
             "first_order_coefficient": 0,
             "dealiasing_fraction": None,
         }
+    if cls is spde.StochasticOregonator and feature == "Strang":
+        return True, {"scheme": "strang"}
     if feature in ("Taming", "Lie", "Strang", "Multiplicative EM", "Milstein"):
         options = {
             "Taming": {"use_taming": True},
@@ -280,7 +282,7 @@ def render():
             drift = "ETDRK 4"
         if cls is spde.StochasticAllenCahn:
             drift += ", taming, Lie and Strang"
-        if cls is spde.StochasticOregonator:
+        if cls is spde.StochasticOregonator and "Strang" in available:
             drift += ", [Strang](steppers/reaction.md#stiff-reaction-splitting)"
         if cls is spde.StochasticReactionDiffusion:
             drift += ", experimental EWP and EWP OU, additive Lie (1-D and 2-D)"
