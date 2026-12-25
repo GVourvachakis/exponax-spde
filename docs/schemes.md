@@ -19,6 +19,58 @@ largest real part of the linear eigenvalues for a coupled symbol. The suggested
 grid retains the unstable modes resolved on the current grid. An instability
 beyond the current grid can require further refinement.
 
+## Pointwise nonlinear terms
+
+A reaction acts on the field value by value, $F(u)(x)=f(u(x))$. Such a map is
+called a Nemytskii or superposition operator. Allen–Cahn, Swift–Hohenberg, the
+Ginzburg–Landau equations and the reaction–diffusion systems use one. In
+Cahn–Hilliard it stands under a Laplacian. Convection terms contain
+derivatives and do not belong to this class.
+
+??? info "What holds in function space"
+
+    - If $f$ has the Lipschitz constant $\Lambda$, so does $F$ on $L^2$.
+    - A polynomial of degree $p$ maps $L^{2p}$ to $L^2$. It is Lipschitz on
+      sets of uniformly bounded fields, not on $L^2$.
+    - On $L^2$, $F$ is Fréchet differentiable only if $f$ is affine. Convergence
+      proofs of higher order therefore work in stronger norms. A fixed grid
+      has no such restriction, but its constants can grow with the resolution.
+    - The noise term $\sigma(u)\,dW$ is a pointwise product as well. Its
+      directions commute, so Milstein needs no iterated integrals of
+      different noises.
+
+    [Appell & Zabrejko (1990)](https://doi.org/10.1017/CBO9780511897450) ·
+    [Jentzen & Röckner (2015)](https://doi.org/10.1007/s10208-015-9247-y)
+
+On the grid the ETDRK schemes evaluate $P f(Pu)$, where $P$ is the dealiasing
+mask. The mask acts before and after the product, with these consequences for
+$f=-V'$:
+
+- **Gradient.** In the grid inner product, $P f(Pu)$ is the negative gradient
+  of the mesh energy $\sum_j V((Pu)_j)\,\Delta x^d$. A mask on one side only would lose this.
+- **One-sided Lipschitz bound.** If $f'\le\lambda$, then
+  $\langle Pf(Pu)-Pf(Pv),u-v\rangle\le\max(\lambda,0)\,\|u-v\|^2$, as in the
+  continuum.
+- **Aliasing.** For degree $p$ the result is the exact Galerkin projection if
+  the retained wavenumbers satisfy $(p+1)K<N$, so if the retained fraction is
+  at most $2/(p+1)$: 2/3 for a quadratic, 1/2 for a cubic and 1/3 for degree
+  five. Above it the mesh energy differs from the integral, although the
+  first two properties stay. The default 2/3 of `StochasticAllenCahn` keeps
+  some cubic aliasing. Pass `dealiasing_fraction=0.5` to remove it.
+- **Taming.** Pointwise taming replaces $f$ by $f/(1+h|f|)$, with slope
+  $f'/(1+h|f|)^2$. It is again a pointwise gradient with the same one-sided
+  bound, and it is globally Lipschitz for a fixed step. Norm taming couples
+  all grid points and is not a gradient in general.
+- **Splitting.** Exact and production–loss reaction flows act on the grid
+  values without a mask.
+
+Rational and other non-polynomial reactions keep some aliasing at every
+fraction. These statements are derived here and tested for the cubic on a fixed
+grid. They say nothing about the limit of rough noise, which is covered under
+[regularity](regularity.md). A gradient drift gives a Gibbs law only together
+with white noise or matched mobility, see the
+[reversibility screen](noise_model.md#stationary-spectrum).
+
 ## Allen–Cahn norm taming
 
 Periodic, unreflected additive ETDRK1 accepts `taming="norm"`. The default

@@ -518,7 +518,7 @@ StochasticOregonator,Feature,Order 3,True
 StochasticOregonator,Feature,Order 4,True
 StochasticOregonator,Feature,Taming,False
 StochasticOregonator,Feature,Lie,False
-StochasticOregonator,Feature,Strang,False
+StochasticOregonator,Feature,Strang,True
 StochasticOregonator,Feature,Complex symbol,False
 StochasticOregonator,Feature,ETDRK Taylor,False
 StochasticOregonator,Feature,Wick drift,False

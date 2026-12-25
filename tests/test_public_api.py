@@ -108,6 +108,7 @@ ROOT_API = [
             [
                 "AdaptiveRolloutResult",
                 "MLMCResult",
+                "PreconditionedSampler",
                 "StochasticGenericStepper",
                 "adaptive_rollout",
                 "lattice_counterterm",
@@ -367,6 +368,8 @@ def test_oregonator_signature():
         mean_noise=False,
         noise_alpha=2.0,
         noise_spectrum=None,
+        scheme="etdrk",
+        reaction_substeps=None,
     )
     assert tuple(params) == (
         "num_spatial_dims",

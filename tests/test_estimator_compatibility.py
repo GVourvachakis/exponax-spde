@@ -12,6 +12,11 @@ from exponax_spde._scope import _SCOPE_URL
 from validation.collect_capabilities import STEPPERS, domain_case
 
 STEPPER_CASES = [pytest.param(cls, d, {}, id=cls.__name__) for cls, d in STEPPERS]
+STEPPER_CASES.append(
+    pytest.param(
+        spde.StochasticOregonator, 1, {"scheme": "strang"}, id="Oregonator-Strang"
+    )
+)
 for cls in (
     spde.StochasticDiffusion,
     spde.StochasticAllenCahn,
