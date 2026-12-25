@@ -109,6 +109,94 @@ def test_readme_citation_versions_match_project():
         assert all(version.strip('{}"') == current for version in versions)
 
 
+def test_public_descriptions_agree():
+    """PyPI, Zenodo and the site each take their text from one of these files."""
+    project, readme, index, citation, site = (
+        (ROOT / name).read_text(encoding="utf-8")
+        for name in (
+            "pyproject.toml",
+            "README.md",
+            "docs/index.md",
+            "CITATION.cff",
+            "mkdocs.yml",
+        )
+    )
+    version, summary = (
+        re.search(rf'^{field} = "(.+)"$', project, re.MULTILINE)[1]
+        for field in ("version", "description")
+    )
+    base, candidate, _ = version.partition("rc")
+    released = re.search(r'^version: "(.+)"$', citation, re.MULTILINE)[1]
+    assert candidate or released == base
+    for page in (readme, index):
+        assert f"Install the {released} release from PyPI." in page
+    latest = re.search(r"^## New in (.+)$", readme, re.MULTILINE)[1]
+    assert latest == (f"{base} (unreleased)" if candidate else base)
+    assert f"site_description: {summary}\n" in site
+    if not candidate:
+        table = readme.split("## Equations")[1].split("\n## ")[0]
+        rows = [
+            line.split("|")[1].strip()
+            for line in table.splitlines()
+            if line.startswith("|")
+        ]
+        descriptions = [label.split(" (")[0] for label in rows[2:]]
+
+        def model_names(descriptions):
+            return {
+                re.sub(
+                    r"^(?:Scalar|Vector) | (?:amplitudes|convection|flow|vorticity)$",
+                    "",
+                    name,
+                )
+                for label in descriptions
+                for name in re.split(r", |; | and ", label)
+            }
+
+        names = model_names(descriptions)
+        assert names
+        model_table = index.split("## Choose a model")[1].split("\n\nSee the ")[0]
+        site_rows = [
+            line.split("|")[2].strip()
+            for line in model_table.splitlines()
+            if line.startswith("|")
+        ]
+        site_names = {name.casefold() for name in model_names(site_rows[2:])}
+        # The landing page groups fast and slow linear waves, and uses
+        # “vorticity” to cover Navier–Stokes and the forced Kolmogorov case.
+        for group, equations in {
+            "waves": {"wave", "klein–gordon"},
+            "vorticity": {"navier–stokes", "kolmogorov"},
+        }.items():
+            if group in site_names:
+                site_names.remove(group)
+                site_names.update(equations)
+        # These experimental choices are on the detailed reference pages.
+        expected = {name.casefold() for name in names} - {
+            "fisher–kpp",
+            "oregonator",
+            "ginzburg–landau",
+        }
+        missing_from_site = expected - site_names
+        assert not missing_from_site, (
+            f"Missing from site model table: {sorted(missing_from_site)}"
+        )
+
+        abstract_lines = re.search(
+            r"^abstract: >-\n((?: +[^\n]*\n)+)", citation, re.MULTILINE
+        )[1]
+        abstract = " ".join(abstract_lines.split())
+        missing = {
+            name
+            for name in names
+            if re.search(
+                rf"(?<![\w–-]){re.escape(name)}(?![\w-])", abstract, re.IGNORECASE
+            )
+            is None
+        }
+        assert not missing, f"Missing from citation abstract: {sorted(missing)}"
+
+
 @pytest.mark.parametrize(
     ("tag", "heading", "expected"),
     [

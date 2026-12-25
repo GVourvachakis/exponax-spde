@@ -1,5 +1,5 @@
 site_name: exponax-spde
-site_description: Stochastic PDE solvers built on exponax
+site_description: Stochastic PDE solvers built on top of Exponax.
 site_url: https://gvourvachakis.github.io/exponax-spde/
 repo_url: https://github.com/GVourvachakis/exponax-spde
 repo_name: GVourvachakis/exponax-spde
