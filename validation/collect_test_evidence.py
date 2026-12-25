@@ -127,6 +127,7 @@ PRESERVED_AREAS = (
     "Amplitude ladder",
     "Oregonator light calibration",
     "Oregonator light studies",
+    "Oregonator split",
     "Korteweg–de Vries study",
     "β-plane study",
     "Ostrovsky study",

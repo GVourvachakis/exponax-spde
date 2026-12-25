@@ -45,6 +45,12 @@ transition estimates or physical time correlations.
 
 ::: exponax_spde.experimental.PreconditionedSampler
 
+## Stiff Oregonator kinetics
+
+The Oregonator's experimental [split scheme](steppers/reaction.md#stiff-reaction-splitting)
+uses pointwise reaction substeps, exact diffusion and one supplied increment.
+It supports constant illumination.
+
 ## Multilevel Monte Carlo
 
 `exponax_spde.experimental.mlmc` estimates a scalar terminal payoff from a
