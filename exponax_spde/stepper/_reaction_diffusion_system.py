@@ -565,7 +565,7 @@ class StochasticBrusselator(StochasticReactionDiffusionSystem):
 class StochasticRealGinzburgLandau(StochasticReactionDiffusionSystem):
     r"""Experimental real-coefficient Ginzburg–Landau amplitude preset.
 
-    Channels are $(\operatorname{Re} A,\operatorname{Im} A)$. Both use the
+    Channels are $(\mathrm{Re}\,A,\mathrm{Im}\,A)$. Both use the
     symbol $\mu-D|k|^2$ and the reaction is $-g|A|^2 A$. The default
     `diffusivity=4` is $D$ and `g=3` follows the $-u^3$ Swift–Hohenberg
     convention. Use `g=0` for the linear control.

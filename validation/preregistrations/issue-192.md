@@ -1,6 +1,6 @@
 # #192 preregistration · split scheme for the stochastic Oregonator
 
-25 December 2026. Design under D60, D80 and D81. It adds a second scheme
+25 December 2026. Design under D60, D80, D81 and D83. It adds a second scheme
 to `StochasticOregonator` for steps that the exponential Runge–Kutta
 schemes cannot take. Run S1–S7 with deterministic inputs before drawing
 any random key. This registration schedules no sampled runs.
@@ -9,10 +9,10 @@ any random key. This registration schedules no sampled runs.
 
 Write the drift as diffusion plus the pointwise reaction
 
-$$
+```math
 F(u,v)=\left(\frac1\epsilon\left[u(1-u)-(fv+\phi)\frac{u-q}{u+q}\right],\;
 u-v\right).
-$$
+```
 
 One step of length $h$ consists of
 
@@ -26,33 +26,58 @@ uses one supplied kick $\xi$. Kicks coarsen with the diffusion propagator
 $e^{-k^2Dh}$. They differ from the kicks of the `etdrk` scheme, whose
 propagator contains the reaction block, so the two cannot be exchanged.
 
-The reaction half step consists of $m$ equal substeps
-$\tau=h/(2m)$ of the two-stage Rosenbrock method ROS2 of
-[Verwer, Spee, Blom and Hundsdorfer (1999)](https://doi.org/10.1137/S1064827597326651),
-Eq. (3.4), with the exact Jacobian $J=F'(y_n)$ and $\gamma=1+1/\sqrt2$:
+The reaction half step consists of $m$ equal substeps $\tau=h/(2m)$ of the
+α-QSS predictor–corrector of
+[Mott, Oran and van Leer (2000)](https://doi.org/10.1006/jcph.2000.6605).
+The formulas are restated in
+[Guidry and Harris (2011)](https://arxiv.org/abs/1112.4750), Eqs. (4)–(6),
+where the first coefficient of $\alpha$ is printed as 160. Order two needs
+$\alpha(0)=1/2$ and therefore 180.
+With $g=(fv+\phi)/(u+q)$ the reaction splits into production and loss,
 
-$$
-(I-\gamma\tau J)k_1=F(y_n),\qquad
-(I-\gamma\tau J)k_2=F(y_n+\tau k_1)-2k_1,\qquad
-y_{n+1}=y_n+\tfrac32\tau k_1+\tfrac12\tau k_2 .
-$$
+```math
+u_t=P-Ru,\qquad P=\frac{u+qg}{\epsilon},\qquad R=\frac{u+g}{\epsilon},
+\qquad v_t=u-v .
+```
 
-The method has order two and is L-stable. Its stability function
-$R(z)=[1+(1-2\gamma)z]/(1-\gamma z)^2$ is positive on the whole negative
-real axis for this $\gamma$. For the other L-stable value, $1-1/\sqrt2$,
-it reaches −0.21. The authors use the method inside Strang splitting for
-stiff chemistry. They report better behaviour of concentrations with the
-larger $\gamma$ and state that this is no proof for nonlinear systems.
+For frozen $P$ and $R$ one step from $y$ is
+
+```math
+\Psi(y;P,R)=y+\frac{\tau(P-Ry)}{1+\alpha(\tau R)\,\tau R},\qquad
+\alpha(z)=\frac{180+60z+11z^2+z^3}{360+60z+12z^2+z^3}.
+```
+
+The predictor uses $P_0$ and $R_0$ at the start and gives $P_1$ and $R_1$.
+The corrector starts again from $y$ with
+
+```math
+\bar R=\tfrac12(R_0+R_1),\qquad
+\bar P=\bar\alpha P_1+(1-\bar\alpha)P_0,\qquad \bar\alpha=\alpha(\tau\bar R).
+```
+
+Both fields use the same rule, with production $u$ and loss rate 1 for $v$.
+The corrector runs once.
+
+The method has order two. The factor that multiplies $y$ in $\Psi$ is
+positive for every $z=\tau R\ge0$, because
+
+```math
+1-(1-\alpha(z))z=\frac{12(z^2-10z+30)}{360+60z+12z^2+z^3}
+```
+
+and $z^2-10z+30$ has no real root. $P$ and $R$ are non-negative for
+$u,v,\phi\ge0$. The reaction therefore keeps both fields non-negative at any
+substep length, and it cannot reach the pole at $u=-q$ from there. Additive
+noise can still make a field negative.
 
 By default
 
-$$
-m=\max\left(4,\;\left\lceil\frac{h}{2\epsilon\min(1/16,\,8q)}\right\rceil\right).
-$$
+```math
+m=\max\left(4,\left\lceil\frac{16h}{\epsilon}\right\rceil\right),
+```
 
-The bound $8q\epsilon$ follows the fast collapse of $u$ at the back of a
-wave. There $u$ moves at a speed of about $fv/\epsilon$ and must stop within
-a distance of order $q$ from the pole at $u=-q$.
+so a substep is at most $\epsilon/32$. This is an accuracy choice and does not
+depend on $q$.
 
 Splitting a stiff reaction can reduce the order from two to one
 ([Verwer and Sportisse, 1998](https://ir.cwi.nl/pub/4597)). Expect
@@ -66,8 +91,8 @@ prove strong rates for Lie–Trotter splitting only.
 - `scheme="etdrk"` stays the default and stays bitwise unchanged.
   `scheme="strang"` selects the split step.
 - `reaction_substeps=None` applies the default $m$. An integer of at least
-  one replaces it. The default needs concrete `dt`, `epsilon` and `q`. With
-  traced values and no integer the constructor raises an error that says so.
+  one replaces it. The default needs concrete `dt` and `epsilon`. With traced
+  values and no integer the constructor raises an error that says so.
 - `scheme="strang"` requires `order=2`. The reaction is evaluated on the grid
   without dealiasing, so it accepts `dealiasing_fraction` only as `None` or
   at its default value.
@@ -93,9 +118,10 @@ is linearly stable. Differentiate the implemented step at the equilibrium
 with respect to the state and to the kick. For each of the modes
 $k=1,2,5$ this gives matrices $M_h$ and $E_h$.
 
-- With $R$ the stability function above and $J$ the Jacobian at the
-  equilibrium, require $E_h=R(hJ/8)^4$ and
-  $M_h=E_h\,e^{-k^2Dh}E_h$ to relative $10^{-11}$.
+- Let $K$ be the derivative of one substep of length $h/8$ at the equilibrium,
+  written out by hand from the partial derivatives of $P$ and $R$. Require
+  $E_h=K^4$ and $M_h=E_h\thinspace e^{-k^2Dh}E_h$ to relative $10^{-11}$. Let $J$
+  be the Jacobian of the reaction at the equilibrium.
 - Let $Q_h$ be the covariance of one kick with unit variance rate in both
   fields. Solve $C_h=M_hC_hM_h^\mathsf T+E_hQ_hE_h^\mathsf T$ and compare with
   the solution of $(J-k^2D)C+C(J-k^2D)^\mathsf T=-I$. For
@@ -124,14 +150,15 @@ Repeat with $\epsilon=0.02$ and $T=0.5$, where the ETDRK4 steps are 0.00125
 and 0.000625 and the split step is 0.01. Run the first split case also in
 float32, with the same bound.
 
-## S5 · PASS · Distance from the pole
+## S5 · PASS · Non-negative concentrations
 
-Integrate the reaction alone to $t=60\epsilon$ with half steps of the default
-rule, for $h/\epsilon=0.1,0.4,1,4$, from all combinations of
-$u_0\in\{0.05,0.3,0.5,0.8,1\}$, $v_0\in\{0.001,0.01,0.1,0.2,0.3\}$,
-$f\in\{0.8,1.4,2,2.5\}$, $q\in\{0.0002,0.0008,0.002,0.01\}$ and
-$\epsilon\in\{0.01,0.05\}$. Require $(u+q)/q\ge1$ after every substep in all
-800 cases. Report the smallest value.
+Integrate the reaction alone to $t=60\epsilon$ with half steps of length $h/2$,
+for $h/\epsilon=0.1,0.4,1,4$, from all combinations of
+$u_0\in\lbrace0.05,0.3,0.5,0.8,1\rbrace$, $v_0\in\lbrace0.001,0.01,0.1,0.2,0.3\rbrace$,
+$f\in\lbrace0.8,1.4,2,2.5\rbrace$, $q\in\lbrace0.0002,0.0008,0.002,0.01\rbrace$ and
+$\epsilon\in\lbrace0.01,0.05\rbrace$. Run each case with the default number of
+substeps and with one substep per half step. Require $u>0$ after every substep
+in all 800 combinations. Report the smallest $u/q$.
 
 ## S6 · PASS · Random-number path and coarsening
 
@@ -158,20 +185,20 @@ On the S3 fixture report run time per step and per unit time, with
 compilation excluded, for ETDRK2, ETDRK4 and the split scheme, together with
 the errors. Report the device and the precision.
 
-## Values from the review prototype
+## Values from the review
 
-The prototype was written separately from the package code. Largest errors:
+Largest errors measured in review:
 
 | $h$ | $m$ | $\epsilon=0.05$, $T=1$ | $m$ | $\epsilon=0.02$, $T=0.5$ |
 | ---: | ---: | ---: | ---: | ---: |
-| 0.05 | 32 | 2.3e-2 | 79 | 3.8e-2 |
-| 0.02 | 13 | 8.9e-3 | 32 | 1.1e-2 |
-| 0.01 | 7 | 3.9e-3 | 16 | 6.2e-3 |
-| 0.005 | 4 | 1.5e-3 | 8 | 3.0e-3 |
-| 0.0025 | 4 | 4.6e-4 | 4 | 1.4e-3 |
-| 0.00125 | 4 | 1.3e-4 | 4 | 4.5e-4 |
-| 0.000625 | 4 | 3.3e-5 | 4 | 1.2e-4 |
-| 0.0003125 | 4 | 8.3e-6 | 4 | 3.2e-5 |
+| 0.05 | 16 | 2.3e-2 | 40 | 3.9e-2 |
+| 0.02 | 7 | 9.6e-3 | 16 | 1.1e-2 |
+| 0.01 | 4 | 4.5e-3 | 8 | 7.0e-3 |
+| 0.005 | 4 | 1.6e-3 | 4 | 3.9e-3 |
+| 0.0025 | 4 | 4.7e-4 | 4 | 1.5e-3 |
+| 0.00125 | 4 | 1.3e-4 | 4 | 4.8e-4 |
+| 0.000625 | 4 | 3.2e-5 | 4 | 1.3e-4 |
+| 0.0003125 | 4 | 8.1e-6 | 4 | 3.3e-5 |
 
 ETDRK4 gives 1.3e-5 at $h=0.00125$ in the first case and 4.0e-5 at
 $h=0.000625$ in the second. It stays the more accurate choice wherever its

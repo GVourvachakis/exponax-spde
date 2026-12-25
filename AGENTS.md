@@ -59,6 +59,11 @@ and a Strang-split hybrid scaffold. Deterministic behaviour must agree with `exp
   `jax.random` keys explicitly.
 - Author notebook Markdown from raw strings or files. Python string escape
   processing can corrupt LaTeX commands such as `\tilde` and `\frac`.
+- Write operator names as `\mathrm{Re}`, because GitHub rejects `\operatorname`. Put a
+  thin space before a variable without parentheses, as in `\mathrm{Re}\,A`.
+- GitHub drops a backslash before punctuation inside `$...$` and `$$...$$`, so `\,`
+  becomes a comma. In issues, pull requests and preregistrations use `\thinspace`,
+  `\lbrace`, `\rbrace` and `\Vert`, and put display equations in a `math` code block.
 - Steppers are `equinox.Module`s. Declare configuration that drives Python branching
   static and precompute spectral arrays in `__init__`.
 - Use quoted jaxtyping shape annotations such as `Float[Array, "1 *N"]`. Ruff UP037 is
