@@ -10,6 +10,7 @@ from exponax import fft, ifft, spectral
 from exponax.stepper.generic import GeneralLinearStepper, GeneralPolynomialStepper
 from jaxtyping import Array, PRNGKeyArray
 
+from ._cutoff import _nonlinear_fraction, _warn_periodic_cutoff
 from ._increments import _validate_increment
 from ._scope import _SCOPE_URL
 from ._warnings import SchemeScopeWarning, _warn_at_caller
@@ -138,6 +139,11 @@ class StochasticGenericStepper(eqx.Module):
             symbol = jnp.asarray(supplied, dtype=dtype)
 
         self._linear_symbol = symbol
+        if isinstance(stepper, GeneralPolynomialStepper):
+            fraction = _nonlinear_fraction(
+                stepper.dealiasing_fraction, *stepper.polynomial_coefficients[2:]
+            )
+            _warn_periodic_cutoff(symbol, fraction, n, self.domain_extent)
         if isinstance(stepper, GeneralPolynomialStepper) and bool(
             jnp.any(symbol.imag != 0)
         ):

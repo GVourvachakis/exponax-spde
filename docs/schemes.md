@@ -9,6 +9,16 @@
 - [Lie and Strang splitting](noise_model.md#exact-flow-allencahn-splitting)
   for Allen–Cahn use an exact reaction flow with additive noise.
 
+## Dealiasing cutoff
+
+Keep every linearly unstable mode inside the nonlinear dealiasing cutoff.
+Outside it, the linear step can amplify a perturbation with no nonlinear
+saturation. The cutoff applies to each axis. A concrete stepper construction
+warns if a resolved, excluded mode has positive linear growth, using the
+largest real part of the linear eigenvalues for a coupled symbol. The suggested
+grid retains the unstable modes resolved on the current grid. An instability
+beyond the current grid can require further refinement.
+
 ## Allen–Cahn norm taming
 
 Periodic, unreflected additive ETDRK1 accepts `taming="norm"`. The default

@@ -58,6 +58,7 @@ from exponax import fft, ifft, spectral
 from exponax.nonlin_fun import ZeroNonlinearFun
 from jaxtyping import Array, Complex
 
+from .._cutoff import _nonlinear_fraction
 from .._increments import _validate_increment
 from .._scope import _SCOPE_URL
 from .._warnings import SchemeScopeWarning, _warn_at_caller
@@ -425,6 +426,10 @@ class StochasticAllenCahn(_TaylorStepper):
             dt,
             mean_noise=mean_noise,
             noise_symmetry=noise_symmetry,
+            dealiasing_fraction=_nonlinear_fraction(
+                dealiasing_fraction if scheme not in ("lie", "strang") else None,
+                lambda_,
+            ),
         )
 
         # ── BaseStepper.__init__ (confirmed signature) ─────────────────
