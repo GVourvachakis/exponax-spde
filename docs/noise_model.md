@@ -68,7 +68,7 @@ Expand a topic for the normalisation, assumptions and evidence.
     $$
     \widehat O_k=\sigma\sqrt{q_k F_h(L_k)/a}\;\mathrm{rfft}(\xi)_k,
     \qquad F_h(L)=h\varphi_1(2hL), \quad
-    \varphi_1(z)=\frac{\operatorname{expm1}(z)}{z},\quad \varphi_1(0)=1.
+    \varphi_1(z)=\frac{\mathrm{expm1}(z)}{z},\quad \varphi_1(0)=1.
     $$
 
     $F_h$ is the integral of $e^{2Ls}$ from $0$ to $h$. The Itô isometry
@@ -163,7 +163,7 @@ Expand a topic for the normalisation, assumptions and evidence.
     $dx$ on the interior, tensorised across axes. An extended mode has
     squared grid norm $2^d$ times its half-grid norm. If $b$ has half-grid
     norm one, the periodic orthogonal projection of grid white noise onto
-    $\operatorname{extend}(b)$ has half-domain coefficient standard
+    $\mathrm{extend}(b)$ has half-domain coefficient standard
     deviation $2^{-d/2}$ relative to half-domain cylindrical noise.
     The exact OU filter multiplies its variance by the same spectral and
     time factors as on the full grid. This proof applies to endpoint-inclusive
@@ -303,7 +303,7 @@ Expand a topic for the normalisation, assumptions and evidence.
 
     **Derived.** Advection–diffusion has $L_k=-\nu|k|^2-i\,v\cdot k$.
     Itô isometry gives the additive convolution power as
-    $N^d\sigma^2q_k h\phi_1(2h\operatorname{Re}L_k)/dx^d$.
+    $N^d\sigma^2q_k h\phi_1(2h\,\mathrm{Re}\,L_k)/dx^d$.
     The imaginary part cancels in $|e^{sL_k}|^2$. It contributes the full
     phase to propagation and to the weights $e^{(r-1-j)hL_k}$ used to coarsen
     increments.
@@ -359,7 +359,7 @@ Expand a topic for the normalisation, assumptions and evidence.
 
     The quadratic part satisfies the condition because $A$ and $Q$ share a
     Fourier basis. For non-quadratic $F$, the Jacobian of $Q^{-1}\nabla F$
-    is $Q^{-1}\operatorname{diag}(F''(u_j))\,dx^d$. For this to be symmetric
+    is $Q^{-1}\,\mathrm{diag}(F''(u_j))\,dx^d$. For this to be symmetric
     for every $u$, $Q^{-1}$ must commute with every diagonal matrix.
     Translation invariance then forces a flat spectrum (white noise).
     Coloured noise with the unmodified nonlinear gradient drift is therefore
@@ -933,7 +933,7 @@ Expand a topic for the normalisation, assumptions and evidence.
     term adds the OU derivative power to the deterministic gradient power.
     The residual compares this exact conditional energy change with the
     left-point quadrature of dissipation and
-    $\sigma^2\operatorname{tr}(Q D^2 E)/2$. A projected nonlinear drift can
+    $\sigma^2\,\mathrm{tr}(Q D^2 E)/2$. A projected nonlinear drift can
     have a different mesh energy, so the three gradient-flow diagnostics
     use the unfiltered drift. The Burgers and conservative Kuramoto–Sivashinsky quadratic
     budgets use dealiased convection on the retained band. The Diffusion

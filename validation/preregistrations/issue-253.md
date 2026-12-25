@@ -16,7 +16,7 @@ Let $m$ be the elliptic parameter, $\kappa=2K(m)/L$, and
 $s=4\kappa^2(3E/K-2+m)$. Use $c=b\bar u-ds$ and
 $A=12m\kappa^2d/b$ for KdV. Use $c=(a+b\bar u)/(1+gs)$ and
 $A=12m\kappa^2gc/b$ for BBM. Use
-$u=\bar u+A\,\mathrm{cn}^2(\kappa x|m)-(A/m)(E/K-1+m)$,
+$u=\bar u+A\thinspace\mathrm{cn}^2(\kappa x|m)-(A/m)(E/K-1+m)$,
 calculating $A/m$ directly.
 
 ## Gates

@@ -11,10 +11,10 @@ and fresh keys.
 On the one-dimensional periodic interval $[0,L)$, use additive forcing and
 the Exponax coefficient convention
 
-$$
+```math
 du=\bigl[-\tfrac{b_1}{2}\partial_x(u^2)-a_3\partial_x^3u
          +\nu\partial_x^2u-\zeta\partial_x^4u\bigr]dt+dW_Q.
-$$
+```
 
 Reuse the public step of [Exponax 0.2.1 `KortewegDeVries`](https://github.com/Ceyron/exponax/blob/v0.2.1/exponax/stepper/_korteweg_de_vries.py)
 for the deterministic update. Set `convection_scale=b1`, `dispersivity=a3`,
@@ -54,10 +54,10 @@ sine–cosine plane is orthogonal. With independent Wiener intensity $q_k$
 in each of the two coordinates, the covariance of the linear kick over
 $h$ is a scalar times the identity, with scalar
 
-$$
+```math
 v_k(h)=q_k\int_0^h e^{-2d_ks}\,ds=q_k h\,\varphi_1(-2d_kh),
-\qquad \varphi_1(z)=\operatorname{expm1}(z)/z,\quad \varphi_1(0)=1.
-$$
+\qquad \varphi_1(z)=\mathrm{expm1}(z)/z,\quad \varphi_1(0)=1.
+```
 
 At DC there is just one real coordinate, with variance $q_0h$. The
 conditional mean propagates by $e^{hA_k}$. The same covariance formula at
@@ -65,8 +65,8 @@ $T$ follows from composing independent kicks with weights $e^{(r-1-j)hA_k}$
 for $j=0,\ldots,r-1$. Use complex weights for supplied-kick coarsening.
 
 For an unnormalised real Fourier transform, the unit real cosine and sine
-coordinates are $\sqrt{2L}\operatorname{Re}\hat u_j/N$ and
-$-\sqrt{2L}\operatorname{Im}\hat u_j/N$. The unit DC coordinate is
+coordinates are $\sqrt{2L}\thinspace\mathrm{Re}\thinspace\hat u_j/N$ and
+$-\sqrt{2L}\thinspace\mathrm{Im}\thinspace\hat u_j/N$. The unit DC coordinate is
 $\sqrt L\hat u_0/N$. These factors follow from orthonormality with grid
 weight $L/N$. A spatial mean is $\hat u_0/N$. Use a unit-power `Modes`
 profile with `sigma=0.6` and `mean_noise=True` for the Airy fixture,
@@ -81,9 +81,9 @@ supplied raw DC kick is $Ns\Delta B$, with all other kick coefficients
 zero. The spatial mean then equals $W(t)$. Wadati's transformation in
 this sign convention is
 
-$$
+```math
 u(x,t)=U\left(x-b_1\int_0^t W(r)\,dr,t\right)+W(t),
-$$
+```
 
 where $U$ is the centred deterministic Korteweg–de Vries solution. The
 constant in the flux contributes $-b_1 W U_x$. The shift has finite
@@ -95,8 +95,8 @@ alias-free Galerkin equation with the retained band fixed.
 [package Burgers Galilean reference](https://github.com/GVourvachakis/exponax-spde/blob/v0.6.1/docs/exact_results.md#spatially-uniform-noise-and-random-galilean-translation).
 
 Draw independent standard normals $Z_1,Z_2$ per fine step and set
-$\Delta B=\sqrt h\,Z_1$ and
-$I=h^{3/2}(Z_1/2+Z_2/\sqrt{12})$. Here $I=\int_0^h(h-r)\,dB_r$ has
+$\Delta B=\sqrt h\thinspace Z_1$ and
+$I=h^{3/2}(Z_1/2+Z_2/\sqrt{12})$. Here $I=\int_0^h(h-r)\thinspace dB_r$ has
 variance $h^3/3$ and covariance $h^2/2$ with $\Delta B$. Combine fine
 increments by summation. Combine fine $I_j$ by adding each
 $(r-1-j)h\Delta B_j$ before summing over a group of $r$ intervals.
@@ -107,11 +107,11 @@ mean before adding the kick. Its exact-drift comparator therefore shifts
 by $b_1 h\sum_j W(t_j)$. The missing shift relative to Wadati is
 $\delta X=b_1s\sum_j I_j$, with variance $b_1^2s^2Th^2/3$.
 The translation bound is
-$\|U(\cdot-X)-U(\cdot-Y)\|_{L^2}\le |X-Y|\|U_x\|_{L^2}$.
+$\Vert U(\cdot-X)-U(\cdot-Y)\Vert_{L^2}\le |X-Y|\Vert U_x\Vert_{L^2}$.
 It gives a same-path allowance for temporal splitting, distinct from
 error in the deterministic drift. For smooth fixed-grid data with
 higher-order deterministic drift, it also predicts leading RMS
-$h|b_1|s\sqrt{T/3}\,\|U_x(T)\|_{L^2}$.
+$h|b_1|s\sqrt{T/3}\thinspace\Vert U_x(T)\Vert_{L^2}$.
 
 ## PASS gates
 
@@ -129,7 +129,7 @@ by explicit zero coefficients.
 | --- | --- |
 | K1. Airy rotation, determinism and replay | Use $h=1/16$, $T=1/4$ and initial data $0.1+0.2\cos(2x)+0.15\sin(4x)$. For both damping configurations compare the noise-free full step at $h$ and $T$ with independent NumPy multiplication by $e^{tA_k}$, including the signed phase. With key `132121101`, repeat one draw and require bitwise own-draw replay. Compare four fine raw kicks coarsened with independent complex propagation weights and compare coarse and fine terminal states to the normwise bound. Also compare the nonlinear no-noise step with public Exponax on $U_0$ at $h=1/64$. |
 | K2. Airy covariance | Start at zero and evolve to $T=1/4$ with $h=1/16$. For each damping configuration compare the DC, mode-2 sine and cosine and mode-4 sine and cosine second moments with $v_k(T)$. All ten comparisons must meet the statistical rule. Report centred cross-covariances descriptively in absolute units, since their targets are zero. |
-| K3. Wadati path and sign | Use four paths at $h=1/512$ from key `132121103`. Compute $U(T)$ with public Exponax at steps $1/4096$ and $1/8192$. Before sampling, require their $L^2$ difference at most $2\times10^{-10}$. Also compare the finer reference at $T$ to a SciPy DOP853 solution of the independent, non-circular finite Fourier convolution, with `rtol=3e-13`, `atol=1e-15` and the same $2\times10^{-10}$ agreement bound. On every path require the terminal $L^2$ error against the left-point shifted comparator to be at most $2\times10^{-8}$. Against the Wadati comparator require the error to be at most $|\delta X|\,\|U_x(T)\|_{L^2}+2\times10^{-8}$. The additive allowance is for deterministic time integration, with the stricter reference check fixed independently. |
+| K3. Wadati path and sign | Use four paths at $h=1/512$ from key `132121103`. Compute $U(T)$ with public Exponax at steps $1/4096$ and $1/8192$. Before sampling, require their $L^2$ difference at most $2\times10^{-10}$. Also compare the finer reference at $T$ to a SciPy DOP853 solution of the independent, non-circular finite Fourier convolution, with `rtol=3e-13`, `atol=1e-15` and the same $2\times10^{-10}$ agreement bound. On every path require the terminal $L^2$ error against the left-point shifted comparator to be at most $2\times10^{-8}$. Against the Wadati comparator require the error to be at most $|\delta X|\thinspace\Vert U_x(T)\Vert_{L^2}+2\times10^{-8}$. The additive allowance is for deterministic time integration, with the stricter reference check fixed independently. |
 | K4. Exact mean | On the same four paths, at every step compare the DC coefficient to $Ns\sum_{i<j}\Delta B_i$ from independent accumulation. Use the normwise rule over each history. Confirm the deterministic step preserves the input mean and the no-mean-forcing switch produces an exact zero DC kick. K2 also checks the DC Brownian variance. |
 
 ### Statistics and fixed keys
@@ -167,8 +167,8 @@ linear kicks by fine-to-coarse propagation. The Fourier Galerkin drift is
 orthogonal to the state. The
 third derivative is skew-adjoint and the convection term integrates to
 a derivative of $u^3$. Itô's formula therefore gives
-$E\|u(T)\|_{L^2}^2=\|U_0\|_{L^2}^2+T\operatorname{tr}Q$ with
-$\operatorname{tr}Q=4(0.36)$. Compute the norm with grid weight $L/N$.
+$E\Vert u(T)\Vert_{L^2}^2=\Vert U_0\Vert_{L^2}^2+T\thinspace\mathrm{tr}\thinspace Q$ with
+$\mathrm{tr}\thinspace Q=4(0.36)$. Compute the norm with grid weight $L/N$.
 Report each mean and its residual from the trace, with standard errors
 and paired intervals for differences across steps. The finite-step
 deterministic update and addition of the kick need not preserve this

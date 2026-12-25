@@ -9,10 +9,10 @@ any random key. This registration schedules no sampled runs.
 
 Write the drift as diffusion plus the pointwise reaction
 
-$$
+```math
 F(u,v)=\left(\frac1\epsilon\left[u(1-u)-(fv+\phi)\frac{u-q}{u+q}\right],\;
 u-v\right).
-$$
+```
 
 One step of length $h$ consists of
 
@@ -31,11 +31,11 @@ $\tau=h/(2m)$ of the two-stage Rosenbrock method ROS2 of
 [Verwer, Spee, Blom and Hundsdorfer (1999)](https://doi.org/10.1137/S1064827597326651),
 Eq. (3.4), with the exact Jacobian $J=F'(y_n)$ and $\gamma=1+1/\sqrt2$:
 
-$$
+```math
 (I-\gamma\tau J)k_1=F(y_n),\qquad
 (I-\gamma\tau J)k_2=F(y_n+\tau k_1)-2k_1,\qquad
 y_{n+1}=y_n+\tfrac32\tau k_1+\tfrac12\tau k_2 .
-$$
+```
 
 The method has order two and is L-stable. Its stability function
 $R(z)=[1+(1-2\gamma)z]/(1-\gamma z)^2$ is positive on the whole negative
@@ -46,9 +46,9 @@ larger $\gamma$ and state that this is no proof for nonlinear systems.
 
 By default
 
-$$
+```math
 m=\max\left(4,\;\left\lceil\frac{h}{2\epsilon\min(1/16,\,8q)}\right\rceil\right).
-$$
+```
 
 The bound $8q\epsilon$ follows the fast collapse of $u$ at the back of a
 wave. There $u$ moves at a speed of about $fv/\epsilon$ and must stop within
@@ -95,7 +95,7 @@ $k=1,2,5$ this gives matrices $M_h$ and $E_h$.
 
 - With $R$ the stability function above and $J$ the Jacobian at the
   equilibrium, require $E_h=R(hJ/8)^4$ and
-  $M_h=E_h\,e^{-k^2Dh}E_h$ to relative $10^{-11}$.
+  $M_h=E_h\thinspace e^{-k^2Dh}E_h$ to relative $10^{-11}$.
 - Let $Q_h$ be the covariance of one kick with unit variance rate in both
   fields. Solve $C_h=M_hC_hM_h^\mathsf T+E_hQ_hE_h^\mathsf T$ and compare with
   the solution of $(J-k^2D)C+C(J-k^2D)^\mathsf T=-I$. For
@@ -128,9 +128,9 @@ float32, with the same bound.
 
 Integrate the reaction alone to $t=60\epsilon$ with half steps of the default
 rule, for $h/\epsilon=0.1,0.4,1,4$, from all combinations of
-$u_0\in\{0.05,0.3,0.5,0.8,1\}$, $v_0\in\{0.001,0.01,0.1,0.2,0.3\}$,
-$f\in\{0.8,1.4,2,2.5\}$, $q\in\{0.0002,0.0008,0.002,0.01\}$ and
-$\epsilon\in\{0.01,0.05\}$. Require $(u+q)/q\ge1$ after every substep in all
+$u_0\in\lbrace0.05,0.3,0.5,0.8,1\rbrace$, $v_0\in\lbrace0.001,0.01,0.1,0.2,0.3\rbrace$,
+$f\in\lbrace0.8,1.4,2,2.5\rbrace$, $q\in\lbrace0.0002,0.0008,0.002,0.01\rbrace$ and
+$\epsilon\in\lbrace0.01,0.05\rbrace$. Require $(u+q)/q\ge1$ after every substep in all
 800 cases. Report the smallest value.
 
 ## S6 · PASS · Random-number path and coarsening

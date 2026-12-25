@@ -209,7 +209,7 @@ class _BlockReactionDiffusion(eqx.Module):
 class StochasticComplexGinzburgLandau(_BlockReactionDiffusion):
     r"""Experimental periodic complex Ginzburg–Landau equation.
 
-    The state is $(\operatorname{Re} A,\operatorname{Im} A)$. The generator
+    The state is $(\mathrm{Re}\,A,\mathrm{Im}\,A)$. The generator
     is $\mu+(1+i\alpha)\Delta$ and the drift is $-g(1+i\beta)|A|^2A$.
     The shared spectrum $q(k)$ and amplitude sigma give complex forcing
     rate $q_C(k)=\sigma^2 q(k)$ with rate $q_R(k)=q_C(k)/2$ in either

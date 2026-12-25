@@ -234,7 +234,7 @@ def wrap_additive(
     r"""Wrap a stock periodic scalar linear step with an exact additive convolution.
 
     For a drift eigenvalue $A_k$, the kick contributes variance
-    $\sigma^2 q_k h\varphi_1(2h\operatorname{Re} A_k)$ to each real
+    $\sigma^2 q_k h\varphi_1(2h\,\mathrm{Re}\,A_k)$ to each real
     orthonormal Fourier coordinate. The grid and step width $h$ come
     from the deterministic stepper.
 
