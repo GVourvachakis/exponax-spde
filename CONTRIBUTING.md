@@ -94,9 +94,11 @@ redirect stub at the old path. Stable URLs must not redirect to development.
    [actions/deploy-pages#383](https://github.com/actions/deploy-pages/issues/383)
 6. Read the published description on PyPI, Zenodo, GitHub and the documentation
    site. Each must describe the new version and the same equations. PyPI shows
-   `README.md` and Zenodo shows the abstract in `CITATION.cff`, so an error there
-   is corrected in the next release. The description on the GitHub repository page
-   is edited by hand. Record the release tag and the result for each of the four
+   the `README.md` of the uploaded files, so an error there is corrected in the
+   next release. Zenodo copies the abstract in `CITATION.cff`. The record owner can
+   edit the description of a published record without a new version, and
+   `CITATION.cff` is corrected as well. The description on the GitHub repository
+   page is edited by hand. Record the release tag and the result for each of the four
    pages in a comment on the release pull request.
 
 To roll back the site, dispatch **Documentation** from `main` and supply the

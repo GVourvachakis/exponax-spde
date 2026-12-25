@@ -155,7 +155,9 @@ def test_public_descriptions_agree():
         missing = {
             name
             for name in names
-            if re.search(rf"(?<![\w–]){re.escape(name)}(?!\w)", abstract, re.IGNORECASE)
+            if re.search(
+                rf"(?<![\w–-]){re.escape(name)}(?![\w-])", abstract, re.IGNORECASE
+            )
             is None
         }
         assert not missing, f"Missing from citation abstract: {sorted(missing)}"
