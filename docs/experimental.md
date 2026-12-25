@@ -21,6 +21,12 @@ two experimental Wagner–Platen schemes alongside ETDRK. See the
 [formulae, assumptions and verification results](higher_order_additive.md)
 and the [reaction stepper API](steppers/reaction.md#additive-reactiondiffusion).
 
+## Stiff Oregonator kinetics
+
+The Oregonator's experimental [ROS2 split](steppers/reaction.md#stiff-reaction-splitting)
+uses pointwise reaction substeps, exact diffusion and one supplied increment.
+It supports constant illumination.
+
 ## Multilevel Monte Carlo
 
 `exponax_spde.experimental.mlmc` estimates a scalar terminal payoff from a

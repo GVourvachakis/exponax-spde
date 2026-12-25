@@ -4,6 +4,11 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- Experimental Oregonator Strang splitting with pointwise ROS2, exact OU
+  diffusion and one supplied increment. [#192](https://github.com/GVourvachakis/exponax-spde/issues/192)
+
 ## [0.7.0] - 2026-12-24
 
 ### Added

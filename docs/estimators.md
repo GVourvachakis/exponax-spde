@@ -50,6 +50,11 @@ errors from paired observations. Independent sampling combines the
 level variances without a covariance term. Finite-step bias can remain
 after extrapolation. [Talay and Tubaro (1990)](https://doi.org/10.1080/07362999008809220)
 
+Deterministic order falls towards one above $\epsilon/10$ for the
+[Oregonator split](steppers/reaction.md#stiff-reaction-splitting).
+Establish the weak bias order separately before extrapolating or bounding
+a multilevel tail for this scheme.
+
 Experimental `mlmc` estimates a scalar terminal payoff on a fixed
 spatial grid. It adds a mean on the coarsest level to a sum of coupled
 fine-minus-coarse means. Independent pilot paths inform the selected

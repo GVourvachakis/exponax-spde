@@ -563,6 +563,32 @@ of the measured amplitude-growth bracket.
 
 ::: exponax_spde.StochasticOregonator
 
+#### Stiff reaction splitting
+
+**New in 0.8.0 (unreleased).** The experimental split scheme applies
+pointwise ROS2 reaction half steps around exact Ornstein–Uhlenbeck
+diffusion. Use `scheme="strang"` with `order=2`. The reaction runs on the
+physical grid without a dealiasing mask. A single supplied increment
+belongs to the diffusion operator, and coarsening uses that same
+operator. ETDRK kicks include the homogeneous reaction block and require
+their own scheme.
+
+The number of substeps per half step defaults to at least four, with
+substep length at most $\epsilon\min(1/16,8q)$. Supply a positive integer
+as `reaction_substeps` when `dt`, `epsilon` or `q` is traced. Constant light is
+supported. Supplied light raises `ValueError`. Any input, substep or kick
+that reaches $u\le -q$ gives NaN.
+
+On the registered deterministic excitation fixture, the temporal order
+falls from two to about one for steps above about $\epsilon/10$.
+ETDRK4 is more accurate wherever its step is stable. At $\epsilon=0.05$,
+the split's maximum error at $h=0.02$ was $8.93\times10^{-3}$, while
+ETDRK4 was finite at $h=0.00125$ and returned NaN at $h=0.0025$.
+This scheme claims no strong order with noise. Use a separately justified
+weak order for Richardson extrapolation or multilevel bias estimates.
+[ROS2](https://doi.org/10.1137/S1064827597326651) ·
+[Stiff splitting](https://ir.cwi.nl/pub/4597) ·
+[Registered gates](https://github.com/GVourvachakis/exponax-spde/blob/main/validation/preregistrations/issue-192.md)
 
 #### Log-normal illumination
 
