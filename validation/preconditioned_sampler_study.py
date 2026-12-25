@@ -392,7 +392,7 @@ def d1():
             )
 
             def advance(u, key, stepper=stepper):
-                state = jax.vmap(lambda v, k: stepper.step(v[None], key=k)[0])(
+                state = jax.vmap(lambda v, k: stepper(v[None], key=k)[0])(
                     u, jax.random.split(key, chains)
                 )
                 return state, state
