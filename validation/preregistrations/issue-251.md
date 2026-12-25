@@ -8,10 +8,10 @@ drawing any random key. This registration schedules no sampled runs.
 ## Equation and conventions
 
 Use the angular wavenumbers $k=2\pi j/L$ and
-$$
+```math
 dA=\left[-\frac{\alpha}{2}\partial_x(A^2)-\beta\partial_x^3 A+
          \gamma\partial_x^{-1}A\right]dt+\sigma\,dW.
-$$
+```
 
 On a nonzero mode the inverse derivative multiplies by $1/(ik)$ and
 the symbol is $i(\beta k^3-\gamma/k)=-i\omega_k$.
@@ -54,10 +54,10 @@ $A(0)=1$ at the crest. In the retained even cosine subspace, solve
 for the coefficients $a_j$ and speed $c$ with an independent Newton
 solve, initial guess $\cos x$ and $c=\gamma-\beta$. The integrated
 travelling-wave equation gives
-$$
+```math
 (-c-\beta k^2+\gamma/k^2)a_j+
    \frac{\alpha}{2}\,[A^2]_{j,\cos}=0
-$$
+```
 on nonzero retained indices, with $\sum_j a_j=1$. Evaluate the
 quadratic projection by exact convolution of the two-sided cosine
 coefficients. Require maximum residual at most $10^{-12}$, and
@@ -82,10 +82,10 @@ three reference solutions:
 For $j=1,\ldots,9$ let $w_j=\beta j^3-\gamma/j$. The Taylor
 coefficients satisfy
 
-$$
+```math
 (n+1)a_{n+1,j}=i w_j a_{n,j}
 -\frac{ij}{2}\sum_{r=0}^{n}\sum_\ell a_{r,\ell}\,a_{n-r,j-\ell},
-$$
+```
 
 where both indices of the second sum stay in the retained band, negative
 modes are conjugates and the mean is zero. Require every pairwise
@@ -107,28 +107,28 @@ accuracy.
 ## O4 · PASS · Supplied-path energy balance
 
 Keep the O3 field and coefficients. Use ETDRK4, $T=0.4$,
-$h\in\{0.02,0.01\}$, $\sigma=0.3$ and $q_1=1,q_2=1/4$.
+$h\in\lbrace0.02,0.01\rbrace$, $\sigma=0.3$ and $q_1=1,q_2=1/4$.
 Set all other powers to zero. At step $n=0,\ldots,T/h-1$
 supply $\sqrt{2h\sigma^2q_j}$ times the unit vector with angle
 $2\pi(n+1)j/\sqrt{5}$ in each of the two real harmonic planes.
-Each supplied kick then has squared norm $h\,\operatorname{tr}Q$,
+Each supplied kick then has squared norm $h\thinspace\mathrm{tr}\thinspace Q$,
 where $Q$ includes both harmonics and $\sigma^2$.
 
 Integration by parts makes the conservative quadratic term
 orthogonal to $A$. Both linear multipliers are skew, so the exact
 alias-free drift conserves $L^2$. For the implemented drift
 $\Phi_h$ verify
-$$
+```math
 \|A_{n+1}\|^2=\|\Phi_h(A_n)\|^2+
   2\langle\Phi_h(A_n),\xi_n\rangle+\|\xi_n\|^2
-$$
+```
 to relative normwise $10^{-12}$, using independent physical-grid
 quadrature. Report the signed accumulated drift defect
-$\sum_n(\|\Phi_h(A_n)\|^2-\|A_n\|^2)$
-and require its magnitude divided by $T\operatorname{tr}Q$ to be
+$\sum_n(\Vert\Phi_h(A_n)\Vert^2-\Vert A_n\Vert^2)$
+and require its magnitude divided by $T\thinspace\mathrm{tr}\thinspace Q$ to be
 at most $10^{-5}$. For the centred independent stochastic kicks,
 conditional expectation removes the cross term. The expected energy
-is initial energy plus $T\operatorname{tr}Q$ plus the expected
+is initial energy plus $T\thinspace\mathrm{tr}\thinspace Q$ plus the expected
 accumulated numerical drift defect. The supplied-path bound concerns
 these fixtures.
 

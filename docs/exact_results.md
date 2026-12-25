@@ -56,7 +56,7 @@ intervals. Its variance is exactly $b^2s^2T h^2/3$. Taylor expanding the
 translation gives the leading terminal error
 
 $$
-\operatorname{RMS}(u_h(T)-u(T))
+\mathrm{RMS}(u_h(T)-u(T))
 \sim h\,|b|s\sqrt{T/3}\,\|v_x(T)\|_{L^2}.
 $$
 

@@ -204,7 +204,7 @@ does not implement intrinsic chemical noise or cross diffusion.
 ### Real Ginzburg–Landau amplitude
 
 **New in 0.6.1.** This experimental preset stores $A$ as the
-two channels $(\operatorname{Re} A,\operatorname{Im} A)$. Both use the
+two channels $(\mathrm{Re}\,A,\mathrm{Im}\,A)$. Both use the
 diagonal symbol $\lambda_k=\mu-D|k|^2$. The pointwise drift
 $-g|A|^2 A$ couples the channels. Defaults are $D=4$ and $g=3$ for the
 Swift–Hohenberg $-u^3$ convention. The periodic isotropic model supports
@@ -248,7 +248,7 @@ Swift–Hohenberg box $[-L/\varepsilon,L/\varepsilon]$ with $L=2\pi$ and
 $L\in\varepsilon\pi\mathbb N$, growth $\varepsilon^2\nu$ with $\nu=1$,
 and real white forcing $\varepsilon^{3/2}\xi_\varepsilon$. The envelope
 starts at $A_0(X)=0.4+0.2e^{iX/2}$ and the initial physical field is
-$U_0(x)=2\varepsilon\operatorname{Re}(A_0(\varepsilon x)e^{ix})$.
+$U_0(x)=2\varepsilon\,\mathrm{Re}(A_0(\varepsilon x)e^{ix})$.
 Both steppers use order two and the half-rule cubic mask. The slow horizon
 is $T_0=1$, the slow step is $1/400$, and the physical horizon is
 $T_0/\varepsilon^2$.
@@ -531,7 +531,7 @@ physical and raw Fourier conventions.
 
 The noise is additive with independent channel amplitudes and a shared
 spatial spectrum. The per-mode forcing matrix is the spectral power
-times $\operatorname{diag}(\sigma_u^2,\sigma_v^2)$. The exact linear
+times $\mathrm{diag}(\sigma_u^2,\sigma_v^2)$. The exact linear
 convolution supports replay and weighted coarsening. In two and three
 dimensions, the regularity screen warns if an active channel lacks
 positive linear regularity. The Matérn exponent must exceed $d/2-1$
@@ -603,11 +603,11 @@ weak order for Richardson extrapolation or multilevel bias estimates.
 
 **New in 0.7.0.** For the one-dimensional periodic
 Oregonator, `OregonatorLightProcess` supplies the positive finite-grid
-field $\phi=m\exp(G-\operatorname{Var}(G)/2)$. The point variances of the
-listed Fourier modes add to $\operatorname{Var}(G)$. Each pair of sine
+field $\phi=m\exp(G-\mathrm{Var}(G)/2)$. The point variances of the
+listed Fourier modes add to $\mathrm{Var}(G)$. Each pair of sine
 and cosine coordinates shares the same variance weight and all
 coordinates share the correlation time. The field has mean $m$ and
-covariance $m^2\operatorname{expm1}(C_{ij}(\tau))$, where $C$ is the
+covariance $m^2\,\mathrm{expm1}(C_{ij}(\tau))$, where $C$ is the
 finite-grid covariance of $G$. The light enters the photosensitivity
 coefficient as a random function of time. This uses finite correlation
 time and makes no white-in-time light claim.
