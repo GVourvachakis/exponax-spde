@@ -135,10 +135,30 @@ def test_public_descriptions_agree():
     assert f"site_description: {summary}\n" in site
     if not candidate:
         table = readme.split("## Equations")[1].split("\n## ")[0]
-        names = set(re.findall(r"[A-Z]\w+(?:–(?:de )?[A-Z]\w+)+", table))
+        rows = [
+            line.split("|")[1].strip()
+            for line in table.splitlines()
+            if line.startswith("|")
+        ]
+        descriptions = [label.split(" (")[0] for label in rows[2:]]
+        names = {
+            re.sub(
+                r"^(?:Scalar|Vector) | (?:amplitudes|convection|flow|vorticity)$",
+                "",
+                name,
+            )
+            for label in descriptions
+            for name in re.split(r", |; | and ", label)
+        }
         assert names
         abstract = " ".join(citation.split("abstract: >-")[1].split())
-        assert not {name for name in names if name not in abstract}
+        missing = {
+            name
+            for name in names
+            if re.search(rf"(?<![\w–]){re.escape(name)}(?!\w)", abstract, re.IGNORECASE)
+            is None
+        }
+        assert not missing, f"Missing from citation abstract: {sorted(missing)}"
 
 
 @pytest.mark.parametrize(

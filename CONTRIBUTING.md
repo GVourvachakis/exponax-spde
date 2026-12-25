@@ -96,7 +96,8 @@ redirect stub at the old path. Stable URLs must not redirect to development.
    site. Each must describe the new version and the same equations. PyPI shows
    `README.md` and Zenodo shows the abstract in `CITATION.cff`, so an error there
    is corrected in the next release. The description on the GitHub repository page
-   is edited by hand.
+   is edited by hand. Record the release tag and the result for each of the four
+   pages in a comment on the release pull request.
 
 To roll back the site, dispatch **Documentation** from `main` and supply the
 previous manifest's `development_sha` as `dev_ref` and its `stable_tag` as
