@@ -19,6 +19,7 @@ from ._diagnostics import (
     structure_factor,
 )
 from ._generic import wrap_additive
+from ._mlmc import MLMCResult, mlmc
 from ._oregonator_light import OregonatorLightProcess, oregonator_light_rollout
 from ._rollout import stochastic_ensemble_rollout, stochastic_rollout
 from ._splitting import strang_split_step
@@ -58,6 +59,7 @@ __version__ = _distribution_version("exponax-spde")
 
 __all__ = [
     "LatticeCounterterm",
+    "MLMCResult",
     "OregonatorLightProcess",
     "StochasticAdvectionDiffusion",
     "StochasticAllenCahn",
@@ -91,6 +93,7 @@ __all__ = [
     "TamingOrderWarning",
     "SchemeScopeWarning",
     "lattice_counterterm",
+    "mlmc",
     "wrap_additive",
     "oregonator_light_rollout",
     "stochastic_rollout",

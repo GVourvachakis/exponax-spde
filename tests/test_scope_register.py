@@ -16,7 +16,6 @@ from exponax_spde._adaptive import _output_ticks, _validate_stepper
 from exponax_spde._diagnostics import _validate_richardson_pair
 from exponax_spde._mlmc import _allocation, _Pilot
 from exponax_spde._scope import _SCOPE_URL
-from exponax_spde.experimental import mlmc
 from exponax_spde.noise import Conservative, Matern, Modes
 from validation.scope_register import SCOPE_REGISTER
 
@@ -75,7 +74,7 @@ def wrapper_channels():
 
 
 def mlmc_budget(**options):
-    return mlmc(
+    return spde.mlmc(
         lambda h: spde.StochasticDiffusion(*GEOMETRY[:3], h),
         lambda key: jnp.ones((1, 8)),
         jnp.mean,

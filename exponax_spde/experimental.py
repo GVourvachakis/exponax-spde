@@ -12,13 +12,15 @@ from jaxtyping import Array as _Array
 from ._adaptive import AdaptiveRolloutResult, adaptive_rollout
 from ._counterterm import lattice_counterterm as _lattice_counterterm
 from ._generic import StochasticGenericStepper as _StochasticGenericStepper
-from ._mlmc import MLMCResult, mlmc
+from ._mlmc import MLMCResult as _MLMCResult
+from ._mlmc import mlmc as _mlmc
 from ._preconditioned_sampler import PreconditionedSampler
 from ._warnings import _warn_at_caller
 from .noise import Spectrum as _Spectrum
 
 if _TYPE_CHECKING:
     from ._generic import StochasticGenericStepper as StochasticGenericStepper
+    from ._mlmc import MLMCResult as MLMCResult
 
 __all__ = [
     "AdaptiveRolloutResult",
@@ -71,14 +73,31 @@ def lattice_counterterm(*args, **kwargs):
     return _lattice_counterterm(*args, **kwargs)
 
 
+@_wraps(_mlmc)
+def mlmc(*args, **kwargs):
+    """Deprecated alias for `exponax_spde.mlmc`."""
+    _warn_at_caller(
+        "experimental.mlmc is deprecated and will be removed in v0.9.0. "
+        "Use exponax_spde.mlmc.",
+        DeprecationWarning,
+    )
+    return _mlmc(*args, **kwargs)
+
+
+_MOVED = {
+    "MLMCResult": _MLMCResult,
+    "StochasticGenericStepper": _StochasticGenericStepper,
+}
+
+
 def __getattr__(name):
-    if name == "StochasticGenericStepper":
+    if name in _MOVED:
         _warn_at_caller(
-            "experimental.StochasticGenericStepper is deprecated and will be "
-            "removed in v0.9.0. Use exponax_spde.StochasticGenericStepper.",
+            f"experimental.{name} is deprecated and will be removed in v0.9.0. "
+            f"Use exponax_spde.{name}.",
             DeprecationWarning,
         )
-        return _StochasticGenericStepper
+        return _MOVED[name]
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 

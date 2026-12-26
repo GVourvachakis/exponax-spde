@@ -1,4 +1,4 @@
-"""Verification of the experimental estimator and its public increment pairing."""
+"""Verification of multilevel Monte Carlo and its public increment pairing."""
 
 import math
 
@@ -8,8 +8,7 @@ import jax.numpy as jnp
 import numpy as np
 import pytest
 
-from exponax_spde import _mlmc
-from exponax_spde.experimental import MLMCResult, mlmc
+from exponax_spde import MLMCResult, _mlmc, mlmc
 from validation._mlmc import LENGTH, Y0, N, exact_mean, model
 
 
@@ -78,6 +77,40 @@ def test_mlmc_reproducible_count_costs_and_disjoint_actual_keys(monkeypatch):
     assert a.level_costs == (2**first,) + tuple(
         3 * 2 ** (j - 1) for j in range(first + 1, 4)
     )
+
+
+@pytest.mark.parametrize(
+    ("coarsest", "finest", "levels"),
+    [(None, 3, (0, 1, 2, 3)), (0, 4, (0, 1, 2, 3, 4)), (2, 3, (2, 1, 2, 3))],
+)
+def test_mlmc_pilot_cost_counts_every_pilot_path(monkeypatch, coarsest, finest, levels):
+    """One batch of single paths on the base level, then pairs down to L-2."""
+    steps = []
+    kernel = _mlmc._kernel
+
+    def record(*args):
+        *_, count, paired = args
+        steps.append(count + paired * count // 2)
+        return kernel(*args)
+
+    monkeypatch.setattr(_mlmc, "_kernel", record)
+    result = mlmc(
+        ou_stepper,
+        initial,
+        power,
+        t_final=1,
+        h0=1,
+        target_rmse=0.5,
+        key=jax.random.key(583003),
+        coarsest_level=coarsest,
+        finest_level=finest,
+        pilot_paths=32,
+        batch=16,
+    )
+    single, *pairs = levels
+    work = 2**single + sum(3 * 2 ** (j - 1) for j in pairs)
+    assert result.pilot_cost == 32 * work
+    assert set(steps) >= {2**single, *(3 * 2 ** (j - 1) for j in pairs)}
 
 
 def test_mlmc_allocation_and_tie_break():

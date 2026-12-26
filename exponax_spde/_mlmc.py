@@ -1,4 +1,4 @@
-"""Experimental fixed-grid multilevel Monte Carlo on the increment API."""
+"""Fixed-grid multilevel Monte Carlo on the increment API."""
 
 from functools import cache, lru_cache
 from math import isclose, isfinite
@@ -20,6 +20,10 @@ from ._warnings import _warn_at_caller
 class MLMCResult(NamedTuple):
     """Estimate, uncertainty and allocation, with tuples ordered by level.
 
+    Read the fields by name, because later versions may add some at the end. The
+    estimate costs the sum of ``counts`` times ``level_costs``. ``pilot_cost`` is
+    the work of the pilots in the same units.
+
     ``consistency`` compares each approximation as fine and as coarse member of a
     pair (Giles 2015, Section 3.3). A value above one is unlikely if both members
     have the law of the stepper. Very few pilots can also cause it.
@@ -38,6 +42,7 @@ class MLMCResult(NamedTuple):
     variance_rate: float
     kurtosis: float
     consistency: float
+    pilot_cost: float
 
     def interval(self, confidence=0.95):
         """Return the sampling interval widened by the bias estimate."""
@@ -278,18 +283,20 @@ def mlmc(
 ) -> MLMCResult:
     """Estimate a scalar terminal payoff on coupled dyadic resolutions.
 
-    This experimental host-side driver compiles batched paths, not the
-    allocation loop. Bias and variance budgets are inferred from independent
-    pilots. If the population bias and variance meet the respective budgets
-    of target/2 and target^2/4, the RMSE is at most target/sqrt(2). The bias
-    left by the finest level is estimated from the last three corrections. Their
-    weak rate is fitted and kept between 1/2 and 1. This is a heuristic, not a
-    guarantee: no finite set of levels excludes a later change of the error.
+    This host-side driver compiles batched paths, not the allocation loop. Bias
+    and variance budgets are inferred from independent pilots. If the population
+    bias and variance meet the respective budgets of target/2 and target^2/4, the
+    RMSE is at most target/sqrt(2). The bias left by the finest level is estimated
+    from the last three corrections. Their weak rate is fitted and kept between 1/2
+    and 1. This is a heuristic, not a guarantee: no finite set of levels excludes a
+    later change of the error.
 
-    The counts and costs in the result do not include the pilots, which can
-    dominate the work at moderate targets. ``pilot_paths`` sets their number. With
-    multiplicative noise the corrections can have heavy tails, and the pilot
-    variances are then unreliable. A kurtosis above 100 gives a warning.
+    The counts and costs per level do not include the pilots, which can dominate
+    the work at moderate targets. ``pilot_paths`` sets their number, and the result
+    gives their work as ``pilot_cost``. The registered gates cover additive noise
+    in double precision. With multiplicative noise the corrections can have heavy
+    tails, and the pilot variances are then unreliable. A kurtosis above 100 gives
+    a warning.
 
     The method needs a finite variance of the payoff on every level, and samples
     that represent it. With a superlinear drift such as -u**3, paths too rare to be
@@ -327,7 +334,8 @@ def mlmc(
     Returns:
         The estimate, sampling standard error, bias estimate and per-level
         allocation and statistics in finest-last order, with the fitted rates, the
-        largest kurtosis of a correction and the largest consistency value.
+        largest kurtosis of a correction, the largest consistency value and the
+        work of the pilots.
 
     Raises:
         ValueError: Invalid inputs, an unresolved bias budget, a non-finite
@@ -447,7 +455,9 @@ def mlmc(
         ),
         default=0.0,
     )
-    kurtosis = max(pair(j).kurtosis for j in range(min(base + 1, last - 2), last + 1))
+    pairs = range(min(base + 1, last - 2), last + 1)
+    kurtosis = max(pair(j).kurtosis for j in pairs)
+    pilot_cost = pilot_paths * (cost(base, False) + sum(cost(j, True) for j in pairs))
     if consistency > 1:
         _warn_at_caller(
             f"MLMC consistency value {consistency:.2g} exceeds one. The fine and "
@@ -486,4 +496,5 @@ def mlmc(
         variance_rate,
         kurtosis,
         consistency,
+        float(pilot_cost),
     )
