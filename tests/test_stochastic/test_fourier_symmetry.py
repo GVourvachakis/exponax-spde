@@ -100,8 +100,10 @@ def test_multilevel_paths_stay_bounded(paired):
         allen_cahn, lambda _: U0, lambda u: jnp.mean(u**2), H, STEPS, paired
     )
     values = kernel(jax.random.key(3), jnp.arange(2, dtype=jnp.uint32))
-    # The wells are at +1 and -1.
-    assert jnp.all(jnp.abs(values - (0 if paired else 1)) < 0.2)
+    # The wells are at +1 and -1. A pair returns its correction and both payoffs.
+    correction, *payoffs = values if paired else (jnp.zeros(2), values)
+    assert jnp.all(jnp.abs(correction) < 0.2)
+    assert jnp.all(jnp.abs(jnp.asarray(payoffs) - 1) < 0.2)
 
 
 def test_adaptive_paths_stay_bounded():

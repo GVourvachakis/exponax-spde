@@ -14,7 +14,7 @@ import exponax_spde as spde
 from exponax_spde import bounded, wrap_additive
 from exponax_spde._adaptive import _output_ticks, _validate_stepper
 from exponax_spde._diagnostics import _validate_richardson_pair
-from exponax_spde._mlmc import _allocation
+from exponax_spde._mlmc import _allocation, _Pilot
 from exponax_spde._scope import _SCOPE_URL
 from exponax_spde.experimental import mlmc
 from exponax_spde.noise import Conservative, Matern, Modes
@@ -327,7 +327,7 @@ PROBES = {
     "mlmc-allocation": partial(_allocation, np.ones(2), np.ones(2), 1e-6, 2, 4),
     "mlmc-ticks": partial(mlmc_budget, finest_level=32),
     "mlmc-auto-bias": mlmc_budget,
-    "mlmc-fixed-bias": partial(mlmc_budget, finest_level=1),
+    "mlmc-fixed-bias": partial(mlmc_budget, finest_level=3),
     "bounded-multiplicative": partial(
         bounded.StochasticAllenCahn, *GEOMETRY, noise_type="multiplicative"
     ),
@@ -362,6 +362,10 @@ def test_registered_rejection(row, monkeypatch):
     if name.startswith("mlmc-") and name != "mlmc-allocation":
         # No random paths are needed to drive these host-side decision guards.
         monkeypatch.setattr("exponax_spde._mlmc._moments", lambda *args: (1.0, 0.0))
+        monkeypatch.setattr(
+            "exponax_spde._mlmc._pilot",
+            lambda *args: _Pilot(*((1.0, 0.0),) * 3, kurtosis=0.0, round_off=0.0),
+        )
     probe = (
         partial(forbidden_complex_multiplicative, monkeypatch)
         if name == "complex-multiplicative"

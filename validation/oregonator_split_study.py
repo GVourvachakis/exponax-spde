@@ -535,7 +535,7 @@ def s7():
         target_rmse=0.1,
         key=key,
         coarsest_level=0,
-        finest_level=1,
+        finest_level=3,
         pilot_paths=8,
         batch=4,
     )

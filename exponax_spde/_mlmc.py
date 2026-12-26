@@ -3,6 +3,7 @@
 from functools import cache, lru_cache
 from math import isclose, isfinite
 from operator import index
+from statistics import NormalDist
 from time import perf_counter
 from typing import NamedTuple
 
@@ -13,10 +14,16 @@ from exponax import fft, ifft
 
 from ._increments import _keep_real_field
 from ._scope import _SCOPE_URL
+from ._warnings import _warn_at_caller
 
 
 class MLMCResult(NamedTuple):
-    """Estimate, uncertainty and allocation, with tuples ordered by level."""
+    """Estimate, uncertainty and allocation, with tuples ordered by level.
+
+    ``consistency`` compares each approximation as fine and as coarse member of a
+    pair (Giles 2015, Section 3.3). A value above one is unlikely if both members
+    have the law of the stepper. Very few pilots can also cause it.
+    """
 
     estimate: float
     standard_error: float
@@ -27,6 +34,18 @@ class MLMCResult(NamedTuple):
     level_means: tuple[float, ...]
     level_variances: tuple[float, ...]
     level_costs: tuple[float, ...]
+    weak_rate: float
+    variance_rate: float
+    kurtosis: float
+    consistency: float
+
+    def interval(self, confidence=0.95):
+        """Return the sampling interval widened by the bias estimate."""
+        if not 0 < confidence < 1:
+            raise ValueError("confidence must lie between 0 and 1")
+        quantile = -NormalDist().inv_cdf((1 - confidence) / 2)
+        half_width = quantile * self.standard_error + self.bias_estimate
+        return self.estimate - half_width, self.estimate + half_width
 
 
 def _stage_keys(key):
@@ -73,7 +92,8 @@ def _path_kernel(make_stepper, sample_initial, payoff, dt, steps, paired):
                 return clean(zf), clean(zc)
 
             zf, zc = jax.lax.fori_loop(0, steps // 2, advance, (u, u))
-            return payoff(to_physical(zf)) - payoff(to_physical(zc))
+            values = payoff(to_physical(zf)), payoff(to_physical(zc))
+            return values[0] - values[1], *values
     else:
 
         def solve(u, key):
@@ -102,25 +122,93 @@ def _kernel(*args):
     return _cached_kernel(*args)
 
 
-def _moments(kernel, key, paths, batch):
-    count, mean, m2 = 0, 0.0, 0.0
+def _batches(kernel, key, paths, batch):
+    """Yield one array per batch, or a correction and both payoffs for pairs."""
     for start in range(0, paths, batch):
         take = min(batch, paths - start)
         ids = jnp.arange(start, start + take, dtype=jnp.uint32)
-        values = np.asarray(kernel(key, ids))
-        if (
-            values.shape != (take,)
-            or np.iscomplexobj(values)
-            or not np.isfinite(values).all()
-        ):
-            raise ValueError("payoff must return a finite real scalar per path")
+        outputs = tuple(map(np.asarray, jax.tree.leaves(kernel(key, ids))))
+        for values in outputs:
+            if (
+                values.shape != (take,)
+                or np.iscomplexobj(values)
+                or not np.isfinite(values).all()
+            ):
+                raise ValueError("payoff must return a finite real scalar per path")
+        yield outputs
+
+
+def _moments(kernel, key, paths, batch):
+    count, mean, m2 = 0, 0.0, 0.0
+    for values, *_ in _batches(kernel, key, paths, batch):
         values = values.astype(np.float64, copy=False)
+        take = len(values)
         centre = values.mean()
         delta = centre - mean
         m2 += np.sum((values - centre) ** 2) + delta**2 * count * take / (count + take)
         count += take
         mean += delta * take / count
     return float(mean), float(m2 / (count - 1))
+
+
+class _Pilot(NamedTuple):
+    """Mean and variance of the correction and of both payoffs of a pair."""
+
+    correction: tuple[float, float]
+    fine: tuple[float, float]
+    coarse: tuple[float, float]
+    kurtosis: float
+    round_off: float
+
+
+def _pilot(kernel, key, paths, batch):
+    outputs = zip(*_batches(kernel, key, paths, batch), strict=True)
+    difference, fine, coarse = (np.concatenate(output) for output in outputs)
+    floating = jnp.issubdtype(fine.dtype, jnp.floating)
+    round_off = 64 * float(jnp.finfo(fine.dtype if floating else np.float64).eps)
+    difference, fine, coarse = (
+        x.astype(np.float64) for x in (difference, fine, coarse)
+    )
+    correction, *payoffs = (
+        (float(x.mean()), float(x.var(ddof=1))) for x in (difference, fine, coarse)
+    )
+    # A correction at round-off level says nothing about its tails.
+    kurtosis = 0.0
+    largest = max(np.abs(fine).max(), np.finfo(np.float64).tiny)
+    rms = largest * np.sqrt(np.mean((fine / largest) ** 2))
+    if np.sqrt(correction[1]) > round_off * rms:
+        standard = (difference - correction[0]) / np.sqrt(correction[1])
+        kurtosis = float(np.mean(standard**4) / np.mean(standard**2) ** 2)
+    return _Pilot(correction, *payoffs, kurtosis, round_off)
+
+
+def _consistency(fine, coarse, pilot_paths, round_off):
+    """Compare one approximation as fine and as coarse member of a pair.
+
+    This is the check of Giles (2015), Section 3.3. A value above one is unlikely
+    if both members have the law of the public stepper.
+    """
+    (a, va), (b, vb) = fine, coarse
+    width = 3 * (np.sqrt(va / pilot_paths) + np.sqrt(vb / pilot_paths))
+    width += round_off * max(abs(a), abs(b), np.finfo(np.float64).tiny)
+    return float(abs(a - b) / width)
+
+
+def _weak_tail(means, variances, pilot_paths):
+    """Estimate the bias left by the finest of the last three corrections.
+
+    The weak rate is fitted to these corrections and kept between 1/2 and 1. The
+    factor 1.1 covers rates that are still settling. The variance rate is fitted
+    in the same way, with a lower limit of 1/2.
+    """
+    tiny = np.finfo(np.float64).tiny
+    means, variances = (np.asarray(x, dtype=np.float64) for x in (means, variances))
+    size = np.maximum(np.abs(means) + 2 * np.sqrt(variances / pilot_paths), tiny)
+    slope = np.asarray([-0.5, 0.0, 0.5])
+    weak = min(1.0, max(0.5, -float(slope @ np.log2(size))))
+    decay = max(0.5, -float(slope @ np.log2(np.maximum(variances, tiny))))
+    scaled = size * 2.0 ** (-weak * np.arange(2, -1, -1))
+    return float(1.1 * scaled.max() / (2**weak - 1)), weak, decay
 
 
 def _count_cost(steps, paired):
@@ -183,7 +271,7 @@ def mlmc(
     key,
     coarsest_level=None,
     finest_level=None,
-    pilot_paths=8192,
+    pilot_paths=2048,
     batch=128,
     max_paths=2**20,
     measured_costs=False,
@@ -193,12 +281,21 @@ def mlmc(
     This experimental host-side driver compiles batched paths, not the
     allocation loop. Bias and variance budgets are inferred from independent
     pilots. If the population bias and variance meet the respective budgets
-    of target/2 and target^2/4, the RMSE is at most target/sqrt(2). The
-    weak-tail test scales correction means from level j to level l by
-    2**(j - l), assuming first-order weak convergence. It is conservative
-    for faster asymptotic decay, not a general error guarantee. Corrected
-    ETDRK2 achieved RMSE/target of roughly 0.29–0.56 in the verified nonlinear
-    Allen–Cahn cases.
+    of target/2 and target^2/4, the RMSE is at most target/sqrt(2). The bias
+    left by the finest level is estimated from the last three corrections. Their
+    weak rate is fitted and kept between 1/2 and 1. This is a heuristic, not a
+    guarantee: no finite set of levels excludes a later change of the error.
+
+    The counts and costs in the result do not include the pilots, which can
+    dominate the work at moderate targets. ``pilot_paths`` sets their number. With
+    multiplicative noise the corrections can have heavy tails, and the pilot
+    variances are then unreliable. A kurtosis above 100 gives a warning.
+
+    The method needs a finite variance of the payoff on every level, and samples
+    that represent it. With a superlinear drift such as -u**3, paths too rare to be
+    sampled can dominate the exact moments of an untamed explicit step. These
+    moments can also grow without bound as the step decreases. Use a tamed or split
+    scheme for such drifts.
 
     Up to 64 compiled path kernels are cached across calls. For ordinary
     functions the cache uses the identities of make_stepper, sample_initial
@@ -217,7 +314,10 @@ def mlmc(
         target_rmse (float): Positive target used for the pilot budgets.
         key (jax.Array): JAX random key.
         coarsest_level (int | None): Fixed base level, or select by predicted work.
-        finest_level (int | None): Fixed finest level, or test weak tails up to nine.
+            Pilots use levels down to the smaller of this level and
+            ``finest_level - 3``, so the factory must accept those steps.
+        finest_level (int | None): Fixed finest level, at least three, or test weak
+            tails from level three to nine.
         pilot_paths (int): Number of paths per pilot.
         batch (int): Size of each JIT batch.
         max_paths (int): Maximum allocated paths per level.
@@ -225,8 +325,9 @@ def mlmc(
             Timings can change the selection and allocation between runs.
 
     Returns:
-        The estimate, sampling standard error, bias proxy and per-level
-        allocation and statistics in finest-last order.
+        The estimate, sampling standard error, bias estimate and per-level
+        allocation and statistics in finest-last order, with the fitted rates, the
+        largest kurtosis of a correction and the largest consistency value.
 
     Raises:
         ValueError: Invalid inputs, an unresolved bias budget, a non-finite
@@ -251,7 +352,7 @@ def mlmc(
     if coarsest_level is not None:
         coarsest_level = _integer("coarsest_level", coarsest_level, 0)
     if finest_level is not None:
-        finest_level = _integer("finest_level", finest_level, 0)
+        finest_level = _integer("finest_level", finest_level, 3)
         if coarsest_level is not None and coarsest_level > finest_level:
             raise ValueError("coarsest_level must not exceed finest_level")
     half_target = target_rmse / 2
@@ -278,10 +379,15 @@ def mlmc(
         return _kernel(make_stepper, sample_initial, payoff, dt, steps, paired)
 
     @cache
-    def pilot(level, paired):
-        root = choice_key if paired else pilot_key
+    def single(level):
         return _moments(
-            kernel(level, paired), _level_key(root, level), pilot_paths, batch
+            kernel(level, False), _level_key(pilot_key, level), pilot_paths, batch
+        )
+
+    @cache
+    def pair(level):
+        return _pilot(
+            kernel(level, True), _level_key(choice_key, level), pilot_paths, batch
         )
 
     @cache
@@ -292,19 +398,15 @@ def mlmc(
             return _measure_cost(kernel(level, paired), root, batch)
         return _count_cost(steps, paired)
 
-    def weak_bound(level):
-        if level == 0:
-            return 2 * weak_bound(1)
-        return max(
-            (abs(mean) + 2 * np.sqrt(var / pilot_paths)) * 2.0 ** (j - level)
-            for j in range(max(1, level - 2), level + 1)
-            for mean, var in (pilot(j, True),)
-        )
+    base = coarsest_level or 0
+
+    def weak_tail(level):
+        corrections = [pair(j).correction for j in range(level - 2, level + 1)]
+        return _weak_tail(*zip(*corrections, strict=True), pilot_paths)
 
     if finest_level is None:
-        start = max(2, coarsest_level or 0)
-        for last in range(start, 10):
-            bias = weak_bound(last)
+        for last in range(max(base, min(base + 3, 9)), 10):
+            bias, weak_rate, variance_rate = weak_tail(last)
             if bias <= target_rmse / 2:
                 break
         else:
@@ -316,7 +418,7 @@ def mlmc(
             )
     else:
         last = finest_level
-        bias = weak_bound(last)
+        bias, weak_rate, variance_rate = weak_tail(last)
         if bias > target_rmse / 2:
             raise ValueError(
                 "MLMC weak-tail budget unresolved at finest_level [not yet validated] "
@@ -325,18 +427,43 @@ def mlmc(
                 f"{_SCOPE_URL}"
             )
 
+    def fine_payoff(level):
+        return single(level) if level == base else pair(level).fine
+
     if coarsest_level is None:
-        singles = [
-            np.sqrt(pilot(j, False)[1] * cost(j, False)) for j in range(max(1, last))
-        ]
+        singles = [np.sqrt(fine_payoff(j)[1] * cost(j, False)) for j in range(last)]
         corrections = [0.0] + [
-            np.sqrt(pilot(j, True)[1] * cost(j, True)) for j in range(1, last + 1)
+            np.sqrt(pair(j).correction[1] * cost(j, True)) for j in range(1, last + 1)
         ]
         first = _coarsest_level(singles, corrections)
     else:
         first = coarsest_level
+    consistency = max(
+        (
+            _consistency(
+                fine_payoff(j - 1), pair(j).coarse, pilot_paths, pair(j).round_off
+            )
+            for j in range(base + 1, last + 1)
+        ),
+        default=0.0,
+    )
+    kurtosis = max(pair(j).kurtosis for j in range(min(base + 1, last - 2), last + 1))
+    if consistency > 1:
+        _warn_at_caller(
+            f"MLMC consistency value {consistency:.2g} exceeds one. The fine and "
+            "coarse members of a pair may not share the law of the stepper.",
+            RuntimeWarning,
+        )
+    if kurtosis > 100:
+        _warn_at_caller(
+            f"MLMC corrections have kurtosis {kurtosis:.3g}. The pilot variances and "
+            "the standard error may be unreliable. Raise pilot_paths.",
+            RuntimeWarning,
+        )
     levels = range(first, last + 1)
-    variance = np.asarray([pilot(j, j != first)[1] for j in levels])
+    variance = np.asarray(
+        [fine_payoff(j)[1] if j == first else pair(j).correction[1] for j in levels]
+    )
     costs = np.asarray([cost(j, j != first) for j in levels])
     counts = _allocation(variance, costs, budget, batch, max_paths)
     results = [
@@ -355,4 +482,8 @@ def mlmc(
         means,
         variances,
         tuple(map(float, costs)),
+        weak_rate,
+        variance_rate,
+        kurtosis,
+        consistency,
     )

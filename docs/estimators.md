@@ -59,10 +59,10 @@ Experimental `mlmc` estimates a scalar terminal payoff on a fixed
 spatial grid. It adds a mean on the coarsest level to a sum of coupled
 fine-minus-coarse means. Independent pilot paths inform the selected
 levels and sample counts. The result gives `estimate`,
-`standard_error`, a separate weak-tail `bias_estimate`, and the
-per-level counts, variances, means and costs. A bias estimate is a
-proxy. Use an independently justified bound before expanding a
-sampling interval to cover the time-continuous target. It is experimental.
+`standard_error`, a separate `bias_estimate` for the remaining time-step
+error, and the per-level counts, variances, means and costs. The bias
+estimate is a [heuristic](experimental.md#multilevel-monte-carlo), not a
+bound. `interval` adds it to the sampling interval. It is experimental.
 [#169](https://github.com/GVourvachakis/exponax-spde/issues/169) lists the checks it must pass before it joins the core.
 [Giles (2008)](https://doi.org/10.1287/opre.1070.0496) ·
 [Giles (2015)](https://doi.org/10.1017/S096249291500001X) ·

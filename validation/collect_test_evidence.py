@@ -133,6 +133,7 @@ PRESERVED_AREAS = (
     "Ostrovsky study",
     "Water-wave helpers",
     "Preconditioned sampler",
+    "MLMC bias and coverage",
 )
 GROUP_NAMES = {
     "1": "Deterministic parity",
@@ -217,8 +218,11 @@ def write_summary(
     by_area = defaultdict(Counter)
     by_module = defaultdict(Counter)
     by_section = defaultdict(list)
+    mlmc_m1 = {}
     for area, name, verdict, value, node in evidence:
         by_area[area][verdict] += 1
+        if area == "MLMC bias and coverage":
+            mlmc_m1[name] = verdict
         if area == TESTS:
             by_module[Path(node.split("::", 1)[0]).stem][verdict] += 1
         elif area == NOTEBOOK:
@@ -280,6 +284,18 @@ def write_summary(
                 "",
             ]
             if by_area.get("Ostrovsky study", {}).get("FAIL")
+            else []
+        ),
+        *(
+            [
+                "    Archived MLMC M1 FAIL: superseded by M1 · Corrected "
+                "deterministic reference and bias rule (PASS)."
+                if mlmc_m1.get("M1 · Corrected deterministic reference and bias rule")
+                == "PASS"
+                else "    Archived MLMC M1 FAIL: fixture C reference before sampling.",
+                "",
+            ]
+            if mlmc_m1.get("M1 · Deterministic reference and bias rule") == "FAIL"
             else []
         ),
         "    Bootstrap resampling preserves shared paths. "
