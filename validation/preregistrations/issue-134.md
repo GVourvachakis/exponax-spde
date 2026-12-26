@@ -35,27 +35,22 @@ In an orthonormal real Fourier coordinate with frequency
 $\omega=\sqrt{c^2|k|^2+m^2}$, let
 ```math
 F_h=\begin{bmatrix}
-\cos(\omega h)&\sin(\omega h)/\omega\\
--\omega\sin(\omega h)&\cos(\omega h)
+\cos(\omega h)&\sin(\omega h)/\omega\\ -\omega\sin(\omega h)&\cos(\omega h)
 \end{bmatrix}.
 ```
-At $\omega=0$, take the shear limit $F_h=\left[\begin{smallmatrix}
-1&h\cr 0&1\end{smallmatrix}\right]$. The update is $F_h X_n+\xi_n$.
+At $\omega=0$, take the shear limit $`F_h=\left[\begin{smallmatrix} 1&h\cr 0&1\end{smallmatrix}\right]`$. The update is $F_h X_n+\xi_n$.
 For power $q_k$ in the real velocity coordinate the kick consists of
 the stochastic integrals of $\sin(\omega s)/\omega$ and
 $\cos(\omega s)$ on the same Wiener path, with the time-to-end
 variable $s\in[0,h]$. Integrating their products gives
 ```math
 \Sigma_h=q_k\begin{bmatrix}
-\bigl(h/2-\sin(2\omega h)/(4\omega)\bigr)/\omega^2&
-\sin^2(\omega h)/(2\omega^2)\\
-\sin^2(\omega h)/(2\omega^2)&h/2+\sin(2\omega h)/(4\omega)
+\bigl(h/2-\sin(2\omega h)/(4\omega)\bigr)/\omega^2& \sin^2(\omega h)/(2\omega^2)\\ \sin^2(\omega h)/(2\omega^2)&h/2+\sin(2\omega h)/(4\omega)
 \end{bmatrix}.
 ```
-At zero frequency this is $q_k\left[\begin{smallmatrix}
-h^3/3&h^2/2\cr h^2/2&h\end{smallmatrix}\right]$, including displacement
+At zero frequency this is $`q_k\left[\begin{smallmatrix} h^3/3&h^2/2\cr h^2/2&h\end{smallmatrix}\right]`$, including displacement
 variance and the cross term. Sample the full correlated covariance
-with stable small-$\omega h$ limits. Propagation and covariance at
+with stable small-$`\omega h`$ limits. Propagation and covariance at
 $nh$ are these same formulas with $h$ replaced by $nh$. Fine kicks
 coarsen with weights $F_h^{r-1-j}$. Use raw real Fourier transform
 increments with the package convention. For tests on $[0,L)$ with an

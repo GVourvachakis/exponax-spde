@@ -32,7 +32,7 @@ horizontal momentum to zero and allows convectively driven mean shear.
 
 For the specified body forcing, use divergence-free additive
 white-in-time acceleration on selected velocity modes. In an
-orthonormal real sine-in-$z$ vorticity mode $e_{j,n}$, let
+orthonormal real sine-in-$`z`$ vorticity mode $e_{j,n}$, let
 $d=k_j^2+(n\pi)^2$ and give the acceleration streamfunction coefficient
 $-\sqrt{q}/d$ on its independent standard Wiener coordinate. Its curl
 supplies vorticity variance rate $q$. The nonzero horizontal sine and cosine
@@ -50,16 +50,15 @@ or $(\omega_{\sin},-\theta_{\cos})$ has the real block
 
 ```math
 A=\begin{pmatrix}
--\Pr d & \Pr\,\mathrm{Ra}\, k_j\\
-k_j/d & -d
+-\Pr d & \Pr\,\mathrm{Ra}\, k_j\\ k_j/d & -d
 \end{pmatrix}.
 ```
 
 Use the analytic roots
 $-(1+\Pr)d/2\pm\sqrt{(1-\Pr)^2d^2/4+\Pr\thinspace\mathrm{Ra}\thinspace k_j^2/d}$.
 For $k_j>0$ the neutral curve is
-$\mathrm{Ra}_c(k_j,n)=d^3/k_j^2$. The continuous minimum is at
-$n=1$, $k_c=\pi/\sqrt{2}$, with $\mathrm{Ra}_c=27\pi^4/4$.
+$`\mathrm{Ra}_c(k_j,n)=d^3/k_j^2`$. The continuous minimum is at
+$n=1$, $k_c=\pi/\sqrt{2}$, with $`\mathrm{Ra}_c=27\pi^4/4`$.
 Set $L_x=2\sqrt{2}$, horizontal resolution 32 and 16 interior vertical
 sine degrees of freedom. Use $\Pr=1,10$, $j=1,2,3$ and $n=1,2$.
 Compare at $\mathrm{Ra}/\mathrm{Ra}_c=0.9,1,1.1$, with $h=1/256$.
@@ -67,7 +66,7 @@ Use independent NumPy/SciPy modal matrices on both unit coordinate inputs.
 Require relative normwise maximum error at most $10^{-12}$ for the
 one-step map and for the analytic growth rates, scaling the eigenvalue
 error by $\max(d,\Pr d)$ at neutrality. Additionally require
-$|P_{ij}-P_{ij,\mathrm{ref}}|/|P_{ij,\mathrm{ref}}|\le 10^{-10}$
+$`|P_{ij}-P_{ij,\mathrm{ref}}|/|P_{ij,\mathrm{ref}}|\le 10^{-10}`$
 for each nonzero reference entry of the one-step map $P=e^{hA}$.
 The normwise bound covers exact zeros. The fundamental must be
 stable, neutral to that bound, and unstable in that order. Check that the
@@ -223,9 +222,7 @@ For R3 put the full coupled linear operator in the ETDRK4 propagator
 and $\varphi$ weights:
 ```math
 L=\begin{pmatrix}
--\Pr & \Pr & 0\\
-r & -1 & 0\\
-0 & 0 & -4\pi^2/d
+-\Pr & \Pr & 0\\ r & -1 & 0\\ 0 & 0 & -4\pi^2/d
 \end{pmatrix},
 \qquad N(X,Y,Z)=(0,-XZ,XY).
 ```
