@@ -53,6 +53,9 @@ It supports constant illumination.
 
 ## Multilevel Monte Carlo
 
+<a id="exponax_spde.experimental.mlmc"></a>
+<a id="exponax_spde.experimental.MLMCResult"></a>
+
 `mlmc` and `MLMCResult` are part of the core API since v0.8.0. See
 [Multilevel Monte Carlo](estimators.md#multilevel-monte-carlo). The names in
 `exponax_spde.experimental` warn and will be removed in v0.9.0.
