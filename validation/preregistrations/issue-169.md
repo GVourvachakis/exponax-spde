@@ -1,6 +1,6 @@
 # #169 preregistration · multilevel Monte Carlo
 
-26 December 2026. Design under D66, D88 and D90. It replaces the bias test of
+26 December 2026. Design under D66, D88, D90 and D95. It replaces the bias test of
 `exponax_spde.experimental.mlmc` and registers the three gates of D66: total
 error, rates with consistency and kurtosis checks, and interval coverage. Run
 M1 before drawing any key for M2 and M3.
@@ -57,32 +57,40 @@ and an expected squared error of up to $\varepsilon^2$ leaves no margin for a te
 
 ## Interface
 
-`mlmc` keeps its arguments and defaults. `finest_level` below three raises a
-documented error.
+`mlmc` keeps its arguments. `finest_level` below three raises a documented error.
+The default of `pilot_paths` falls from 8,192 to 2,048. For A and B at the targets
+of M3 the pilots cost eight and thirteen times as much as the estimate even at
+2,048 paths, and the smaller default lowers the total work by a factor of 3.7.
 
 - The kernel of a coupled pair returns the correction and the fine payoff. The
   choice of the coarsest level uses the fine payoffs of the pairs, so
   single-level pilots remain only at the base level $b$. This is level zero, or
   `coarsest_level` if it is given.
-- `MLMCResult` gains `weak_rate` ($\alpha$), `variance_rate` (slope of $\log_2v_\ell$ over
-  the same levels, at least 1/2), `kurtosis` (largest over the corrections),
-  `consistency` and `interval(confidence=0.95)`. `bias_estimate` is $B$.
+- The fit needs corrections $L-2$ to $L$, so pilots reach down to the smaller of $b$
+  and $L-3$. The automatic choice of $L$ starts at $b+3$, or at nine if that is
+  smaller.
+- `MLMCResult` gains `weak_rate` ($\alpha$), `variance_rate` (minus the slope of
+  $\log_2v_\ell$ over the same levels, at least 1/2), `kurtosis` (largest over the
+  corrections), `consistency` and `interval(confidence=0.95)`. `bias_estimate` is
+  $B$.
 - `interval` adds and subtracts the normal quantile times `standard_error`, plus
   `bias_estimate`.
 - `consistency` is the largest value over $\ell=b+1,\ldots,L$ of
   $|\bar P^f_{\ell-1}-\bar P^c_\ell|/(3(s^f_{\ell-1}+s^c_\ell))$, where $\bar P^f_{\ell-1}$ and
   $\bar P^c_\ell$ are the means of the same approximation as fine and as coarse
   member of a pair and $s$ are their standard errors. This is the check of
-  Giles (2015), Section 3.3.
+  Giles (2015), Section 3.3. The value is zero if $b=L$.
 - Exact steppers leave only round-off in the corrections. With the machine
-  precision $\epsilon$, the kurtosis is zero where the variance of a correction is
-  below $(64\epsilon)^2$ times the mean square of the fine payoff. The denominator of
-  `consistency` includes $64\epsilon$ times the larger mean.
+  precision $\epsilon$ of the payoff, the kurtosis is zero where the variance of a
+  correction is at most $(64\epsilon)^2$ times the mean square of the fine payoff. The
+  denominator of `consistency` includes $64\epsilon$ times the larger absolute mean
+  and is never zero.
 - A consistency value above one or a kurtosis above 100 gives a warning. At
-  kurtosis 100 the variance from 8,192 pilots has a relative standard error of
-  11%.
+  kurtosis 100 the variance from 2,048 pilots has a relative standard error of
+  22%.
 - The documentation says that the counts do not include the pilots, which
-  can dominate the work, and names `pilot_paths`.
+  can dominate the work, and names `pilot_paths`. It also says that the method
+  needs a finite variance of the payoff on every level.
 
 ## Fixtures
 
@@ -110,7 +118,7 @@ uniform = StochasticAllenCahn(
     lambda_=1.0,
     sigma=0.35 * sqrt(2 * pi),
     noise_spectrum=Modes([(0,)]),
-    use_taming=False,
+    use_taming=True,
     order=1,
 )
 ```
@@ -120,25 +128,37 @@ uniform = StochasticAllenCahn(
   the spatial mean of $u^2$, that of B the spatial mean of $u_x^2$ with the Nyquist
   derivative set to zero. Every mode is Gaussian, so the means, variances and
   kurtosis on all levels follow from three scalar recursions per mode.
-- **C** uses `uniform` from $u=0.7$. The mean solves
+- **C** uses `uniform` from $u=0.7$, which solves
   $dX=(X-X^3)\thinspace dt+0.35\thinspace dW$. The payoff is the spatial mean of
-  $u^2$, here $X^2$.
+  $u^2$, here $X^2$. One step is
 
-| | Exact value | Exact corrections at levels 1, 2, 3 |
-| --- | --- | --- |
-| A | 0.233734089579 | −1.61573e-2, −7.80965e-3, −3.89928e-3 |
-| B | 4.766032364306 | −2.29661e-2, −1.71140e-2, −1.28201e-2 |
-| C | 0.829639215 | −1.13557e-2, −7.79333e-3, −4.13556e-3 |
+```math
+X_{n+1}=e^hX_n-(e^h-1)\frac{X_n^3}{1+h|X_n|^3}+\eta_n,\qquad
+\eta_n\sim N\left(0,\thinspace0.35^2\thinspace\frac{e^{2h}-1}{2}\right).
+```
 
-The value of C comes from the backward Kolmogorov equation on Chebyshev points and,
-to $10^{-8}$, from extrapolation of level means computed with the Gaussian
-transition kernel. Recompute all entries independently of these numbers.
+  The taming keeps all moments finite. Without it, paths that leave $|X|<4$ at
+  $h=1/8$ grow without bound. They are too rare to be sampled, but they dominate the
+  exact mean.
+
+| | Exact value | Correction 1 | Correction 2 | Correction 3 |
+| --- | --- | --- | --- | --- |
+| A | 0.233734089579 | −0.0161573032314 | −0.00780965135879 | −0.00389927913840 |
+| B | 4.76603236431 | −0.0229660635075 | −0.0171139572687 | −0.0128200623887 |
+| C | 0.8296392151 | −0.1646265526 | −0.0620656115 | −0.0268370647 |
+
+The exact value of C comes from the backward Kolmogorov equation on Chebyshev
+points and, to $10^{-8}$, from extrapolation of the level means. The level means
+come from the Gaussian transition kernel on $[-4,4]$ and do not change on $[-8,8]$.
+The variances of the corrections of C come from the same kernel for the coupled
+pair. Recompute all entries independently of these numbers.
 
 ## M1 · PASS · Bias rule without sampling
 
-1. Recompute the table. A and B must agree to relative $10^{-9}$ and C to
-   $10^{-8}$ by both methods. The propagators and kick covariances used for A
-   and B must equal those of the public stepper to relative $10^{-12}$.
+1. Recompute the table. A and B must agree to relative $10^{-9}$. For C the exact
+   value must agree to $10^{-8}$ by both methods and the corrections to $10^{-9}$. The
+   deterministic step and the kick variance used for each fixture must equal those of
+   the public stepper to relative $10^{-12}$.
 2. Pass exact corrections with $v_\ell=0$ to the package's bias function. For A, B
    and C and every $L=3,\ldots,8$ require the exact bias to be at most $B$.
 3. Require the same for the 576 linear fixtures with $\nu\in\lbrace0.1,1\rbrace$,
@@ -149,13 +169,13 @@ transition kernel. Recompute all entries independently of these numbers.
 
 ## M2 · PASS · Rates, consistency and kurtosis
 
-Draw 8,192 coupled pairs on levels 1 to 6 and 8,192 single paths on level zero for
-A, B and C.
+Draw 8,192 coupled pairs on levels 1 to 6 for A and B and 1 to 5 for C, and 8,192
+single paths on level zero.
 
-- For A and B every sample mean must lie within 4.5 standard errors of
-  $\Delta_\ell$, and every sample variance within $4.5\sqrt{(\kappa_\ell-1)/8192}$ of its exact
-  value in relative terms. The exact kurtosis $\kappa_\ell$ is 6.9 to 7.0 for A and
-  3.1 to 3.7 for B.
+- Every sample mean must lie within 4.5 exact standard errors of $\Delta_\ell$, and every
+  sample variance within $4.5\sqrt{(\kappa_\ell-1)/8192}$ of its exact value in relative
+  terms. The exact kurtosis $\kappa_\ell$ is 6.9 to 7.0 for A, 3.1 to 3.7 for B and
+  5.2 to 7.7 for C.
 - `consistency` must be at most one for A, B and C and `kurtosis` below 100.
 - Control: with the coarse kick of A enlarged by 10%, `consistency` must exceed
   one. The expected value is about 5.
@@ -163,25 +183,27 @@ A, B and C.
 
 ## M3 · PASS · Total error and coverage
 
-Run the public function 1,884 times on each fixture with `pilot_paths=2048`
-and targets 0.004 (A), 0.04 (B) and 0.008 (C).
+Run the public function 1,884 times on each fixture with its default pilots and
+targets 0.004 (A), 0.04 (B) and 0.02 (C).
 
-- **Expected error.** For A and B the exact bias at the chosen level and the exact
-  variances divided by the chosen counts give the expected squared error of each
-  run without the noise of the estimate. It must be at most $\varepsilon^2$ in every
-  run and at most $\varepsilon^2/2$ on average.
-- **Observed error.** The one-sided upper bounds of the mean squared error divided
-  by $\varepsilon^2$, at joint confidence 99%, must be at most one on all three
-  fixtures.
+- **Expected error.** The exact bias at the chosen level and the exact variances of
+  the base payoff and the corrections, divided by the chosen counts, give the
+  expected squared error of each run without the noise of the estimate. It must be
+  at most $\varepsilon^2$ in every run and at most $\varepsilon^2/2$ on average, on all
+  three fixtures. This is the gate for the total error.
+- **Observed error.** With bias $b_i$ and variance $w_i$ of run $i$, the squared error has
+  mean $b_i^2+w_i$ and variance $2w_i^2+4b_i^2w_i$, because each estimate averages many
+  independent paths. The sum of the observed squared errors must lie within 4.5
+  standard errors of its expected value. The law is known, so no pilot is needed.
 - **Coverage.** The interval at 95% must contain the exact value in at least 1,815
   runs on each fixture. The one-sided Clopper–Pearson bounds then lie above 0.95
-  at joint confidence 99%.
+  at joint confidence 99%. A fixture with coverage 0.975 passes with probability
+  0.999.
 
-In review, the exact laws gave expected squared errors of 0.28, 0.31 and 0.31
-times $\varepsilon^2$ and coverages of 0.979, 0.989 and 0.985. A fixture with coverage
-0.975 passes with probability 0.999. A dry run of the implementation with other keys
-and 260, 260 and 400 runs gave 0.28, 0.29 and 0.34, and 254, 260 and 393 intervals
-contained the exact value.
+In a dry run with other keys, 600, 600 and 1,000 runs gave observed errors of 0.273,
+0.275 and 0.279 times $\varepsilon^2$ against expected errors of 0.284, 0.306 and 0.301.
+The largest expected error of a single run was 0.33. The intervals contained the
+exact value in 587, 594 and 992 runs.
 
 Control, reported and not gated: 200 runs of B with the present code at commit
 `d95d53ff0b5393121f0001e401cf28ce71d79f45`. The expected values are 1.35 and 0.74.
@@ -197,7 +219,9 @@ repeated with other keys except under D67.
 - Invalid `finest_level`, unresolved bias and excessive allocation raise the
   documented errors.
 - Payoffs, step counts and coupling of the present code are unchanged for fixed
-  keys and a fixed hierarchy.
+  keys, a fixed hierarchy and equal `pilot_paths`.
+- Every stepper of the capability matrix, the bounded ones included, completes a
+  call with finite values and a consistency of at most one.
 
 ## Diagnostics
 
@@ -214,7 +238,12 @@ repeated with other keys except under D67.
 - **D3.** Allen–Cahn with Matérn noise on 64 points against the stored reference,
   with ETDRK1 and corrected ETDRK2, at targets 0.015 and 0.0075: chosen level,
   observed error, and the work of pilots and estimate for the present and the new
-  rule.
+  rule. The corrected scheme has no tamed form, so its result describes sampled
+  paths and not the moments of its exact law.
+
+[Hutzenthaler, Jentzen and Kloeden (2013)](https://doi.org/10.1214/12-AAP890) show
+that multilevel Monte Carlo with the Euler method can diverge for superlinear drift
+and prove convergence for a tamed Euler method.
 
 Allocate four CPU worker-hours. A failed gate follows D67 and D71. Passing
 does not move `mlmc` out of `experimental`. That needs the API review of D66 and a
