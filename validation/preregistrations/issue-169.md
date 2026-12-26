@@ -188,6 +188,10 @@ The second kick changes $x$ only. In the two states themselves the payoff is muc
 larger away from the diagonal than near it, and interpolation then spoils the fourth
 moment on the fine levels.
 
+For the base payoff of C at the chosen level, use the same single-state Gaussian
+transition recursion with the second, fourth, sixth and eighth state powers.
+The resulting payoff moments give its cumulants.
+
 Recompute all entries independently of these numbers.
 
 ## M1 · PASS · Bias rule without sampling
