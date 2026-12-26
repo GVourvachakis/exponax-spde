@@ -218,8 +218,11 @@ def write_summary(
     by_area = defaultdict(Counter)
     by_module = defaultdict(Counter)
     by_section = defaultdict(list)
+    mlmc_m1 = {}
     for area, name, verdict, value, node in evidence:
         by_area[area][verdict] += 1
+        if area == "MLMC bias and coverage":
+            mlmc_m1[name] = verdict
         if area == TESTS:
             by_module[Path(node.split("::", 1)[0]).stem][verdict] += 1
         elif area == NOTEBOOK:
@@ -287,11 +290,12 @@ def write_summary(
             [
                 "    Archived MLMC M1 FAIL: superseded by M1 · Corrected "
                 "deterministic reference and bias rule (PASS)."
-                if by_area["MLMC bias and coverage"]["PASS"]
+                if mlmc_m1.get("M1 · Corrected deterministic reference and bias rule")
+                == "PASS"
                 else "    Archived MLMC M1 FAIL: fixture C reference before sampling.",
                 "",
             ]
-            if by_area.get("MLMC bias and coverage", {}).get("FAIL")
+            if mlmc_m1.get("M1 · Deterministic reference and bias rule") == "FAIL"
             else []
         ),
         "    Bootstrap resampling preserves shared paths. "

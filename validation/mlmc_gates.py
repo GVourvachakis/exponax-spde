@@ -388,7 +388,10 @@ def public_scalar(h):
 
 
 def relative(actual, expected):
-    return float(np.max(np.abs(actual - expected)) / np.max(np.abs(expected)))
+    error = float(np.max(np.abs(actual - expected)) / np.max(np.abs(expected)))
+    if not np.isfinite(error):
+        raise FloatingPointError("Non-finite relative reference error.")
+    return error
 
 
 def public_agreement():
@@ -442,7 +445,7 @@ def public_agreement():
 
 def bias_ratios(reference, means):
     corrections = np.diff(means)
-    return [
+    ratios = [
         (
             level,
             float(
@@ -452,6 +455,9 @@ def bias_ratios(reference, means):
         )
         for level in range(3, 9)
     ]
+    if not all(np.isfinite(ratio) for _, ratio in ratios):
+        raise FloatingPointError("Non-finite exact bias ratio.")
+    return ratios
 
 
 def stress_panel():
