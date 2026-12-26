@@ -95,12 +95,13 @@ redirect stub at the old path. Stable URLs must not redirect to development.
 6. Read the published description on PyPI, Zenodo, GitHub and the documentation
    site. Each must describe the new version and the same equations. PyPI shows
    the `README.md` of the uploaded files, so an error there is corrected in the
-   next release. Zenodo copies the abstract in `CITATION.cff`. The record owner can
-   edit the description of a published record without a new version, and
-   `CITATION.cff` is corrected as well. The description on the GitHub repository
-   page is edited by hand. Publish each edit and read that page again. Record the
-   release tag and the final result for each of the four pages in a comment on the
-   release pull request.
+   next release. Zenodo copies the abstract in `CITATION.cff` when the release is
+   published, so the abstract says what is new in this version before the tag.
+   For v0.8.0, retain the v0.7 summary and add the v0.8 summary. The record owner
+   can edit a published description without a new version and update `CITATION.cff`.
+   The description on the GitHub repository page is edited by hand. Publish each
+   edit and read that page again. Record the release tag and the final result
+   for each of the four pages in a comment on the release pull request.
 
 To roll back the site, dispatch **Documentation** from `main` and supply the
 previous manifest's `development_sha` as `dev_ref` and its `stable_tag` as

@@ -186,6 +186,16 @@ def test_public_descriptions_agree():
             r"^abstract: >-\n((?: +[^\n]*\n)+)", citation, re.MULTILINE
         )[1]
         abstract = " ".join(abstract_lines.split())
+        # Zenodo copies the abstract when a release is published.
+        minor, patch = base.rsplit(".", 1)
+        named_version = minor if patch == "0" else base
+        required_versions = (
+            ("0.7", named_version) if base == "0.8.0" else (named_version,)
+        )
+        for required_version in required_versions:
+            assert f"version {required_version}:" in abstract, (
+                f"Abstract lacks “version {required_version}:”"
+            )
         missing = {
             name
             for name in names
