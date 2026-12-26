@@ -113,8 +113,8 @@ split scheme for such drifts.
 [Hutzenthaler, Jentzen and Kloeden (2011)](https://doi.org/10.1098/rspa.2010.0348) ·
 [Hutzenthaler, Jentzen and Kloeden (2013)](https://doi.org/10.1214/12-AAP890)
 
-The deterministic M1 reference comparison missed the registered tolerance for
-fixture C. [Validation evidence](validation_evidence.csv)
+The M1 · Corrected deterministic reference and bias rule PASS supersedes the
+archived fixture C reference failure. [Validation evidence](validation_evidence.csv)
 
 ::: exponax_spde.experimental.mlmc
 

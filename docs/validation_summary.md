@@ -16,7 +16,7 @@
 | Water-wave helpers | 5 | 0 | 0 | 0 |
 | Preconditioned sampler | 4 | 1 | 0 | 0 |
 | Oregonator split | 8 | 1 | 0 | 0 |
-| MLMC bias and coverage | 0 | 0 | 0 | 1 |
+| MLMC bias and coverage | 4 | 4 | 0 | 1 |
 
 **PASS** meets the gate. **DIAGNOSTIC** is descriptive. **INCONCLUSIVE** means unresolved. **FAIL** misses the gate.
 
@@ -32,7 +32,7 @@ Strong orders use path RMS. Mean absolute errors can lower slopes.
 
     Archived Ostrovsky O3 FAIL: superseded by the PASS with more accurate references.
 
-    Archived MLMC M1 FAIL: fixture C reference before sampling.
+    Archived MLMC M1 FAIL: superseded by M1 · Corrected deterministic reference and bias rule (PASS).
 
     Bootstrap resampling preserves shared paths. [Higham (2001)](https://doi.org/10.1137/S0036144500378302) and [Giles (2008)](https://doi.org/10.1287/opre.1070.0496) cover discretisation. [physverify 0.10](https://github.com/rcgiri-physics/physverify/issues/120) cross-checks coupled references at independent levels.
 

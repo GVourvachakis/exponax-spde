@@ -285,7 +285,10 @@ def write_summary(
         ),
         *(
             [
-                "    Archived MLMC M1 FAIL: fixture C reference before sampling.",
+                "    Archived MLMC M1 FAIL: superseded by M1 · Corrected "
+                "deterministic reference and bias rule (PASS)."
+                if by_area["MLMC bias and coverage"]["PASS"]
+                else "    Archived MLMC M1 FAIL: fixture C reference before sampling.",
                 "",
             ]
             if by_area.get("MLMC bias and coverage", {}).get("FAIL")
