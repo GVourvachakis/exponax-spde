@@ -21,7 +21,8 @@ class MLMCResult(NamedTuple):
     """Estimate, uncertainty and allocation, with tuples ordered by level.
 
     ``consistency`` compares each approximation as fine and as coarse member of a
-    pair (Giles 2015, Section 3.3). Values above one point to a wrong coupling.
+    pair (Giles 2015, Section 3.3). A value above one is unlikely if both members
+    have the law of the stepper. Very few pilots can also cause it.
     """
 
     estimate: float
@@ -91,8 +92,8 @@ def _path_kernel(make_stepper, sample_initial, payoff, dt, steps, paired):
                 return clean(zf), clean(zc)
 
             zf, zc = jax.lax.fori_loop(0, steps // 2, advance, (u, u))
-            value = payoff(to_physical(zf))
-            return value - payoff(to_physical(zc)), value
+            values = payoff(to_physical(zf)), payoff(to_physical(zc))
+            return values[0] - values[1], *values
     else:
 
         def solve(u, key):
@@ -122,7 +123,7 @@ def _kernel(*args):
 
 
 def _batches(kernel, key, paths, batch):
-    """Yield one array per batch, or a correction and a fine payoff for pairs."""
+    """Yield one array per batch, or a correction and both payoffs for pairs."""
     for start in range(0, paths, batch):
         take = min(batch, paths - start)
         ids = jnp.arange(start, start + take, dtype=jnp.uint32)
@@ -162,16 +163,20 @@ class _Pilot(NamedTuple):
 
 def _pilot(kernel, key, paths, batch):
     outputs = zip(*_batches(kernel, key, paths, batch), strict=True)
-    difference, fine = (np.concatenate(output) for output in outputs)
-    round_off = 64 * float(np.finfo(np.result_type(fine, np.float16)).eps)
-    difference, fine = (x.astype(np.float64) for x in (difference, fine))
+    difference, fine, coarse = (np.concatenate(output) for output in outputs)
+    floating = jnp.issubdtype(fine.dtype, jnp.floating)
+    round_off = 64 * float(jnp.finfo(fine.dtype if floating else np.float64).eps)
+    difference, fine, coarse = (
+        x.astype(np.float64) for x in (difference, fine, coarse)
+    )
     correction, *payoffs = (
-        (float(x.mean()), float(x.var(ddof=1)))
-        for x in (difference, fine, fine - difference)
+        (float(x.mean()), float(x.var(ddof=1))) for x in (difference, fine, coarse)
     )
     # A correction at round-off level says nothing about its tails.
     kurtosis = 0.0
-    if correction[1] > round_off**2 * np.mean(fine**2):
+    largest = max(np.abs(fine).max(), np.finfo(np.float64).tiny)
+    rms = largest * np.sqrt(np.mean((fine / largest) ** 2))
+    if np.sqrt(correction[1]) > round_off * rms:
         standard = (difference - correction[0]) / np.sqrt(correction[1])
         kurtosis = float(np.mean(standard**4) / np.mean(standard**2) ** 2)
     return _Pilot(correction, *payoffs, kurtosis, round_off)
@@ -286,10 +291,11 @@ def mlmc(
     multiplicative noise the corrections can have heavy tails, and the pilot
     variances are then unreliable. A kurtosis above 100 gives a warning.
 
-    The method needs finite moments of the payoff on every level. An untamed
-    explicit step with a superlinear drift such as -u**3 does not guarantee
-    them, and paths too rare to be sampled can then dominate the exact level
-    means. Use a tamed or split scheme for a guarantee.
+    The method needs a finite variance of the payoff on every level, and samples
+    that represent it. With a superlinear drift such as -u**3, paths too rare to be
+    sampled can dominate the exact moments of an untamed explicit step. These
+    moments can also grow without bound as the step decreases. Use a tamed or split
+    scheme for such drifts.
 
     Up to 64 compiled path kernels are cached across calls. For ordinary
     functions the cache uses the identities of make_stepper, sample_initial

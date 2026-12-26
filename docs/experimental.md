@@ -96,18 +96,21 @@ The reported standard error is for sampling only. `interval` widens the
 sampling interval by the bias estimate. Two more values describe the pilots:
 
 - `consistency` compares each approximation as fine and as coarse member of a
-  pair. A value above one points to a wrong coupling and gives a warning.
+  pair. A value above one is unlikely if both have the law of the stepper, and
+  gives a warning. Very few pilots can also cause it.
 - `kurtosis` is the largest kurtosis of a correction. Above 100 the variances
   from the default 2,048 pilots have a relative standard error above 22%, and
   `mlmc` warns. Multiplicative noise can give such heavy tails.
 
-The method assumes that the payoff has a finite variance on every level. An
-untamed explicit step with a superlinear drift such as $-u^3$ does not
-guarantee this. Paths that leave the stable range are far too rare to be
-sampled, but they can dominate the exact level means. Hutzenthaler, Jentzen
-and Kloeden give an equation for which multilevel Monte Carlo with the Euler
-method diverges and prove convergence for a tamed version. Use a tamed or
-split scheme where such a guarantee matters.
+The method needs a finite variance of the payoff on every level, and samples
+that represent it. With a superlinear drift such as $-u^3$, an untamed explicit
+step has rare paths that leave the stable range. They are far too rare to be
+sampled, but they can dominate the exact moments, which can grow without bound
+as the step decreases. Hutzenthaler, Jentzen and Kloeden prove this growth for the
+Euler method and give an equation for which multilevel Monte Carlo with that
+method diverges. They also prove convergence for a tamed version. Use a tamed or
+split scheme for such drifts.
+[Hutzenthaler, Jentzen and Kloeden (2011)](https://doi.org/10.1098/rspa.2010.0348) ·
 [Hutzenthaler, Jentzen and Kloeden (2013)](https://doi.org/10.1214/12-AAP890)
 
 The deterministic M1 reference comparison missed the registered tolerance for

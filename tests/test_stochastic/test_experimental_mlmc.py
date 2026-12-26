@@ -199,15 +199,29 @@ def test_mlmc_pilot_diagnostics_are_scale_free():
     """Large payoffs do not overflow, and round-off follows the payoff's precision."""
 
     def pilot(difference, fine):
-        return _mlmc._pilot(lambda key, ids: (difference, fine), None, 2, 2)
+        outputs = difference, fine, fine - difference
+        return _mlmc._pilot(lambda key, ids: outputs, None, 2, 2)
 
     large = pilot(np.asarray([-1e100, 1e100]), np.zeros(2))
+    assert large.kurtosis == pytest.approx(1)
+    large = pilot(np.asarray([-1e145, 1e145]), np.full(2, 1e155))
     assert large.kurtosis == pytest.approx(1)
     small = np.asarray([-1e-6, 1e-6])
     assert pilot(small, np.ones(2)).kurtosis == pytest.approx(1)
     assert pilot(small.astype(np.float32), np.ones(2, np.float32)).kurtosis == 0
+    half = jnp.ones(2, jnp.bfloat16)
+    assert pilot(0 * half, half).round_off == 64 * 2.0**-7
     # Two deterministic negative payoffs that differ.
     assert _mlmc._consistency((-1.0, 0.0), (-2.0, 0.0), 2, 1e-14) > 1
+
+
+def test_mlmc_pilot_keeps_a_small_coarse_payoff():
+    """A coarse payoff lost in the rounded correction is still compared exactly."""
+    fine, coarse = np.full(2, 1e16), np.ones(2)
+    outputs = fine - coarse, fine, coarse
+    pilot = _mlmc._pilot(lambda key, ids: outputs, None, 2, 2)
+    assert pilot.coarse == (1.0, 0.0)
+    assert _mlmc._consistency((1.0, 0.0), pilot.coarse, 2, pilot.round_off) == 0
 
 
 def test_mlmc_automatic_level_stays_above_a_fixed_base():
