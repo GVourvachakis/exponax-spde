@@ -2,6 +2,7 @@
 
 import math
 
+import equinox as eqx
 import jax
 import jax.numpy as jnp
 import numpy as np
@@ -35,16 +36,16 @@ def power(u):
 
 def test_mlmc_reproducible_count_costs_and_disjoint_actual_keys(monkeypatch):
     seen = []
-    moments = _mlmc._moments
+    batches = _mlmc._batches
 
     def capture(kernel, used, paths, batch):
         seen.append(tuple(map(int, jax.random.key_data(used))))
-        return moments(kernel, used, paths, batch)
+        return batches(kernel, used, paths, batch)
 
     def unexpected_timing(*args):
         pytest.fail("the default cost must not measure time")
 
-    monkeypatch.setattr(_mlmc, "_moments", capture)
+    monkeypatch.setattr(_mlmc, "_batches", capture)
     monkeypatch.setattr(_mlmc, "_measure_cost", unexpected_timing)
     key = jax.random.key(583001)
     kwargs = dict(
@@ -62,20 +63,20 @@ def test_mlmc_reproducible_count_costs_and_disjoint_actual_keys(monkeypatch):
     expected = {
         tuple(map(int, jax.random.key_data(_mlmc._level_key(root, i))))
         for root, levels in (
-            (pilot, range(2)),
-            (choice, range(1, 3)),
-            (estimate, range(a.coarsest_level, 3)),
+            (pilot, range(1)),
+            (choice, range(1, 4)),
+            (estimate, range(a.coarsest_level, 4)),
         )
         for i in levels
     }
     assert recorded == expected
     seen.clear()
     b = mlmc(ou_stepper, initial, power, **kwargs)
-    assert isinstance(a, MLMCResult) and a.finest_level == 2
+    assert isinstance(a, MLMCResult) and a.finest_level == 3
     assert a == b and set(seen) == recorded
     first = a.coarsest_level
     assert a.level_costs == (2**first,) + tuple(
-        3 * 2 ** (j - 1) for j in range(first + 1, 3)
+        3 * 2 ** (j - 1) for j in range(first + 1, 4)
     )
 
 
@@ -112,7 +113,7 @@ def test_mlmc_exact_linear_ou_mean(factory):
         target_rmse=0.0125,
         key=jax.random.key(583002),
         coarsest_level=0,
-        finest_level=2,
+        finest_level=3,
         pilot_paths=1024,
         batch=128,
     )
@@ -122,3 +123,125 @@ def test_mlmc_exact_linear_ou_mean(factory):
     assert result.bias_estimate < 1e-14
     assert max(map(abs, result.level_means[1:])) < 1e-14
     assert max(result.level_variances[1:]) < 1e-28
+    # Corrections at round-off level say nothing about tails or the coupling.
+    assert result.kurtosis == 0 and result.consistency <= 1
+
+
+@pytest.mark.parametrize(
+    ("corrections", "bias", "rate"),
+    [
+        # Order one, and rate about 0.43: the mean of u and of u_x squared under
+        # space-time white noise at steps 1/8 to 1/32, with their exact bias.
+        ((-1.61573e-2, -7.80965e-3, -3.89928e-3), 3.97406e-3, (0.95, 1.0)),
+        ((-2.29661e-2, -1.71140e-2, -1.28201e-2), 2.95583e-2, (0.5, 0.5)),
+        # Order two, where the rate is capped.
+        ((1.6e-2, 4e-3, 1e-3), 1e-3 / 3, (1.0, 1.0)),
+        # Error terms h and -4 h**2 cancel in part at the finest step 1/8.
+        ((-1 / 2 + 3, -1 / 4 + 3 / 4, -1 / 8 + 3 / 16), 1 / 8 - 1 / 16, (1.0, 1.0)),
+    ],
+    ids=("order one", "white-noise gradient", "order two", "cancellation"),
+)
+def test_mlmc_weak_tail_covers_known_bias(corrections, bias, rate):
+    estimate, weak, _ = _mlmc._weak_tail(corrections, np.zeros(3), 8192)
+    assert rate[0] <= weak <= rate[1]
+    assert bias <= estimate
+    margin, _, _ = _mlmc._weak_tail(corrections, np.ones(3), 8192)
+    assert margin > estimate
+
+
+def test_mlmc_weak_tail_accepts_zero_corrections():
+    assert _mlmc._weak_tail(np.zeros(3), np.zeros(3), 8192)[0] < 1e-300
+
+
+class WrongCoupling(eqx.Module):
+    """A stepper whose coarse increments are too large."""
+
+    stepper: eqx.Module
+    num_spatial_dims: int = 1
+    num_points: int = N
+
+    def sample_increment(self, key):
+        return self.stepper.sample_increment(key)
+
+    def step_with_increment(self, state, increment):
+        return self.stepper.step_with_increment(state, increment)
+
+    def coarsen_increments(self, increments):
+        coarse = self.stepper.coarsen_increments(increments)
+        return jax.tree.map(lambda kick: 1.2 * kick, coarse)
+
+
+def test_mlmc_reports_interval_and_warns_about_wrong_coupling():
+    kwargs = dict(
+        t_final=1,
+        h0=1,
+        target_rmse=1.0,
+        key=jax.random.key(583003),
+        coarsest_level=0,
+        finest_level=3,
+        pilot_paths=2048,
+    )
+    result = mlmc(ou_stepper, initial, power, **kwargs)
+    low, high = result.interval()
+    assert (low + high) / 2 == pytest.approx(result.estimate)
+    half_width = 1.959964 * result.standard_error + result.bias_estimate
+    assert (high - low) / 2 == pytest.approx(half_width)
+    assert result.interval(0.99)[0] < low
+    assert np.isfinite(result.interval(np.nextafter(1.0, 0.0))).all()
+    with pytest.raises(ValueError, match="between 0 and 1"):
+        result.interval(1.0)
+    with pytest.warns(RuntimeWarning, match="consistency"):
+        wrong = mlmc(lambda h: WrongCoupling(ou_stepper(h)), initial, power, **kwargs)
+    assert wrong.consistency > 1 >= result.consistency
+
+
+def test_mlmc_pilot_diagnostics_are_scale_free():
+    """Large payoffs do not overflow, and round-off follows the payoff's precision."""
+
+    def pilot(difference, fine):
+        return _mlmc._pilot(lambda key, ids: (difference, fine), None, 2, 2)
+
+    large = pilot(np.asarray([-1e100, 1e100]), np.zeros(2))
+    assert large.kurtosis == pytest.approx(1)
+    small = np.asarray([-1e-6, 1e-6])
+    assert pilot(small, np.ones(2)).kurtosis == pytest.approx(1)
+    assert pilot(small.astype(np.float32), np.ones(2, np.float32)).kurtosis == 0
+    # Two deterministic negative payoffs that differ.
+    assert _mlmc._consistency((-1.0, 0.0), (-2.0, 0.0), 2, 1e-14) > 1
+
+
+def test_mlmc_automatic_level_stays_above_a_fixed_base():
+    steps = []
+
+    def factory(h):
+        steps.append(h)
+        return ou_stepper(h)
+
+    result = mlmc(
+        factory,
+        initial,
+        power,
+        t_final=1,
+        h0=1,
+        target_rmse=1.0,
+        key=jax.random.key(583004),
+        coarsest_level=1,
+        pilot_paths=64,
+        batch=64,
+    )
+    assert (result.coarsest_level, result.finest_level) == (1, 4)
+    assert max(steps) == 1 / 2
+
+
+def test_mlmc_needs_three_corrections():
+    with pytest.raises(ValueError, match="finest_level must be an integer >= 3"):
+        mlmc(
+            ou_stepper,
+            initial,
+            power,
+            t_final=1,
+            h0=1,
+            target_rmse=0.1,
+            key=jax.random.key(0),
+            finest_level=2,
+        )

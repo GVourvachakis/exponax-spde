@@ -14,6 +14,14 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   excludes a linearly growing mode. It names the smallest grid that keeps these modes.
   [#274](https://github.com/GVourvachakis/exponax-spde/issues/274)
 
+### Changed
+
+- Experimental `mlmc` fits the weak rate of the last three corrections instead of
+  assuming order one, and needs a finest level of at least three. The result
+  gains an interval that includes the bias estimate, the fitted rates, a
+  kurtosis and a consistency value.
+  [#169](https://github.com/GVourvachakis/exponax-spde/issues/169)
+
 ## [0.7.0] - 2026-12-24
 
 ### Added
