@@ -192,9 +192,11 @@ targets 0.004 (A), 0.04 (B) and 0.02 (C).
   at most $\varepsilon^2$ in every run and at most $\varepsilon^2/2$ on average, on all
   three fixtures. This is the gate for the total error.
 - **Observed error.** With bias $b_i$ and variance $w_i$ of run $i$, the squared error has
-  mean $b_i^2+w_i$ and variance $2w_i^2+4b_i^2w_i$, because each estimate averages many
-  independent paths. The sum of the observed squared errors must lie within 4.5
-  standard errors of its expected value. The law is known, so no pilot is needed.
+  mean $b_i^2+w_i$. The reference variance $2w_i^2+4b_i^2w_i$ uses a Gaussian
+  approximation for each estimate, which averages many independent paths. Using
+  this reference, the sum of the observed squared errors must lie within 4.5
+  standard errors of its expected value. Use the fixed run count above without a
+  pilot for this comparison.
 - **Coverage.** The interval at 95% must contain the exact value in at least 1,815
   runs on each fixture. The one-sided Clopper–Pearson bounds then lie above 0.95
   at joint confidence 99%. A fixture with coverage 0.975 passes with probability
