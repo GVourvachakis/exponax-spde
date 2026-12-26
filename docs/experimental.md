@@ -110,6 +110,9 @@ method diverges and prove convergence for a tamed version. Use a tamed or
 split scheme where such a guarantee matters.
 [Hutzenthaler, Jentzen and Kloeden (2013)](https://doi.org/10.1214/12-AAP890)
 
+The deterministic M1 reference comparison missed the registered tolerance for
+fixture C. [Validation evidence](validation_evidence.csv)
+
 ::: exponax_spde.experimental.mlmc
 
 ::: exponax_spde.experimental.MLMCResult

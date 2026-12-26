@@ -133,6 +133,7 @@ PRESERVED_AREAS = (
     "Ostrovsky study",
     "Water-wave helpers",
     "Preconditioned sampler",
+    "MLMC bias and coverage",
 )
 GROUP_NAMES = {
     "1": "Deterministic parity",
@@ -280,6 +281,14 @@ def write_summary(
                 "",
             ]
             if by_area.get("Ostrovsky study", {}).get("FAIL")
+            else []
+        ),
+        *(
+            [
+                "    Archived MLMC M1 FAIL: fixture C reference before sampling.",
+                "",
+            ]
+            if by_area.get("MLMC bias and coverage", {}).get("FAIL")
             else []
         ),
         "    Bootstrap resampling preserves shared paths. "
