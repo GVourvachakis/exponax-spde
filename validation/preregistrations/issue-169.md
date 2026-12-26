@@ -1,6 +1,6 @@
 # #169 preregistration · multilevel Monte Carlo
 
-26 December 2026. Design under D66, D88, D90 and D95. It replaces the bias test of
+26 December 2026. Design under D66, D88, D90, D95 and D97. It replaces the bias test of
 `exponax_spde.experimental.mlmc` and registers the three gates of D66: total
 error, rates with consistency and kurtosis checks, and interval coverage. Run
 M1 before drawing any key for M2 and M3.
@@ -62,7 +62,7 @@ The default of `pilot_paths` falls from 8,192 to 2,048. For A and B at the targe
 of M3 the pilots cost eight and thirteen times as much as the estimate even at
 2,048 paths, and the smaller default lowers the total work by a factor of 3.7.
 
-- The kernel of a coupled pair returns the correction and the fine payoff. The
+- The kernel of a coupled pair returns the correction and both payoffs. The
   choice of the coarsest level uses the fine payoffs of the pairs, so
   single-level pilots remain only at the base level $b$. This is level zero, or
   `coarsest_level` if it is given.
@@ -81,8 +81,8 @@ of M3 the pilots cost eight and thirteen times as much as the estimate even at
   member of a pair and $s$ are their standard errors. This is the check of
   Giles (2015), Section 3.3. The value is zero if $b=L$.
 - Exact steppers leave only round-off in the corrections. With the machine
-  precision $\epsilon$ of the payoff, the kurtosis is zero where the variance of a
-  correction is at most $(64\epsilon)^2$ times the mean square of the fine payoff. The
+  precision $\epsilon$ of the payoff's data type, the kurtosis is zero where the variance
+  of a correction is at most $(64\epsilon)^2$ times the mean square of the fine payoff. The
   denominator of `consistency` includes $64\epsilon$ times the larger absolute mean
   and is never zero.
 - A consistency value above one or a kurtosis above 100 gives a warning. At
@@ -90,7 +90,8 @@ of M3 the pilots cost eight and thirteen times as much as the estimate even at
   22%.
 - The documentation says that the counts do not include the pilots, which
   can dominate the work, and names `pilot_paths`. It also says that the method
-  needs a finite variance of the payoff on every level.
+  needs a finite variance of the payoff on every level, and samples that represent
+  it.
 
 ## Fixtures
 
@@ -137,28 +138,66 @@ X_{n+1}=e^hX_n-(e^h-1)\frac{X_n^3}{1+h|X_n|^3}+\eta_n,\qquad
 \eta_n\sim N\left(0,\thinspace0.35^2\thinspace\frac{e^{2h}-1}{2}\right).
 ```
 
-  The taming keeps all moments finite. Without it, paths that leave $|X|<4$ at
-  $h=1/8$ grow without bound. They are too rare to be sampled, but they dominate the
-  exact mean.
+  The tamed step grows at most linearly in $|X_n|$. Without taming, paths that
+  leave $|X|<4$ at $h=1/8$ grow doubly exponentially. The moments stay finite at a
+  fixed step, but these paths dominate them and are too rare to be sampled.
 
 | | Exact value | Correction 1 | Correction 2 | Correction 3 |
 | --- | --- | --- | --- | --- |
 | A | 0.233734089579 | −0.0161573032314 | −0.00780965135879 | −0.00389927913840 |
 | B | 4.76603236431 | −0.0229660635075 | −0.0171139572687 | −0.0128200623887 |
-| C | 0.8296392151 | −0.1646265526 | −0.0620656115 | −0.0268370647 |
+| C | 0.829639215098 | −0.164626552601 | −0.0620656115481 | −0.0268370646627 |
 
-The exact value of C comes from the backward Kolmogorov equation on Chebyshev
-points and, to $10^{-8}$, from extrapolation of the level means. The level means
-come from the Gaussian transition kernel on $[-4,4]$ and do not change on $[-8,8]$.
-The variances of the corrections of C come from the same kernel for the coupled
-pair. Recompute all entries independently of these numbers.
+The level means of C come from the Gaussian transition kernel on $[-4,4]$ and do not
+change on $[-8,8]$. The exact value comes from the backward Kolmogorov equation in
+self-adjoint form and, to $10^{-8}$, from extrapolation of the level means. With
+$V(x)=x^4/4-x^2/2$ and $\sigma=0.35$, set $E[X_t^2\mid X_0=x]=e^{V(x)/\sigma^2}\psi(t,x)$.
+Then
+
+```math
+\partial_t\psi=\frac{\sigma^2}{2}\thinspace\partial_{xx}\psi-W\psi,\qquad
+W=\frac{(V')^2}{2\sigma^2}-\frac{V''}{2},\qquad
+\psi(0,x)=x^2e^{-V(x)/\sigma^2}.
+```
+
+Sinc collocation on $[-3,3]$ turns the right-hand side into a symmetric matrix, and its
+eigenvectors give $\psi(1,x)$. The values with 161 and 241 points agree to $10^{-13}$.
+
+The corrections of C have these exact moments:
+
+| Level | Variance | Skewness | Kurtosis |
+| --- | --- | --- | --- |
+| 1 | 3.3135725e−2 | −1.71372 | 7.65084 |
+| 2 | 4.6454780e−3 | −1.45312 | 6.16323 |
+| 3 | 8.7241728e−4 | −1.32758 | 5.59596 |
+| 4 | 1.8991793e−4 | −1.26308 | 5.32923 |
+| 5 | 4.4361366e−5 | −1.22976 | 5.19568 |
+| 6 | 1.0723419e−5 | −1.21279 | 5.12865 |
+
+They come from a backward recursion for the pair. From level three on it uses the fine
+state $x$ and its difference $d$ from the coarse state. Let
+$F_h(x)=e^hx-(e^h-1)x^3/(1+h|x|^3)$ be the step without noise, and $\eta_1,\eta_2$ the two
+fine kicks. One pair of steps is
+
+```math
+u=F_h(x)+\eta_1,\qquad x'=F_h(u)+\eta_2,\qquad
+d'=F_h(u)-F_{2h}(x-d)-e^h\eta_1 .
+```
+
+The second kick changes $x$ only. In the two states themselves the payoff is much
+larger away from the diagonal than near it, and interpolation then spoils the fourth
+moment on the fine levels.
+
+Recompute all entries independently of these numbers.
 
 ## M1 · PASS · Bias rule without sampling
 
 1. Recompute the table. A and B must agree to relative $10^{-9}$. For C the exact
    value must agree to $10^{-8}$ by both methods and the corrections to $10^{-9}$. The
    deterministic step and the kick variance used for each fixture must equal those of
-   the public stepper to relative $10^{-12}$.
+   the public stepper to relative $10^{-12}$. The variances of the corrections of C must
+   agree to $10^{-6}$, and their skewness and kurtosis to $10^{-3}$. Each must change by
+   less than these limits when the resolution of the recursion is raised.
 2. Pass exact corrections with $v_\ell=0$ to the package's bias function. For A, B
    and C and every $L=3,\ldots,8$ require the exact bias to be at most $B$.
 3. Require the same for the 576 linear fixtures with $\nu\in\lbrace0.1,1\rbrace$,
@@ -191,12 +230,14 @@ targets 0.004 (A), 0.04 (B) and 0.02 (C).
   expected squared error of each run without the noise of the estimate. It must be
   at most $\varepsilon^2$ in every run and at most $\varepsilon^2/2$ on average, on all
   three fixtures. This is the gate for the total error.
-- **Observed error.** With bias $b_i$ and variance $w_i$ of run $i$, the squared error has
-  mean $b_i^2+w_i$. The reference variance $2w_i^2+4b_i^2w_i$ uses a Gaussian
-  approximation for each estimate, which averages many independent paths. Using
-  this reference, the sum of the observed squared errors must lie within 4.5
-  standard errors of its expected value. Use the fixed run count above without a
-  pilot for this comparison.
+- **Observed error.** With the pilots held fixed, let run $i$ have bias $b_i$,
+  variance $w_i$ and third and fourth cumulants $\kappa_{3,i}$ and $\kappa_{4,i}$. The
+  squared error then has mean $b_i^2+w_i$ and variance
+  $2w_i^2+4b_i^2w_i+4b_i\kappa_{3,i}+\kappa_{4,i}$. The cumulant of order $r$ of an estimate
+  is the sum over its levels of the cumulant of one sample divided by $N_\ell^{r-1}$.
+  All cumulants come from the exact laws of M1, so nothing is estimated and no pilot
+  is needed. The sum of the observed squared errors must lie within 4.5 standard
+  errors of its expected value.
 - **Coverage.** The interval at 95% must contain the exact value in at least 1,815
   runs on each fixture. The one-sided Clopper–Pearson bounds then lie above 0.95
   at joint confidence 99%. A fixture with coverage 0.975 passes with probability
@@ -245,7 +286,9 @@ repeated with other keys except under D67.
 
 [Hutzenthaler, Jentzen and Kloeden (2013)](https://doi.org/10.1214/12-AAP890) show
 that multilevel Monte Carlo with the Euler method can diverge for superlinear drift
-and prove convergence for a tamed Euler method.
+and prove convergence for a tamed Euler method. For such drifts the moments of the
+Euler method diverge as the step decreases
+([Hutzenthaler, Jentzen and Kloeden, 2011](https://doi.org/10.1098/rspa.2010.0348)).
 
 Allocate four CPU worker-hours. A failed gate follows D67 and D71. Passing
 does not move `mlmc` out of `experimental`. That needs the API review of D66 and a
