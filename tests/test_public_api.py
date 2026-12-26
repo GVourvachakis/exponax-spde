@@ -13,6 +13,7 @@ import exponax_spde as spde
 
 ROOT_API = [
     "LatticeCounterterm",
+    "MLMCResult",
     "OregonatorLightProcess",
     "StochasticAdvectionDiffusion",
     "StochasticAllenCahn",
@@ -46,6 +47,7 @@ ROOT_API = [
     "TamingOrderWarning",
     "SchemeScopeWarning",
     "lattice_counterterm",
+    "mlmc",
     "wrap_additive",
     "oregonator_light_rollout",
     "stochastic_rollout",
@@ -135,7 +137,8 @@ def test_public_namespace(module, exports):
     assert public == set(exports) - {"__version__"}
 
     for name in exports:
-        if module is spde.experimental and name == "StochasticGenericStepper":
+        moved = name in {"MLMCResult", "StochasticGenericStepper"}
+        if module is spde.experimental and moved:
             with pytest.warns(DeprecationWarning, match="v0.9.0"):
                 value = getattr(module, name)
         else:
@@ -212,6 +215,26 @@ def test_lattice_counterterm_graduation_is_bitwise():
         )
     with pytest.raises(FrozenInstanceError):
         core.variance = 0.0
+
+
+def test_mlmc_graduation_is_bitwise():
+    """Both names give the same result, and its type has one definition."""
+
+    def stepper(dt):
+        return spde.StochasticDiffusion(1, 2 * np.pi, 9, dt, sigma=0.1)
+
+    def field(_):
+        return jnp.zeros((1, 9))
+
+    options = dict(
+        t_final=0.25, h0=0.25, target_rmse=0.2, key=jax.random.key(0), pilot_paths=128
+    )
+    calls = stepper, field, lambda u: jnp.mean(u**2)
+    core = spde.mlmc(*calls, **options)
+    with pytest.warns(DeprecationWarning, match=r"exponax_spde\.mlmc"):
+        assert spde.experimental.mlmc(*calls, **options) == core
+    with pytest.warns(DeprecationWarning, match=r"exponax_spde\.MLMCResult"):
+        assert spde.experimental.MLMCResult is type(core)
 
 
 def test_stochastic_classes_use_upstream_bases():

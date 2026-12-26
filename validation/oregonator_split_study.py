@@ -526,7 +526,7 @@ def s7():
         )
         for coupled in (False, True)
     }
-    estimators["MLMC"] = lambda: spde.experimental.mlmc(
+    estimators["MLMC"] = lambda: spde.mlmc(
         lambda h: build(h, sigma=(0, 0)),
         lambda _key: initial_state,
         jnp.mean,

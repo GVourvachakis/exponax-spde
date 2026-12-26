@@ -706,3 +706,4 @@ wrap_additive,Input,GeneralPolynomialStepper,False
 lattice_counterterm,Input,Periodic additive Allen–Cahn,True
 lattice_counterterm,Input,Periodic additive diffusion,True
 lattice_counterterm,Input,Explicit stable reference,True
+mlmc,Input,Stepper factory and scalar payoff,True

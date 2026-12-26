@@ -1,4 +1,4 @@
-"""Repeat the nonlinear accuracy gates through the experimental public API."""
+"""Repeat the nonlinear accuracy gates through the public API."""
 
 import json
 from time import perf_counter
@@ -7,7 +7,7 @@ import jax.numpy as jnp
 import numpy as np
 from scipy.stats import t as student_t
 
-from exponax_spde.experimental import mlmc
+from exponax_spde import mlmc
 from validation._mlmc import key
 from validation.mlmc_coarsest import FINEST, REPETITIONS
 from validation.mlmc_nonlinear import EPS, NAMES, model

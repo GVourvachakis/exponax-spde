@@ -367,7 +367,7 @@ are diagnostic equal-target comparisons,
 not equal-achieved-error or general speed claims.
 [Full pilot, allocations and accuracy](https://github.com/GVourvachakis/exponax-spde/blob/main/validation/mlmc_coarsest_results.jsonl)
 
-The [experimental MLMC API](experimental.md#multilevel-monte-carlo)
+The [MLMC API](estimators.md#multilevel-monte-carlo)
 provides the same coupled increment and selection protocol with a
 deterministic step-count cost by default.
 

@@ -336,6 +336,9 @@ def render():
             "(steppers/reaction.md#exponax_spde.lattice_counterterm) "
             "| Periodic unreflected additive Allen–Cahn or diffusion, or explicit "
             "stable reference | `LatticeCounterterm`, full-grid point variance |",
+            "    | [mlmc](estimators.md#multilevel-monte-carlo) | Factory of steppers "
+            "with the increment protocol, scalar payoff | `MLMCResult` with an "
+            "interval, tested for additive noise |",
             "",
             "## Supported combinations and why {#supported-combinations-and-why}",
             "",
@@ -385,6 +388,7 @@ def write_csv(path):
                 ("lattice_counterterm", "Input", "Periodic additive Allen–Cahn", True),
                 ("lattice_counterterm", "Input", "Periodic additive diffusion", True),
                 ("lattice_counterterm", "Input", "Explicit stable reference", True),
+                ("mlmc", "Input", "Stepper factory and scalar payoff", True),
             )
         )
 
