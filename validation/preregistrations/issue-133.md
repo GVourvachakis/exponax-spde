@@ -38,7 +38,7 @@ A_k=-r-\nu|k|^2-i\omega .
 
 For nonzero $\omega$, $A_k$ is complex. The nonlinear drift uses the
 D64/D65 ETDRK4 weights: stock weights at real modes and full complex
-$\varphi_1$–$\varphi_3$ weights elsewhere. Run the deterministic order gate
+$\varphi_1$–$`\varphi_3`$ weights elsewhere. Run the deterministic order gate
 Q5 before drawing any stochastic keys.
 
 Thus $\omega/k_x<0$ for $\beta>0$ and $k_x\ne0$. At positive $k_x$ the

@@ -62,7 +62,8 @@ def test_math_uses_macros_that_github_renders():
         assert r"\operatorname" not in text, f"{page.name}: use \\mathrm"
     for page in (ROOT / "validation" / "preregistrations").glob("*.md"):
         text = page.read_text(encoding="utf-8")
-        text = re.sub(r"```.*?```|`[^`\n]+`", "", text, flags=re.DOTALL)
+        # GitHub's protected inline maths also has closing dollar signs.
+        text = re.sub(r"```.*?```|\$`[^`\n]+`\$|`[^`\n]+`", "", text, flags=re.DOTALL)
         assert "$$" not in text, f"{page.name}: use a math code block"
         for _, expression in MATH.findall(text):
             lost = re.search(r"\\[^A-Za-z]", expression)
