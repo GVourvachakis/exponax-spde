@@ -105,16 +105,25 @@ sampling interval by the bias estimate. Two more values describe the pilots:
 The method needs a finite variance of the payoff on every level, and samples
 that represent it. With a superlinear drift such as $-u^3$, an untamed explicit
 step has rare paths that leave the stable range. They are far too rare to be
-sampled, but they can dominate the exact moments, which can grow without bound
-as the step decreases. Hutzenthaler, Jentzen and Kloeden prove this growth for the
-Euler method and give an equation for which multilevel Monte Carlo with that
-method diverges. They also prove convergence for a tamed version. Use a tamed or
-split scheme for such drifts.
-[Hutzenthaler, Jentzen and Kloeden (2011)](https://doi.org/10.1098/rspa.2010.0348) ·
+sampled, but they can dominate the exact moments. Hutzenthaler, Jentzen and
+Kloeden (2013) prove for the Euler method that these moments diverge as the step
+decreases (Theorem 2.1), and with them the expected error of multilevel Monte
+Carlo (Corollary 5.2). For $dX=-X^5\,dt$ with a normal initial value the estimate
+itself diverges with probability one (Theorem 4.1). It can look converged on the
+first levels. They prove convergence for a tamed Euler method (Proposition 6.2).
+The proof covers stochastic differential equations, not the exponential schemes
+of this package. Use a tamed or split scheme for such drifts.
 [Hutzenthaler, Jentzen and Kloeden (2013)](https://doi.org/10.1214/12-AAP890)
 
-The M1 · Corrected deterministic reference and bias rule PASS supersedes the
-archived fixture C reference failure. [Validation evidence](validation_evidence.csv)
+The registered gates cover additive noise in double precision, on two linear
+equations and a tamed cubic one with exactly known laws. The expected squared
+error was 0.28 to 0.31 times the squared target. The 95% interval contained the
+exact value in 1,848, 1,867 and 1,850 of 1,884 runs. Multiplicative noise is
+outside the gates. In 120 runs for each scheme, the kurtosis warning appeared in
+42 with Euler–Maruyama and in 118 with Milstein steps. The M1 · Corrected
+deterministic reference and bias rule PASS supersedes the archived fixture C
+reference failure. [Validation evidence](validation_evidence.csv) ·
+[Registration](https://github.com/GVourvachakis/exponax-spde/blob/main/validation/preregistrations/issue-169.md)
 
 ::: exponax_spde.experimental.mlmc
 

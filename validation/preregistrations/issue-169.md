@@ -25,9 +25,9 @@ to the estimate was
 
 | Rule | Above 1 | Above 1.5 | Largest |
 | --- | --- | --- | --- |
-| present test, order one assumed | 10.6% | 1.1% | 2.77 |
-| Giles (2015), Section 3.4 | 64% | 3.1% | 17 |
-| rule below | 0.10% | none | 1.17 |
+| present test, order one assumed | 34.6% | 0.7% | 2.32 |
+| Giles (2015), Section 3.4 | 63.1% | 3.8% | 39.0 |
+| rule below | 0.15% | none | 1.15 |
 
 Giles calls the test heuristic, and the rule below is heuristic too. No finite set
 of levels can exclude a later change of the error.
@@ -280,19 +280,20 @@ repeated with other keys except under D67.
 - **D2.** Geometric Brownian mean mode with Milstein and Euler–Maruyama at targets
   0.02 and 0.01. The exact kurtosis of the corrections on levels 1 to 6 is 123 to
   2,039 for Milstein, so the relative standard error of a pilot variance reaches
-  50%. Multiplicative noise is therefore outside the gates, and the documentation
-  says so.
+  100% with 2,048 pilots. Multiplicative noise is therefore outside the gates, and
+  the documentation says so.
 - **D3.** Allen–Cahn with Matérn noise on 64 points against the stored reference,
   with ETDRK1 and corrected ETDRK2, at targets 0.015 and 0.0075: chosen level,
   observed error, and the work of pilots and estimate for the present and the new
   rule. The corrected scheme has no tamed form, so its result describes sampled
   paths and not the moments of its exact law.
 
-[Hutzenthaler, Jentzen and Kloeden (2013)](https://doi.org/10.1214/12-AAP890) show
-that multilevel Monte Carlo with the Euler method can diverge for superlinear drift
-and prove convergence for a tamed Euler method. For such drifts the moments of the
-Euler method diverge as the step decreases
-([Hutzenthaler, Jentzen and Kloeden, 2011](https://doi.org/10.1098/rspa.2010.0348)).
+[Hutzenthaler, Jentzen and Kloeden (2013)](https://doi.org/10.1214/12-AAP890) prove
+that the moments of the Euler method diverge for superlinear drift as the step
+decreases (Theorem 2.1), and with them the expected error of multilevel Monte Carlo
+(Corollary 5.2). For one equation without noise the estimate itself diverges with
+probability one (Theorem 4.1). They prove convergence for a tamed Euler method
+(Proposition 6.2). The proof does not cover the exponential step of fixture C.
 
 Allocate four CPU worker-hours. A failed gate follows D67 and D71. Passing
 does not move `mlmc` out of `experimental`. That needs the API review of D66 and a
