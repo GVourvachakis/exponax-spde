@@ -45,7 +45,7 @@ abstract: >-
   diffusion, advection–diffusion, wave, Klein–Gordon, Allen–Cahn,
   Cahn–Hilliard–Cook, Swift–Hohenberg, Kuramoto–Sivashinsky, Burgers,
   Korteweg–de Vries, Benjamin–Bona–Mahony and Ostrovsky equations,
-  two-dimensional Navier–Stokes and β-plane flow, and Rayleigh–Bénard
+  two-dimensional Navier–Stokes, Kolmogorov and β-plane flow, and Rayleigh–Bénard
   convection between free-slip plates. Experimental steppers cover
   Ginzburg–Landau and Newell–Whitehead–Segel amplitudes and reaction–diffusion
   systems such as Gray–Scott, Brusselator, Fisher–KPP and Oregonator. Additive
