@@ -307,7 +307,7 @@ def adaptive_rollout(
     Raises:
         ValueError: For an unsupported stepper or invalid inputs.
 
-    Restrictions
+    **Restrictions.**
     The controller, direct draws and backstop were validated only for the stated scalar
     Allen–Cahn configuration. Output times must be static and aligned, and the dyadic
     ticks must fit the representable range.

@@ -156,7 +156,7 @@ def _mode_weights(spectrum, k_squared, low_index, num_points):
 class _BoundedStepper(eqx.Module):
     """Shared real-coefficient solver and exact additive OU increments.
 
-    Restrictions
+    **Restrictions.**
     The sine and cosine transforms cover dimensions one through three. Directional
     periodic Modes and pointwise multiplicative forcing are not supported in these
     bases.
@@ -365,7 +365,7 @@ class StochasticDiffusion(_BoundedStepper):
             integral.
         circle_radius (float): Radius of the ETDRK contour integral.
 
-    Restrictions
+    **Restrictions.**
     Periodic directional Modes and multiplicative noise have no bounded covariance path.
     """
 
@@ -443,7 +443,7 @@ class StochasticAllenCahn(_BoundedStepper):
             integral.
         circle_radius (float): Radius of the ETDRK contour integral.
 
-    Restrictions
+    **Restrictions.**
     The bounded sine/cosine implementation is additive-only and has no
     multiplicative replay.
     """
@@ -528,7 +528,7 @@ class StochasticCahnHilliard(_BoundedStepper):
             integral.
         circle_radius (float): Radius of the ETDRK contour integral.
 
-    Restrictions
+    **Restrictions.**
     Bounded forcing uses the sine or cosine eigenbasis and is additive-only.
     """
 
@@ -612,7 +612,7 @@ class StochasticSwiftHohenberg(_BoundedStepper):
             integral.
         circle_radius (float): Radius of the ETDRK contour integral.
 
-    Restrictions
+    **Restrictions.**
     Dirichlet needs a concrete odd polynomial to preserve the odd extension.
     """
 

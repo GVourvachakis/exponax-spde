@@ -44,7 +44,7 @@ class StochasticSwiftHohenberg(_TaylorStepper, SwiftHohenberg):
         noise_symmetry: Even reflection, or odd reflection with an odd polynomial.
         mean_noise: Whether to force the constant mode when it exists.
 
-    Restrictions
+    **Restrictions.**
     The fourth-order model covers dimensions one through three. Odd reflection or
     Dirichlet boundaries require a concrete odd polynomial to preserve the odd subspace.
     """

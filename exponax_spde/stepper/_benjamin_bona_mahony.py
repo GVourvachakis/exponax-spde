@@ -43,7 +43,7 @@ class StochasticBenjaminBonaMahony(_BaseStochasticStepper):
         noise_spectrum: Explicit post-inversion Fourier power spectrum.
         mean_noise: Whether to force the Brownian mean mode.
 
-    Restrictions
+    **Restrictions.**
     With post-inversion forcing, linear dispersion does not improve the
     spatial point variance. Finite continuum point variance requires a
     summable spectrum. On even grids the odd multiplier vanishes at Nyquist.

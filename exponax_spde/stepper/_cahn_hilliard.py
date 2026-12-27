@@ -44,7 +44,7 @@ class StochasticCahnHilliard(_TaylorStepper, CahnHilliard):
             supplied.
         noise_symmetry: Optional even or odd reflection supported by the drift.
 
-    Restrictions
+    **Restrictions.**
     The conservative fourth-order model was validated only on grids of dimension one
     through three.
     """
