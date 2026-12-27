@@ -275,6 +275,12 @@ repeated with these checks and gave the same estimates.
 | Linear reaction–diffusion, space–time white noise, mean $u^2$ | 1,884 | 0.29 | 1,848 |
 | The same equation, mean $u_x^2$ | 1,884 | 0.30 | 1,867 |
 | Tamed cubic equation of the spatial mean, $u^2$ | 1,884 | 0.31 | 1,850 |
+| Burgers equation, noise uniform in space, ETDRK1, $u(0)^2$ | 400 | 0.35 | 391 |
+| Korteweg–de Vries equation, noise uniform in space, ETDRK2, $u(0)^2$ | 400 | 0.31 | 389 |
+| Diffusion with multiplicative noise, Euler–Maruyama, mean $u^2$ | 400 | 0.24 | 395 |
+| The same equation, Milstein, mean $u^2$ | 400 | 0.23 | 391 |
+| Linear reaction–diffusion, probability 0.01 that $u(0)$ exceeds a level | 399 | 0.24 | 392 |
+| Linear reaction–diffusion, space–time white noise, mean $u_{xx}^2$ | 400 | 0.20 | 396 |
 
 Further registered checks of #298:
 
