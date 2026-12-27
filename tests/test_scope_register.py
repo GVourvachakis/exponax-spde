@@ -363,7 +363,9 @@ def test_registered_rejection(row, monkeypatch):
         monkeypatch.setattr("exponax_spde._mlmc._moments", lambda *args: (1.0, 0.0))
         monkeypatch.setattr(
             "exponax_spde._mlmc._pilot",
-            lambda *args: _Pilot(*((1.0, 0.0),) * 3, kurtosis=0.0, round_off=0.0),
+            lambda *args: _Pilot(
+                *((1.0, 0.0),) * 3, spread=1.0, kurtosis=0.0, round_off=0.0
+            ),
         )
     probe = (
         partial(forbidden_complex_multiplicative, monkeypatch)

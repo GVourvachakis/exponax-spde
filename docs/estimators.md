@@ -57,121 +57,24 @@ a multilevel tail for this scheme.
 
 ## Multilevel Monte Carlo
 
-`exponax_spde.mlmc` estimates a scalar terminal payoff from a stepper factory,
-an initial-field sampler and a payoff function. It adds a mean on the coarsest
-level to a sum of coupled fine-minus-coarse means. Independent pilot paths
-inform the selected levels and sample counts. The allocation runs on the host,
-and batches of coupled paths are compiled. The sampler and payoff operate in
-physical coordinates. Steppers share a spatial grid and supply increments and
-their coarsening rule.
+`exponax_spde.mlmc` estimates the expected value of one number computed from the
+field at the final time. It takes a stepper factory, a sampler of the initial field
+and a payoff function, chooses the time steps and path counts from independent
+pilots, and returns an `MLMCResult` with an interval that covers the sampling
+error and the estimated time-step error. The interval does not cover the spatial
+grid, the domain size or the model.
 
-```python
-import jax
-import jax.numpy as jnp
-
-import exponax_spde as spde
-
-
-def make_stepper(dt):
-    return spde.StochasticAllenCahn(
-        1, 2 * jnp.pi, 64, dt, sigma=0.3, order=1, use_taming=True
-    )
-
-
-def initial(key):
-    return jnp.zeros((1, 64))
-
-
-def payoff(u):
-    return jnp.mean(u**2)
-
-
-result = spde.mlmc(
-    make_stepper,
-    initial,
-    payoff,
-    t_final=1.0,
-    h0=0.25,
-    target_rmse=0.005,
-    key=jax.random.key(0),
-)
-lower, upper = result.interval()
-```
-
-Up to 64 compiled path kernels are cached across calls by the identity of
-ordinary `make_stepper`, `sample_initial` and `payoff` functions, together
-with the time-grid and coupling parameters. Use pure callables. When a
-value read from global state changes, create new function objects that
-capture the new configuration. Hashable callable objects use their
-equality and hash rules. Unhashable callables bypass the cross-call cache.
-
-The default cost is the number of fine and coarse steps, not elapsed time.
-Independent key namespaces separate the pilots on the coarsest level, the
-coupled pilots and the final estimate. `measured_costs=True` selects warmed
-timings instead. The estimate costs the sum of `counts` times `level_costs`.
-The pilots can cost more than that at moderate targets. Their work is
-`pilot_cost`, in the same units. Lower `pilot_paths` to reduce it.
-
-The bias and variance budgets are respectively half the target and one
-quarter of its square. If the population errors meet both budgets, their
-combined RMSE is at most the target divided by the square root of two.
-
-The bias left by the finest level $L$ is estimated from the last three
-corrections. With their pilot means $m_\ell$, variances $v_\ell$ and $M$ pilots,
-
-$$
-B=\frac{1.1}{2^\alpha-1}\max_{L-2\le\ell\le L}
-\left(|m_\ell|+2\sqrt{v_\ell/M}\right)2^{-\alpha(L-\ell)}.
-$$
-
-The weak rate $\alpha$ is fitted to the same three values and kept between 1/2
-and 1. A rate near 1/2 occurs for averages of gradients under space–time white
-noise until the step resolves the highest mode. The finest level is therefore
-at least three. The estimate is a heuristic, not a guarantee, because no finite
-set of levels excludes a later change of the error.
-[Giles (2015)](https://doi.org/10.1017/S096249291500001X), Section 3
-
-The reported standard error is for sampling only. `interval` widens the
-sampling interval by the bias estimate. Two more values describe the pilots:
-
-- `consistency` compares each approximation as fine and as coarse member of a
-  pair. A value above one is unlikely if both have the law of the stepper, and
-  gives a warning. Very few pilots can also cause it.
-- `kurtosis` is the largest kurtosis of a correction. Above 100 the variances
-  from the default 2,048 pilots have a relative standard error above 22%, and
-  `mlmc` warns. Multiplicative noise can give such heavy tails.
-
-The method needs a finite variance of the payoff on every level, and samples
-that represent it. With a superlinear drift such as $-u^3$, an untamed explicit
-step has rare paths that leave the stable range. They are far too rare to be
-sampled, but they can dominate the exact moments. Hutzenthaler, Jentzen and
-Kloeden (2013) prove for the Euler method that these moments diverge as the step
-decreases (Theorem 2.1), and with them the expected error of multilevel Monte
-Carlo (Corollary 5.2). For $dX=-X^5\,dt$ with a normal initial value the estimate
-itself diverges with probability one (Theorem 4.1). It can look converged on the
-first levels. They prove convergence for a tamed Euler method (Proposition 6.2).
-The proof covers stochastic differential equations, not the exponential schemes
-of this package. Use a tamed or split scheme for such drifts.
-[Hutzenthaler, Jentzen and Kloeden (2013)](https://doi.org/10.1214/12-AAP890)
-
-The registered gates cover additive noise in double precision, on two linear
-equations and a tamed cubic one with exactly known laws. The expected squared
-error was 0.28 to 0.31 times the squared target. The 95% interval contained the
-exact value in 1,848, 1,867 and 1,850 of 1,884 runs. Multiplicative noise is
-outside the gates. In 120 runs for each scheme, the kurtosis warning appeared in
-42 with Euler–Maruyama and in 118 with Milstein steps. The M1 · Corrected
-deterministic reference and bias rule PASS supersedes the archived fixture C
-reference failure. [Validation evidence](validation_evidence.csv) ·
-[Registration](https://github.com/GVourvachakis/exponax-spde/blob/main/validation/preregistrations/issue-169.md)
-
-[Giles (2008)](https://doi.org/10.1287/opre.1070.0496) ·
-[Giles (2015)](https://doi.org/10.1017/S096249291500001X) ·
-[Barth, Lang and Schwab (2013)](https://doi.org/10.1007/s10543-012-0401-5) ·
-[Cliffe et al. (2011)](https://doi.org/10.1007/s00791-011-0160-x)
+[Multilevel Monte Carlo](multilevel.md) explains the inputs, every field of the
+result, the checks and the tested problems, with examples.
+[Validation evidence](validation_evidence.csv) ·
+[First registration](https://github.com/GVourvachakis/exponax-spde/blob/main/validation/preregistrations/issue-169.md)
 
 ::: exponax_spde.mlmc
 
 ::: exponax_spde.MLMCResult
+    options:
+      members:
+        - interval
 
 ## Estimator compatibility
 

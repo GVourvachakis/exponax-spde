@@ -336,9 +336,9 @@ def render():
             "(steppers/reaction.md#exponax_spde.lattice_counterterm) "
             "| Periodic unreflected additive Allen–Cahn or diffusion, or explicit "
             "stable reference | `LatticeCounterterm`, full-grid point variance |",
-            "    | [mlmc](estimators.md#multilevel-monte-carlo) | Factory of steppers "
-            "with the increment protocol, scalar payoff | `MLMCResult` with an "
-            "interval, tested for additive noise |",
+            "    | [mlmc](multilevel.md) | Factory of steppers with the increment "
+            "protocol, scalar payoff | `MLMCResult` with an interval, "
+            "[tested problems](multilevel.md#what-has-been-tested) |",
             "",
             "## Supported combinations and why {#supported-combinations-and-why}",
             "",

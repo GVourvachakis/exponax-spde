@@ -64,6 +64,7 @@ def test_page_word_budgets_match_baseline():
         "dimensionless_numbers/index.html": 480,
         "choosing_an_equation/index.html": 360,
         "jit_steppers/index.html": 240,
+        "multilevel/index.html": 2100,
     }
 
 
