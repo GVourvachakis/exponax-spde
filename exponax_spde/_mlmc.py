@@ -61,7 +61,7 @@ class MLMCResult(NamedTuple):
     consistency: float
     pilot_cost: float
 
-    def interval(self, confidence=0.95):
+    def interval(self, confidence: float = 0.95) -> tuple[float, float]:
         """Return the sampling interval widened by the bias estimate.
 
         The interval covers the sampling error and the estimated time-step error,
@@ -202,11 +202,15 @@ def _moments(kernel, key, paths, batch):
 
 
 class _Pilot(NamedTuple):
-    """Mean and variance of the correction and of both payoffs of a pair."""
+    """Mean and variance of the correction and of both payoffs of a pair.
+
+    The spread is the largest minus the smallest fine payoff.
+    """
 
     correction: tuple[float, float]
     fine: tuple[float, float]
     coarse: tuple[float, float]
+    spread: float
     kurtosis: float
     round_off: float
 
@@ -229,7 +233,7 @@ def _pilot(kernel, key, paths, batch):
     if np.sqrt(correction[1]) > round_off * rms:
         standard = (difference - correction[0]) / np.sqrt(correction[1])
         kurtosis = float(np.mean(standard**4) / np.mean(standard**2) ** 2)
-    return _Pilot(correction, *payoffs, kurtosis, round_off)
+    return _Pilot(correction, *payoffs, float(np.ptp(fine)), kurtosis, round_off)
 
 
 def _consistency(fine, coarse, pilot_paths, round_off):
@@ -367,8 +371,10 @@ def mlmc(
 
     Each variance is at least half the value extrapolated from the coarser levels,
     because a payoff that jumps can hide its rare corrections from the pilots. If
-    the estimate shows larger variances than the pilots, more paths are added until
-    the standard error is at most 1.1 times its budget.
+    no correction differs from zero, the variances allow for one missed path. A
+    payoff that is the same on all pilot paths gives a warning. If the estimate
+    shows larger variances than the pilots, more paths are added until the standard
+    error is at most 1.1 times its budget.
 
     The counts and costs per level do not include the pilots, which can dominate
     the work at moderate targets. ``pilot_paths`` sets their number, and the result
@@ -502,10 +508,16 @@ def mlmc(
         )
         return max(values, default=0.0)
 
+    def pilot_spread(level):
+        return max(pair(j).spread for j in range(lowest(level), level + 1))
+
     def pilot_variances(level):
         levels = range(lowest(level), level + 1)
-        raised = _floor([pair(j).correction[1] for j in levels])
-        return dict(zip(levels, raised, strict=True))
+        seen = [pair(j).correction[1] for j in levels]
+        if not any(seen):
+            # No path changed. Allow for one that the pilots have missed.
+            seen = [pilot_spread(level) ** 2 / pilot_paths] * len(levels)
+        return dict(zip(levels, _floor(seen), strict=True))
 
     def weak_tail(level):
         """Return the bias estimate, the rates, and the reason to refuse the level."""
@@ -577,6 +589,13 @@ def mlmc(
         _warn_at_caller(
             f"MLMC consistency value {consistency:.2g} exceeds one. The fine and "
             "coarse members of a pair may not share the law of the stepper.",
+            RuntimeWarning,
+        )
+    if pilot_spread(last) == 0:
+        _warn_at_caller(
+            f"The MLMC payoff is the same on all {pilot_paths} pilot paths of each "
+            "level. A rare event would not be seen. Raise pilot_paths, unless the "
+            "problem has no randomness.",
             RuntimeWarning,
         )
     if kurtosis > 100:

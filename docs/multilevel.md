@@ -28,6 +28,8 @@ import jax.numpy as jnp
 
 import exponax_spde as spde
 
+jax.config.update("jax_enable_x64", True)
+
 
 def make_stepper(dt):
     return spde.StochasticAllenCahn(
@@ -55,9 +57,12 @@ result = spde.mlmc(
 low, high = result.interval()
 ```
 
-The estimate is 0.104 with the 95% interval from 0.098 to 0.109. `target_rmse` is an
-absolute error in the units of the payoff. For a relative error of 5%, multiply 0.05 by
-a rough value from a short run.
+The estimate is 0.108 with the 95% interval from 0.102 to 0.113. The example turns on
+double precision, because the tests below use it. JAX starts in single precision, which
+also draws other random numbers and here gives 0.104.
+
+`target_rmse` is an absolute error in the units of the payoff. For a relative error of
+5%, multiply 0.05 by a rough value from a short run.
 
 ## Choose the inputs
 
@@ -70,7 +75,7 @@ a rough value from a short run.
 | `h0` | Largest step | The scheme must be stable at this step. Take the largest such step |
 | `target_rmse` | Target for the root-mean-square error | Halving it costs two to four times the work, and more for payoffs that jump |
 | `key` | Random key | The same key gives the same result. Use a new key for an independent repeat |
-| `pilot_paths` | Paths per pilot level, 2,048 by default | Raise it for payoffs that jump, rare events and a warning about kurtosis. For a smooth payoff, 512 can be enough and costs a quarter |
+| `pilot_paths` | Paths per pilot level, 2,048 by default | For an event of probability $p$, use at least $20/p$. Raise it after a warning about kurtosis. For a smooth payoff, 512 can be enough and costs a quarter |
 | `coarsest_level`, `finest_level` | Fix the range of steps $h_0/2^\ell$ | Leave them out to let the pilots choose. `finest_level` is at least three |
 | `batch` | Paths per compiled call | Lower it if memory is short. The counts are multiples of it |
 | `max_paths` | Largest number of paths on one level | A larger allocation raises an error |
@@ -181,7 +186,8 @@ levels, the counts, both costs, the grid and the scheme.
 | The bias estimate exceeds half the target | Tries a finer step, up to level nine, then raises an error | Follow the message: more pilots, a larger target or a smaller `h0` |
 | The mean corrections do not decrease | Refuses the level | Lower `h0` until the finest step resolves the fastest mode, or take a smoother payoff |
 | A wrong coupling in a stepper of your own | Raises an error if the corrections do not decrease, else warns | Check `coarsen_increments` |
-| The pilots miss rare corrections | Takes at least half the variance extrapolated from the coarser levels | Raise `pilot_paths` if the error names the pilots |
+| The pilots miss rare corrections | Takes at least half the variance extrapolated from the coarser levels. If no pilot path changes between two steps, allows for one missed path | Raise `pilot_paths` if the error names the pilots |
+| The payoff is the same on all pilot paths | Warns. The result is then this value with a zero standard error | Raise `pilot_paths`, unless the problem has no randomness |
 | The variances turn out larger than in the pilots | Adds paths until the standard error is at most 1.1 times its budget | Nothing |
 | Heavy tails | Warns if the kurtosis exceeds 100 | Repeat with more pilots and another key |
 | A payoff that is not finite | Raises an error | Lower `h0` or use a tamed or split scheme |
@@ -234,7 +240,9 @@ Section 3
 
 The lower limit on the variances and the added paths follow the reference code of Giles
 (2015). They matter for payoffs that jump: on a fine level almost every correction is
-zero, and a pilot can miss all others.
+zero, and a pilot can miss all others. If the pilots see no change at all, each variance
+is taken as $R^2/M$, where $R$ is the range of the payoff in the pilots. This is what one
+changed path would give.
 
 The method needs a finite variance of the payoff on every level, and samples that
 represent it. With a superlinear drift such as $-u^3$, an untamed explicit step has rare
@@ -265,15 +273,12 @@ means that the mean squared error was 0.3 times the squared target.
 | The same equation, mean $u_x^2$ | 1,884 | 0.30 | 1,867 |
 | Tamed cubic equation of the spatial mean, $u^2$ | 1,884 | 0.31 | 1,850 |
 
-Further checks without sampling, or against a stored reference:
+Further checks:
 
-- On 1,500 random linear equations at levels three to nine, the exact bias exceeded its
-  estimate on 0.15% of the levels, and by at most 15%.
 - For means of $(\partial_x^m u)^2$ with $m\le2$ on 756 levels, the exact bias exceeded
   its estimate on 43 levels by a factor of up to 12. The test for corrections that do
   not decrease refuses 42 of them. On the last one the factor is 1.02.
-- Allen–Cahn with Matérn noise on 64 points agreed with a separate reference for ETDRK1
-  and corrected ETDRK2.
+- If the pilots see too few events, every call ends with an error or a warning.
 - All 35 stepper configurations of the [capability table](capabilities.md), with bounded
   domains and two-dimensional flows, completed a call with a consistency of at most one.
   This checks the coupling, not the accuracy of the estimate.

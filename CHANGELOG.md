@@ -26,7 +26,8 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `mlmc` refuses a finest level whose mean corrections do not decrease, and a
   coupling that changes the law of the stepper. Each variance keeps a lower limit
   from the coarser levels, and paths are added if the pilots underestimated the
-  variances. A [guide](https://github.com/GVourvachakis/exponax-spde/blob/main/docs/multilevel.md)
+  variances. Events that no pilot path shows lead to an error or a warning. A
+  [guide](https://github.com/GVourvachakis/exponax-spde/blob/main/docs/multilevel.md)
   explains the inputs, the result, the checks and the tested problems.
   [#298](https://github.com/GVourvachakis/exponax-spde/issues/298)
 

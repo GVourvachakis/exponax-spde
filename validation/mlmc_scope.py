@@ -53,6 +53,8 @@ START = 0.5 * np.sin(GRID) + 0.125 * np.cos(2 * GRID)
 NU, SIGMA, ALPHA = 0.1, 1.2, 2.0
 # Exceedance of a level by a linear field.
 PROBABILITY = 0.01
+# Probabilities and targets at which 2,048 pilots see two events or none.
+RARE = ((1e-3, 3e-4), (1e-4, 5e-5))
 
 TARGETS = {
     "burgers": 0.004,
@@ -157,9 +159,9 @@ def squared_curvature(u):
     return jnp.mean(jnp.fft.irfft(-(k**2) * jnp.fft.rfft(u), n=n) ** 2)
 
 
-def event_level():
+def event_level(probability=PROBABILITY):
     modes = linear_modes(N, 1, 1, False)
-    return np.sqrt(linear_exact(modes, 1)) * norm.isf(PROBABILITY)
+    return np.sqrt(linear_exact(modes, 1)) * norm.isf(probability)
 
 
 def exceedance(u):
@@ -176,13 +178,14 @@ def roughness(n, nu, alpha, order):
     return decay, power, weight, initial
 
 
+ZERO = fixed_initial(jnp.zeros((1, N)))
 FIXTURES = {
     "burgers": (burgers, fixed_initial(jnp.asarray(START)[None]), squared_point),
     "kdv": (kdv, fixed_initial(jnp.asarray(START)[None]), squared_point),
     "euler": (euler, fixed_initial(jnp.ones((1, N))), squared_field),
     "milstein": (milstein, fixed_initial(jnp.ones((1, N))), squared_field),
-    "event": (smooth_linear, fixed_initial(jnp.zeros((1, N))), exceedance),
-    "curvature": (rough_linear, fixed_initial(jnp.zeros((1, N))), squared_curvature),
+    "event": (smooth_linear, ZERO, exceedance),
+    "curvature": (rough_linear, ZERO, squared_curvature),
 }
 
 
@@ -397,11 +400,24 @@ def contract():
     """Repeat gate M4 of #169 without its check of the keys, which a test covers."""
     record, _ = m4(prior_driver())
     del record["separate_keys"]
+    return record, contract_verdict(record)
+
+
+def contract_verdict(record):
+    """Apply every condition of M4 except the one on the keys."""
+    required = {
+        "finest_level": "finest_level must be",
+        "allocation": "max_paths",
+        "unresolved": "weak-tail budget unresolved",
+    }
     rows = record["configurations"]
-    return record, (
+    return bool(
         record["replay"]
         and record["exact_step"]
+        and len(record["parity"]) == 3
         and not any(row["unequal"] for row in record["parity"])
+        and all(text in record["errors"][name] for name, text in required.items())
+        and len(rows) == 35
         and all(row["finite"] and row["consistency"] <= 1 for row in rows)
     )
 
@@ -411,55 +427,69 @@ def binomial_floor(runs, probability=0.95, level=1e-3):
     return int(binom.ppf(level, runs, probability))
 
 
+def call(module, *args, **kwargs):
+    """Return the result or None, the error text, and whether `mlmc` warned."""
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        try:
+            result, error = module.mlmc(*args, **kwargs), ""
+        except ValueError as exception:
+            result, error = None, str(exception)
+    return result, error, any("MLMC" in str(entry.message) for entry in caught)
+
+
 def sample(module, name, exact, runs, root_key, gate):
-    calls, target = FIXTURES[name], TARGETS[name]
+    """Return the statistics of repeated calls, also if few or none finish."""
+    target = TARGETS[name]
     root = jax.random.fold_in(jax.random.key(root_key), gate)
     root = jax.random.fold_in(root, list(FIXTURES).index(name))
-    errors, hits, refused, warned, budget, work = [], 0, 0, 0, [], []
+    options = dict(t_final=T, h0=H0, target_rmse=target)
+    row = {"problem": name, "exact": exact, "target": target, "finished": 0}
+    row |= {"refused": 0, "failures": [], "warned": 0, "covered": 0}
+    errors, budget, work = [], [], []
     for run in range(runs):
-        with warnings.catch_warnings(record=True) as caught:
-            warnings.simplefilter("always")
-            try:
-                result = module.mlmc(
-                    *calls,
-                    t_final=T,
-                    h0=H0,
-                    target_rmse=target,
-                    key=jax.random.fold_in(root, run),
-                )
-            except ValueError as error:
-                if "budget unresolved" not in str(error):
-                    raise
-                refused += 1
-                continue
-        warned += any("MLMC" in str(entry.message) for entry in caught)
+        key = jax.random.fold_in(root, run)
+        result, error, warned = call(module, *FIXTURES[name], key=key, **options)
+        if result is None:
+            if "budget unresolved" in error:
+                row["refused"] += 1
+            else:
+                row["failures"].append(error)
+            continue
         low, high = result.interval()
-        hits += low <= exact <= high
+        row["finished"] += 1
+        row["warned"] += warned
+        row["covered"] += int(low <= exact <= high)
         errors.append((result.estimate - exact) / target)
         budget.append(result.standard_error / (target / 2))
         cost = float(np.dot(result.counts, result.level_costs))
         work.append((result.finest_level, result.pilot_cost, cost))
-    errors, work = np.asarray(errors), np.asarray(work)
-    finished = len(errors)
-    mean = float(np.mean(errors**2))
-    error = float(np.std(errors**2, ddof=1) / np.sqrt(finished))
-    return {
-        "problem": name,
-        "exact": exact,
-        "target": target,
-        "finished": finished,
-        "refused": refused,
-        "warned": warned,
-        "error": mean,
-        "error_se": error,
-        "mean_error": float(errors.mean()),
-        "covered": int(hits),
-        "covered_needed": binomial_floor(finished),
+    if row["finished"] < 2:
+        return row
+    squares, work = np.asarray(errors) ** 2, np.mean(work, axis=0)
+    return row | {
+        "error": float(squares.mean()),
+        "error_se": float(squares.std(ddof=1) / np.sqrt(len(squares))),
+        "mean_error": float(np.mean(errors)),
+        "covered_needed": binomial_floor(row["finished"]),
         "largest_se_over_budget": max(budget),
-        "finest_level": float(work[:, 0].mean()),
-        "pilot_cost": float(work[:, 1].mean()),
-        "estimate_cost": float(work[:, 2].mean()),
+        "finest_level": float(work[0]),
+        "pilot_cost": float(work[1]),
+        "estimate_cost": float(work[2]),
     }
+
+
+def sample_verdict(row, runs):
+    """Fail if fewer than two calls finish or any ends with an unexpected error."""
+    return bool(
+        row["finished"] >= 2
+        and not row["failures"]
+        and row["finished"] + row["refused"] == runs
+        and row["refused"] <= 0.05 * runs
+        and row["error"] + 3 * row["error_se"] <= 1
+        and row["covered"] >= row["covered_needed"]
+        and row["largest_se_over_budget"] <= 1.1
+    )
 
 
 def s3(names, runs, root_key):
@@ -467,23 +497,54 @@ def s3(names, runs, root_key):
     exact, _ = references()
     for name in names:
         row = sample(driver, name, exact[name], runs, root_key, 3)
-        row["passed"] = (
-            row["error"] + 3 * row["error_se"] <= 1
-            and row["covered"] >= row["covered_needed"]
-            and row["largest_se_over_budget"] <= 1.1
-            and row["refused"] <= 0.05 * runs
-        )
+        row["passed"] = sample_verdict(row, runs)
         passed &= row["passed"]
         print(json.dumps(row), file=sys.stderr, flush=True)
         rows.append(row)
     return {"problems": rows}, passed
 
 
+def rare_events(module, runs, root_key, gate):
+    """Count calls that say nothing although the pilots see too few events."""
+    root, rows = jax.random.fold_in(jax.random.key(root_key), gate), []
+    for i, (probability, target) in enumerate(RARE):
+        level = event_level(probability)
+
+        def rare(u, level=level):
+            return jnp.where(u[0, 0] > level, 1.0, 0.0)
+
+        row = {"probability": probability, "target": target}
+        row |= {"refused": 0, "over_limit": 0, "warned": 0, "silent": 0}
+        row["failures"] = []
+        options = dict(t_final=T, h0=H0, target_rmse=target, finest_level=3)
+        for run in range(runs):
+            key = jax.random.fold_in(jax.random.fold_in(root, i), run)
+            result, error, warned = call(
+                module, smooth_linear, ZERO, rare, key=key, **options
+            )
+            if result is not None:
+                row["warned" if warned else "silent"] += 1
+            elif "budget unresolved" in error:
+                row["refused"] += 1
+            elif "max_paths" in error:
+                row["over_limit"] += 1
+            else:
+                row["failures"].append(error)
+        rows.append(row)
+    return rows
+
+
+def s4(runs, root_key):
+    rows = rare_events(driver, runs, root_key, 6)
+    passed = not any(row["silent"] or row["failures"] for row in rows)
+    return {"events": rows}, passed
+
+
 def control(names, runs, root_key):
     """The driver of #297 on the same problems."""
     old, (exact, _) = previous_driver(), references()
     rows = [sample(old, name, exact[name], runs, root_key, 4) for name in names]
-    return {"problems": rows}, True
+    return {"problems": rows, "events": rare_events(old, runs, root_key, 7)}, True
 
 
 def chaos(root_key, paths=512):
@@ -514,9 +575,10 @@ def chaos(root_key, paths=512):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "gate", choices=("s0", "s1", "s2", "contract", "s3", "control", "chaos")
-    )
+    plain = {"s0": s0, "s1": s1, "s2": s2, "contract": contract}
+    sampled = {"s3": s3, "control": control}
+    names = (*plain, *sampled, "s4", "chaos")
+    parser.add_argument("gate", choices=names)
     parser.add_argument("--problem", choices=tuple(FIXTURES), action="append")
     parser.add_argument("--runs", type=int, default=REPETITIONS)
     parser.add_argument("--root-key", type=int, default=ROOT_KEY)
@@ -525,18 +587,18 @@ def main():
     if not jax.config.x64_enabled:
         raise RuntimeError("The registered values require JAX_ENABLE_X64=1.")
     start = perf_counter()
-    if args.gate in ("s3", "control"):
-        study = s3 if args.gate == "s3" else control
-        names = args.problem or tuple(FIXTURES)
-        record, passed = study(names, args.runs, args.root_key)
-        record.update(runs=args.runs, root_key=args.root_key)
+    if args.gate in plain:
+        record, passed = plain[args.gate]()
     elif args.gate == "chaos":
         record, passed = chaos(args.root_key)
         record.update(root_key=args.root_key)
     else:
-        record, passed = {"s0": s0, "s1": s1, "s2": s2, "contract": contract}[
-            args.gate
-        ]()
+        if args.gate == "s4":
+            record, passed = s4(args.runs, args.root_key)
+        else:
+            problems = args.problem or tuple(FIXTURES)
+            record, passed = sampled[args.gate](problems, args.runs, args.root_key)
+        record.update(runs=args.runs, root_key=args.root_key)
     record.update(verdict="PASS" if passed else "FAIL", seconds=perf_counter() - start)
     text = json.dumps(record, indent=2)
     print(text)

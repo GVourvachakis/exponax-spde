@@ -292,6 +292,37 @@ def test_mlmc_adds_paths_when_pilots_underestimate_the_variance(monkeypatch):
     assert sum(result.counts) == pytest.approx(sum(plain.counts), rel=0.25)
 
 
+def rare_event(level):
+    def payoff(u):
+        return jnp.where(u[0, 0] > level, 1.0, 0.0)
+
+    return payoff
+
+
+def test_mlmc_refuses_a_bias_that_no_pilot_path_shows():
+    """No pilot path changes between steps, but one change in 256 could be missed."""
+    kwargs = dict(t_final=1, h0=0.25, key=jax.random.key(583008))
+    kwargs |= dict(pilot_paths=256, finest_level=3)
+    kernel = _mlmc._kernel(ou_stepper, initial, rare_event(0.0), 0.125, 8, True)
+    pilot = _mlmc._pilot(kernel, jax.random.key(0), 256, 128)
+    assert pilot.spread == 1
+
+    def exact_stepper(h):
+        return spde.StochasticDiffusion(1, 1.0, 8, h, sigma=1.0, mean_noise=True)
+
+    with pytest.raises(ValueError, match="Raise pilot_paths"):
+        mlmc(exact_stepper, initial, rare_event(0.0), target_rmse=0.01, **kwargs)
+    result = mlmc(exact_stepper, initial, rare_event(0.0), target_rmse=0.05, **kwargs)
+    assert 0 < result.bias_estimate <= 0.025
+
+
+def test_mlmc_warns_when_no_pilot_sees_an_event():
+    kwargs = dict(t_final=1, h0=0.25, target_rmse=0.01, key=jax.random.key(583009))
+    with pytest.warns(RuntimeWarning, match="the same on all 2048 pilot paths"):
+        result = mlmc(ou_stepper, initial, rare_event(1e6), **kwargs)
+    assert result.estimate == result.standard_error == 0
+
+
 def test_mlmc_continues_the_path_numbers():
     """Paths added later give the same sums as one run with all paths."""
 
