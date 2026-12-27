@@ -99,7 +99,7 @@ def _spatial_shape(num_spatial_dims: int, num_points: int) -> tuple[int, ...]:
 class _BaseStochasticStepper(BaseStepper):
     """Scalar noise on a periodic grid with a diagonal linear symbol.
 
-    Restrictions
+    **Restrictions.**
     An unkeyed step cannot draw noise. Reflection requires compatible drift parity and
     axis-symmetric covariance; reflected or complex-symbol multiplicative forcing is not
     validated.

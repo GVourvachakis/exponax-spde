@@ -66,7 +66,7 @@ class StochasticNavierStokesVorticity(_TaylorStepper, NavierStokesVorticity):
             supplied.
         noise_symmetry: Only None is supported.
 
-    Restrictions
+    **Restrictions.**
     The 2-D scalar vorticity model has no 3-D vortex stretching term.
     """
 
@@ -149,7 +149,7 @@ class StochasticKolmogorovFlowVorticity(_TaylorStepper, KolmogorovFlowVorticity)
             supplied.
         noise_symmetry: Only None is supported.
 
-    Restrictions
+    **Restrictions.**
     The 2-D scalar vorticity model has no 3-D vortex stretching term.
     """
 

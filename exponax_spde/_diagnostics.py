@@ -81,7 +81,7 @@ def stochastic_structure_factor(
     Returns:
         Callable taking the initial field and key and returning spectral power.
 
-    Restrictions
+    **Restrictions.**
     The periodic Fourier estimator does not implement a bounded sine or cosine structure
     factor.
     """
@@ -288,7 +288,7 @@ def richardson_weak_extrapolation(
     Returns:
         Dictionary of coarse, fine and extrapolated statistics and standard errors.
 
-    Restrictions
+    **Restrictions.**
     A common path requires the increment protocol, a two-to-one step-width ratio and
     compatible grid, scheme and noise on both levels.
     """

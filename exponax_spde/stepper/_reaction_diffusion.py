@@ -86,7 +86,7 @@ class StochasticReactionDiffusion(_TaylorStepper):
         noise_symmetry: Must be None.
         boundary: Must be None or "periodic".
 
-    Restrictions
+    **Restrictions.**
     Structural: Wagner–Platen has fixed additive stages and Taylor uses the
     additive convolution. Only Lie uses a reaction flow, with no projection
     in the reaction substep and a diffusion-only symbol. Reaction-specific:

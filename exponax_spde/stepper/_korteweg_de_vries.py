@@ -43,7 +43,7 @@ class StochasticKortewegDeVries(_BaseStochasticStepper, KortewegDeVries):
         noise_spectrum: Explicit noise spectrum.
         mean_noise: Whether to force the Brownian mean mode.
 
-    Restrictions
+    **Restrictions.**
     The registered tests cover periodic one-dimensional additive forcing.
     Use an odd grid for a dispersion law on every resolved mode. With an
     even grid, the stochastic convolution leaves an unpaired dispersive

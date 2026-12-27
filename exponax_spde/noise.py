@@ -89,7 +89,7 @@ class Conservative(_eqx.Module):
     Args:
         inner: Matérn or band spectrum of the isotropic flux.
 
-    Restrictions
+    **Restrictions.**
     A single gradient-power factor is implemented over Matérn or Band, not directional
     or nested spectra.
     """
@@ -130,7 +130,7 @@ class Modes(_eqx.Module):
         weights (Array | None): Non-negative power per tuple. Defaults to unit powers.
         reflect (bool): Include independent reflections of each axis.
 
-    Restrictions
+    **Restrictions.**
     Each stored Fourier direction must have one unambiguous weight, including at the
     Nyquist boundary. Explicit spectral selection replaces the default Matérn
     parameterisation.

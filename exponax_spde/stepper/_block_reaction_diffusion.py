@@ -232,7 +232,7 @@ class StochasticComplexGinzburgLandau(_BlockReactionDiffusion):
         noise_spectrum (Spectrum or None): Shared spectrum for circular additive noise.
         wick_variance (float or None): Total complex variance for the opt-in Wick drift.
 
-    Restrictions
+    **Restrictions.**
     The cubic must saturate or be absent. For positive linear regularity in d
     dimensions require a Matérn exponent above d/2 − 1. This warning screen
     does not establish a nonlinear continuum limit. The opt-in Wick drift
@@ -350,7 +350,7 @@ class StochasticNewellWhiteheadSegel(_BlockReactionDiffusion):
         noise_alpha (float): Matérn exponent used without an explicit spectrum.
         noise_spectrum (Spectrum or None): Shared spectrum for circular additive noise.
 
-    Restrictions
+    **Restrictions.**
     The operator uses distinct longitudinal and transverse axes. The
     cubic uses saturation or its linear limit. The linear regularity
     screen requires Matérn exponent above 1/4 along the weakly damped

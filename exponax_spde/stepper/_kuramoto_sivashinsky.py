@@ -50,7 +50,7 @@ class StochasticKuramotoSivashinsky(_TaylorStepper, KuramotoSivashinsky):
         noise_symmetry: None or even reflection.
         mean_noise: Whether to force the constant mode when it exists.
 
-    Restrictions
+    **Restrictions.**
     The height dynamics are validated only in dimensions one through three.
     """
 
@@ -168,7 +168,7 @@ class StochasticKuramotoSivashinskyConservative(
         noise_symmetry: None or odd reflection.
         mean_noise: Whether to force the constant mode when it exists.
 
-    Restrictions
+    **Restrictions.**
     The conservative scalar flux is one-dimensional. In higher dimensions use the height
     form.
     """

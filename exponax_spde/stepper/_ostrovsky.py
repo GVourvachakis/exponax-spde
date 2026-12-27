@@ -42,7 +42,7 @@ class StochasticOstrovsky(_BaseStochasticStepper):
         noise_alpha: Matérn exponent when no spectrum is supplied.
         noise_spectrum: Explicit Fourier power spectrum.
 
-    Restrictions
+    **Restrictions.**
     Linear dispersion rotates the forcing coordinates without suppressing their
     variance. Finite continuum point variance requires a summable spectrum.
     """

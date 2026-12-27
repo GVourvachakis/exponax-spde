@@ -51,7 +51,7 @@ class StochasticBurgers(_TaylorStepper, Burgers):
         noise_symmetry: None or odd reflection.
         mean_noise: Whether to force the constant mode when it exists.
 
-    Restrictions
+    **Restrictions.**
     The conservative scalar flux is one-dimensional. Use StochasticVectorBurgers in
     higher dimensions.
     """
@@ -160,7 +160,7 @@ class StochasticVectorBurgers(_TaylorStepper, Burgers):
             supplied.
         noise_symmetry: Only None is supported.
 
-    Restrictions
+    **Restrictions.**
     The potential-forcing vector implementation uses two or three components.
     """
 
