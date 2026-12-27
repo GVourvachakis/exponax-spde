@@ -393,7 +393,7 @@ def s2(runs=64):
             "all_fields_equal": equal,
             "standard_error_ratio": [min(growth), max(growth)],
         }
-        passed &= same == runs and min(growth) >= 1 and max(growth) <= 1.05
+        passed &= same == runs and all(1 <= ratio <= 1.05 for ratio in growth)
     return {"runs": runs, "fixtures": rows}, passed
 
 
@@ -429,14 +429,19 @@ def binomial_floor(runs, probability=0.95, level=1e-3):
 
 
 def call(module, *args, **kwargs):
-    """Return the result or None, the error text, and whether `mlmc` warned."""
+    """Return the result or exception, and whether `mlmc` warned."""
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always")
         try:
-            result, error = module.mlmc(*args, **kwargs), ""
+            result, error = module.mlmc(*args, **kwargs), None
         except Exception as exception:
-            result, error = None, f"{type(exception).__name__}: {exception}"
+            result, error = None, exception
     return result, error, any("MLMC" in str(entry.message) for entry in caught)
+
+
+def documented_rejection(error, prefix):
+    """Recognise only the documented ValueError for this condition."""
+    return isinstance(error, ValueError) and str(error).startswith(prefix)
 
 
 def sample(module, name, exact, runs, root_key, gate):
@@ -452,10 +457,13 @@ def sample(module, name, exact, runs, root_key, gate):
         key = jax.random.fold_in(root, run)
         result, error, warned = call(module, *FIXTURES[name], key=key, **options)
         if result is None:
-            if "budget unresolved" in error:
+            if documented_rejection(error, "MLMC weak-tail budget unresolved"):
                 row["refused"] += 1
             else:
-                row["failures"].append(error)
+                row["failures"].append(f"{type(error).__name__}: {error}")
+            continue
+        if not np.isfinite(result.standard_error):
+            row["failures"].append("Non-finite standard error")
             continue
         low, high = result.interval()
         row["finished"] += 1
@@ -525,12 +533,12 @@ def rare_events(module, runs, root_key, gate):
             )
             if result is not None:
                 row["warned" if warned else "silent"] += 1
-            elif "budget unresolved" in error:
+            elif documented_rejection(error, "MLMC weak-tail budget unresolved"):
                 row["refused"] += 1
-            elif "max_paths" in error:
+            elif documented_rejection(error, "MLMC allocation exceeds max_paths"):
                 row["over_limit"] += 1
             else:
-                row["failures"].append(error)
+                row["failures"].append(f"{type(error).__name__}: {error}")
         rows.append(row)
     return rows
 

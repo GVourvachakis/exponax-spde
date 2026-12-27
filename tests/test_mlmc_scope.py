@@ -5,6 +5,7 @@ import json
 
 import pytest
 
+from exponax_spde import MLMCResult
 from validation import mlmc_scope
 
 UNRESOLVED = "MLMC weak-tail budget unresolved through level nine"
@@ -45,7 +46,7 @@ class Refusing:
         if self.calls > self.finished:
             raise ValueError(self.message)
         zeros = (0.0,)
-        return mlmc_scope.driver.MLMCResult(
+        return MLMCResult(
             *(1.0, target_rmse / 4, 0.0, 0, 3, (128,), zeros, zeros, (4.0,)),
             *(1.0, 1.0, 3.0, 0.5, 1.0),
         )
@@ -69,6 +70,47 @@ def test_sampled_gate_records_other_exceptions():
     row = mlmc_scope.sample(Broken(), "event", 1.0, 3, 0, 3)
     assert row["failures"] == ["RuntimeError: out of memory"] * 3
     assert not mlmc_scope.sample_verdict(row, 3)
+
+
+@pytest.mark.parametrize(
+    "exception",
+    [RuntimeError(UNRESOLVED), ValueError("invalid max_paths value")],
+)
+def test_rare_gate_cannot_count_unexpected_rejections(exception):
+    class Broken:
+        def mlmc(self, *args, **kwargs):
+            raise exception
+
+    rows = mlmc_scope.rare_events(Broken(), 2, 0, 6)
+    assert not mlmc_scope.rare_verdict(rows, 2)
+    failures = [f"{type(exception).__name__}: {exception}"] * 2
+    assert all(row["failures"] == failures for row in rows)
+
+
+def test_sampled_gate_cannot_count_an_unexpected_bias_error():
+    class Broken(Refusing):
+        def mlmc(self, *args, **kwargs):
+            if self.calls == self.finished:
+                raise RuntimeError(UNRESOLVED)
+            return super().mlmc(*args, **kwargs)
+
+    row = mlmc_scope.sample(Broken(19, ""), "event", 1.0, 20, 0, 3)
+    assert not mlmc_scope.sample_verdict(row, 20)
+    assert row["failures"] == [f"RuntimeError: {UNRESOLVED}"]
+
+
+def test_sampled_gate_checks_every_standard_error():
+    class Broken(Refusing):
+        def mlmc(self, *args, **kwargs):
+            value = super().mlmc(*args, **kwargs)
+            return (
+                value._replace(standard_error=float("nan"))
+                if self.calls == 2
+                else value
+            )
+
+    row = mlmc_scope.sample(Broken(100, ""), "event", 1.0, 100, 0, 3)
+    assert not mlmc_scope.sample_verdict(row, 100)
 
 
 def test_rare_gate_needs_every_call():
@@ -123,6 +165,19 @@ def test_replay_gate_accepts_only_a_larger_standard_error(monkeypatch, change, p
     monkeypatch.setattr(mlmc_scope, "previous_driver", lambda: Fixed(result))
     monkeypatch.setattr(mlmc_scope, "driver", Fixed(result._replace(**change)))
     assert mlmc_scope.s2(runs=1)[1] == passed
+
+
+def test_replay_gate_checks_every_standard_error(monkeypatch):
+    class Fixed(Refusing):
+        def mlmc(self, *args, **kwargs):
+            value = super().mlmc(*args, **kwargs)
+            if self.calls == 2:
+                return value._replace(standard_error=float("nan"))
+            return value
+
+    monkeypatch.setattr(mlmc_scope, "previous_driver", lambda: Refusing(6, ""))
+    monkeypatch.setattr(mlmc_scope, "driver", Fixed(6, ""))
+    assert not mlmc_scope.s2(runs=2)[1]
 
 
 def test_runner_writes_a_record_when_a_gate_breaks(monkeypatch, tmp_path):
