@@ -456,6 +456,13 @@ def mlmc(
             "point. See "
             f"{_SCOPE_URL}"
         )
+    variance_shift = 0
+    if budget < np.finfo(np.float64).tiny:
+        # Work in units where the budget is normal before dividing variances by costs.
+        _, exponent = np.frexp(half_target)
+        variance_shift = -2 * int(exponent)
+        scaled_target = np.ldexp(half_target, variance_shift // 2)
+        budget = scaled_target * scaled_target
     pilot_key, choice_key, estimate_key = _stage_keys(key)
 
     @cache
@@ -610,7 +617,8 @@ def mlmc(
         [fine_payoff(j)[1] if j == first else raised[j] for j in levels]
     )
     costs = np.asarray([cost(j, j != first) for j in levels])
-    counts = _allocation(variances, costs, budget, batch, max_paths)
+    scaled_variances = np.ldexp(variances, variance_shift)
+    counts = _allocation(scaled_variances, costs, budget, batch, max_paths)
     sums = [_Sums()] * len(levels)
     while True:
         sums = [
@@ -621,11 +629,13 @@ def mlmc(
         ]
         variances = np.asarray([total.variance for total in sums])
         variances[1:] = _floor(variances[1:])
-        se = float(np.sqrt(np.sum(variances / counts)))
+        scaled_variances = np.ldexp(variances, variance_shift)
+        scaled_se = np.sqrt(np.sum(scaled_variances / counts))
+        se = float(np.ldexp(scaled_se, -(variance_shift // 2)))
         # The pilots may have underestimated a variance. Then more paths follow.
         if se <= 1.1 * half_target:
             break
-        needed = _allocation(variances, costs, budget, batch, max_paths)
+        needed = _allocation(scaled_variances, costs, budget, batch, max_paths)
         counts = tuple(map(max, counts, needed))
     means = tuple(float(total.mean) for total in sums)
     return MLMCResult(

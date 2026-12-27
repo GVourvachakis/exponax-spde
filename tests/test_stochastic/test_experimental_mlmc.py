@@ -358,7 +358,12 @@ def coin(x):
 
 @pytest.mark.parametrize("finest_level", [None, 3])
 def test_mlmc_allows_for_a_missed_path_only_if_every_correction_is_zero(finest_level):
-    """Equal corrections on all paths have no variance, but they are not zero."""
+    """Distinguish constant nonzero corrections from a missed path.
+
+    With spread R=1 and M=32 pilots, one missed path gives sample variance R²/M.
+    All three corrected sizes are 2R/M. The fitted weak rate is therefore clipped
+    to 1/2, and the allowance is 1.1 * (2R/M) / (sqrt(2) - 1).
+    """
     kwargs = dict(finest_level=finest_level)
     # P_l = B + 2**-l / 256 has the corrections -2**-l / 256 on every path.
     result = mlmc_of_law(lambda level: lambda x: coin(x) + 2.0**-level / 256, 0.02)
@@ -379,6 +384,45 @@ def test_mlmc_allows_for_a_missed_path_only_if_every_correction_is_zero(finest_l
 def test_mlmc_reports_a_coarsest_level_above_the_automatic_range(coarsest_level):
     with pytest.raises(ValueError, match="unresolved through level nine"):
         mlmc_of_law(lambda level: coin, 1.0, coarsest_level=coarsest_level)
+
+
+@pytest.mark.parametrize(("scale", "expected"), [(1.0, 16), (0.75, 30)])
+def test_mlmc_adds_paths_with_a_subnormal_variance_budget(monkeypatch, scale, expected):
+    """Cost 1,024 underflows V/C, although two paths miss the variance budget."""
+    tiny = float(np.nextafter(0.0, 1.0))
+    variance = 16 * tiny
+    pair = _mlmc._Pilot((0.0, 0.0), (0.0, 0.0), (0.0, 0.0), 0.0, 0.0, 0.0)
+    monkeypatch.setattr(_mlmc, "_kernel", lambda *args: None)
+    monkeypatch.setattr(_mlmc, "_pilot", lambda *args: pair)
+    monkeypatch.setattr(_mlmc, "_moments", lambda *args: (0.0, 0.0))
+
+    def accumulate(total, kernel, key, paths, batch):
+        assert paths > total.count, "The over-budget iteration stopped adding paths."
+        return _mlmc._Sums(paths, 0.0, variance * (paths - 1))
+
+    monkeypatch.setattr(_mlmc, "_accumulate", accumulate)
+    target = 2 * scale * math.sqrt(tiny)
+    with pytest.warns(RuntimeWarning, match="payoff is the same"):
+        result = mlmc(
+            ou_stepper,
+            initial,
+            power,
+            t_final=128,
+            h0=1,
+            target_rmse=target,
+            key=jax.random.key(583010),
+            coarsest_level=3,
+            finest_level=3,
+            pilot_paths=32,
+            batch=2,
+            max_paths=32,
+        )
+    assert result.level_costs == (1024.0,)
+    assert result.counts == (expected,)
+    assert result.standard_error / math.sqrt(tiny) == pytest.approx(
+        math.sqrt(16 / expected)
+    )
+    assert result.standard_error <= target / 2
 
 
 def test_mlmc_warns_when_no_pilot_sees_an_event():

@@ -197,9 +197,11 @@ def test_runner_writes_a_record_when_a_gate_breaks(monkeypatch, tmp_path):
 def test_runner_marks_runs_that_do_not_decide(monkeypatch, tmp_path):
     monkeypatch.setattr(mlmc_scope, "s4", lambda runs, root_key: ({}, True))
     monkeypatch.setitem(mlmc_scope.SAMPLED, "s3", lambda *args: ({}, True))
+    monkeypatch.setitem(mlmc_scope.SAMPLED, "control", lambda *args: ({}, True))
     output = tmp_path / "record.json"
     cases = {("s4",): True, ("s4", "--runs", "3"): False, ("s3",): True}
     cases |= {("s4", "--root-key", "1"): False, ("s3", "--problem", "kdv"): False}
+    cases |= {("control",): False, ("control", "--runs", "100"): False}
     for arguments, registered in cases.items():
         assert mlmc_scope.main([*arguments, "--output", str(output)]) == 0
         assert json.loads(output.read_text())["registered"] == registered

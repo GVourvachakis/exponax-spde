@@ -204,10 +204,10 @@ The checks cannot detect everything. Before you rely on a result:
    spatial grid, the domain size or the model.
 3. For a payoff with derivatives, choose `h0` or `finest_level` such that
    $h_L\lambda_{\max}\le2$ on the finest level, where $\lambda_{\max}$ is the largest
-   linear decay rate, $\nu k_{\max}^2$ for diffusion. On such levels the exact bias of
-   linear equations was at most 0.91 times its estimate for derivatives up to order
-   four. With larger steps the corrections of the fastest modes can be too small to be
-   seen by the pilots while their bias is not.
+   linear decay rate, $\nu k_{\max}^2$ for diffusion. In the registered S1 check of #298,
+   on such levels the exact bias of linear equations was at most 0.91 times its
+   estimate for derivatives up to order four. With larger steps the corrections of the
+   fastest modes can be too small to be seen by the pilots while their bias is not.
 
 ## How the levels and counts are chosen
 
@@ -276,12 +276,12 @@ repeated with these checks and gave the same estimates.
 | The same equation, mean $u_x^2$ | 1,884 | 0.30 | 1,867 |
 | Tamed cubic equation of the spatial mean, $u^2$ | 1,884 | 0.31 | 1,850 |
 
-Further checks:
+Further registered checks of #298:
 
-- For means of $(\partial_x^m u)^2$ with $m\le2$ on 756 levels, the exact bias exceeded
+- In S1, for means of $(\partial_x^m u)^2$ with $m\le2$ on 756 levels, the exact bias exceeded
   its estimate on 43 levels by a factor of up to 12. The test for corrections that do
   not decrease refuses 42 of them. On the last one the factor is 1.02.
-- If the pilots see too few events, every call ends with an error or a warning.
+- S4 checks for an error or a warning on two fixtures with events too rare for the pilots.
 - All 35 stepper configurations of the [capability table](capabilities.md), with bounded
   domains and two-dimensional flows, completed a call with a consistency of at most one.
   This checks the coupling, not the accuracy of the estimate.

@@ -604,8 +604,11 @@ def decide(args):
         problems = args.problem or tuple(FIXTURES)
         record, passed = SAMPLED[args.gate](problems, args.runs, args.root_key)
     # Only a complete run with the registered count and key decides a gate.
-    registered = (args.runs, args.root_key) == (REPETITIONS, ROOT_KEY)
-    registered = registered and not args.problem
+    registered = (
+        args.gate in ("s3", "s4")
+        and (args.runs, args.root_key) == (REPETITIONS, ROOT_KEY)
+        and not args.problem
+    )
     settings = dict(runs=args.runs, root_key=args.root_key, registered=registered)
     return record | settings, passed
 
