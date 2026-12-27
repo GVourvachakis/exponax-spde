@@ -4,6 +4,7 @@ Design under D101. The gates of [#169](https://github.com/GVourvachakis/exponax-
 used smooth payoffs, additive noise and fields that are linear or uniform in space.
 This registration covers problems outside that range, and three changes of the driver
 that they require. Run S0 to S2 before drawing any key for S3.
+The PASS labels identify required acceptance gates. The registered verdicts are pending.
 
 ## Why the driver changes
 
@@ -41,8 +42,9 @@ bias formula, the keys and the interface do not change.
 
 ## Problems
 
-All use $T=1$ and $h_0=1/4$ on a circle of length $2\pi$ with 32 points. The code is in
-`validation/mlmc_scope.py`.
+All use $T=1$ and $h_0=1/4$ on a circle of length $2\pi$ with 32 points. The follow-up
+implementation adds the runner at `validation/mlmc_scope.py`. The table below records
+dry runs from that implementation before registration.
 
 | Name | Equation and payoff | Exact value | Target |
 | --- | --- | --- | --- |
@@ -59,8 +61,8 @@ All use $T=1$ and $h_0=1/4$ on a circle of length $2\pi$ with 32 points. The cod
   with variances 1 and 1/3 and covariance 1/2.
 - In the next two, $u_0=1$ and $Q$ has the Matérn exponent 2. The covariance
   $R(t,r)$ of the grid values solves $\partial_tR=0.2\thinspace\partial_{rr}R+1.44\thinspace q(r)R$.
-- In the last two, every mode is Gaussian. The noise of `event` has the Matérn exponent
-  1, and $q$ is the 99% quantile.
+- In the last two, the initial field is zero and every mode is Gaussian. The noise of
+  `event` has the Matérn exponent 1, and $q$ is the 99% quantile.
 
 ## S0 · PASS · References
 
