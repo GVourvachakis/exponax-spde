@@ -134,6 +134,8 @@ def test_public_descriptions_agree():
     assert latest == (f"{base} (unreleased)" if candidate else base)
     assert f"site_description: {summary}\n" in site
     if not candidate:
+        # Pages that only the development site has must not outlive a candidate.
+        assert "/exponax-spde/dev/" not in readme
         table = readme.split("## Equations")[1].split("\n## ")[0]
         rows = [
             line.split("|")[1].strip()

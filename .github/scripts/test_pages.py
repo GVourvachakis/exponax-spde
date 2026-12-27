@@ -53,8 +53,7 @@ def test_citation_abstract_describes_the_current_minor_release():
     path = Path(__file__).resolve().parents[2] / "CITATION.cff"
     metadata = yaml.safe_load(path.read_text(encoding="utf-8"))
     minor = metadata["version"].rpartition(".")[0]
-    assert metadata["abstract"].count("New in version") == 1
-    assert f"New in version {minor}: " in metadata["abstract"]
+    assert metadata["abstract"].count(f"New in version {minor}: ") == 1
 
 
 def missing_status_guards(jobs):

@@ -2,7 +2,9 @@
 
 This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+<a id="unreleased"></a>
+
+## [0.8.0rc1] - 2026-12-27
 
 ### Added
 
@@ -16,12 +18,13 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
-- `mlmc` and `MLMCResult` move to the core API after passing their gates for
-  additive noise. Their experimental names warn until v0.9.0. `mlmc` fits the weak
-  rate of the last three corrections instead of assuming order one, and needs a
-  finest level of at least three. The result gains an interval that includes the
-  bias estimate, the fitted rates, a kurtosis, a consistency value and the work
-  of the pilots.
+- `mlmc` and `MLMCResult` move to the core API after passing their registered gates.
+  `mlmc` fits the weak rate of the last three corrections instead of assuming order
+  one, and needs a finest level of at least three. The default number of pilot paths
+  falls from 8,192 to 2,048. The same key can therefore give other levels, counts and
+  estimates than in 0.7.0. The result gains an interval that includes the bias
+  estimate, the fitted rates, a kurtosis, a consistency value and the work of the
+  pilots.
   [#169](https://github.com/GVourvachakis/exponax-spde/issues/169)
 - `mlmc` refuses a finest level whose mean corrections do not decrease. It names a
   coupling that changes the law of the stepper as the cause, and only warns about
@@ -31,6 +34,12 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   [guide](https://github.com/GVourvachakis/exponax-spde/blob/main/docs/multilevel.md)
   explains the inputs, the result, the checks and the tested problems.
   [#298](https://github.com/GVourvachakis/exponax-spde/issues/298)
+
+### Deprecated
+
+- `experimental.mlmc` and `experimental.MLMCResult` warn and will be removed in
+  0.9.0. Use the core names.
+  [#169](https://github.com/GVourvachakis/exponax-spde/issues/169)
 
 ## [0.7.0] - 2026-12-24
 
@@ -441,6 +450,7 @@ removed deterministic names. Default stochastic paths stayed identical.
   [PR #23](https://github.com/GVourvachakis/exponax-spde/pull/23).
 
 [Unreleased]: https://github.com/GVourvachakis/exponax-spde/compare/v0.7.0...HEAD
+[0.8.0rc1]: https://github.com/GVourvachakis/exponax-spde/compare/v0.7.0...v0.8.0rc1
 [0.7.0]: https://github.com/GVourvachakis/exponax-spde/compare/v0.6.1...v0.7.0
 [0.6.1]: https://github.com/GVourvachakis/exponax-spde/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/GVourvachakis/exponax-spde/compare/v0.5.0...v0.6.0

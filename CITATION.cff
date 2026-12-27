@@ -54,12 +54,17 @@ abstract: >-
   supports multiplicative noise. Diffusion, Allen–Cahn, Cahn–Hilliard and
   Swift–Hohenberg also run on bounded domains with discrete cosine and sine
   transforms. Keyed rollouts, coupled increments, Richardson extrapolation,
-  ensemble diagnostics and experimental multilevel Monte Carlo support
+  ensemble diagnostics and multilevel Monte Carlo support
   reproducible convergence and validation studies. New in version 0.7: wave,
   Klein–Gordon, Korteweg–de Vries, Benjamin–Bona–Mahony, Ostrovsky, β-plane and
   Rayleigh–Bénard steppers, water-wave helpers with exact cnoidal waves and
   limiting heights, exponential Runge–Kutta weights corrected for dispersive
-  modes, and log-normal light for the Oregonator.
+  modes, and log-normal light for the Oregonator. New in version 0.8: multilevel
+  Monte Carlo in the core API, with a fitted bias estimate, an interval that
+  includes it and checks that refuse unreliable levels, a warning when dealiasing
+  removes growing modes, and two experimental methods, split time stepping for the
+  stiff Oregonator and a preconditioned sampler for invariant measures of
+  one-dimensional gradient equations.
 references:
   - type: conference-paper
     title: "APEBench: A Benchmark for Autoregressive Neural Emulators of PDEs"
