@@ -287,7 +287,8 @@ Further registered checks of #298:
 - In S1, for means of $(\partial_x^m u)^2$ with $m\le2$ on 756 levels, the exact bias exceeded
   its estimate on 43 levels by a factor of up to 12. The test for corrections that do
   not decrease refuses 42 of them. On the last one the factor is 1.02.
-- S4 checks for an error or a warning on two fixtures with events too rare for the pilots.
+- In S4, on two problems with events too rare for the pilots, all 800 calls ended with an
+  error or a warning.
 - All 35 stepper configurations of the [capability table](capabilities.md), with bounded
   domains and two-dimensional flows, completed a call with a consistency of at most one.
   This checks the coupling, not the accuracy of the estimate.

@@ -52,6 +52,16 @@ spectrum = jax.jit(spde.stochastic_structure_factor(step, 200, 16))
 power = spectrum(initial, jax.random.key(2))
 ```
 
+## New in 0.8.0 (unreleased)
+
+- [Multilevel Monte Carlo](https://gvourvachakis.github.io/exponax-spde/dev/multilevel/) moves to the core API, with a fitted bias estimate, an interval that
+  includes it, and checks that refuse unreliable levels. The guide shows how to use it and what has been tested.
+- Steppers [warn at construction](https://gvourvachakis.github.io/exponax-spde/dev/schemes/#dealiasing-cutoff) when dealiasing removes a growing mode, and name
+  the smallest grid that keeps it.
+- Experimental [split time stepping](https://gvourvachakis.github.io/exponax-spde/dev/steppers/reaction/#stiff-reaction-splitting) for the stiff Oregonator.
+- Experimental [preconditioned sampler](https://gvourvachakis.github.io/exponax-spde/dev/experimental/#preconditioned-invariant-measure-sampler) for invariant
+  measures of one-dimensional gradient equations with globally Lipschitz drift.
+
 ## New in 0.7.0
 
 - [Korteweg–de Vries](https://gvourvachakis.github.io/exponax-spde/steppers/nonlinear/#kortewegde-vries),
@@ -67,20 +77,6 @@ power = spectrum(initial, jax.random.key(2))
   [lattice counterterm](https://gvourvachakis.github.io/exponax-spde/steppers/reaction/#finite-lattice-wick-drifts) move to the
   core API. Their experimental names warn.
 - Experimental [log-normal light](https://gvourvachakis.github.io/exponax-spde/steppers/reaction/#log-normal-illumination) for the Oregonator.
-
-## New in 0.6.1
-
-- Experimental [real Ginzburg–Landau](https://gvourvachakis.github.io/exponax-spde/steppers/reaction/#real-ginzburglandau-amplitude)
-  and [complex Ginzburg–Landau](https://gvourvachakis.github.io/exponax-spde/steppers/reaction/#complex-ginzburglandau-amplitude)
-  amplitude steppers with exact additive Fourier kicks.
-- Experimental [Newell–Whitehead–Segel](https://gvourvachakis.github.io/exponax-spde/steppers/reaction/#newellwhiteheadsegel-roll-amplitude)
-  dynamics for two-dimensional rolls and the [Oregonator](https://gvourvachakis.github.io/exponax-spde/steppers/reaction/#oregonator)
-  with constant photosensitivity and coloured forcing.
-- Experimental [finite-lattice counterterm and opt-in Wick variance](https://gvourvachakis.github.io/exponax-spde/steppers/reaction/#finite-lattice-wick-drifts)
-  for supported Allen–Cahn and Ginzburg–Landau configurations.
-- A [coupled one-dimensional amplitude ladder](https://gvourvachakis.github.io/exponax-spde/steppers/reaction/#one-dimensional-coupled-amplitude-study)
-  with joint Swift–Hohenberg and Ginzburg–Landau forcing and fixed-observation
-  refinement controls.
 
 Earlier releases are described in the [changelog](CHANGELOG.md).
 
