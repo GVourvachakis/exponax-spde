@@ -103,6 +103,7 @@ nav:
       - Extending: extending.md
       - Migration: migration-0.3.md
       - Compile a stochastic stepper: jit_steppers.md
+      - Multilevel Monte Carlo: multilevel.md
   - Reference:
       - Steppers:
           - steppers/index.md

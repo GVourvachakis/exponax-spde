@@ -8,6 +8,7 @@ import jax.numpy as jnp
 import numpy as np
 import pytest
 
+import exponax_spde as spde
 from exponax_spde import MLMCResult, _mlmc, mlmc
 from validation._mlmc import LENGTH, Y0, N, exact_mean, model
 
@@ -37,9 +38,9 @@ def test_mlmc_reproducible_count_costs_and_disjoint_actual_keys(monkeypatch):
     seen = []
     batches = _mlmc._batches
 
-    def capture(kernel, used, paths, batch):
+    def capture(kernel, used, *args):
         seen.append(tuple(map(int, jax.random.key_data(used))))
-        return batches(kernel, used, paths, batch)
+        return batches(kernel, used, *args)
 
     def unexpected_timing(*args):
         pytest.fail("the default cost must not measure time")
@@ -204,7 +205,7 @@ class WrongCoupling(eqx.Module):
         return jax.tree.map(lambda kick: 1.2 * kick, coarse)
 
 
-def test_mlmc_reports_interval_and_warns_about_wrong_coupling():
+def test_mlmc_reports_interval_and_refuses_wrong_coupling():
     kwargs = dict(
         t_final=1,
         h0=1,
@@ -223,9 +224,120 @@ def test_mlmc_reports_interval_and_warns_about_wrong_coupling():
     assert np.isfinite(result.interval(np.nextafter(1.0, 0.0))).all()
     with pytest.raises(ValueError, match="between 0 and 1"):
         result.interval(1.0)
-    with pytest.warns(RuntimeWarning, match="consistency"):
-        wrong = mlmc(lambda h: WrongCoupling(ou_stepper(h)), initial, power, **kwargs)
-    assert wrong.consistency > 1 >= result.consistency
+    assert result.consistency <= 1
+    del kwargs["finest_level"]
+    for fixed in ({}, {"finest_level": 3}):
+        with pytest.raises(ValueError, match="do not share a law"):
+            mlmc(
+                lambda h: WrongCoupling(ou_stepper(h)),
+                initial,
+                power,
+                **kwargs,
+                **fixed,
+            )
+
+
+def test_mlmc_warns_about_consistency(monkeypatch):
+    monkeypatch.setattr(_mlmc, "_consistency", lambda *args: 1.5)
+    with pytest.warns(RuntimeWarning, match="consistency value 1.5"):
+        mlmc(
+            ou_stepper,
+            initial,
+            power,
+            t_final=1,
+            h0=1,
+            target_rmse=1.0,
+            key=jax.random.key(583003),
+            pilot_paths=64,
+        )
+
+
+def test_mlmc_variance_floor():
+    """A variance follows the decay of the coarser levels to within a factor of two."""
+    np.testing.assert_allclose(_mlmc._floor([1, 0.25, 0]), [1, 0.25, 1 / 32])
+    np.testing.assert_allclose(_mlmc._floor([1, 0.25, 1 / 16]), [1, 0.25, 1 / 16])
+    np.testing.assert_allclose(_mlmc._floor([1, 0]), [1, 2**-1.5])
+    np.testing.assert_array_equal(_mlmc._floor([1, 2, 4]), [1, 2, 4])
+    np.testing.assert_array_equal(_mlmc._floor([0, 0, 0]), np.zeros(3))
+
+
+def test_mlmc_adds_paths_when_pilots_underestimate_the_variance(monkeypatch):
+    kwargs = dict(
+        t_final=1,
+        h0=0.25,
+        target_rmse=0.02,
+        key=jax.random.key(583006),
+        coarsest_level=0,
+        finest_level=4,
+    )
+    plain = mlmc(ou_stepper, initial, power, **kwargs)
+    pilot, moments = _mlmc._pilot, _mlmc._moments
+
+    def low_pilot(*args):
+        result = pilot(*args)
+        mean, variance = result.correction
+        return result._replace(correction=(mean, variance / 16))
+
+    def low_moments(*args):
+        mean, variance = moments(*args)
+        return mean, variance / 16
+
+    monkeypatch.setattr(_mlmc, "_pilot", low_pilot)
+    monkeypatch.setattr(_mlmc, "_moments", low_moments)
+    result = mlmc(ou_stepper, initial, power, **kwargs)
+    assert result.standard_error <= 1.1 * 0.02 / 2
+    assert result.standard_error == pytest.approx(
+        math.sqrt(sum(map(lambda v, n: v / n, result.level_variances, result.counts)))
+    )
+    assert sum(result.counts) == pytest.approx(sum(plain.counts), rel=0.25)
+
+
+def test_mlmc_continues_the_path_numbers():
+    """Paths added later give the same sums as one run with all paths."""
+
+    def values(key, ids):
+        return jnp.sin(ids.astype(float))
+
+    once = _mlmc._accumulate(_mlmc._Sums(), values, None, 100, 16)
+    first = _mlmc._accumulate(_mlmc._Sums(), values, None, 32, 16)
+    twice = _mlmc._accumulate(first, values, None, 100, 16)
+    np.testing.assert_allclose(twice, once, rtol=1e-12)
+    assert once.variance == pytest.approx(np.var(np.sin(np.arange(100.0)), ddof=1))
+
+
+def test_mlmc_refuses_corrections_that_do_not_decrease():
+    """The mean of u_xx**2 under white noise needs steps that resolve all modes."""
+    points = 64
+    wavenumbers = jnp.arange(points // 2 + 1.0)
+
+    def factory(h):
+        return spde.StochasticReactionDiffusion(
+            1,
+            2 * jnp.pi,
+            points,
+            h,
+            diffusivity=1.0,
+            first_order_coefficient=0.0,
+            reaction=lambda u: -u,
+            sigma=1.0,
+            noise_alpha=0.0,
+        )
+
+    def curvature(u):
+        second = jnp.fft.irfft(-(wavenumbers**2) * jnp.fft.rfft(u[0]), n=points)
+        return jnp.mean(second**2)
+
+    with pytest.raises(ValueError, match="corrections do not decrease"):
+        mlmc(
+            factory,
+            lambda key: jnp.zeros((1, points)),
+            curvature,
+            t_final=1.0,
+            h0=0.25,
+            target_rmse=1e5,
+            finest_level=3,
+            key=jax.random.key(583007),
+        )
 
 
 def test_mlmc_pilot_diagnostics_are_scale_free():

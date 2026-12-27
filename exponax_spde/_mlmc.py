@@ -21,12 +21,29 @@ class MLMCResult(NamedTuple):
     """Estimate, uncertainty and allocation, with tuples ordered by level.
 
     Read the fields by name, because later versions may add some at the end. The
-    estimate costs the sum of ``counts`` times ``level_costs``. ``pilot_cost`` is
-    the work of the pilots in the same units.
+    guide [Multilevel Monte Carlo](multilevel.md#read-the-result) shows how to use
+    each field.
 
-    ``consistency`` compares each approximation as fine and as coarse member of a
-    pair (Giles 2015, Section 3.3). A value above one is unlikely if both members
-    have the law of the stepper. Very few pilots can also cause it.
+    Attributes:
+        estimate: Sum of ``level_means``.
+        standard_error: Sampling error of the estimate.
+        bias_estimate: Estimate of the error left by the finest time step.
+        coarsest_level: First level in use. Level l has the step h0 / 2**l.
+        finest_level: Last level in use.
+        counts: Number of paths per level.
+        level_means: Mean payoff on the coarsest level, then the mean corrections.
+        level_variances: Variances of the same quantities. A correction has at
+            least half the variance extrapolated from the coarser corrections.
+        level_costs: Cost of one path or pair, in time steps or measured seconds.
+            The estimate costs the sum of ``counts`` times ``level_costs``.
+        weak_rate: Fitted rate of the mean corrections, between 1/2 and 1.
+        variance_rate: Fitted rate of their variances, at least 1/2.
+        kurtosis: Largest kurtosis of a correction in the pilots.
+        consistency: Largest value of a test that compares each approximation as
+            fine and as coarse member of a pair (Giles 2015, Section 3.3). A value
+            above one is unlikely if both have the law of the stepper. Very few
+            pilots can also cause it.
+        pilot_cost: Work of the pilots in the units of ``level_costs``.
     """
 
     estimate: float
@@ -45,7 +62,17 @@ class MLMCResult(NamedTuple):
     pilot_cost: float
 
     def interval(self, confidence=0.95):
-        """Return the sampling interval widened by the bias estimate."""
+        """Return the sampling interval widened by the bias estimate.
+
+        The interval covers the sampling error and the estimated time-step error,
+        not the error of the spatial grid, the domain size or the model.
+
+        Args:
+            confidence (float): Confidence of the sampling part, between 0 and 1.
+
+        Returns:
+            The lower and the upper limit.
+        """
         if not 0 < confidence < 1:
             raise ValueError("confidence must lie between 0 and 1")
         quantile = -NormalDist().inv_cdf((1 - confidence) / 2)
@@ -127,9 +154,9 @@ def _kernel(*args):
     return _cached_kernel(*args)
 
 
-def _batches(kernel, key, paths, batch):
+def _batches(kernel, key, paths, batch, first=0):
     """Yield one array per batch, or a correction and both payoffs for pairs."""
-    for start in range(0, paths, batch):
+    for start in range(first, paths, batch):
         take = min(batch, paths - start)
         ids = jnp.arange(start, start + take, dtype=jnp.uint32)
         outputs = tuple(map(np.asarray, jax.tree.leaves(kernel(key, ids))))
@@ -143,9 +170,22 @@ def _batches(kernel, key, paths, batch):
         yield outputs
 
 
-def _moments(kernel, key, paths, batch):
-    count, mean, m2 = 0, 0.0, 0.0
-    for values, *_ in _batches(kernel, key, paths, batch):
+class _Sums(NamedTuple):
+    """Running count, mean and sum of squared deviations."""
+
+    count: int = 0
+    mean: float = 0.0
+    squares: float = 0.0
+
+    @property
+    def variance(self):
+        return float(self.squares / (self.count - 1))
+
+
+def _accumulate(sums, kernel, key, paths, batch):
+    """Extend the sums to ``paths`` paths. The path numbers continue."""
+    count, mean, m2 = sums
+    for values, *_ in _batches(kernel, key, paths, batch, count):
         values = values.astype(np.float64, copy=False)
         take = len(values)
         centre = values.mean()
@@ -153,7 +193,12 @@ def _moments(kernel, key, paths, batch):
         m2 += np.sum((values - centre) ** 2) + delta**2 * count * take / (count + take)
         count += take
         mean += delta * take / count
-    return float(mean), float(m2 / (count - 1))
+    return _Sums(count, mean, m2)
+
+
+def _moments(kernel, key, paths, batch):
+    sums = _accumulate(_Sums(), kernel, key, paths, batch)
+    return float(sums.mean), sums.variance
 
 
 class _Pilot(NamedTuple):
@@ -199,6 +244,37 @@ def _consistency(fine, coarse, pilot_paths, round_off):
     return float(abs(a - b) / width)
 
 
+def _floor(variances):
+    """Raise each variance to half the value extrapolated from coarser levels.
+
+    A payoff that jumps gives corrections that are zero on most paths. A sample can
+    then miss every other value, and its variance is zero. The limit uses the
+    fitted decay rate, as in the code of Giles (2015), Section 3.
+    """
+    values = np.asarray(variances, dtype=np.float64)
+    seen = np.flatnonzero(values > 0)
+    rate = 0.5
+    if len(seen) > 1:
+        rate = max(rate, -np.polyfit(seen, np.log2(values[seen]), 1)[0])
+    raised = values.copy()
+    for i in range(1, len(values)):
+        gap = i - np.arange(i)
+        raised[i] = max(values[i], np.max(0.5 * values[:i] * 2.0 ** (-rate * gap)))
+    return raised
+
+
+def _sizes(means, variances, pilot_paths):
+    """Return the mean corrections, each raised by two standard errors."""
+    means, variances = (np.asarray(x, dtype=np.float64) for x in (means, variances))
+    return np.abs(means) + 2 * np.sqrt(variances / pilot_paths)
+
+
+def _rate(values):
+    """Fit the rate at which three values on successive levels decrease."""
+    tiny = np.finfo(np.float64).tiny
+    return -float(np.asarray([-0.5, 0.0, 0.5]) @ np.log2(np.maximum(values, tiny)))
+
+
 def _weak_tail(means, variances, pilot_paths):
     """Estimate the bias left by the finest of the last three corrections.
 
@@ -206,12 +282,9 @@ def _weak_tail(means, variances, pilot_paths):
     factor 1.1 covers rates that are still settling. The variance rate is fitted
     in the same way, with a lower limit of 1/2.
     """
-    tiny = np.finfo(np.float64).tiny
-    means, variances = (np.asarray(x, dtype=np.float64) for x in (means, variances))
-    size = np.maximum(np.abs(means) + 2 * np.sqrt(variances / pilot_paths), tiny)
-    slope = np.asarray([-0.5, 0.0, 0.5])
-    weak = min(1.0, max(0.5, -float(slope @ np.log2(size))))
-    decay = max(0.5, -float(slope @ np.log2(np.maximum(variances, tiny))))
+    size = np.maximum(_sizes(means, variances, pilot_paths), np.finfo(np.float64).tiny)
+    weak = min(1.0, max(0.5, _rate(size)))
+    decay = max(0.5, _rate(variances))
     scaled = size * 2.0 ** (-weak * np.arange(2, -1, -1))
     return float(1.1 * scaled.max() / (2**weak - 1)), weak, decay
 
@@ -288,15 +361,22 @@ def mlmc(
     bias and variance meet the respective budgets of target/2 and target^2/4, the
     RMSE is at most target/sqrt(2). The bias left by the finest level is estimated
     from the last three corrections. Their weak rate is fitted and kept between 1/2
-    and 1. This is a heuristic, not a guarantee: no finite set of levels excludes a
-    later change of the error.
+    and 1. A finest level is refused if its corrections do not decrease. This is a
+    heuristic, not a guarantee: no finite set of levels excludes a later change of
+    the error.
+
+    Each variance is at least half the value extrapolated from the coarser levels,
+    because a payoff that jumps can hide its rare corrections from the pilots. If
+    the estimate shows larger variances than the pilots, more paths are added until
+    the standard error is at most 1.1 times its budget.
 
     The counts and costs per level do not include the pilots, which can dominate
     the work at moderate targets. ``pilot_paths`` sets their number, and the result
-    gives their work as ``pilot_cost``. The registered gates cover additive noise
-    in double precision. With multiplicative noise the corrections can have heavy
-    tails, and the pilot variances are then unreliable. A kurtosis above 100 gives
-    a warning.
+    gives their work as ``pilot_cost``. With multiplicative noise or a payoff that
+    jumps the corrections have heavy tails, and the pilot variances are then
+    unreliable. A kurtosis above 100 gives a warning. The guide
+    [Multilevel Monte Carlo](multilevel.md) has examples, the checks and the tested
+    problems.
 
     The method needs a finite variance of the payoff on every level, and samples
     that represent it. With a superlinear drift such as -u**3, paths too rare to be
@@ -332,18 +412,16 @@ def mlmc(
             Timings can change the selection and allocation between runs.
 
     Returns:
-        The estimate, sampling standard error, bias estimate and per-level
-        allocation and statistics in finest-last order, with the fitted rates, the
-        largest kurtosis of a correction, the largest consistency value and the
-        work of the pilots.
+        The estimate with its errors, allocation, statistics and diagnostics.
 
     Raises:
-        ValueError: Invalid inputs, an unresolved bias budget, a non-finite
-            payoff, or an allocation greater than max_paths.
+        ValueError: Invalid inputs, an unresolved bias budget, corrections that do
+            not decrease, a coupling that changes the law of the stepper, a
+            non-finite payoff, or an allocation greater than max_paths.
 
-    Restrictions
-    The rollout uses bounded integer step indices, a configured path budget, and a weak-
-    tail check at the selected finest level or through automatic level nine.
+    **Restrictions.**
+    Step indices are 32-bit integers, ``max_paths`` limits the paths of each level,
+    and the automatic choice ends at level nine.
     """
     t_final, h0, target_rmse = map(float, (t_final, h0, target_rmse))
     if not all(isfinite(x) and x > 0 for x in (t_final, h0, target_rmse)):
@@ -408,54 +486,91 @@ def mlmc(
 
     base = coarsest_level or 0
 
+    def lowest(level):
+        return min(base + 1, level - 2)
+
+    def fine_payoff(level):
+        return single(level) if level == base else pair(level).fine
+
+    def largest_consistency(level):
+        """Compare the two members of every pair up to this level."""
+        values = (
+            _consistency(
+                fine_payoff(j - 1), pair(j).coarse, pilot_paths, pair(j).round_off
+            )
+            for j in range(base + 1, level + 1)
+        )
+        return max(values, default=0.0)
+
+    def pilot_variances(level):
+        levels = range(lowest(level), level + 1)
+        raised = _floor([pair(j).correction[1] for j in levels])
+        return dict(zip(levels, raised, strict=True))
+
     def weak_tail(level):
-        corrections = [pair(j).correction for j in range(level - 2, level + 1)]
-        return _weak_tail(*zip(*corrections, strict=True), pilot_paths)
+        """Return the bias estimate, the rates, and the reason to refuse the level."""
+        levels = range(level - 2, level + 1)
+        raised = pilot_variances(level)
+        means = [pair(j).correction[0] for j in levels]
+        tail = means, [raised[j] for j in levels], pilot_paths
+        bias, weak, decay = _weak_tail(*tail)
+        fitted = _rate(_sizes(*tail))
+        finest, noise = pair(level), 2 * np.sqrt(raised[level] / pilot_paths)
+        scale = np.hypot(finest.fine[0], np.sqrt(finest.fine[1]))
+        reason = None
+        if fitted < 0.25 and abs(means[-1]) > max(noise, finest.round_off * scale):
+            value = largest_consistency(level)
+            if value > 1:
+                raise ValueError(
+                    "the corrections do not decrease and the fine and coarse members "
+                    f"of a pair do not share a law (consistency value {value:.2g}). "
+                    "Check sample_increment and coarsen_increments of the stepper"
+                )
+            reason = (
+                f"The corrections do not decrease (fitted weak rate {fitted:.2g}), so "
+                "they do not bound the bias. Use a smaller h0 or a smoother payoff."
+            )
+        elif bias > half_target:
+            reason = f"The bias estimate {bias:.3g} exceeds half the target. " + (
+                "It is mostly sampling error of the pilots. Raise pilot_paths."
+                if noise > abs(means[-1])
+                else "Raise the target or the finest level, or lower h0."
+            )
+        return bias, weak, decay, reason
 
     if finest_level is None:
         for last in range(max(base, min(base + 3, 9)), 10):
-            bias, weak_rate, variance_rate = weak_tail(last)
-            if bias <= target_rmse / 2:
+            bias, weak_rate, variance_rate, reason = weak_tail(last)
+            if reason is None:
                 break
         else:
             raise ValueError(
                 "MLMC weak-tail budget unresolved through level nine [not yet "
                 "validated] The automatic pilot only validates the bias budget "
-                "through level nine. See "
-                f"{_SCOPE_URL}"
+                f"through level nine. {reason} See {_SCOPE_URL}"
             )
     else:
         last = finest_level
-        bias, weak_rate, variance_rate = weak_tail(last)
-        if bias > target_rmse / 2:
+        bias, weak_rate, variance_rate, reason = weak_tail(last)
+        if reason is not None:
             raise ValueError(
                 "MLMC weak-tail budget unresolved at finest_level [not yet validated] "
                 "The measured weak tail does not validate the requested bias budget "
-                "at the chosen finest level. See "
-                f"{_SCOPE_URL}"
+                f"at the chosen finest level. {reason} See {_SCOPE_URL}"
             )
 
-    def fine_payoff(level):
-        return single(level) if level == base else pair(level).fine
+    raised = pilot_variances(last)
 
     if coarsest_level is None:
         singles = [np.sqrt(fine_payoff(j)[1] * cost(j, False)) for j in range(last)]
         corrections = [0.0] + [
-            np.sqrt(pair(j).correction[1] * cost(j, True)) for j in range(1, last + 1)
+            np.sqrt(raised[j] * cost(j, True)) for j in range(1, last + 1)
         ]
         first = _coarsest_level(singles, corrections)
     else:
         first = coarsest_level
-    consistency = max(
-        (
-            _consistency(
-                fine_payoff(j - 1), pair(j).coarse, pilot_paths, pair(j).round_off
-            )
-            for j in range(base + 1, last + 1)
-        ),
-        default=0.0,
-    )
-    pairs = range(min(base + 1, last - 2), last + 1)
+    consistency = largest_consistency(last)
+    pairs = range(lowest(last), last + 1)
     kurtosis = max(pair(j).kurtosis for j in pairs)
     pilot_cost = pilot_paths * (cost(base, False) + sum(cost(j, True) for j in pairs))
     if consistency > 1:
@@ -471,26 +586,37 @@ def mlmc(
             RuntimeWarning,
         )
     levels = range(first, last + 1)
-    variance = np.asarray(
-        [fine_payoff(j)[1] if j == first else pair(j).correction[1] for j in levels]
+    variances = np.asarray(
+        [fine_payoff(j)[1] if j == first else raised[j] for j in levels]
     )
     costs = np.asarray([cost(j, j != first) for j in levels])
-    counts = _allocation(variance, costs, budget, batch, max_paths)
-    results = [
-        _moments(kernel(j, j != first), _level_key(estimate_key, j), n, batch)
-        for j, n in zip(levels, counts, strict=True)
-    ]
-    means, variances = zip(*results, strict=True)
-    se = np.sqrt(np.sum(np.asarray(variances) / counts))
+    counts = _allocation(variances, costs, budget, batch, max_paths)
+    sums = [_Sums()] * len(levels)
+    while True:
+        sums = [
+            _accumulate(
+                total, kernel(j, j != first), _level_key(estimate_key, j), n, batch
+            )
+            for total, j, n in zip(sums, levels, counts, strict=True)
+        ]
+        variances = np.asarray([total.variance for total in sums])
+        variances[1:] = _floor(variances[1:])
+        se = float(np.sqrt(np.sum(variances / counts)))
+        # The pilots may have underestimated a variance. Then more paths follow.
+        if se <= 1.1 * half_target:
+            break
+        needed = _allocation(variances, costs, budget, batch, max_paths)
+        counts = tuple(map(max, counts, needed))
+    means = tuple(float(total.mean) for total in sums)
     return MLMCResult(
         float(sum(means)),
-        float(se),
+        se,
         float(bias),
         first,
         last,
         counts,
         means,
-        variances,
+        tuple(map(float, variances)),
         tuple(map(float, costs)),
         weak_rate,
         variance_rate,
