@@ -269,7 +269,7 @@ Further checks without sampling, or against a stored reference:
 
 - On 1,500 random linear equations at levels three to nine, the exact bias exceeded its
   estimate on 0.15% of the levels, and by at most 15%.
-- For means of $(\partial_x^mu)^2$ with $m\le2$ on 756 levels, the exact bias exceeded
+- For means of $(\partial_x^m u)^2$ with $m\le2$ on 756 levels, the exact bias exceeded
   its estimate on 43 levels by a factor of up to 12. The test for corrections that do
   not decrease refuses 42 of them. On the last one the factor is 1.02.
 - Allen–Cahn with Matérn noise on 64 points agreed with a separate reference for ETDRK1
