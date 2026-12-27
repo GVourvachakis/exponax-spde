@@ -205,7 +205,7 @@ class StochasticAllenCahn(_TaylorStepper):
     [Funaki (1995)](https://doi.org/10.1007/BF01213390) studies stochastic
     phase separation.
 
-    Restrictions
+    **Restrictions.**
     Structural: Lie/Strang use an exact additive convolution and fixed substeps.
     Taylor corrections use the untamed additive drift. The trace option is
     specific to Wagner–Platen. Reaction-specific: the exact split flow and

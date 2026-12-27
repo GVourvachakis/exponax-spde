@@ -184,7 +184,7 @@ class StochasticReactionDiffusionSystem(eqx.Module):
         noise_factor (array-like or None): Real channel-by-driver matrix with one
             shared spectrum. Excludes sigma and noise_alpha. May be rank deficient.
 
-    Restrictions
+    **Restrictions.**
     Validated for dimensions one through three and ETDRK orders one through four. Supply
     one spectrum specification per independent channel or one shared spectrum for
     correlated forcing, without mixing the two covariance forms.
@@ -579,7 +579,7 @@ class StochasticRealGinzburgLandau(StochasticReactionDiffusionSystem):
     from $|A|^2A$ by moving $2gcA$ into the linear generator. Under
     circular forcing use $c=\mathbb E|A|^2$. The default is `None`.
 
-    Restrictions
+    **Restrictions.**
     The cubic must saturate or be absent. The diagonal kernel supports
     periodic grids in dimensions 1–3 and ETDRK orders 1–4. The
     Swift–Hohenberg reduction documented here is one-dimensional. The

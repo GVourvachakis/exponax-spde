@@ -111,7 +111,7 @@ class StochasticOregonator(_BlockReactionDiffusion):
         equilibrium: The positive real equilibrium (s, s). The largest real
             root is chosen if the illuminated kinetics have several equilibria.
 
-    Restrictions
+    **Restrictions.**
     An input, reaction stage or output at or below $u=-q$ produces NaN.
     The stepper applies no clipping or taming. The regularity warning in
     two and three dimensions screens for positive linear regularity.

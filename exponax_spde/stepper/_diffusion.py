@@ -50,7 +50,7 @@ class StochasticDiffusion(_BaseStochasticStepper, Diffusion):
     with alpha ≤ d/2−1 warns in d ≥ 2 because the continuum point variance
     diverges. `mean_noise=True` forces DC. Disable it to preserve the mean.
 
-    Restrictions
+    **Restrictions.**
     Upstream accepts per-axis diffusivities, but the stochastic convolution
     has been validated only for an isotropic symbol.
 

@@ -42,7 +42,7 @@ class StochasticGenericStepper(eqx.Module):
     The keyed physical and Fourier methods call the original deterministic step
     directly at zero intensity. Supplied-increment replay always uses its input.
 
-    Restrictions
+    **Restrictions.**
     Only single-channel stock linear and polynomial steppers are validated. The supplied
     symbol must match the drift and preserve Fourier conjugacy for a real field.
     """
@@ -254,7 +254,7 @@ def wrap_additive(
     Returns:
         A stepper with keyed physical and Fourier steps and raw rFFT replay.
 
-    Restrictions
+    **Restrictions.**
     Requires a stock scalar linear stepper and a matching Hermitian symbol.
     Invalid configuration raises ValueError. Use the experimental wrapper
     for stock polynomial drift.

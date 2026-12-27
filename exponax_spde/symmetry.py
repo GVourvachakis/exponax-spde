@@ -78,7 +78,7 @@ def restrict(u_full: Array, parity: Parity) -> Array:
     Returns:
         Channel-first half-grid field.
 
-    Restrictions
+    **Restrictions.**
     The reflected half grid is defined using endpoint pairs of an even periodic grid.
     """
     sign = _sign(parity)

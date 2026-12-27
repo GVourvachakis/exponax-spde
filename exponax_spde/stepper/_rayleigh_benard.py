@@ -46,7 +46,7 @@ class StochasticRayleighBenard(eqx.Module):
             mode pairs. The default forces (1, 1). Both horizontal harmonics
             receive rate $\sigma^2 q$ in orthonormal real coordinates.
 
-    Restrictions
+    **Restrictions.**
     Forcing is white in time on the named modes, with no direct thermal
     forcing. Horizontal mean and even-grid horizontal Nyquist forcing are
     excluded. The vertical sine basis imposes the plate conditions.
