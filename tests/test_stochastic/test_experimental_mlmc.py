@@ -316,6 +316,71 @@ def test_mlmc_refuses_a_bias_that_no_pilot_path_shows():
     assert 0 < result.bias_estimate <= 0.025
 
 
+class Law:
+    """A stepper whose payoff on level l is law(l, x), with x uniform in [0, 1]."""
+
+    def __init__(self, law, dt):
+        self.dt, self.slope = dt, law(round(-math.log2(dt)))
+
+    def to_coefficients(self, u):
+        return u
+
+    def to_physical(self, u):
+        return u
+
+    def sample_increment(self, key):
+        return jnp.zeros(())
+
+    def coarsen_increments(self, increments):
+        return increments[0]
+
+    def step_with_increment(self, u, increment):
+        return u.at[1].add(self.dt * self.slope(u[0]))
+
+
+def mlmc_of_law(law, target_rmse, **kwargs):
+    return mlmc(
+        lambda dt: Law(law, dt),
+        lambda key: jnp.array([jax.random.uniform(key), 0.0]),
+        lambda u: u[1],
+        t_final=1,
+        h0=1,
+        target_rmse=target_rmse,
+        key=jax.random.key(583010),
+        pilot_paths=32,
+        **kwargs,
+    )
+
+
+def coin(x):
+    return jnp.where(x < 0.5, 1.0, 0.0)
+
+
+@pytest.mark.parametrize("finest_level", [None, 3])
+def test_mlmc_allows_for_a_missed_path_only_if_every_correction_is_zero(finest_level):
+    """Equal corrections on all paths have no variance, but they are not zero."""
+    kwargs = dict(finest_level=finest_level)
+    # P_l = B + 2**-l / 256 has the corrections -2**-l / 256 on every path.
+    result = mlmc_of_law(lambda level: lambda x: coin(x) + 2.0**-level / 256, 0.02)
+    assert result.finest_level == 3
+    assert result.bias_estimate == pytest.approx(1.1 * 2**-3 / 256, rel=1e-12)
+    # P_l = B + l / 512 has the correction 1 / 512 on every path and level.
+    with pytest.raises(ValueError, match="do not decrease"):
+        mlmc_of_law(lambda level: lambda x: coin(x) + level / 512, 0.5, **kwargs)
+    # P_l = B has no correction. One changed path of 32 would have the size 1.
+    allowance = 1.1 * 2 / 32 / (math.sqrt(2) - 1)
+    result = mlmc_of_law(lambda level: coin, 2.01 * allowance, **kwargs)
+    assert result.bias_estimate == pytest.approx(allowance, rel=1e-12)
+    with pytest.raises(ValueError, match="Raise pilot_paths"):
+        mlmc_of_law(lambda level: coin, 1.99 * allowance, finest_level=3)
+
+
+@pytest.mark.parametrize("coarsest_level", [10, 12])
+def test_mlmc_reports_a_coarsest_level_above_the_automatic_range(coarsest_level):
+    with pytest.raises(ValueError, match="unresolved through level nine"):
+        mlmc_of_law(lambda level: coin, 1.0, coarsest_level=coarsest_level)
+
+
 def test_mlmc_warns_when_no_pilot_sees_an_event():
     kwargs = dict(t_final=1, h0=0.25, target_rmse=0.01, key=jax.random.key(583009))
     with pytest.warns(RuntimeWarning, match="the same on all 2048 pilot paths"):

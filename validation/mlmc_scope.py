@@ -5,6 +5,7 @@ import itertools
 import json
 import subprocess
 import sys
+import traceback
 import types
 import warnings
 from pathlib import Path
@@ -433,8 +434,8 @@ def call(module, *args, **kwargs):
         warnings.simplefilter("always")
         try:
             result, error = module.mlmc(*args, **kwargs), ""
-        except ValueError as exception:
-            result, error = None, str(exception)
+        except Exception as exception:
+            result, error = None, f"{type(exception).__name__}: {exception}"
     return result, error, any("MLMC" in str(entry.message) for entry in caught)
 
 
@@ -536,8 +537,13 @@ def rare_events(module, runs, root_key, gate):
 
 def s4(runs, root_key):
     rows = rare_events(driver, runs, root_key, 6)
-    passed = not any(row["silent"] or row["failures"] for row in rows)
-    return {"events": rows}, passed
+    return {"events": rows}, rare_verdict(rows, runs)
+
+
+def rare_verdict(rows, runs):
+    """Fail unless every call ended with a documented error or with a warning."""
+    ends = [row["refused"] + row["over_limit"] + row["warned"] for row in rows]
+    return runs > 0 and len(rows) == len(RARE) and all(n == runs for n in ends)
 
 
 def control(names, runs, root_key):
@@ -573,32 +579,47 @@ def chaos(root_key, paths=512):
     return {"variance_ratios": table}, True
 
 
-def main():
+PLAIN = {"s0": s0, "s1": s1, "s2": s2, "contract": contract}
+SAMPLED = {"s3": s3, "control": control}
+
+
+def decide(args):
+    """Run one gate and return its record and whether it passed."""
+    if args.gate in PLAIN:
+        return PLAIN[args.gate]()
+    if args.gate == "chaos":
+        record, passed = chaos(args.root_key)
+        return record | {"root_key": args.root_key}, passed
+    if args.gate == "s4":
+        record, passed = s4(args.runs, args.root_key)
+    else:
+        problems = args.problem or tuple(FIXTURES)
+        record, passed = SAMPLED[args.gate](problems, args.runs, args.root_key)
+    # Only a complete run with the registered count and key decides a gate.
+    registered = (args.runs, args.root_key) == (REPETITIONS, ROOT_KEY)
+    registered = registered and not args.problem
+    settings = dict(runs=args.runs, root_key=args.root_key, registered=registered)
+    return record | settings, passed
+
+
+def main(arguments=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    plain = {"s0": s0, "s1": s1, "s2": s2, "contract": contract}
-    sampled = {"s3": s3, "control": control}
-    names = (*plain, *sampled, "s4", "chaos")
-    parser.add_argument("gate", choices=names)
+    parser.add_argument("gate", choices=(*PLAIN, *SAMPLED, "s4", "chaos"))
     parser.add_argument("--problem", choices=tuple(FIXTURES), action="append")
     parser.add_argument("--runs", type=int, default=REPETITIONS)
     parser.add_argument("--root-key", type=int, default=ROOT_KEY)
     parser.add_argument("--output", type=Path)
-    args = parser.parse_args()
+    args = parser.parse_args(arguments)
+    if args.runs < 1:
+        parser.error("--runs must be positive")
     if not jax.config.x64_enabled:
         raise RuntimeError("The registered values require JAX_ENABLE_X64=1.")
     start = perf_counter()
-    if args.gate in plain:
-        record, passed = plain[args.gate]()
-    elif args.gate == "chaos":
-        record, passed = chaos(args.root_key)
-        record.update(root_key=args.root_key)
-    else:
-        if args.gate == "s4":
-            record, passed = s4(args.runs, args.root_key)
-        else:
-            problems = args.problem or tuple(FIXTURES)
-            record, passed = sampled[args.gate](problems, args.runs, args.root_key)
-        record.update(runs=args.runs, root_key=args.root_key)
+    try:
+        record, passed = decide(args)
+    except Exception as error:
+        traceback.print_exc()
+        record, passed = {"error": f"{type(error).__name__}: {error}"}, False
     record.update(verdict="PASS" if passed else "FAIL", seconds=perf_counter() - start)
     text = json.dumps(record, indent=2)
     print(text)

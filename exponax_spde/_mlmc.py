@@ -514,8 +514,8 @@ def mlmc(
     def pilot_variances(level):
         levels = range(lowest(level), level + 1)
         seen = [pair(j).correction[1] for j in levels]
-        if not any(seen):
-            # No path changed. Allow for one that the pilots have missed.
+        if not any(any(pair(j).correction) for j in levels):
+            # Every correction is zero. Allow for one that the pilots have missed.
             seen = [pilot_spread(level) ** 2 / pilot_paths] * len(levels)
         return dict(zip(levels, _floor(seen), strict=True))
 
@@ -551,6 +551,7 @@ def mlmc(
         return bias, weak, decay, reason
 
     if finest_level is None:
+        reason = "The coarsest level lies above level nine."
         for last in range(max(base, min(base + 3, 9)), 10):
             bias, weak_rate, variance_rate, reason = weak_tail(last)
             if reason is None:

@@ -167,8 +167,8 @@ estimate_cost = sum(n * c for n, c in zip(result.counts, result.level_costs))
 total_cost = result.pilot_cost + estimate_cost
 sampling_error, time_step_error = result.standard_error, result.bias_estimate
 
-# Diagnostics of the pilots.
-reliable = result.kurtosis <= 100 and result.consistency <= 1
+# Two diagnostics of the pilots. Both warn above these limits.
+tails_and_coupling = result.kurtosis <= 100 and result.consistency <= 1
 rates = result.weak_rate, result.variance_rate
 
 # All fields by name, to store with the settings and the key.
@@ -176,7 +176,8 @@ record = result._asdict()
 ```
 
 `interval` returns the estimate plus and minus the normal quantile times the standard
-error, widened by the bias estimate. In a paper, report the target, the interval, the
+error, widened by the bias estimate. Keep the warnings of a call with its result, because
+the fields do not show all of them. In a paper, report the target, the interval, the
 levels, the counts, both costs, the grid and the scheme.
 
 ## What protects the result
@@ -187,7 +188,7 @@ levels, the counts, both costs, the grid and the scheme.
 | The mean corrections do not decrease | Refuses the level | Lower `h0` until the finest step resolves the fastest mode, or take a smoother payoff |
 | A wrong coupling in a stepper of your own | Raises an error if the corrections do not decrease, else warns | Check `coarsen_increments` |
 | The pilots miss rare corrections | Takes at least half the variance extrapolated from the coarser levels. If no pilot path changes between two steps, allows for one missed path | Raise `pilot_paths` if the error names the pilots |
-| The payoff is the same on all pilot paths | Warns. The result is then this value with a zero standard error | Raise `pilot_paths`, unless the problem has no randomness |
+| The payoff is the same on all pilot paths | Warns. The result can then be this value with a zero standard error | Raise `pilot_paths`, unless the problem has no randomness |
 | The variances turn out larger than in the pilots | Adds paths until the standard error is at most 1.1 times its budget | Nothing |
 | Heavy tails | Warns if the kurtosis exceeds 100 | Repeat with more pilots and another key |
 | A payoff that is not finite | Raises an error | Lower `h0` or use a tamed or split scheme |
@@ -233,10 +234,10 @@ $$
 The weak rate $\alpha$ is fitted to the same three values and kept between 1/2 and 1. A
 rate near 1/2 occurs for averages of gradients under space–time white noise until the
 step resolves the highest mode. If the fitted rate is below 1/4 and the last mean
-exceeds two standard errors, the level is refused, because the formula assumes a rate
-of at least 1/2. The estimate remains a heuristic, because no finite set of levels
-excludes a later change of the error. [Giles (2015)](https://doi.org/10.1017/S096249291500001X),
-Section 3
+exceeds two standard errors and round-off, the level is refused, because the formula
+assumes a rate of at least 1/2. The estimate remains a heuristic, because no finite set of
+levels excludes a later change of the error.
+[Giles (2015)](https://doi.org/10.1017/S096249291500001X), Section 3
 
 The lower limit on the variances and the added paths follow the reference code of Giles
 (2015). They matter for payoffs that jump: on a fine level almost every correction is
@@ -265,7 +266,9 @@ use their equality and hash rules. Unhashable callables bypass the cache.
 ## What has been tested
 
 Every problem below has an answer that does not come from `mlmc`. An error of 0.3
-means that the mean squared error was 0.3 times the squared target.
+means that the mean squared error was 0.3 times the squared target. The first three rows
+come from #169, before the checks of #298 were added. The first 64 calls of each were
+repeated with these checks and gave the same estimates.
 
 | Problem and payoff | Runs | Error | 95% intervals that contain the answer |
 | --- | --- | --- | --- |
@@ -299,6 +302,8 @@ and
 
 ## Limits
 
+- The bias estimate assumes a weak rate of at least 1/2. A rate below 1/4 is usually
+  refused. Between the two, the bias can exceed its estimate without a warning.
 - One number per call. Call `mlmc` once for each payoff, with separate keys.
 - The final time only, not an average along the path.
 - An absolute target only.

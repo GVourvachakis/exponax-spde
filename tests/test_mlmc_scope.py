@@ -1,6 +1,7 @@
 """Verdicts of the gate runner of #298 when a gate fails."""
 
 import copy
+import json
 
 import pytest
 
@@ -58,6 +59,95 @@ def test_sampled_gate_records_a_failure(finished, message):
     assert row["finished"] == finished
     assert row["refused"] + len(row["failures"]) == 5 - finished
     assert not mlmc_scope.sample_verdict(row, 5)
+
+
+def test_sampled_gate_records_other_exceptions():
+    class Broken:
+        def mlmc(self, *args, **kwargs):
+            raise RuntimeError("out of memory")
+
+    row = mlmc_scope.sample(Broken(), "event", 1.0, 3, 0, 3)
+    assert row["failures"] == ["RuntimeError: out of memory"] * 3
+    assert not mlmc_scope.sample_verdict(row, 3)
+
+
+def test_rare_gate_needs_every_call():
+    empty = {"refused": 0, "over_limit": 0, "warned": 0, "silent": 0, "failures": []}
+    good = [empty | {"refused": 3, "over_limit": 1, "warned": 1}] * 2
+    assert mlmc_scope.rare_verdict(good, 5)
+    assert not mlmc_scope.rare_verdict([empty] * 2, 0)
+    assert not mlmc_scope.rare_verdict(good[:1], 5)
+    for key, value in (("silent", 1), ("failures", ["RuntimeError"])):
+        assert not mlmc_scope.rare_verdict(
+            [good[0], good[1] | {"warned": 0, key: value}], 5
+        )
+
+
+def test_reference_gate_can_fail(monkeypatch):
+    exact, second = mlmc_scope.references()
+    monkeypatch.setattr(mlmc_scope, "references", lambda: (exact, second))
+    assert mlmc_scope.s0()[1]
+    second["kdv"] *= 1 + 1e-8
+    assert not mlmc_scope.s0()[1]
+
+
+def test_bias_gate_fails_without_the_rate_limit(monkeypatch):
+    assert mlmc_scope.s1()[1]
+    monkeypatch.setattr(mlmc_scope, "RATE_LIMIT", -10)
+    record, passed = mlmc_scope.s1()
+    assert record["worst_accepted"] > 12 and not passed
+
+
+@pytest.mark.parametrize(
+    ("change", "passed"),
+    [
+        ({}, True),
+        ({"standard_error": 0.26}, True),
+        ({"standard_error": 0.27}, False),
+        ({"standard_error": 0.24}, False),
+        ({"estimate": 1.1}, False),
+        ({"pilot_cost": 2.0}, False),
+    ],
+)
+def test_replay_gate_accepts_only_a_larger_standard_error(monkeypatch, change, passed):
+    zeros = (0.0,)
+    result = mlmc_scope.driver.MLMCResult(
+        *(1.0, 0.25, 0.0, 0, 3, (128,), zeros, zeros, (4.0,)),
+        *(1.0, 1.0, 3.0, 0.5, 1.0),
+    )
+
+    class Fixed:
+        def __init__(self, value):
+            self.mlmc = lambda *args, **kwargs: value
+
+    monkeypatch.setattr(mlmc_scope, "previous_driver", lambda: Fixed(result))
+    monkeypatch.setattr(mlmc_scope, "driver", Fixed(result._replace(**change)))
+    assert mlmc_scope.s2(runs=1)[1] == passed
+
+
+def test_runner_writes_a_record_when_a_gate_breaks(monkeypatch, tmp_path):
+    def broken():
+        raise ArithmeticError("no reference")
+
+    monkeypatch.setitem(mlmc_scope.PLAIN, "s0", broken)
+    output = tmp_path / "s0.json"
+    assert mlmc_scope.main(["s0", "--output", str(output)]) == 1
+    record = json.loads(output.read_text())
+    assert record["verdict"] == "FAIL"
+    assert record["error"] == "ArithmeticError: no reference"
+    with pytest.raises(SystemExit):
+        mlmc_scope.main(["s4", "--runs", "0"])
+
+
+def test_runner_marks_runs_that_do_not_decide(monkeypatch, tmp_path):
+    monkeypatch.setattr(mlmc_scope, "s4", lambda runs, root_key: ({}, True))
+    monkeypatch.setitem(mlmc_scope.SAMPLED, "s3", lambda *args: ({}, True))
+    output = tmp_path / "record.json"
+    cases = {("s4",): True, ("s4", "--runs", "3"): False, ("s3",): True}
+    cases |= {("s4", "--root-key", "1"): False, ("s3", "--problem", "kdv"): False}
+    for arguments, registered in cases.items():
+        assert mlmc_scope.main([*arguments, "--output", str(output)]) == 0
+        assert json.loads(output.read_text())["registered"] == registered
 
 
 def test_sampled_gate_passes_exact_answers():

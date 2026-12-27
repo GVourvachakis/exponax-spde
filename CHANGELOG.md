@@ -23,8 +23,9 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   bias estimate, the fitted rates, a kurtosis, a consistency value and the work
   of the pilots.
   [#169](https://github.com/GVourvachakis/exponax-spde/issues/169)
-- `mlmc` refuses a finest level whose mean corrections do not decrease, and a
-  coupling that changes the law of the stepper. Each variance keeps a lower limit
+- `mlmc` refuses a finest level whose mean corrections do not decrease. It names a
+  coupling that changes the law of the stepper as the cause, and only warns about
+  such a coupling if the corrections decrease. Each variance keeps a lower limit
   from the coarser levels, and paths are added if the pilots underestimated the
   variances. Events that no pilot path shows lead to an error or a warning. A
   [guide](https://github.com/GVourvachakis/exponax-spde/blob/main/docs/multilevel.md)

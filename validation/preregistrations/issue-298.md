@@ -32,24 +32,25 @@ error budget without naming the cause. The numbers come from dry runs of the run
 
 With $a_\ell$ and the fitted rate $\hat\alpha$ of the registration of #169:
 
-1. A finest level $L$ is refused if $\hat\alpha<1/4$ and $|m_L|>2\sqrt{v_L/M}$. The automatic
-   choice then tries the next level, and a fixed level raises an error. If the
-   consistency value also exceeds one, the error names the coupling at once.
+1. A finest level $L$ is refused if $\hat\alpha<1/4$ and $|m_L|>2\sqrt{v_L/M}$, unless $m_L$
+   is only round-off of the payoff. The automatic choice then tries the next level, and a
+   fixed level raises an error. If the consistency value also exceeds one, the error names
+   the coupling at once.
 2. The variance of each correction is at least half the value extrapolated from every
-   coarser correction with the fitted variance rate, which is at least 1/2. This holds
-   for the pilots and for the estimate.
+   coarser correction with the fitted variance rate, which is at least 1/2. The fit uses
+   the variances that are not zero. This holds for the pilots and for the estimate.
 3. While the standard error exceeds 1.1 times its budget, the counts are computed again
    from the variances of the estimate, and the missing paths are added. Their numbers
    continue, so no path is used twice.
 4. If no correction of the pilots differs from zero, each of their variances is taken as
-   $R^2/M$, where $R$ is the range of the payoff in the pilots. This is the sample
-   variance that one changed path would give.
-5. If the payoff is the same on all pilot paths, a warning says that a rare event would
-   not be seen.
+   $R^2/M$, where $R$ is the largest range of the payoff on one pilot level. This is the
+   sample variance that one changed path would give.
+5. If the payoff is the same on all pilot paths of each level, a warning says that a rare
+   event would not be seen.
 
-Rules 2 and 3 follow the reference code of
-[Giles (2015)](https://doi.org/10.1017/S096249291500001X), Section 3. The budgets, the
-bias formula, the keys and the interface do not change.
+The bias estimate and rule 1 use the pilot variances after rules 2 and 4. Rules 2 and 3
+follow the reference code of [Giles (2015)](https://doi.org/10.1017/S096249291500001X),
+Section 3. The budgets, the bias formula, the keys and the interface do not change.
 
 ## Problems
 
