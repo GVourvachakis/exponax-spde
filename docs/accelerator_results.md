@@ -3,39 +3,49 @@
 Each release adds a dated block to this page. Earlier T4 results are on the
 [performance page](performance.md#nvidia-t4-benchmark).
 
-## 0.8.0 · YYYY-MM-DD UTC
+## 0.8.0 · 2026-12-28 UTC
 
-The check uses the 0.8.0rc1 wheel with Python TODO, JAX and jaxlib TODO,
-and GPU runtime TODO. GPU, driver and memory TODO. CPU and logical CPUs TODO.
-The run started at `TODO`.
+The check used the 0.8.0rc1 wheel with Python 3.13.18, JAX, jaxlib and the
+CUDA 12 plugin and PJRT at 0.12.2. The NVIDIA Tesla T4 had 15,360 MiB and
+used driver 580.82.07. The CPU was a 2.00 GHz Intel Xeon. The run started at
+`2026-12-28T10:38:59Z`.
 
 ### Throughput
 
 Rates are member steps/s from the median of seven synchronised 30-step
-samples after just-in-time compilation warm-up. CPU and GPU use the same
-keys and initial data.
+samples after just-in-time compilation warm-up. CPU and T4 used the same
+keys and initial data. The CPU is a same-runtime reference.
 
-| Scheme | Grid, batch | CPU float64 | GPU float64 | CPU float32 | GPU float32 |
+| Scheme | Grid, batch | CPU float64 | T4 float64 | CPU float32 | T4 float32 |
 | --- | --- | ---: | ---: | ---: | ---: |
-| Split Oregonator | 64, 16 | TODO | TODO | TODO | TODO |
-| Preconditioned sampler, free mean | 32, 16 | TODO | TODO | TODO | TODO |
+| Split Oregonator | 64^1, 16 | 36,475 | 31,491 | 106,203 | 62,299 |
+| Preconditioned sampler, free mean | 32^1, 16 | 310,284 | 140,485 | 691,975 | 221,408 |
+
+On these small batches the T4 reached only 0.32 to 0.86 times the rate of
+the CPU. A step updates 2,048 numbers for the Oregonator and 512 for the
+sampler. The 0.7.0 cases update at least 16,384 and ran faster on the T4.
 
 ### End-state agreement
 
-Differences use the Euclidean norm relative to the CPU output, maximised over
-batch members for the batched cases. The gates are 1e-12 in float64 and 1e-4
-in float32. Each MLMC field and affected fingerprint is checked separately.
-Levels, counts, level costs and pilot cost must agree exactly.
+The normwise difference is the Euclidean norm of the CPU–T4 difference
+relative to the CPU norm. The Oregonator and sampler rows give the maximum
+over batch members, and the last two rows the maximum over separate outputs.
+The gates are 1e-12 in float64 and 1e-4 in float32.
 
-| Case | float64 max normwise | float32 max normwise | Verdict |
-| --- | ---: | ---: | --- |
-| Split Oregonator | TODO | TODO | TODO |
-| Preconditioned sampler, free mean | TODO | TODO | TODO |
-| Preconditioned sampler, fixed mean | TODO | TODO | TODO |
-| Fixed-hierarchy MLMC | TODO | TODO | TODO |
-| JAX-update fingerprints | TODO | TODO | TODO |
+| Case | Outputs | float64 max normwise | float32 max normwise | Verdict |
+| --- | ---: | ---: | ---: | --- |
+| Split Oregonator | 1 | 2.639e-14 | 1.114e-05 | PASS |
+| Preconditioned sampler, free mean | 1 | 3.534e-16 | 1.932e-07 | PASS |
+| Preconditioned sampler, fixed mean | 1 | 3.254e-16 | 1.929e-07 | PASS |
+| Multilevel Monte Carlo, fixed levels | 14 | 1.332e-15 | 4.142e-06 | PASS |
+| Outputs changed by JAX 0.12.2 | 28 | 1.104e-14 | 1.232e-05 | PASS |
 
-Evidence and digests TODO.
+All 45 outputs passed in both precisions. The levels, path counts and costs of
+the multilevel run were identical. The last row covers steps, rollouts and a
+Richardson extrapolation whose last digits changed between JAX 0.12.1 and
+0.12.2.
+
+[Evidence and SHA-256 digests on #304](https://github.com/GVourvachakis/exponax-spde/issues/304#issuecomment-8152069419).
 
 ## 0.7.0 · 2026-12-24 UTC
 

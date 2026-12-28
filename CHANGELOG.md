@@ -31,8 +31,8 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   such a coupling if the corrections decrease. Each variance keeps a lower limit
   from the coarser levels, and paths are added if the pilots underestimated the
   variances. Events that no pilot path shows lead to an error or a warning. A
-  [guide](https://github.com/GVourvachakis/exponax-spde/blob/main/docs/multilevel.md)
-  explains the inputs, the result, the checks and the tested problems.
+  [guide](docs/multilevel.md) explains the inputs, the result, the checks and the
+  tested problems.
   [#298](https://github.com/GVourvachakis/exponax-spde/issues/298)
 
 ### Deprecated
