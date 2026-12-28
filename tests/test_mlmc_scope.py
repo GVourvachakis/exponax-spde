@@ -2,7 +2,11 @@
 
 import copy
 import json
+from unittest.mock import patch
 
+import jax
+import jax.numpy as jnp
+import numpy as np
 import pytest
 
 from exponax_spde import MLMCResult
@@ -210,3 +214,58 @@ def test_runner_marks_runs_that_do_not_decide(monkeypatch, tmp_path):
 def test_sampled_gate_passes_exact_answers():
     row = mlmc_scope.sample(Refusing(5, ""), "event", 1.0, 5, 0, 3)
     assert mlmc_scope.sample_verdict(row, 5)
+
+
+def step_derivatives(h, use_milstein):
+    """Differentiate the package's step in the field and in its normal numbers."""
+    stepper = mlmc_scope.multiplicative(h, use_milstein)
+    zero = jnp.zeros(mlmc_scope.N)
+
+    def step(u, normals):
+        def given(key, shape=(), dtype=float):
+            return normals.reshape(shape)
+
+        with patch.object(jax.random, "normal", given):
+            kick = stepper.sample_increment(jax.random.key(0))
+        state = stepper.step_with_increment(jnp.fft.rfft(u)[None], kick)
+        return jnp.fft.irfft(state[0], n=mlmc_scope.N)
+
+    in_field = jax.jacfwd(step)
+    linear = jax.jacfwd(in_field, argnums=1)
+    quadratic = jax.jacfwd(linear, argnums=1)
+    return [np.asarray(f(zero, zero)) for f in (in_field, linear, quadratic)]
+
+
+@pytest.mark.parametrize("use_milstein", (False, True))
+def test_multiplicative_step_has_the_reference_moment(use_milstein):
+    """Propagate the field's exact second moment using the package's one-step map.
+
+    With no cubic drift or taming, the step is a matrix A(z) acting on the
+    field, with z a vector of independent standard normals. The Fourier
+    multiplier sqrt(h q_k / dx) gives the physical noise covariance
+    (h / L) sum_k q_k exp(2 pi i k (i - j) / N), since dx = L / N
+    and the unit-variance grid normals have Fourier variance N.
+
+    The Milstein step gives A(z) = A0 + sum_i L_i z_i
+    + (1/2) sum_ij Q_ij z_i z_j. This is the Taylor factor for the
+    Hessian Q. Averaging uses E[z_i z_j] = delta_ij to give the mean
+    Abar = A0 + (1/2) sum_i Q_ii. For M = E[u u^T], the first-order
+    terms contribute sum_i L_i M L_i^T. Odd Gaussian moments vanish.
+    The two cross-pairings of the centred quadratic terms contribute
+    (1/2) sum_ij Q_ij M Q_ij^T, since 2 * (1/2)^2 = 1/2.
+    The spatial mean of the squared field is trace(M) / N.
+    """
+    level = 1
+    h = mlmc_scope.H0 / 2**level
+    drift, linear, quadratic = step_derivatives(h, use_milstein)
+    drift = drift + np.einsum("abii->ab", quadratic) / 2
+    moment = np.ones((mlmc_scope.N, mlmc_scope.N))
+    for _ in range(round(mlmc_scope.T / h)):
+        first = np.einsum("abi,bc,dci->ad", linear, moment, linear, optimize=True)
+        second = np.einsum(
+            "abij,bc,dcij->ad", quadratic, moment, quadratic, optimize=True
+        )
+        moment = drift @ moment @ drift.T + first + second / 2
+    expected = mlmc_scope.multiplicative_means(use_milstein, [level])[0]
+    tolerance = 1e-12 if jax.config.x64_enabled else 1e-5
+    assert np.trace(moment) / mlmc_scope.N == pytest.approx(expected, rel=tolerance)
