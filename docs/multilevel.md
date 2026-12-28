@@ -189,7 +189,7 @@ levels, the counts, both costs, the grid and the scheme.
 | A wrong coupling in a stepper of your own | Raises an error if the corrections do not decrease, else warns | Check `coarsen_increments` |
 | The pilots miss rare corrections | Takes at least half the variance extrapolated from the coarser levels. If no pilot path changes between two steps, allows for one missed path | Raise `pilot_paths` if the error names the pilots |
 | The payoff is the same on all pilot paths | Warns. The result can then be this value with a zero standard error | Raise `pilot_paths`, unless the problem has no randomness |
-| The variances turn out larger than in the pilots | Adds paths until the standard error is at most 1.1 times its budget | Nothing |
+| The variances turn out larger than in the pilots | Adds paths until the standard error is at most 1.1 times its budget | Nothing. This shifts the mean slightly, by 0.06 of the target for an event of probability 0.01 |
 | Heavy tails | Warns if the kurtosis exceeds 100 | Repeat with more pilots and another key |
 | A payoff that is not finite | Raises an error | Lower `h0` or use a tamed or split scheme |
 | More paths than `max_paths` | Raises an error | Raise the limit or the target |

@@ -2,7 +2,11 @@
 
 import copy
 import json
+from unittest.mock import patch
 
+import jax
+import jax.numpy as jnp
+import numpy as np
 import pytest
 
 from exponax_spde import MLMCResult
@@ -210,3 +214,42 @@ def test_runner_marks_runs_that_do_not_decide(monkeypatch, tmp_path):
 def test_sampled_gate_passes_exact_answers():
     row = mlmc_scope.sample(Refusing(5, ""), "event", 1.0, 5, 0, 3)
     assert mlmc_scope.sample_verdict(row, 5)
+
+
+def step_derivatives(h, use_milstein):
+    """Differentiate the package's step in the field and in its normal numbers."""
+    stepper = mlmc_scope.multiplicative(h, use_milstein)
+    zero = jnp.zeros(mlmc_scope.N)
+
+    def step(u, normals):
+        def given(key, shape=(), dtype=float):
+            return normals.reshape(shape)
+
+        with patch.object(jax.random, "normal", given):
+            kick = stepper.sample_increment(jax.random.key(0))
+        state = stepper.step_with_increment(jnp.fft.rfft(u)[None], kick)
+        return jnp.fft.irfft(state[0], n=mlmc_scope.N)
+
+    in_field = jax.jacfwd(step)
+    linear = jax.jacfwd(in_field, argnums=1)
+    quadratic = jax.jacfwd(linear, argnums=1)
+    return [np.asarray(f(zero, zero)) for f in (in_field, linear, quadratic)]
+
+
+@pytest.mark.parametrize("use_milstein", (False, True))
+def test_multiplicative_step_has_the_reference_moment(use_milstein):
+    """The exact second moment of the package's step equals the formula of gate S0."""
+    level = 1
+    h = mlmc_scope.H0 / 2**level
+    drift, linear, quadratic = step_derivatives(h, use_milstein)
+    drift = drift + np.einsum("abii->ab", quadratic) / 2
+    moment = np.ones((mlmc_scope.N, mlmc_scope.N))
+    for _ in range(round(mlmc_scope.T / h)):
+        first = np.einsum("abi,bc,dci->ad", linear, moment, linear, optimize=True)
+        second = np.einsum(
+            "abij,bc,dcij->ad", quadratic, moment, quadratic, optimize=True
+        )
+        moment = drift @ moment @ drift.T + first + second / 2
+    expected = mlmc_scope.multiplicative_means(use_milstein, [level])[0]
+    tolerance = 1e-12 if jax.config.x64_enabled else 1e-5
+    assert np.trace(moment) / mlmc_scope.N == pytest.approx(expected, rel=tolerance)
