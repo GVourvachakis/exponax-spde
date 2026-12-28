@@ -3,6 +3,40 @@
 Each release adds a dated block to this page. Earlier T4 results are on the
 [performance page](performance.md#nvidia-t4-benchmark).
 
+## 0.8.0 · YYYY-MM-DD UTC
+
+The check uses the 0.8.0rc1 wheel with Python TODO, JAX and jaxlib TODO,
+and GPU runtime TODO. GPU, driver and memory TODO. CPU and logical CPUs TODO.
+The run started at `TODO`.
+
+### Throughput
+
+Rates are member steps/s from the median of seven synchronised 30-step
+samples after just-in-time compilation warm-up. CPU and GPU use the same
+keys and initial data.
+
+| Scheme | Grid, batch | CPU float64 | GPU float64 | CPU float32 | GPU float32 |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Split Oregonator | 64, 16 | TODO | TODO | TODO | TODO |
+| Preconditioned sampler, free mean | 32, 16 | TODO | TODO | TODO | TODO |
+
+### End-state agreement
+
+Differences use the Euclidean norm relative to the CPU output, maximised over
+batch members for the batched cases. The gates are 1e-12 in float64 and 1e-4
+in float32. Each MLMC field and affected fingerprint is checked separately.
+Levels, counts, level costs and pilot cost must agree exactly.
+
+| Case | float64 max normwise | float32 max normwise | Verdict |
+| --- | ---: | ---: | --- |
+| Split Oregonator | TODO | TODO | TODO |
+| Preconditioned sampler, free mean | TODO | TODO | TODO |
+| Preconditioned sampler, fixed mean | TODO | TODO | TODO |
+| Fixed-hierarchy MLMC | TODO | TODO | TODO |
+| JAX-update fingerprints | TODO | TODO | TODO |
+
+Evidence and digests TODO.
+
 ## 0.7.0 · 2026-12-24 UTC
 
 The check used the 0.7.0rc1 wheel with Python 3.13.18, JAX, jaxlib and the

@@ -565,7 +565,7 @@ of the measured amplitude-growth bracket.
 
 #### Stiff reaction splitting
 
-**New in 0.8.0 (unreleased).** The experimental split scheme applies two
+**New in 0.8.0.** The experimental split scheme applies two
 pointwise reaction half steps around exact Ornstein–Uhlenbeck diffusion. Use
 `scheme="strang"` with `order=2`. The reaction runs on the physical grid
 without a dealiasing mask. A single supplied increment belongs to the
