@@ -238,7 +238,23 @@ def step_derivatives(h, use_milstein):
 
 @pytest.mark.parametrize("use_milstein", (False, True))
 def test_multiplicative_step_has_the_reference_moment(use_milstein):
-    """The exact second moment of the package's step equals the formula of gate S0."""
+    """Propagate the field's exact second moment using the package's one-step map.
+
+    With no cubic drift or taming, the step is a matrix A(z) acting on the
+    field, with z a vector of independent standard normals. The Fourier
+    multiplier sqrt(h q_k / dx) gives the physical noise covariance
+    (h / L) sum_k q_k exp(2 pi i k (i - j) / N), since dx = L / N
+    and the unit-variance grid normals have Fourier variance N.
+
+    The Milstein step gives A(z) = A0 + sum_i L_i z_i
+    + (1/2) sum_ij Q_ij z_i z_j. This is the Taylor factor for the
+    Hessian Q. Averaging uses E[z_i z_j] = delta_ij to give the mean
+    Abar = A0 + (1/2) sum_i Q_ii. For M = E[u u^T], the first-order
+    terms contribute sum_i L_i M L_i^T. Odd Gaussian moments vanish.
+    The two cross-pairings of the centred quadratic terms contribute
+    (1/2) sum_ij Q_ij M Q_ij^T, since 2 * (1/2)^2 = 1/2.
+    The spatial mean of the squared field is trace(M) / N.
+    """
     level = 1
     h = mlmc_scope.H0 / 2**level
     drift, linear, quadratic = step_derivatives(h, use_milstein)
