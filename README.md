@@ -22,7 +22,7 @@
 
 ## Installation
 
-Install the 0.7.0 release from PyPI. It supports Python 3.12–3.14.
+Install the 0.8.0 release from PyPI. It supports Python 3.12–3.14.
 
 ```bash
 pip install exponax-spde
@@ -52,14 +52,14 @@ spectrum = jax.jit(spde.stochastic_structure_factor(step, 200, 16))
 power = spectrum(initial, jax.random.key(2))
 ```
 
-## New in 0.8.0 (unreleased)
+## New in 0.8.0
 
-- [Multilevel Monte Carlo](https://gvourvachakis.github.io/exponax-spde/dev/multilevel/) moves to the core API, with a fitted bias estimate, an interval that
+- [Multilevel Monte Carlo](https://gvourvachakis.github.io/exponax-spde/multilevel/) moves to the core API, with a fitted bias estimate, an interval that
   includes it, and checks that refuse unreliable levels. The guide shows how to use it and what has been tested.
-- Steppers [warn at construction](https://gvourvachakis.github.io/exponax-spde/dev/schemes/#dealiasing-cutoff) when dealiasing removes a growing mode, and name
+- Steppers [warn at construction](https://gvourvachakis.github.io/exponax-spde/schemes/#dealiasing-cutoff) when dealiasing removes a growing mode, and name
   the smallest grid that keeps it.
-- Experimental [split time stepping](https://gvourvachakis.github.io/exponax-spde/dev/steppers/reaction/#stiff-reaction-splitting) for the stiff Oregonator.
-- Experimental [preconditioned sampler](https://gvourvachakis.github.io/exponax-spde/dev/experimental/#preconditioned-invariant-measure-sampler) for invariant
+- Experimental [split time stepping](https://gvourvachakis.github.io/exponax-spde/steppers/reaction/#stiff-reaction-splitting) for the stiff Oregonator.
+- Experimental [preconditioned sampler](https://gvourvachakis.github.io/exponax-spde/experimental/#preconditioned-invariant-measure-sampler) for invariant
   measures of one-dimensional gradient equations with globally Lipschitz drift.
 
 ## New in 0.7.0

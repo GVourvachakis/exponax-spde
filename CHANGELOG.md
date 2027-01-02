@@ -2,9 +2,9 @@
 
 This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-<a id="unreleased"></a>
+## [Unreleased]
 
-## [0.8.0rc1] - 2026-12-27
+## [0.8.0] - 2027-01-02
 
 ### Added
 
@@ -31,8 +31,8 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   such a coupling if the corrections decrease. Each variance keeps a lower limit
   from the coarser levels, and paths are added if the pilots underestimated the
   variances. Events that no pilot path shows lead to an error or a warning. A
-  [guide](https://github.com/GVourvachakis/exponax-spde/blob/main/docs/multilevel.md)
-  explains the inputs, the result, the checks and the tested problems.
+  [guide](docs/multilevel.md) explains the inputs, the result, the checks and the
+  tested problems.
   [#298](https://github.com/GVourvachakis/exponax-spde/issues/298)
 
 ### Deprecated
@@ -449,8 +449,8 @@ removed deterministic names. Default stochastic paths stayed identical.
   [#7](https://github.com/GVourvachakis/exponax-spde/issues/7),
   [PR #23](https://github.com/GVourvachakis/exponax-spde/pull/23).
 
-[Unreleased]: https://github.com/GVourvachakis/exponax-spde/compare/v0.7.0...HEAD
-[0.8.0rc1]: https://github.com/GVourvachakis/exponax-spde/compare/v0.7.0...v0.8.0rc1
+[Unreleased]: https://github.com/GVourvachakis/exponax-spde/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/GVourvachakis/exponax-spde/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/GVourvachakis/exponax-spde/compare/v0.6.1...v0.7.0
 [0.6.1]: https://github.com/GVourvachakis/exponax-spde/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/GVourvachakis/exponax-spde/compare/v0.5.0...v0.6.0

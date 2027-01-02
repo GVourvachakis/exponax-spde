@@ -24,13 +24,13 @@ Build and verify stochastic PDE simulations with JAX. exponax-spde adds Gaussian
 
 </div>
 
-## New in 0.8.0 (unreleased)
+## New in 0.8.0
 
 [Multilevel Monte Carlo](multilevel.md) moves to the core API, with a fitted bias estimate, an interval that includes it, and checks that refuse unreliable levels. Experimental: [split steps](steppers/reaction.md#stiff-reaction-splitting) for the stiff Oregonator and a [sampler](experimental.md#preconditioned-invariant-measure-sampler) for invariant measures.
 
 ## Install
 
-Install the 0.7.0 release from PyPI. It supports Python 3.12–3.14.
+Install the 0.8.0 release from PyPI. It supports Python 3.12–3.14.
 
 ```bash
 pip install exponax-spde
