@@ -4,7 +4,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-## [0.8.0] - YYYY-MM-DD
+## [0.8.0] - 2027-01-02
 
 ### Added
 

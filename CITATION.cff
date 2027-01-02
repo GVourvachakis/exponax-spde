@@ -7,7 +7,7 @@ authors:
     family-names: Vourvachakis
     orcid: "https://orcid.org/0009-0003-4940-4508"
 version: "0.8.0"
-date-released: "YYYY-MM-DD"
+date-released: "2027-01-02"
 license: MIT
 repository-code: "https://github.com/GVourvachakis/exponax-spde"
 identifiers:
