@@ -79,7 +79,7 @@ jobs:
           [[ "$CONTROLLER_SHA" =~ ^[0-9a-f]{40}$ ]]
           git merge-base --is-ancestor "$CONTROLLER_SHA" HEAD
           git switch --detach "$CONTROLLER_SHA"
-      - uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         if: github.event_name != 'pull_request'
         id: cache
         with:
@@ -113,7 +113,7 @@ jobs:
           test -z "$(git status --porcelain --untracked-files=no)"
       - name: Stable notebook timings (original timings on cache hit)
         run: python .github/scripts/pages_timing.py stable-build/timing.log Stable --summary "$GITHUB_STEP_SUMMARY"
-      - uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         if: github.event_name != 'pull_request' && steps.cache.outputs.cache-hit != 'true'
         with:
           path: stable-build
@@ -380,7 +380,7 @@ jobs:
         run: |
           manifest=$(jq -ce . site/manifest.json)
           echo "manifest=$manifest" >> "$GITHUB_OUTPUT"
-      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         if: github.event_name != 'pull_request'
         with:
           path: site
