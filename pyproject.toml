@@ -80,7 +80,7 @@ docs = [
     "markdown==3.10.2",
     "mkdocs-autorefs==1.4.4",
     "pygments==2.20.0",
-    "nbconvert==7.17.2",
+    "nbconvert==7.18.0",
 ]
 
 [tool.ruff]
